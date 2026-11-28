@@ -166,4 +166,20 @@ assert.match(selectTrackBlock,/await queryFulfilled;[\s\S]*?usersApi\.util\.inva
 const favoriteBlock=userApi.slice(userApi.indexOf('toggleFavorite: builder.mutation'),userApi.indexOf('checkFavorite: builder.query'));
 assert.match(favoriteBlock,/await queryFulfilled;\s*dispatch\(stagesApi\.util\.invalidateTags\(\['TrackPracticeState'\]\)\)/);
 assert.match(favoriteBlock,/invalidatesTags: \(_result, error, \{ ProblemId \}\) => error \? \[\] :/);
+assert.match(favoriteBlock,/data\.IsFavorite!==body\.IsFavorite/,'A favorite response must confirm the requested state before success.');
 console.log('PASS: successful grade and favorite writes refresh dependent student caches.');
+ 
+// Student exam and learning certificate pages must request bounded server pages
+// and use the current UI locale for a single certificate preview action.
+const examPage=read('src/app/[locale]/(dashboard)/dashboard/exams/page.tsx');
+const certPage=read('src/app/[locale]/(dashboard)/dashboard/certificates/page.tsx');
+assert.match(userApi,/getCustomExamPage:[\s\S]*?params:\{page,pageSize:5\}/);
+assert.match(userApi,/getCertificatePage:[\s\S]*?params:\{page,pageSize:5\}/);
+assert.match(examPage,/HasUnfinished/);
+assert.match(examPage,/<Pagination page=\{historyPage\} pageSize=\{5\}/);
+assert.match(certPage,/<Pagination page=\{page\} pageSize=\{5\}/);
+assert.match(certPage,/const lang=ar\?'ar':'en'/);
+assert.doesNotMatch(certPage,/PDF العربية|PDF English|\(\['ar','en'\] as const\)/);
+assert.match(certPage,/return owner\?<CertificateWorkspace key=\{owner\}/);
+assert.match(certPage,/URL\.revokeObjectURL\(preview\.url\)/);
+console.log('PASS: server-paged exams and certificates, account-keyed previews and current-locale export.');

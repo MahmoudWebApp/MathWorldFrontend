@@ -96,6 +96,7 @@ export interface PracticeResetResult {
 
 export interface ErrorNotebookProblem {
   Id: number;
+  NotebookTrackId?: number;
   Title: string;
   StageId: number;
   StageName: string;
@@ -112,6 +113,7 @@ export interface ErrorNotebookProblem {
 
 export interface SetErrorNotebookArchiveRequest {
   ProblemId: number;
+  NotebookTrackId?: number;
   IsArchived: boolean;
 }
 
@@ -652,6 +654,7 @@ export const usersApi = createApi({
     getCustomExamAvailability: builder.query<{Enabled:boolean},void>({query:()=>'/users/custom-exams/availability',keepUnusedDataFor:0}),
     getCustomExamSetup: builder.query<CustomExamSetup,void>({query:()=>'/users/custom-exams/setup',keepUnusedDataFor:0}),
     getCustomExams: builder.query<{Items:CustomExamSummary[]},void>({query:()=>'/users/custom-exams',keepUnusedDataFor:0}),
+    getCustomExamPage: builder.query<{Items:CustomExamSummary[];Total:number;Page:number;PageSize:number;HasUnfinished:boolean},number>({query:page=>({url:'/users/custom-exams',params:{page,pageSize:5}}),keepUnusedDataFor:0}),
     getCustomExam: builder.query<CustomExam,string>({query:id=>'/users/custom-exams/'+encodeURIComponent(id),keepUnusedDataFor:0}),
     startCustomExam: builder.mutation<CustomExam,{RequestId:string;CategoryId:number|null;Count:number;DifficultyLevel:number|null}>({query:body=>({url:'/users/custom-exams/start',method:'POST',body})}),
     answerCustomExam: builder.mutation<CustomExam,{id:string;Position:number;OptionId:number}>({query:({id,...body})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/answer',method:'POST',body})}),
@@ -660,6 +663,9 @@ export const usersApi = createApi({
     downloadExamCertificate: builder.mutation<Blob,{id:string;lang:'ar'|'en'}>({query:({id,lang})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/certificate',params:{lang},responseHandler:(r:Response)=>r.blob()})}),
     getCertificates: builder.query<CertificateList,void>({
       query:()=>'/users/certificates',providesTags:['Certificates'],keepUnusedDataFor:0,
+    }),
+    getCertificatePage: builder.query<CertificateList & {Total:number;Page:number;PageSize:number},number>({
+      query:page=>({url:'/users/certificates',params:{page,pageSize:5}}),providesTags:['Certificates'],keepUnusedDataFor:0,
     }),
     getCertificateEligibility: builder.query<CertificateEligibility,CertificateScope>({
       query:({StageId,TrackId,CategoryId})=>({url:'/users/certificates/eligibility',params:{stageId:StageId,...(TrackId?{trackId:TrackId}:{}),...(CategoryId?{categoryId:CategoryId}:{})}}),
@@ -1061,8 +1067,8 @@ export const usersApi = createApi({
       ErrorNotebookArchiveResult,
       SetErrorNotebookArchiveRequest
     >({
-      async queryFn({ProblemId,IsArchived},_api,_extra,fetchWithBQ){
-        const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived}});
+      async queryFn({ProblemId,IsArchived,NotebookTrackId},_api,_extra,fetchWithBQ){
+        const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived,NotebookTrackId}});
         if(result.error)return {error:result.error};
         const data=result.data as ErrorNotebookArchiveResult;
         if(data?.ProblemId!==ProblemId||data?.IsArchived!==IsArchived)return {error:{status:'CUSTOM_ERROR',error:'Archive state not confirmed',data:{message:'Archive state not confirmed'}}};
@@ -1076,11 +1082,14 @@ export const usersApi = createApi({
     }),
 
     toggleFavorite: builder.mutation<FavoriteCheck, FavoriteToggleRequest>({
-      query: (body) => ({
-        url: '/users/favorite/toggle',
-        method: 'POST',
-        body,
-      }),
+      async queryFn(body,_api,_extra,fetchWithBQ){
+        const result=await fetchWithBQ({url:'/users/favorite/toggle',method:'POST',body});
+        if(result.error)return {error:result.error};
+        const data=result.data as FavoriteCheck | null;
+        if(typeof data?.IsFavorite!=='boolean'||data.IsFavorite!==body.IsFavorite)
+          return {error:{status:'CUSTOM_ERROR',error:'Favorite state not confirmed',data:{message:'Favorite state not confirmed'}}};
+        return {data};
+      },
       async onQueryStarted(
         { ProblemId, IsFavorite },
         { dispatch, queryFulfilled },
@@ -1191,6 +1200,7 @@ export const {
   useGetCustomExamAvailabilityQuery,
   useGetCustomExamSetupQuery,
   useGetCustomExamsQuery,
+  useGetCustomExamPageQuery,
   useLazyGetCustomExamQuery,
   useStartCustomExamMutation,
   useAnswerCustomExamMutation,
@@ -1198,6 +1208,7 @@ export const {
   useAbandonCustomExamMutation,
   useDownloadExamCertificateMutation,
   useGetCertificatesQuery,
+  useGetCertificatePageQuery,
   useGetCertificateEligibilityQuery,
   useIssueCertificateMutation,
   useDownloadCertificateMutation,

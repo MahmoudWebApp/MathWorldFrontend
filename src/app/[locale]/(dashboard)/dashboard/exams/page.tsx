@@ -6,12 +6,13 @@ import type { RootState } from '@/store';
 import { Link } from '@/i18n/routing';
 import { GraduationCap, FileDown, Printer } from 'lucide-react';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { PopoverConfirm } from '@/components/ui/PopoverConfirm';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/Dialog';
 import { LatexPreview } from '@/components/ui/LatexPreview';
 import { RichText } from '@/components/ui/RichText';
-import { useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamsQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
+import { useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamPageQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
 
 function MathText({value}:{value:string}) {
   const ar=useLocale()==='ar';
@@ -28,7 +29,10 @@ function ExamWorkspace(){
   const entitlement=useGetStudentEntitlementQuery();
   const premium=entitlement.currentData?.IsPremium===true;
   const setup=useGetCustomExamSetupQuery(undefined,{skip:!premium,refetchOnMountOrArgChange:true});
-  const history=useGetCustomExamsQuery(undefined,{refetchOnMountOrArgChange:true});
+  const [historyPage,setHistoryPage]=useState(1);
+  const history=useGetCustomExamPageQuery(historyPage,{refetchOnMountOrArgChange:true});
+  const lastHistoryPage=Math.max(1,Math.ceil((history.currentData?.Total??0)/5));
+  useEffect(()=>{if(history.currentData&&historyPage>lastHistoryPage)setHistoryPage(lastHistoryPage);},[history.currentData,historyPage,lastHistoryPage]);
   const [load]=useLazyGetCustomExamQuery();
   const [start]=useStartCustomExamMutation();
   const [answer]=useAnswerCustomExamMutation();
@@ -59,7 +63,8 @@ function ExamWorkspace(){
     selectExam(await finish(e.Id).unwrap());
     await history.refetch();
   }
-  const active=history.currentData?.Items.find(e=>!e.FinishedAtUtc&&!e.AbandonedAtUtc);
+  const hasUnfinished=history.currentData?.HasUnfinished;
+  const historyReady=!!history.currentData&&!history.isFetching&&!history.isError;
   const q=exam?.CurrentQuestion;
   const scoped=setup.currentData?.Categories.filter(c=>category===null||c.Id===category)??[];
   const max=scoped.reduce((sum,c)=>sum+(difficulty===null?c.Count:(c.DifficultyCounts?.find(d=>d.Level===difficulty)?.Count??0)),0);
@@ -98,16 +103,18 @@ function ExamWorkspace(){
       <p className="text-xs text-muted-foreground">{tr('التصفية تعتمد مستويات الصعوبة المراجعة فقط.','Difficulty filters use reviewed difficulty levels only.')}</p>
       <label className="block">{tr('عدد الأسئلة','Questions')}<select className="mw-filter-field mt-1 block" value={count} disabled={busy} onChange={e=>{setCount(Number(e.target.value));request.current=null;}}>{setup.currentData.Counts.map(c=><option key={c} value={c} disabled={c>max}>{c}</option>)}</select></label>
       <p className="text-sm text-muted-foreground">{tr('حد النجاح','Pass threshold')}: {setup.currentData.PassPercent}%</p>
-      <button className={btn+' bg-primary text-primary-foreground'} disabled={busy||!!active||count>max} onClick={()=>void run(async()=>{request.current??=crypto.randomUUID();selectExam(await start({RequestId:request.current,CategoryId:category,Count:count,DifficultyLevel:difficulty}).unwrap());request.current=null;await history.refetch();})}>{tr('ابدأ الامتحان','Start exam')}</button>
-      {active&&<button type="button" className={btn+' ms-2'} onClick={()=>setShowHistory(true)}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>}
+      {history.isError&&<p role="alert">{tr('تعذّر التحقق من الامتحانات السابقة.','Could not verify previous exams.')} <button type="button" className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>}
+      <button className={btn+' bg-primary text-primary-foreground'} disabled={busy||!historyReady||hasUnfinished===true||count>max} onClick={()=>void run(async()=>{request.current??=crypto.randomUUID();selectExam(await start({RequestId:request.current,CategoryId:category,Count:count,DifficultyLevel:difficulty}).unwrap());request.current=null;if(historyPage!==1)setHistoryPage(1);else await history.refetch();})}>{tr('ابدأ الامتحان','Start exam')}</button>
+      {hasUnfinished&&<button type="button" className={btn+' ms-2'} onClick={()=>{setHistoryPage(1);setShowHistory(true);}}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>}
     </section>)}
     {!exam&&showHistory&&<section className="space-y-3 rounded-2xl border bg-card p-4"><h2 className="font-bold">{tr('امتحاناتي وشهاداتي','My exams and certificates')}</h2>
-      {history.isLoading?<MathWorldLoading compact/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')}</p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
+      {history.isFetching&&!history.currentData?<MathWorldLoading compact/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')} <button className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
       {!e.AbandonedAtUtc&&(premium||!!e.FinishedAtUtc)&&<button className={btn} disabled={busy} onClick={()=>void run(async()=>completeIfReady(await load(e.Id,false).unwrap()))}>{e.FinishedAtUtc?tr('النتيجة','Result'):tr('استئناف','Resume')}</button>}
       {!e.FinishedAtUtc&&!e.AbandonedAtUtc&&<PopoverConfirm onConfirm={()=>cancel(e.Id)} trigger={<button disabled={busy} className={btn+' text-destructive'}>{tr('إلغاء','Abandon')}</button>}/>}
       {e.CertificateIssued&&<button className={btn+' mw-reward'} disabled={busy} onClick={()=>download(e.Id)}>{tr('الشهادة','Certificate')}</button>}
       </div></div>)}
-      {history.currentData?.Items.length===0&&<p className="text-muted-foreground">{tr('لا توجد امتحانات سابقة.','No previous exams.')}</p>}
+      {history.currentData?.Total===0&&<p className="text-muted-foreground">{tr('لا توجد امتحانات سابقة.','No previous exams.')}</p>}
+      {!!history.currentData&&history.currentData.Total>5&&<Pagination page={historyPage} pageSize={5} total={history.currentData.Total} onPageChange={setHistoryPage} disabled={busy||history.isFetching}/>}
     </section>}
   </main>;
 }
