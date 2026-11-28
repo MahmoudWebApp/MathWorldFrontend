@@ -966,9 +966,9 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-admin-action.mw-action-delete:hover { background:color-mix(in srgb,var(--color-destructive) 10%,var(--color-card)); }
 /* Points use the same foreground for the number and its icon. */
 .mw-reward, .mw-reward-icon { color:#FFD700; }
-.mw-reward { text-shadow: 0 0 1px #3B3000; }
-.mw-reward-icon { filter:drop-shadow(0 0 0.65px #3B3000); }
-.mw-points-chip { color:#FFD700; background:#3B3000; border-radius:.5rem; padding:.25rem .5rem; }
+.mw-reward { text-shadow:none; }
+.mw-reward-icon { filter:none; }
+.mw-points-chip { color:#FFD700; background:none; border:0; box-shadow:none; padding:0; }
 .mw-points-chip .mw-reward, .mw-points-chip .mw-reward-icon { text-shadow:none; filter:none; }
 .dark .mw-reward, .dark .mw-reward-icon { color:#FFD700; text-shadow:none; filter:none; }
 .mw-reward-icon.fill-reward-gold-bright { fill:currentColor; }
@@ -985,15 +985,18 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 @media (prefers-reduced-motion: reduce) { .mw-dialog-overlay, .mw-dialog-content { animation-duration: .01ms !important; } }
 
 /* Neutral social controls until hover or keyboard focus; touch does not require hover. */
-.mw-social-brand { background:var(--color-muted); color:#6b7280; border:1px solid var(--color-border); }
+.mw-social-brand { background:none; color:#6b7280; border:1px solid transparent; }
 .dark .mw-social-brand { color:#9ca3af; }
 .dark .mw-social-brand:focus-visible,.dark .mw-social-brand:active { color:#fff; }
 @media (hover:hover) { .dark .mw-social-brand:hover { color:#fff; } }
 @media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgb(var(--sr-primary-rgb) / .22); } }
 .mw-social-brand:focus-visible,.mw-social-brand:active { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; }
 /* Decorative, independent of the dialog scroll surface; never catches clicks. */
-.mw-answer-celebration span { position:absolute; width:7px; height:12px; border-radius:2px; opacity:0; animation:mw-answer-confetti 1.45s ease-out both; }
+.mw-answer-celebration span { position:absolute; width:7px; height:12px; border-radius:2px; opacity:0; animation:mw-answer-confetti .8s ease-out both; }
 @keyframes mw-answer-confetti { 0%{opacity:0;transform:translate(0,0) rotate(0deg)} 15%{opacity:1} 75%{opacity:1} 100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(260deg)} }
 @media (prefers-reduced-motion:reduce){.mw-answer-celebration{display:none}}
 /* This title sits on an already saturated gradient surface. */
 .impact-shell .impact-title-accent { background:none; color:#fff; -webkit-text-fill-color:#fff; animation:none; }
+
+.mw-heading-gradient { background:linear-gradient(90deg,#5c24ff,#ff2399); background-clip:text; -webkit-background-clip:text; color:transparent; }
+@media (forced-colors:active) { .mw-heading-gradient { background:none; color:CanvasText; } }
