@@ -1004,7 +1004,7 @@ export const usersApi = createApi({
         if(result.error)return {error:result.error};
         const data=result.data as PracticeResetResult;
         if(data?.PracticeCycleReset!==true||data.StageId!==body.StageId||(data.TrackId??null)!==(body.TrackId??null)||(data.CategoryId??null)!==(body.CategoryId??null)||!Number.isSafeInteger(data.ResetProblems)||data.ResetProblems<0||!Number.isSafeInteger(data.ResetSolved)||data.ResetSolved<0||!Number.isSafeInteger(data.PreservedFavorites)||data.PreservedFavorites<0)
-          return {error:{status:'CUSTOM_ERROR',error:'Practice reset scope not confirmed'}};
+          return {error:{status:'CUSTOM_ERROR',error:'Practice reset scope not confirmed',data:{message:'Practice reset scope not confirmed'}}};
         return {data};
       },
       invalidatesTags: (_result,error) => error ? [] : [
@@ -1065,7 +1065,7 @@ export const usersApi = createApi({
         const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived}});
         if(result.error)return {error:result.error};
         const data=result.data as ErrorNotebookArchiveResult;
-        if(data?.ProblemId!==ProblemId||data?.IsArchived!==IsArchived)return {error:{status:'CUSTOM_ERROR',error:'Archive state not confirmed'}};
+        if(data?.ProblemId!==ProblemId||data?.IsArchived!==IsArchived)return {error:{status:'CUSTOM_ERROR',error:'Archive state not confirmed',data:{message:'Archive state not confirmed'}}};
         return {data};
       },
       invalidatesTags: (_result, error, { ProblemId }) => error ? [] : [
