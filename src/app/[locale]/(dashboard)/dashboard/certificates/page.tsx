@@ -1,9 +1,11 @@
 'use client';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/routing';
-import {Award,Download} from 'lucide-react';
+import {Award,Download,Printer} from 'lucide-react';
+import {Dialog,DialogContent,DialogHeader,DialogTitle} from '@/components/ui/Dialog';
+import {MathWorldLoading} from '@/components/ui/MathWorldLoading';
 import {useGetCertificatesQuery,useGetCertificateEligibilityQuery,useIssueCertificateMutation,useDownloadCertificateMutation,useGetLearningJourneyQuery,useGetStudentEntitlementQuery,type CertificateScope,type CertificateRecord} from '@/store/api/usersApi';
 
 export default function CertificatesPage(){
@@ -13,10 +15,9 @@ export default function CertificatesPage(){
   const active=journey.currentData?.CertificatesEnabled===true;
   const list=useGetCertificatesQuery(undefined,{skip:!active,refetchOnMountOrArgChange:true});
   const j=journey.currentData;
-  if(journey.isLoading)return <main className="p-6" role="status">{ar?'جارٍ التحميل…':'Loading…'}</main>;
   return <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
     <WorkspacePageHeader title={ar?'الشهادات':'Certificates'} icon={Award}/>
-    {journey.isError?<button onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>:!active?<p>{ar?'الشهادات غير متاحة حالياً.':'Certificates are not available.'}</p>:<>
+    {journey.isLoading?<MathWorldLoading compact/>:journey.isError?<button onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>:!active?<p>{ar?'الشهادات غير متاحة حالياً.':'Certificates are not available.'}</p>:<>
       {list.isFetching&&!list.currentData?<p role="status">{ar?'جارٍ تحميل الشهادات…':'Loading certificates…'}</p>:list.isError?<button onClick={()=>void list.refetch()}>{ar?'إعادة تحميل الشهادات':'Reload certificates'}</button>:<>
         {list.currentData?.IssuanceEnabled&&plan.isError&&<div role="alert" className="rounded-xl border p-4"><p>{ar?'تعذّر التحقق من الاشتراك.':'Could not verify your subscription.'}</p><button className="text-primary underline" onClick={()=>void plan.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>}
         {list.currentData?.IssuanceEnabled&&!plan.isError&&plan.currentData?.IsPremium&&j&&<IssuePanel key={j.StageId+':'+(j.TrackId??0)} stageId={j.StageId} trackId={j.TrackId} categories={j.Categories.filter(c=>c.IsLocked===false&&c.TotalProblems>=5)}/>}
@@ -46,15 +47,40 @@ function IssuePanel({stageId,trackId,categories}:{stageId:number;trackId?:number
   </section>;
 }
 function CertificateCard({c}:{c:CertificateRecord}){
-  const ar=useLocale()==='ar';const [download,state]=useDownloadCertificateMutation();const [error,setError]=useState(false);
-  async function save(lang:'ar'|'en'){
-    setError(false);try{const blob=await download({Id:c.Id,Lang:lang}).unwrap();
-      if(blob.type!=='application/pdf'||(await blob.slice(0,5).text())!=='%PDF-')throw Error('pdf');
-      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mathsuper-certificate-'+lang+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    }catch{setError(true);}
+  const ar=useLocale()==='ar';
+  const [download,state]=useDownloadCertificateMutation();
+  const [error,setError]=useState(false);
+  const [preview,setPreview]=useState<{url:string;filename:string}|null>(null);
+  const busy=useRef(false),mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
+  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview.url);},[preview]);
+  async function openPdf(){
+    if(busy.current)return;
+    busy.current=true;
+    setError(false);
+    const lang=ar?'ar':'en';
+    try{
+      const blob=await download({Id:c.Id,Lang:lang}).unwrap();
+      if(blob.type!=='application/pdf'||(await blob.slice(0,5).text())!=='%PDF-')throw Error('Invalid PDF');
+      if(mounted.current)setPreview({url:URL.createObjectURL(blob),filename:'mathsuper-certificate-'+c.Id+'-'+lang+'.pdf'});
+    }catch{if(mounted.current)setError(true);}
+    finally{busy.current=false;}
   }
-  return <article className="rounded-2xl border bg-card p-4 space-y-3"><div className="flex items-center gap-3"><Award className="h-7 w-7 shrink-0 text-primary"/><div><h3 className="font-bold">{ar?c.TitleAr:c.TitleEn}</h3><p className="text-sm text-muted-foreground">{c.StudentName} · {new Date(c.IssuedAtUtc).toLocaleDateString(ar?'ar':'en')}</p></div></div>
+  return <article className="rounded-2xl border bg-card p-4 space-y-3"><div className="flex items-center gap-3"><Award className="h-7 w-7 shrink-0 text-primary"/><div className="min-w-0 break-words"><h3 className="font-bold">{ar?c.TitleAr:c.TitleEn}</h3><p className="text-sm text-muted-foreground">{c.StudentName} · {new Date(c.IssuedAtUtc).toLocaleDateString(ar?'ar':'en')}</p></div></div>
     <p className="text-sm">{ar?'رمز التحقق':'Verification code'}: <code dir="ltr" className="break-all">{c.VerificationCode}</code></p>
-    <div className="flex flex-wrap gap-2">{(['ar','en'] as const).map(lang=><button key={lang} disabled={state.isLoading} onClick={()=>void save(lang)} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2"><Download className="h-4 w-4"/>PDF {lang==='ar'?'العربية':'English'}</button>)}</div>{error&&<p role="alert">{ar?'تعذّر تنزيل الشهادة.':'Certificate download failed.'}</p>}
+    <button disabled={state.isLoading} onClick={()=>void openPdf()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-red-600 dark:text-red-400 disabled:opacity-50"><Download className="h-4 w-4"/>{ar?'معاينة الشهادة PDF':'Preview certificate PDF'}</button>
+    {state.isLoading&&<div role="status"><MathWorldLoading compact message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
+    {error&&<p role="alert">{ar?'تعذّر تنزيل الشهادة.':'Certificate download failed.'}</p>}
+    <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}>
+      <DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto">
+        <DialogHeader><DialogTitle>{ar?'معاينة الشهادة':'Certificate preview'}</DialogTitle></DialogHeader>
+        {preview&&<><iframe title={ar?'معاينة الشهادة PDF':'PDF certificate preview'} src={preview.url} className="h-[55dvh] w-full rounded-xl border bg-muted"/>
+          <div className="flex flex-wrap gap-2">
+            <a className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-red-600 dark:text-red-400" href={preview.url} download={preview.filename}><Download className="h-4 w-4"/>{ar?'تحميل PDF':'Download PDF'}</a>
+            <a className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2" href={preview.url} target="_blank" rel="noopener noreferrer"><Printer className="h-4 w-4"/>{ar?'فتح للطباعة':'Open for printing'}</a>
+          </div><p className="text-xs text-muted-foreground">{ar?'استخدم زر الطباعة في قارئ PDF. إذا لم تظهر المعاينة، افتح الملف أو نزّله.':'Use the print control in your PDF viewer. If preview is unavailable, open or download the file.'}</p>
+        </>}
+      </DialogContent>
+    </Dialog>
   </article>;
 }
