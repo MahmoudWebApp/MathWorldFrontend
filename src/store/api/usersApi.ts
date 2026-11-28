@@ -96,6 +96,7 @@ export interface PracticeResetResult {
 
 export interface ErrorNotebookProblem {
   Id: number;
+  NotebookTrackId?: number;
   Title: string;
   StageId: number;
   StageName: string;
@@ -112,6 +113,7 @@ export interface ErrorNotebookProblem {
 
 export interface SetErrorNotebookArchiveRequest {
   ProblemId: number;
+  NotebookTrackId?: number;
   IsArchived: boolean;
 }
 
@@ -1065,8 +1067,8 @@ export const usersApi = createApi({
       ErrorNotebookArchiveResult,
       SetErrorNotebookArchiveRequest
     >({
-      async queryFn({ProblemId,IsArchived},_api,_extra,fetchWithBQ){
-        const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived}});
+      async queryFn({ProblemId,IsArchived,NotebookTrackId},_api,_extra,fetchWithBQ){
+        const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived,NotebookTrackId}});
         if(result.error)return {error:result.error};
         const data=result.data as ErrorNotebookArchiveResult;
         if(data?.ProblemId!==ProblemId||data?.IsArchived!==IsArchived)return {error:{status:'CUSTOM_ERROR',error:'Archive state not confirmed',data:{message:'Archive state not confirmed'}}};
