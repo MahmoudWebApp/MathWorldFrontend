@@ -4,9 +4,9 @@ import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
 import { useLocale } from 'next-intl';
 import { BrandLogo } from '@/components/layout/BrandLogo';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { BarChart3, FileDown, FileSpreadsheet, FileText, LockKeyhole, Printer, RefreshCw, X } from 'lucide-react';
+import { BarChart3, FileDown, FileSpreadsheet, FileText, LockKeyhole, Printer, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
@@ -31,7 +31,7 @@ export default function PremiumAnalyticsPage() {
   const ar = locale === 'ar';
   // Export language must never alter the language or direction of this page.
   const reportAr = ar;
-  const [pendingExport, setPendingExport] = useState<'excel' | 'pdf' | 'print' | null>(null);
+  const exportLock = useRef(false);
   const isStudent = useSelector(
     (state: { auth: { isAuthenticated: boolean; user: { Role?: string } | null } }) =>
       state.auth.isAuthenticated && state.auth.user?.Role === 'Student',
@@ -134,32 +134,25 @@ export default function PremiumAnalyticsPage() {
     frame.src = url;
   });
 
-  const openReportAction = (action: 'excel' | 'pdf' | 'print') => {
-    if (preparingExport) return;
-    setDownloadError(false);
-    setPendingExport(action);
-  };
-
-  const confirmReportLanguage = async (language: 'ar' | 'en') => {
-    const action = pendingExport;
-    if (!action || preparingExport) return;
+  const openReportAction = async (action: 'excel' | 'pdf' | 'print') => {
+    if (exportLock.current) return;
+    exportLock.current = true;
+    const language = ar ? 'ar' : 'en';
     setPreparingExport(true);
     setDownloadError(false);
     try {
       if (action === 'excel') {
         const blob = await getExcelBlob(language);
-        saveReportFile(blob, `mathworld-premium-analytics-${language}.xlsx`);
+        saveReportFile(blob, `mathsuper-premium-analytics-${language}.xlsx`);
       } else {
         const blob = await getPdfBlob(language);
         if (action === 'print') await printPdfBlob(blob);
-        else saveReportFile(blob, `mathworld-premium-analytics-${language}.pdf`);
+        else saveReportFile(blob, `mathsuper-premium-analytics-${language}.pdf`);
       }
-      // Close only after the file has been produced and download/print started.
-      setPendingExport(null);
     } catch {
-      // Preserve the modal so the user can retry another language.
       setDownloadError(true);
     } finally {
+      exportLock.current = false;
       setPreparingExport(false);
     }
   };
@@ -206,19 +199,19 @@ export default function PremiumAnalyticsPage() {
         </div>
         {report && (
           <div className="premium-report-actions flex flex-wrap items-center gap-2">
-            <button type="button" disabled={exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('excel')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
               <FileSpreadsheet className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingXlsx ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل Excel' : 'Download Excel')}
             </button>
-            <button type="button" disabled={exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('pdf')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
               <FileDown className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingPdf ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل PDF' : 'Download PDF')}
             </button>
-            <button type="button" disabled={exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('print')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
               <Printer className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -229,17 +222,17 @@ export default function PremiumAnalyticsPage() {
       </div>
 
       {canFilter&&premium&&j&&<section className="premium-report-actions grid min-w-0 gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-        <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'النطاق':'Scope'}<select disabled={!!pendingExport||preparingExport} className="mw-filter-field" value={validCategory?scope:"track"} onChange={e=>setScope(e.target.value)}>
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'النطاق':'Scope'}<select disabled={preparingExport} className="mw-filter-field" value={validCategory?scope:"track"} onChange={e=>setScope(e.target.value)}>
           <option value="track">{ar?'الصف أو المساق الحالي':'Current grade or course'}</option>
           
           {j.Categories.map(c=><option key={c.CategoryId} value={'category:'+c.CategoryId}>{ar?c.NameAr:c.NameEn}</option>)}
         </select></label>
-        <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'الفترة':'Period'}<select disabled={!!pendingExport||preparingExport} className="mw-filter-field" value={days} onChange={e=>setDays(Number(e.target.value))}>
+        <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'الفترة':'Period'}<select disabled={preparingExport} className="mw-filter-field" value={days} onChange={e=>setDays(Number(e.target.value))}>
           <option value={0}>{ar?'كل الوقت':'All time'}</option>{[7,30,90,365].map(d=><option key={d} value={d}>{d} {ar?'يوم':'days'}</option>)}
         </select></label>
         <p className="text-xs text-muted-foreground sm:col-span-2">{ar?'النقاط حسب تاريخ اكتسابها؛ دفتر الأخطاء يعرض الحالة الحالية. زمن الجلسات الموجهة غير مقاس.':'Points follow their original earn date; review errors show current state. Guided-session time is not measured.'}</p>
       </section>}
-      {downloadError && !pendingExport && (
+      {downloadError && !preparingExport && (
         <div role="alert" className="premium-report-actions rounded-xl border border-destructive/30 p-3 text-sm text-destructive">
           {ar ? 'تعذّر تنزيل التقرير. تحقق من اشتراك Premium واتصال الإنترنت.'
             : 'Download failed. Check Premium access and your connection.'}
@@ -406,48 +399,7 @@ export default function PremiumAnalyticsPage() {
           {report.RecentAttempts&&<section className="rounded-2xl border bg-card p-5 space-y-3"><h2 className="text-xl font-bold">{ar?'آخر المحاولات':'Recent attempts'}</h2>{report.RecentAttempts.length===0?<p className="text-sm text-muted-foreground">{ar?'لا توجد محاولات بعد':'No attempts yet'}</p>:report.RecentAttempts.map((attempt,index)=><div key={`${attempt.ProblemId}-${index}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"><span className="font-medium min-w-0 break-words"><ProblemTitle text={ar?attempt.TitleAr:attempt.TitleEn}/></span><span className={attempt.IsCorrect?'text-green-600 dark:text-green-400':'text-red-600 dark:text-red-400'}>{attempt.IsCorrect?(ar?'صحيحة':'Correct'):(ar?'خاطئة':'Incorrect')}</span><time className="text-xs text-muted-foreground" dateTime={attempt.SubmittedAtUtc}>{formatReportDate(attempt.SubmittedAtUtc,locale)}</time></div>)}</section>}
         </>
       )}
-      {pendingExport && (
-        <div className="premium-report-actions fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
-          onMouseDown={(event) => { if (!preparingExport && event.target === event.currentTarget) setPendingExport(null); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="report-language-title"
-            className="w-full max-w-sm rounded-2xl border border-primary/20 bg-card p-6 shadow-2xl"
-            onKeyDown={(event) => { if (!preparingExport && event.key === 'Escape') setPendingExport(null); }}>
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 id="report-language-title" className="text-lg font-bold">
-                {ar ? 'اختر لغة التقرير' : 'Choose report language'}
-              </h2>
-              <button type="button" aria-label={ar ? 'إغلاق' : 'Close'}
-                onClick={() => setPendingExport(null)} disabled={preparingExport}
-                className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            {preparingExport ? (
-              <MathWorldLoading compact message={ar
-                ? (pendingExport === 'print' ? 'جاري تجهيز الطباعة…' : 'جاري تجهيز الملف…')
-                : (pendingExport === 'print' ? 'Preparing print preview…' : 'Preparing your file…')} />
-            ) : (
-              <>
-                {downloadError && (
-                  <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
-                    {ar ? 'تعذّر تجهيز الملف. حاول مرة ثانية.' : 'Could not prepare the file. Please retry.'}
-                  </p>
-                )}
-                <div className="grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => void confirmReportLanguage('ar')}
-                    className="min-h-12 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground hover:bg-primary/90">
-                    العربية
-                  </button>
-                  <button type="button" onClick={() => void confirmReportLanguage('en')}
-                    className="min-h-12 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground hover:bg-primary/90">
-                    English
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {preparingExport && <div role="status" className="premium-report-actions"><MathWorldLoading compact message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
     </main>
   );
 }
