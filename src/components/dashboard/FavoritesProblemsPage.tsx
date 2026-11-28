@@ -100,7 +100,7 @@ export function FavoritesProblemsPage() {
       ) : (
         <Card className="border-dashed">
           <CardContent className="p-12 text-center">
-            <Heart className="h-16 w-16 mx-auto mb-4 text-muted-foreground/50" />
+            <Heart className="h-16 w-16 mx-auto mb-4 text-red-500" />
             <h3 className="text-xl font-semibold mb-2">{t('favorites.empty.title')}</h3>
             <p className="text-muted-foreground mb-6">{t('favorites.empty.description')}</p>
             <Button asChild>

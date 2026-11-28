@@ -225,7 +225,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const [resultDialog,setResultDialog]=useState(false);
   const [hintData,setHintData]=useState<ProblemHints|null>(null);
   const [celebrate,setCelebrate]=useState(false);
-  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>setCelebrate(false),1600);return ()=>window.clearTimeout(timer);},[celebrate]);
+  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},850);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
   const [exportDocument,{isLoading:exporting,reset:resetExport}]=useExportProblemDocumentMutation();
   const [exportError,setExportError]=useState(false);
   const exportOwner=useRef(viewerKey);
@@ -338,11 +338,11 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   // Auto-advance remains enabled by default and can be paused per question.
   useEffect(() => {
     if (!localAnswerResult?.IsCorrect || !inDailyChallenge || !dailyChallenge ||
-        pauseChallengeAdvance || resultDialog) return;
+        pauseChallengeAdvance || resultDialog || celebrate) return;
     const timer = window.setTimeout(() => router.replace(nextChallengeUrl), 8000);
     return () => window.clearTimeout(timer);
   }, [localAnswerResult, inDailyChallenge, dailyChallenge, pauseChallengeAdvance,
-    nextChallengeUrl, router, resultDialog]);
+    nextChallengeUrl, router, resultDialog, celebrate]);
 
   const problemData = useMemo(() => {
     if (!problem) {
@@ -550,8 +550,9 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       }).unwrap();
 
       setLocalAnswerResult(result);
-      setResultDialog(true);
-      setCelebrate(result.IsCorrect && result.PointsEarned>0);
+      const shouldCelebrate=result.IsCorrect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setCelebrate(shouldCelebrate);
+      setResultDialog(!shouldCelebrate);
       setHintError(false);
       setSelectedOptionId(result.SelectedOptionId);
       setSubmissionDone(true);
@@ -683,21 +684,18 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ]}
       />
 
-      <div className="mb-8 flex items-start justify-between gap-3 sm:gap-4">
+      <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4">
         <div className="min-w-0 flex-1">
           <h1 className="sr-only">{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
 
           <div
-            className="flex flex-wrap items-center justify-start gap-2"
+            className="flex min-w-0 flex-wrap items-center justify-start gap-2"
           >
             {points > 0 && (
-              <Badge
-                variant="outline"
-                className="gap-1 border-reward-gold/50 bg-reward-gold/10 mw-reward"
-              >
+              <span className="inline-flex items-center gap-1.5 font-bold mw-points-chip mw-reward">
                 <Star className="h-4 w-4 fill-reward-gold-bright mw-reward-icon" />
                 <span className="font-semibold">{points}</span>
-              </Badge>
+              </span>
             )}
 
             {stageName && (
@@ -924,16 +922,16 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     </div>
                   )}
 
-                  {showResult && !resultDialog && <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {showResult && !resultDialog && !celebrate && <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button variant="outline" onClick={()=>setResultDialog(true)}>{isCorrect?(isArabic?'عرض الحل والنتيجة':'View result and solution'):(isArabic?'التلميحات وإعادة المحاولة':'Hints and retry')}</Button>
                     {!isCorrect&&canRetry&&<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-100 px-3 font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200" onClick={handleStartRetry}><RotateCcw className="h-4 w-4"/>{t("problem.tryAgain")}</button>}
                     {!inDailyChallenge&&scopedPractice&&nextPracticeUrl&&<Link href={nextPracticeUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link>}
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
                     {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
-                  {celebrate&&resultDialog&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-x-0 top-[7dvh] z-[90] flex justify-center overflow-visible">{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
+                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
-                    <DialogContent className="max-w-2xl gap-2 p-4 sm:p-5" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
+                    <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className="pe-8 leading-normal">{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
                       <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
                     <div
