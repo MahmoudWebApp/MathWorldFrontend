@@ -1080,11 +1080,14 @@ export const usersApi = createApi({
     }),
 
     toggleFavorite: builder.mutation<FavoriteCheck, FavoriteToggleRequest>({
-      query: (body) => ({
-        url: '/users/favorite/toggle',
-        method: 'POST',
-        body,
-      }),
+      async queryFn(body,_api,_extra,fetchWithBQ){
+        const result=await fetchWithBQ({url:'/users/favorite/toggle',method:'POST',body});
+        if(result.error)return {error:result.error};
+        const data=result.data as FavoriteCheck | null;
+        if(typeof data?.IsFavorite!=='boolean'||data.IsFavorite!==body.IsFavorite)
+          return {error:{status:'CUSTOM_ERROR',error:'Favorite state not confirmed',data:{message:'Favorite state not confirmed'}}};
+        return {data};
+      },
       async onQueryStarted(
         { ProblemId, IsFavorite },
         { dispatch, queryFulfilled },
