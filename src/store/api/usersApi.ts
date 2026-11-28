@@ -662,6 +662,9 @@ export const usersApi = createApi({
     getCertificates: builder.query<CertificateList,void>({
       query:()=>'/users/certificates',providesTags:['Certificates'],keepUnusedDataFor:0,
     }),
+    getCertificatePage: builder.query<CertificateList & {Total:number;Page:number;PageSize:number},number>({
+      query:page=>({url:'/users/certificates',params:{page,pageSize:5}}),providesTags:['Certificates'],keepUnusedDataFor:0,
+    }),
     getCertificateEligibility: builder.query<CertificateEligibility,CertificateScope>({
       query:({StageId,TrackId,CategoryId})=>({url:'/users/certificates/eligibility',params:{stageId:StageId,...(TrackId?{trackId:TrackId}:{}),...(CategoryId?{categoryId:CategoryId}:{})}}),
       keepUnusedDataFor:0,
@@ -1200,6 +1203,7 @@ export const {
   useAbandonCustomExamMutation,
   useDownloadExamCertificateMutation,
   useGetCertificatesQuery,
+  useGetCertificatePageQuery,
   useGetCertificateEligibilityQuery,
   useIssueCertificateMutation,
   useDownloadCertificateMutation,
