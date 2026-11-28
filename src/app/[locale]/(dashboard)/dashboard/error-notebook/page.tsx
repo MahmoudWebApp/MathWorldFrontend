@@ -44,15 +44,15 @@ export default function ErrorNotebookPage() {
   const stageId = selectedStage?.StageId ?? 0;
   const selection = useGetTrackSelectionQuery(undefined,{skip:stageId<=0});
   const trackId = selection.currentData?.StageId===stageId ? selection.currentData?.TrackId??0 : 0;
-  const scopeReady = stageId>0 && !selection.isFetching && !!selection.currentData && !selection.isError;
+  const scopeReady = stageId>0 && !selection.isFetching && !!selection.currentData && !selection.isError && (!selection.currentData.Enabled||selection.currentData.StageId===stageId);
   const requestLock=useRef(false);
   const scopeRef=useRef(`${stageId}:${trackId}:${locale}`);
   scopeRef.current=`${stageId}:${trackId}:${locale}`;
   const [page,setPage]=useState(1);
   useEffect(()=>{setPage(1);setArchiveError(null);},[stageId,trackId,locale]);
-  const active = useGetErrorNotebookPageQuery({archived:false,page:activeTab==='active'&&!dueOnly?page:1,locale,stageId,trackId},{skip:stageId<=0});
-  const archived = useGetErrorNotebookPageQuery({archived:true,page:activeTab==='archived'?page:1,locale,stageId,trackId},{skip:stageId<=0||(activeTab!=='archived'&&!active.currentData&&!active.isError)});
-  const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:true},{skip:stageId<=0||!dueOnly});
+  const active = useGetErrorNotebookPageQuery({archived:false,page:activeTab==='active'&&!dueOnly?page:1,locale,stageId,trackId},{skip:!scopeReady});
+  const archived = useGetErrorNotebookPageQuery({archived:true,page:activeTab==='archived'?page:1,locale,stageId,trackId},{skip:!scopeReady||(activeTab!=='archived'&&!active.currentData&&!active.isError)});
+  const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:true},{skip:!scopeReady||!dueOnly});
   const selected = activeTab==='archived'?archived:dueOnly?due:active;
   const visibleProblems = selected.currentData?.Items ?? [];
   const total = selected.currentData?.Total ?? 0;
@@ -63,7 +63,7 @@ export default function ErrorNotebookPage() {
   const isError=selected.isError&&!selected.currentData;
   const [setArchiveStatus] = useSetErrorNotebookArchiveMutation();
   useEffect(()=>{if(selected.currentData&&page>Math.max(1,Math.ceil(total/5)))setPage(Math.max(1,Math.ceil(total/5)));},[selected.currentData,page,total]);
-  function refetch(){if(stageId>0){if(!active.isUninitialized)void active.refetch();if(!archived.isUninitialized)void archived.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
+  function refetch(){if(scopeReady){if(!active.isUninitialized)void active.refetch();if(!archived.isUninitialized)void archived.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
   const filtersActive = dueOnly;
 
   function getMasteryLabel(status: ErrorNotebookProblem['MasteryStatus']) {
