@@ -93,6 +93,7 @@ export default function ErrorNotebookPage() {
     try {
       await setArchiveStatus({
         ProblemId: problem.Id,
+        NotebookTrackId: problem.NotebookTrackId ?? trackId,
         IsArchived: !problem.IsArchived,
       }).unwrap();
     } catch {
