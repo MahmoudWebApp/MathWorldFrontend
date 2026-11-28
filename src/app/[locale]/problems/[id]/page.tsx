@@ -684,21 +684,18 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ]}
       />
 
-      <div className="mb-8 flex items-start justify-between gap-3 sm:gap-4">
+      <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4">
         <div className="min-w-0 flex-1">
           <h1 className="sr-only">{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
 
           <div
-            className="flex flex-wrap items-center justify-start gap-2"
+            className="flex min-w-0 flex-wrap items-center justify-start gap-2"
           >
             {points > 0 && (
-              <Badge
-                variant="outline"
-                className="gap-1 border-reward-gold/50 bg-reward-gold/10 mw-reward"
-              >
+              <span className="inline-flex items-center gap-1.5 font-bold mw-points-chip mw-reward">
                 <Star className="h-4 w-4 fill-reward-gold-bright mw-reward-icon" />
                 <span className="font-semibold">{points}</span>
-              </Badge>
+              </span>
             )}
 
             {stageName && (
