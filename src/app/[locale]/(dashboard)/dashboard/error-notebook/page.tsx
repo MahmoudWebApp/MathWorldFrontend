@@ -2,7 +2,8 @@
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useGetTrackSelectionQuery } from '@/store/api/stagesApi';
 import { Pagination } from '@/components/ui/Pagination';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -41,11 +42,17 @@ export default function ErrorNotebookPage() {
 
   const { data: selectedStage, isLoading: stageLoading, isError: stageError, refetch: reloadStage } = useGetLearningStageQuery();
   const stageId = selectedStage?.StageId ?? 0;
+  const selection = useGetTrackSelectionQuery(undefined,{skip:stageId<=0});
+  const trackId = selection.currentData?.StageId===stageId ? selection.currentData?.TrackId??0 : 0;
+  const scopeReady = stageId>0 && !selection.isFetching && !!selection.currentData && !selection.isError;
+  const requestLock=useRef(false);
+  const scopeRef=useRef(`${stageId}:${trackId}:${locale}`);
+  scopeRef.current=`${stageId}:${trackId}:${locale}`;
   const [page,setPage]=useState(1);
-  useEffect(()=>setPage(1),[stageId,locale]);
-  const active = useGetErrorNotebookPageQuery({archived:false,page:activeTab==='active'&&!dueOnly?page:1,locale,stageId},{skip:stageId<=0});
-  const archived = useGetErrorNotebookPageQuery({archived:true,page:activeTab==='archived'?page:1,locale,stageId},{skip:stageId<=0||(activeTab!=='archived'&&!active.currentData&&!active.isError)});
-  const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,dueOnly:true},{skip:stageId<=0||!dueOnly});
+  useEffect(()=>{setPage(1);setArchiveError(null);},[stageId,trackId,locale]);
+  const active = useGetErrorNotebookPageQuery({archived:false,page:activeTab==='active'&&!dueOnly?page:1,locale,stageId,trackId},{skip:stageId<=0});
+  const archived = useGetErrorNotebookPageQuery({archived:true,page:activeTab==='archived'?page:1,locale,stageId,trackId},{skip:stageId<=0||(activeTab!=='archived'&&!active.currentData&&!active.isError)});
+  const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:true},{skip:stageId<=0||!dueOnly});
   const selected = activeTab==='archived'?archived:dueOnly?due:active;
   const visibleProblems = selected.currentData?.Items ?? [];
   const total = selected.currentData?.Total ?? 0;
@@ -53,7 +60,7 @@ export default function ErrorNotebookPage() {
   const archivedCount=archived.currentData?.Total;
   const dueCount=active.currentData?.Due;
   const isLoading=selected.isLoading||(selected.isFetching&&!selected.currentData);
-  const isError=selected.isError;
+  const isError=selected.isError&&!selected.currentData;
   const [setArchiveStatus] = useSetErrorNotebookArchiveMutation();
   useEffect(()=>{if(selected.currentData&&page>Math.max(1,Math.ceil(total/5)))setPage(Math.max(1,Math.ceil(total/5)));},[selected.currentData,page,total]);
   function refetch(){if(stageId>0){if(!active.isUninitialized)void active.refetch();if(!archived.isUninitialized)void archived.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
@@ -77,7 +84,9 @@ export default function ErrorNotebookPage() {
   }
 
   async function handleArchive(problem: ErrorNotebookProblem) {
-    if (updatingProblemId !== null) return;
+    if (requestLock.current||!scopeReady) return;
+    requestLock.current=true;
+    const scope=scopeRef.current;
     setArchiveError(null);
     setUpdatingProblemId(problem.Id);
 
@@ -87,10 +96,11 @@ export default function ErrorNotebookPage() {
         IsArchived: !problem.IsArchived,
       }).unwrap();
     } catch {
-      setArchiveError(isArabic
+      if(scopeRef.current===scope)setArchiveError(isArabic
         ? 'ما قدرنا نحفظ حالة المسألة. جرّب مرة ثانية.'
         : 'Could not save the problem status. Please retry.');
     } finally {
+      requestLock.current=false;
       setUpdatingProblemId(null);
     }
   }
@@ -147,9 +157,10 @@ export default function ErrorNotebookPage() {
           {isArabic ? 'إلغاء التصفية' : 'Clear filters'}
         </button>}
       </div>
+      {selected.isError&&selected.currentData&&<p role="alert" className="mb-4 text-sm text-destructive">{isArabic?'تعذّر تحديث القائمة.':'Could not refresh the list.'} <button className="underline" onClick={()=>void selected.refetch()}>{t('common.retry')}</button></p>}
       {archiveError && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{archiveError}</p>}
 
-      {isLoading || stageLoading ? (
+      {isLoading || stageLoading || (stageId>0&&!scopeReady&&!selection.isError) ? (
         <div className="grid gap-4 md:grid-cols-2">
           {Array.from({ length: 5 }).map((_, index) => (
             <div
@@ -158,14 +169,14 @@ export default function ErrorNotebookPage() {
             />
           ))}
         </div>
-      ) : isError || stageError ? (
+      ) : isError || stageError || selection.isError ? (
         <Card className="border-destructive/30">
           <CardContent className="p-10 text-center">
             <CircleAlert className="mx-auto mb-3 h-10 w-10 text-destructive" />
             <p className="mb-4 text-muted-foreground">
               {t('common.errorLoadingData')}
             </p>
-            <Button onClick={() => { void refetch(); void reloadStage(); }}>{t('common.retry')}</Button>
+            <Button onClick={() => { void refetch(); void reloadStage(); if(!selection.isUninitialized)void selection.refetch(); }}>{t('common.retry')}</Button>
           </CardContent>
         </Card>
       ) : visibleProblems.length === 0 ? (

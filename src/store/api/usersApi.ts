@@ -1027,7 +1027,7 @@ export const usersApi = createApi({
       providesTags: ['Solved'],
     }),
 
-    getErrorNotebookPage: builder.query<{Items:ErrorNotebookProblem[];Total:number;Due:number},{archived:boolean;page:number;locale:string;stageId:number;dueOnly?:boolean}>({
+    getErrorNotebookPage: builder.query<{Items:ErrorNotebookProblem[];Total:number;Due:number},{archived:boolean;page:number;locale:string;stageId:number;trackId?:number;dueOnly?:boolean}>({
       async queryFn({archived,page,stageId,dueOnly},_api,_extra,fetchWithBQ){
         const result=await fetchWithBQ({url:'/users/error-notebook',params:{includeArchived:archived,page,pageSize:5,stageId,dueOnly:!!dueOnly}});
         if(result.error)return {error:result.error};
@@ -1058,12 +1058,14 @@ export const usersApi = createApi({
       ErrorNotebookArchiveResult,
       SetErrorNotebookArchiveRequest
     >({
-      query: ({ ProblemId, IsArchived }) => ({
-        url: `/users/error-notebook/${ProblemId}/archive`,
-        method: 'PUT',
-        body: { IsArchived },
-      }),
-      invalidatesTags: (_result, _error, { ProblemId }) => [
+      async queryFn({ProblemId,IsArchived},_api,_extra,fetchWithBQ){
+        const result=await fetchWithBQ({url:`/users/error-notebook/${ProblemId}/archive`,method:'PUT',body:{IsArchived}});
+        if(result.error)return {error:result.error};
+        const data=result.data as ErrorNotebookArchiveResult;
+        if(data?.ProblemId!==ProblemId||data?.IsArchived!==IsArchived)return {error:{status:'CUSTOM_ERROR',error:'Archive state not confirmed'}};
+        return {data};
+      },
+      invalidatesTags: (_result, error, { ProblemId }) => error ? [] : [
         'ErrorNotebook',
         'Dashboard',
         { type: 'Problem', id: ProblemId },
