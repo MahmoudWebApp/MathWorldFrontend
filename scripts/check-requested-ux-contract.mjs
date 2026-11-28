@@ -166,6 +166,7 @@ assert.match(selectTrackBlock,/await queryFulfilled;[\s\S]*?usersApi\.util\.inva
 const favoriteBlock=userApi.slice(userApi.indexOf('toggleFavorite: builder.mutation'),userApi.indexOf('checkFavorite: builder.query'));
 assert.match(favoriteBlock,/await queryFulfilled;\s*dispatch\(stagesApi\.util\.invalidateTags\(\['TrackPracticeState'\]\)\)/);
 assert.match(favoriteBlock,/invalidatesTags: \(_result, error, \{ ProblemId \}\) => error \? \[\] :/);
+assert.match(favoriteBlock,/data\.IsFavorite!==body\.IsFavorite/,'A favorite response must confirm the requested state before success.');
 console.log('PASS: successful grade and favorite writes refresh dependent student caches.');
  
 // Student exam and learning certificate pages must request bounded server pages
