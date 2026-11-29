@@ -78,7 +78,7 @@ function CertificateCard({c}:{c:CertificateRecord}){
   }
   return <article className="rounded-2xl border bg-card p-4 space-y-3"><div className="flex items-center gap-3"><Award className="h-7 w-7 shrink-0 text-primary"/><div className="min-w-0 break-words"><h3 className="font-bold">{ar?c.TitleAr:c.TitleEn}</h3><p className="text-sm text-muted-foreground">{c.StudentName} · {new Date(c.IssuedAtUtc).toLocaleDateString(ar?'ar':'en')}</p></div></div>
     <p className="text-sm">{ar?'رمز التحقق':'Verification code'}: <code dir="ltr" className="break-all">{c.VerificationCode}</code></p>
-    <button disabled={state.isLoading} onClick={()=>void openPdf()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-red-600 dark:text-red-400 disabled:opacity-50"><Download className="h-4 w-4"/>{ar?'معاينة الشهادة PDF':'Preview certificate PDF'}</button>
+    <button disabled={state.isLoading} onClick={()=>void openPdf()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-600/40 px-4 py-2 font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-400 disabled:opacity-50"><Download className="h-4 w-4"/>{ar?'معاينة الشهادة PDF':'Preview certificate PDF'}</button>
     {state.isLoading&&<div role="status"><MathWorldLoading compact message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
     {error&&<p role="alert">{ar?'تعذّر تنزيل الشهادة.':'Certificate download failed.'}</p>}
     <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}>
@@ -86,7 +86,7 @@ function CertificateCard({c}:{c:CertificateRecord}){
         <DialogHeader><DialogTitle>{ar?'معاينة الشهادة':'Certificate preview'}</DialogTitle></DialogHeader>
         {preview&&<><iframe title={ar?'معاينة الشهادة PDF':'PDF certificate preview'} src={preview.url} className="h-[55dvh] w-full rounded-xl border bg-muted"/>
           <div className="flex flex-wrap gap-2">
-            <a className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-red-600 dark:text-red-400" href={preview.url} download={preview.filename}><Download className="h-4 w-4"/>{ar?'تحميل PDF':'Download PDF'}</a>
+            <a className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-600/40 px-4 py-2 font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-400" href={preview.url} download={preview.filename}><Download className="h-4 w-4"/>{ar?'تحميل PDF':'Download PDF'}</a>
             <a className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2" href={preview.url} target="_blank" rel="noopener noreferrer"><Printer className="h-4 w-4"/>{ar?'فتح للطباعة':'Open for printing'}</a>
           </div><p className="text-xs text-muted-foreground">{ar?'استخدم زر الطباعة في قارئ PDF. إذا لم تظهر المعاينة، افتح الملف أو نزّله.':'Use the print control in your PDF viewer. If preview is unavailable, open or download the file.'}</p>
         </>}
