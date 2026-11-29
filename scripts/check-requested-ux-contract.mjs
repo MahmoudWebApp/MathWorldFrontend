@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 
 const read = (name) => readFileSync(name, 'utf8');
 const card = read('src/components/problems/ProblemCard.tsx');
@@ -186,3 +187,35 @@ assert.doesNotMatch(certPage,/PDF العربية|PDF English|\(\['ar','en'\] as 
 assert.match(certPage,/return owner\?<CertificateWorkspace key=\{owner\}/);
 assert.match(certPage,/URL\.revokeObjectURL\(preview\.url\)/);
 console.log('PASS: server-paged exams and certificates, account-keyed previews and current-locale export.');
+
+/* Email-client icons are real PNGs, not just filenames with a PNG signature. */
+function pngCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+for (const name of ['facebook','github','instagram','link','linkedin','tiktok','x','youtube']) {
+  const png = readFileSync('public/email-social/'+name+'.png');
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a',name+' PNG signature');
+  assert.equal(png.readUInt32BE(16),40);
+  assert.equal(png.readUInt32BE(20),40);
+  let offset=8, types=[], chunks=[];
+  while(offset+12<=png.length){
+    const len=png.readUInt32BE(offset),end=offset+12+len;
+    assert.ok(end<=png.length,name+' truncated PNG chunk');
+    const type=png.toString('ascii',offset+4,offset+8);
+    assert.equal(pngCrc32(png.subarray(offset+4,end-4)),png.readUInt32BE(end-4),name+' PNG CRC '+type);
+    types.push(type);
+    if(type==='IDAT')chunks.push(png.subarray(offset+8,end-4));
+    offset=end;
+  }
+  assert.equal(offset,png.length);
+  assert.equal(types[0],'IHDR');
+  assert.equal(types.at(-1),'IEND');
+  assert.ok(types.includes('PLTE')&&types.includes('tRNS')&&chunks.length>0,name+' palette/transparency/image data');
+  assert.equal(inflateSync(Buffer.concat(chunks)).length,40*(1+20),name+' decoded scanlines');
+}
+console.log('PASS: all eight email PNG icons decode with valid checksums and transparency.');
