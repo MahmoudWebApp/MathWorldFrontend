@@ -2,7 +2,7 @@
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { useState } from 'react';
 import { useGetAdminTracksQuery } from '@/store/api/stagesApi';
 import { Pagination } from '@/components/ui/Pagination';
@@ -124,7 +124,7 @@ export default function AdminAnalyticsPage() {
       </div>}/>
 
       {isLoading && !overview ? (
-        <MathWorldLoading />
+        <MathWorldSkeleton kind="report" count={6}/>
       ) : isError || !overview ? (
         <div role="alert" className="math-card mw-workspace-panel rounded-2xl border border-destructive/30 p-8">
           <p>{labels.error}</p>

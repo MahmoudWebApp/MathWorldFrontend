@@ -1,4 +1,5 @@
 'use client';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
 import { useMemo } from 'react';
@@ -107,9 +108,7 @@ export default function PremiumProgressReportPage() {
             </div>
           )}
           {isLoading && !data && (
-            <div role="status" className="math-card rounded-xl border border-border p-6 text-center text-muted-foreground">
-              {ar ? 'جارٍ إعداد التقرير...' : 'Loading your report...'}
-            </div>
+            <MathWorldSkeleton kind="report" count={4}/>
           )}
           {data && !error && (
             <>
@@ -120,13 +119,13 @@ export default function PremiumProgressReportPage() {
                 </div>
                 <div className="flex flex-wrap gap-2 print:hidden">
                   <button type="button" onClick={() => window.print()}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#475569] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#334155]">
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#475569] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#334155] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     <Printer className="h-4 w-4" aria-hidden />
                     {ar ? 'طباعة أو حفظ PDF' : 'Print / Save as PDF'}
                   </button>
                   
                   <button type="button" onClick={downloadCsv}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#217346] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#195b38]">
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#217346] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#195b38] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     <Download className="h-4 w-4" aria-hidden />
                     {ar ? 'تصدير CSV لـExcel' : 'Export CSV for Excel'}
                   </button>

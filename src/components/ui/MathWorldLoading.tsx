@@ -62,9 +62,14 @@ export function MathWorldLoading({
 }
 
 /** Layout-preserving skeletons for the first load of known content. */
-export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard'|'certificate'|'exam'|'problem'|'notebook';count?:number}) {
+export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard'|'certificate'|'exam'|'problem'|'notebook'|'report';count?:number}) {
   const ar=useLocale()==='ar';
   const shape='rounded bg-muted/80';
+  if(kind==='report')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ إعداد التقرير':'Preparing report'} className="space-y-4 motion-safe:animate-pulse">
+    <div aria-hidden="true" className="space-y-3 rounded-2xl border bg-card p-5"><div className={shape+' h-6 w-1/2'}/><div className={shape+' h-4 w-2/3'}/><div className={shape+' h-2 w-full'}/></div>
+    <div aria-hidden="true" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({length:count},(_,i)=><div key={i} className="space-y-3 rounded-2xl border bg-card p-4"><div className={shape+' h-6 w-6'}/><div className={shape+' h-7 w-1/2'}/><div className={shape+' h-3 w-3/4'}/></div>)}</div>
+    <div aria-hidden="true" className="space-y-4 rounded-2xl border bg-card p-5"><div className={shape+' h-5 w-1/3'}/><div className={shape+' h-56 w-full'}/></div>
+  </div>;
   if(kind==='problem'||kind==='notebook')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className={kind==='notebook'?'grid gap-4 md:grid-cols-2 motion-safe:animate-pulse':'space-y-4 motion-safe:animate-pulse'}>
     {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className="space-y-3 rounded-2xl border bg-card p-4">
       <div className="flex items-start gap-3"><div className={shape+' h-9 w-9 shrink-0'}/><div className="flex-1 space-y-2"><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-4 w-1/2'}/></div></div>
