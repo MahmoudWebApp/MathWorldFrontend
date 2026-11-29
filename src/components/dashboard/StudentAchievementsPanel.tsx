@@ -29,10 +29,8 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
   // Free learners must still see Premium milestones, but cannot earn them.
   const available = data?.Badges.filter(badge => badge.IsAvailable) ?? [];
   const premiumLocked = data?.Badges.filter(badge => !badge.IsAvailable) ?? [];
-  const featured = [...(data?.Badges ?? [])].filter(b=>b.Icon&&b.Icon!=='medal'&&b.Icon!=='globe');
-  const displayed = compact
-    ? [...available.filter(b=>b.Earned).slice(0, 2), ...featured, ...available, ...premiumLocked].filter((b,i,list)=>list.findIndex(x=>x.Key===b.Key)===i).slice(0,4)
-    : (data?.Badges ?? []);
+  const ordered = [...available.filter(b=>b.Earned), ...available.filter(b=>!b.Earned), ...premiumLocked];
+  const displayed = compact ? ordered.slice(0,4) : ordered;
 
   return (
     <section className="space-y-4 rounded-3xl border border-primary/15 bg-card p-5 sm:p-6">

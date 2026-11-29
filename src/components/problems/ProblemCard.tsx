@@ -46,17 +46,14 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
               <div className={"flex min-w-0 flex-wrap items-center "+(compact?"mt-1.5 gap-1":"mt-2 gap-2")}>
                 {typeof problem.IsSolved === "boolean" && typeof problem.HasAttempted === "boolean" &&
                   (problem.IsSolved ? (
-                    <Badge variant="secondary" className="gap-1 border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {locale === "ar" ? "محلولة" : "Solved"}
-                    </Badge>
+                    <span role="img" aria-label={locale === "ar" ? "محلولة" : "Solved"} className="inline-flex text-emerald-600 dark:text-emerald-400"><CheckCircle2 aria-hidden="true" className="h-5 w-5" /></span>
                   ) : problem.HasAttempted ? (
                     <Badge variant="secondary" className="gap-1 border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300">
                       <AlertCircle className="h-3.5 w-3.5" />
                       {locale === "ar" ? "تحتاج مراجعة" : "Needs review"}
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="gap-1 border-[#FFD700]/40 !bg-[#3B3000] !text-[#FFD700]">
+                    <Badge variant="secondary" className="gap-1 border-amber-700 !bg-[#956500] !text-white">
                       <CircleDot className="h-3.5 w-3.5" />
                       {locale === "ar" ? "جديدة" : "New"}
                     </Badge>
