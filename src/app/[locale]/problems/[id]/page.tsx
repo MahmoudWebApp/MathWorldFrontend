@@ -943,7 +943,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   </div>}
                   {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
-                    <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
+                    <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className="pe-8 leading-normal">{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
                       <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
                     <div
@@ -974,15 +974,15 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             )}
                           </Badge>
                           {localAnswerResult.PointsEarned > 0 && (
-                            <Badge className="gap-1 bg-reward-gold/10 mw-reward">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward">
                               <Star className="h-4 w-4 fill-current mw-reward-icon" aria-hidden="true" />+{localAnswerResult.PointsEarned}{" "}
-                              {t("dashboard.user.totalPoints")}
-                            </Badge>
+                              {isArabic?'نقاط مكتسبة':'points earned'}
+                            </span>
                           )}
                         </div>
                       )}
 
-                      {isCorrect && <div className="mt-3 space-y-2 rounded-xl border bg-card p-3">
+                      {isCorrect && <div className="mt-3 min-w-0 space-y-2 rounded-xl border bg-card p-3">
                         <h3 className="font-bold">{isArabic?'السؤال':'Question'}</h3>
                         <RichText text={questionText} isArabic={isArabic}/>
                         <h3 className="font-bold text-green-700 dark:text-green-300">{t("problem.solution")}</h3>
