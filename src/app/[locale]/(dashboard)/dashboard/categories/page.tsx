@@ -33,7 +33,7 @@ export default function StudentCategoriesPage() {
     (trackCatalog.isError && (trackCatalog.error as {status?:number})?.status===404) ||
     (!!trackCatalog.currentData?.Enabled && trackCatalog.currentData.Items.length===0)
   );
-  const { data: journey } = useGetLearningJourneyQuery(stageId, {
+  const { currentData: journey, isFetching: fetchingJourney, isError: journeyError } = useGetLearningJourneyQuery(stageId, {
     skip: !useLegacyStage,
     refetchOnMountOrArgChange: 45,
   });
@@ -47,8 +47,13 @@ export default function StudentCategoriesPage() {
   const failed = selectedError || accessError || planError;
   const stageName = ar ? selected?.NameAr : selected?.NameEn;
   const unlocked = new Set(access?.FreeCategoryIds ?? []);
+  function canRestart(categoryId?:number) {
+    if(!journey||fetchingJourney||journeyError||!access||!subscription||failed||loading||stageId<=0)return false;
+    const complete=(id:number,total:number)=>{const p=categoryProgress.get(id);return total>0&&p?.TotalProblems===total&&p.SolvedProblems===total&&(subscription.IsPremium||unlocked.has(id));};
+    return categoryId===undefined?access.Categories.length>0&&access.Categories.every(c=>complete(c.Id,c.ProblemsCount??0)):access.Categories.some(c=>c.Id===categoryId&&complete(c.Id,c.ProblemsCount??0));
+  }
   async function confirmReset() {
-    if (!target || resetting || stageId <= 0) return;
+    if (!target || resetting || !canRestart(target.categoryId)) return;
     setResetError('');
     try {
       await resetPractice({ StageId: stageId, CategoryId: target.categoryId }).unwrap();
@@ -77,7 +82,7 @@ export default function StudentCategoriesPage() {
           <h1 className="text-gradient-math text-3xl font-extrabold">{ar ? 'الفئات' : 'Topics'}</h1>
           {stageName && <p className="mt-2 text-sm text-muted-foreground">{ar ? 'المرحلة التعليمية:' : 'Learning stage:'} {stageName}</p>}
         </div>
-        {(journey?.AttemptedProblems ?? 0) > 0 && stageId > 0 && (
+        {canRestart() && (
           <button type="button" disabled={resetting} onClick={() => { setResetError(''); setTarget({
             scope: 'stage', attempted: journey?.AttemptedProblems ?? 0,
             name: stageName || (ar ? 'المرحلة الحالية' : 'current stage'),
@@ -122,7 +127,7 @@ export default function StudentCategoriesPage() {
               className="min-h-11 rounded-xl border border-border px-5 py-2.5 font-bold disabled:opacity-50">
               {ar ? 'إلغاء' : 'Cancel'}
             </button>
-            <button type="button" disabled={resetting} onClick={() => void confirmReset()}
+            <button type="button" disabled={resetting || !target || !canRestart(target.categoryId)} onClick={() => void confirmReset()}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-50">
               <RotateCcw className={`h-4 w-4 ${resetting ? 'animate-spin' : ''}`} aria-hidden="true" />
               {resetting ? (ar ? 'جارٍ إعادة التدريب…' : 'Restarting…') : (ar ? 'موافق' : 'Confirm')}
@@ -221,9 +226,9 @@ export default function StudentCategoriesPage() {
                           {ar ? 'عرض المسائل' : 'View questions'}
                         </Link>
                       )}
-                      <button type="button" disabled={resetting || (progress?.AttemptedProblems ?? 0) <= 0}
-                        title={(progress?.AttemptedProblems ?? 0) <= 0
-                          ? (ar ? 'ابدأ بحل مسألة أولاً' : 'Solve a question first') : undefined}
+                      <button type="button" disabled={resetting || !canRestart(category.Id)}
+                        title={!canRestart(category.Id)
+                          ? (ar ? 'أكمل جميع مسائل الفئة أولاً' : 'Complete every question in the topic first') : undefined}
                         onClick={() => { setResetError(''); setTarget({ scope: 'category', categoryId: category.Id, name, attempted: progress?.AttemptedProblems ?? 0 }); }}
                         className="flex min-h-11 items-center justify-center gap-1 rounded-xl border mw-topic-action px-2 py-2 text-center text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40">
                         <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
