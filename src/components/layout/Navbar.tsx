@@ -214,8 +214,8 @@ function NavbarContent() {
               type="button"
               disabled={!mounted}
               aria-label={locale === 'ar'
-                ? (resolvedTheme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن')
-                : (resolvedTheme === 'dark' ? 'Use light mode' : 'Use dark mode')}
+                ? (mounted && resolvedTheme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن')
+                : (mounted && resolvedTheme === 'dark' ? 'Use light mode' : 'Use dark mode')}
               title={locale === 'ar' ? 'تغيير مظهر الموقع' : 'Toggle appearance'}
               onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50 sm:h-10 sm:w-10"

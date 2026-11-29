@@ -39,6 +39,11 @@ export const store = configureStore({
     ),
 });
 
+// Capture the initial immutable server-rendered snapshot before browser effects
+// change auth, locale or cached data. Deferred React hydration boundaries must
+// observe this same snapshot even when client effects have already dispatched.
+export const hydrationState = store.getState();
+
 setupListeners(store.dispatch);
 
 export type RootState = ReturnType<typeof store.getState>;
