@@ -985,8 +985,8 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 @media (prefers-reduced-motion: reduce) { .mw-dialog-overlay, .mw-dialog-content { animation-duration: .01ms !important; } }
 
 /* Neutral social controls until hover or keyboard focus; touch does not require hover. */
-.mw-social-brand { background:none; color:#6b7280; border:1px solid transparent; }
-.dark .mw-social-brand { color:#9ca3af; }
+.mw-social-brand { background:none; color:#6b7280; border:1px solid #9ca3af; }
+.dark .mw-social-brand { color:#9ca3af; border-color:#6b7280; }
 .dark .mw-social-brand:focus-visible,.dark .mw-social-brand:active { color:#fff; }
 @media (hover:hover) { .dark .mw-social-brand:hover { color:#fff; } }
 @media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgb(var(--sr-primary-rgb) / .22); } }
@@ -1000,3 +1000,8 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 
 .mw-heading-gradient { background:linear-gradient(90deg,#5c24ff,#ff2399); background-clip:text; -webkit-background-clip:text; color:transparent; }
 @media (forced-colors:active) { .mw-heading-gradient { background:none; color:CanvasText; } }
+
+/* Stable dashboard actions and pagination, independent of generic gradient rules. */
+.mw-solid-action, .mw-pagination [aria-current="page"] { background:#5c24ff; color:#fff; animation:none; }
+.mw-solid-action:hover, .mw-pagination [aria-current="page"]:hover { background:#4c1fd5; color:#fff; }
+.mw-points-chip:hover { background:none; box-shadow:none; transform:none; }

@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { BarChart3, FileDown, FileSpreadsheet, FileText, LockKeyhole, Printer, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import {
   useGetStudentEntitlementQuery,
   useGetLearningJourneyQuery,
@@ -201,19 +201,19 @@ export default function PremiumAnalyticsPage() {
           <div className="premium-report-actions flex flex-wrap items-center gap-2">
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('excel')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#217346] hover:bg-[#195b38] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <FileSpreadsheet className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingXlsx ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل Excel' : 'Download Excel')}
             </button>
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('pdf')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <FileDown className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingPdf ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل PDF' : 'Download PDF')}
             </button>
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('print')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#475569] hover:bg-[#334155] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <Printer className="h-[18px] w-[18px]" aria-hidden="true" />
               {ar ? 'طباعة' : 'Print'}
             </button>
@@ -244,7 +244,7 @@ export default function PremiumAnalyticsPage() {
           <Link href="/login" className="font-semibold text-primary underline">{ar ? 'تسجيل الدخول' : 'Sign in'}</Link>
         </div>
       ) : loadingEntitlement || (fetchingEntitlement && !entitlement) ? (
-        <MathWorldLoading compact />
+        <MathWorldSkeleton kind="report" count={4}/>
       ) : entitlementError || !entitlement ? (
         <div role="alert" className="premium-report-actions space-y-3 rounded-2xl border p-6">
           <p>{ar ? 'تعذّر التحقق من صلاحية اشتراكك.' : 'Subscription verification failed.'}</p>
@@ -267,14 +267,7 @@ export default function PremiumAnalyticsPage() {
           </LockedPremiumDialog>
         </div>
       ) : isLoading || (isFetching&&!report) ? (
-        <div role="status" aria-busy="true" aria-label={ar ? 'جارٍ إعداد التقرير' : 'Preparing report'} className="animate-pulse space-y-4">
-          <MathWorldLoading compact mode="filter" />
-          <div className="h-28 rounded-2xl border border-border/60 bg-card/70" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, index) => <div key={index} className="h-32 rounded-2xl bg-muted/70" />)}
-          </div>
-          <div className="h-72 rounded-2xl border border-border/60 bg-card/70" />
-        </div>
+        <MathWorldSkeleton kind="report" count={4}/>
       ) : isError || !report ? (
         <div role="alert" className="premium-report-actions space-y-3 rounded-2xl border p-6">
           <p>{ar ? 'تعذّر جلب التقرير.' : 'Could not load the report.'}</p>
@@ -399,7 +392,7 @@ export default function PremiumAnalyticsPage() {
           {report.RecentAttempts&&<section className="rounded-2xl border bg-card p-5 space-y-3"><h2 className="text-xl font-bold">{ar?'آخر المحاولات':'Recent attempts'}</h2>{report.RecentAttempts.length===0?<p className="text-sm text-muted-foreground">{ar?'لا توجد محاولات بعد':'No attempts yet'}</p>:report.RecentAttempts.map((attempt,index)=><div key={`${attempt.ProblemId}-${index}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"><span className="font-medium min-w-0 break-words"><ProblemTitle text={ar?attempt.TitleAr:attempt.TitleEn}/></span><span className={attempt.IsCorrect?'text-green-600 dark:text-green-400':'text-red-600 dark:text-red-400'}>{attempt.IsCorrect?(ar?'صحيحة':'Correct'):(ar?'خاطئة':'Incorrect')}</span><time className="text-xs text-muted-foreground" dateTime={attempt.SubmittedAtUtc}>{formatReportDate(attempt.SubmittedAtUtc,locale)}</time></div>)}</section>}
         </>
       )}
-      {preparingExport && <div role="status" className="premium-report-actions"><MathWorldLoading compact message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
+      {preparingExport && <div role="status" className="premium-report-actions"><MathWorldLoading inline message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
     </main>
   );
 }

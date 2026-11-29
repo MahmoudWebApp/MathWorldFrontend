@@ -150,7 +150,7 @@ export default function ProblemPage() {
   // RTK Query's currentData never supplies another route's previous response.
   const problem=query.error?undefined:query.currentData;
   const scope=isStudentProblem(problem)?problem.PracticeScopeId??0:"non-student";
-  return <ProblemPageContent key={JSON.stringify([problemId,locale,scope,isAuthenticated,user?.Id])} query={query} viewerKey={viewerKey}/>;
+  return <ProblemPageContent key={JSON.stringify([problemId,locale,scope,isStudentProblem(problem)?problem.PracticeCycleVersion??null:null,isAuthenticated,user?.Id])} query={query} viewerKey={viewerKey}/>;
 }
 
 function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetProblemQuery>;viewerKey:string}) {
@@ -239,12 +239,23 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       const blob=await exportDocument({problemId,language:isArabic?'ar':'en',format}).unwrap();
       if(exportOwner.current!==owner)return;
       const mime=format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      if(!(blob instanceof Blob)||blob.type!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
+      if(!(blob instanceof Blob)||blob.type.split(';',1)[0].trim().toLowerCase()!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
+      const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+      if(exportOwner.current!==owner)return;
+      const valid=format==='pdf'
+        ?signature[0]===37&&signature[1]===80&&signature[2]===68&&signature[3]===70&&signature[4]===45
+        :signature[0]===80&&signature[1]===75&&signature[2]===3&&signature[3]===4;
+      if(!valid)throw new Error('Invalid document signature');
       const url=URL.createObjectURL(blob);
       const anchor=document.createElement('a');
-      anchor.href=url;anchor.download=`MathWorld-question-${problemId}-${isArabic?'ar':'en'}.${format}`;
-      document.body.appendChild(anchor);anchor.click();anchor.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      anchor.href=url;anchor.download=`MathSuper-question-${problemId}-${isArabic?'ar':'en'}.${format}`;
+      try{
+        document.body.appendChild(anchor);anchor.click();
+      }finally{
+        anchor.remove();
+        // Give mobile browsers time to hand the object URL to their download manager.
+        window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+      }
     }catch{if(exportOwner.current===owner)setExportError(true);}
     finally{if(exportOwner.current===owner)resetExport();}
   }
@@ -404,7 +415,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   async function showNextHint(){
     if(hintBusy||!studentProblem||!entitlement?.IsPremium||isCorrect)return;
     setHintError(false);
-    try{const value=await revealHint({problemId,Level:(hints?.RevealedCount??0)+1,locale,scope:studentProblem.PracticeScopeId}).unwrap();setHintData(value);}
+    try{const value=await revealHint({problemId,Level:(hints?.RevealedCount??0)+1,locale,scope:studentProblem.PracticeScopeId,cycle:studentProblem.PracticeCycleVersion}).unwrap();setHintData(value);}
     catch{setHintError(true);}
   }
   const canAnswer =
@@ -542,6 +553,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       const result = await submitAnswer({
         ProblemId: studentProblem.Id,
         PracticeScopeId:studentProblem.PracticeScopeId,
+        PracticeCycleVersion:studentProblem.PracticeCycleVersion,
         SelectedOptionId: effectiveSelectedOptionId,
         TimeSpentSeconds: Math.max(
           0,
@@ -565,7 +577,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         status?: number;
         data?: { Message?: string; message?: string };
       };
-      if(normalized.status===409&&(normalized.data?.Message??normalized.data?.message)==="PracticeScopeChanged"){
+      if(normalized.status===409&&["PracticeScopeChanged","PracticeCycleChanged"].includes(normalized.data?.Message??normalized.data?.message??"")){
         setSelectedOptionId(null);
         setLocalAnswerResult(null);
         setSubmissionDone(false);
@@ -931,7 +943,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   </div>}
                   {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
-                    <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
+                    <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className="pe-8 leading-normal">{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
                       <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
                     <div
@@ -962,15 +974,15 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             )}
                           </Badge>
                           {localAnswerResult.PointsEarned > 0 && (
-                            <Badge className="gap-1 bg-reward-gold/10 mw-reward">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward">
                               <Star className="h-4 w-4 fill-current mw-reward-icon" aria-hidden="true" />+{localAnswerResult.PointsEarned}{" "}
-                              {t("dashboard.user.totalPoints")}
-                            </Badge>
+                              {isArabic?'نقاط مكتسبة':'points earned'}
+                            </span>
                           )}
                         </div>
                       )}
 
-                      {isCorrect && <div className="mt-3 space-y-2 rounded-xl border bg-card p-3">
+                      {isCorrect && <div className="mt-3 min-w-0 space-y-2 rounded-xl border bg-card p-3">
                         <h3 className="font-bold">{isArabic?'السؤال':'Question'}</h3>
                         <RichText text={questionText} isArabic={isArabic}/>
                         <h3 className="font-bold text-green-700 dark:text-green-300">{t("problem.solution")}</h3>
@@ -982,7 +994,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         {youtubeUrl && <YoutubeEmbed url={youtubeUrl}/>}
                         {entitlement?.IsPremium && <div className="space-y-2 border-t pt-4">
                           <p className="text-sm font-bold">{isArabic?'تحميل السؤال والحل':'Download question and solution'}</p>
-                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 font-bold text-red-700 disabled:opacity-50 dark:bg-red-950 dark:text-red-200" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-blue-300 bg-blue-50 font-bold text-blue-700 disabled:opacity-50 dark:bg-blue-950 dark:text-blue-200" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
+                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
                           {exporting&&<p role="status" className="text-sm text-muted-foreground">{isArabic?'جاري تجهيز الملف…':'Preparing document…'}</p>}
                           {exportError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.':'Could not prepare the document. Check your access and connection, then retry.'}</p>}
                         </div>}

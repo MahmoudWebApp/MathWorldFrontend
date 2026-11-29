@@ -4,7 +4,7 @@ import { ReactNode, useEffect } from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
 import { ThemeProvider } from 'next-themes';
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl';
-import { store } from '@/store';
+import { store, hydrationState } from '@/store';
 import { AuthProvider } from './AuthProvider';
 import { AuthHydrationGate } from './AuthHydrationGate';
 import { useLocale } from 'next-intl';
@@ -33,7 +33,7 @@ function LocaleSync({ children }: { children: ReactNode }) {
 
 export function Providers({ children, locale, messages, timeZone }: ProvidersProps) {
   return (
-    <ReduxProvider store={store}>
+    <ReduxProvider store={store} serverState={hydrationState}>
       <AuthProvider>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone={timeZone}>
           <ThemeProvider
@@ -42,7 +42,6 @@ export function Providers({ children, locale, messages, timeZone }: ProvidersPro
             enableSystem
             enableColorScheme
             storageKey="mathworld-theme-v2"
-            disableTransitionOnChange
           >
             <TooltipProvider delayDuration={200} skipDelayDuration={0}>
               <LocaleSync>

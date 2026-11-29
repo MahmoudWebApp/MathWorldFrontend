@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 
 const read = (name) => readFileSync(name, 'utf8');
 const card = read('src/components/problems/ProblemCard.tsx');
@@ -31,7 +32,8 @@ const categoryCard = categories.slice(categories.indexOf('const card = ('));
 assert.match(categoryCard, /'عرض المسائل'/, 'Category card must show View questions');
 assert.match(categoryCard, /'إعادة التدريب'/, 'Category card must show Restart practice');
 assert.ok(categoryCard.indexOf("'عرض المسائل'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
-assert.match(categoryCard, /disabled=\{resetting \|\| \(progress\?\.AttemptedProblems \?\? 0\) <= 0\}/, 'Restart must be disabled before practice');
+assert.match(categoryCard, /disabled=\{resetting \|\| !canRestart\(category.Id\)\}/, 'Restart must be disabled until topic completion');
+assert.match(categories, /p\?\.TotalProblems===total&&p\.SolvedProblems===total/, 'Require completion of every problem, not just an attempt');
 assert.match(categories, /<Dialog open=\{!!target\}/, 'Restart must require confirmation');
 assert.match(categories, /scope: 'stage' \| 'category'/,
   'Stage and category resets must use a scope-aware confirmation.');
@@ -119,8 +121,10 @@ assert.match(reportPage, /setPreparingExport\(true\)/,
   'The export dialog must remain open while the file is being prepared.');
 assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
-assert.match(reportPage, /<MathWorldLoading compact message=\{ar/,
-  'Export progress should use the unified branded loader.');
+assert.match(reportPage, /preparingExport &&[^\n]*<MathWorldLoading inline message=\{ar/,
+  'Export progress must use the shared inline branded loader while preparation is active.');
+assert.match(brandedLoader, /if\(inline\)return[^\n]*<BrandMark/,
+  'The compact inline progress variant must retain the approved brand mark.');
 const navbar = read('src/components/layout/Navbar.tsx');
 assert.match(navbar, /!mounted \|\| isLoading \|\| sessionUnavailable/,
   'Navbar must not display temporary Sign in during session verification or API outage.');
@@ -183,3 +187,35 @@ assert.doesNotMatch(certPage,/PDF العربية|PDF English|\(\['ar','en'\] as 
 assert.match(certPage,/return owner\?<CertificateWorkspace key=\{owner\}/);
 assert.match(certPage,/URL\.revokeObjectURL\(preview\.url\)/);
 console.log('PASS: server-paged exams and certificates, account-keyed previews and current-locale export.');
+
+/* Email-client icons are real PNGs, not just filenames with a PNG signature. */
+function pngCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+for (const name of ['facebook','github','instagram','link','linkedin','tiktok','x','youtube']) {
+  const png = readFileSync('public/email-social/'+name+'.png');
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a',name+' PNG signature');
+  assert.equal(png.readUInt32BE(16),40);
+  assert.equal(png.readUInt32BE(20),40);
+  let offset=8, types=[], chunks=[];
+  while(offset+12<=png.length){
+    const len=png.readUInt32BE(offset),end=offset+12+len;
+    assert.ok(end<=png.length,name+' truncated PNG chunk');
+    const type=png.toString('ascii',offset+4,offset+8);
+    assert.equal(pngCrc32(png.subarray(offset+4,end-4)),png.readUInt32BE(end-4),name+' PNG CRC '+type);
+    types.push(type);
+    if(type==='IDAT')chunks.push(png.subarray(offset+8,end-4));
+    offset=end;
+  }
+  assert.equal(offset,png.length);
+  assert.equal(types[0],'IHDR');
+  assert.equal(types.at(-1),'IEND');
+  assert.ok(types.includes('PLTE')&&types.includes('tRNS')&&chunks.length>0,name+' palette/transparency/image data');
+  assert.equal(inflateSync(Buffer.concat(chunks)).length,40*(1+20),name+' decoded scanlines');
+}
+console.log('PASS: all eight email PNG icons decode with valid checksums and transparency.');

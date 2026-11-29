@@ -8,5 +8,5 @@ export function StudentCategorySkeleton({ar}:{ar:boolean}){
  </div>;
 }
 export function StudentCategoryLoading({ar}:{ar:boolean}){
- return <main className="mx-auto min-h-[65vh] w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><StudentCategorySkeleton ar={ar}/></main>;
+ return <main className="mx-auto min-h-[65vh] w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><StudentCategorySkeleton ar={ar}/></main>;
 }

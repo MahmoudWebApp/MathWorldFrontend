@@ -14,7 +14,7 @@ export function ContextualFooter() {
   const learnerFlow = role === 'Student' && (
     pathname === '/notifications' || pathname.startsWith('/problems') || pathname.startsWith('/stages/')
   );
-  // Category browsing is a catalog flow; keep the footer on both public and student category pages.
-  const catalog = pathname === '/stages' || pathname.startsWith('/stages/') || pathname === '/dashboard/categories' || pathname.startsWith('/dashboard/categories/');
+  // Public stage catalog retains its footer; dashboard routes never do.
+  const catalog = pathname === '/stages' || pathname.startsWith('/stages/');
   return !catalog && (workspace || learnerFlow) ? null : <Footer />;
 }

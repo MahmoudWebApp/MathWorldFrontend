@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PopoverConfirm } from "@/components/ui/PopoverConfirm";
 import { Shapes, BookOpenText } from "lucide-react";
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { WorkspacePageHeader } from "@/components/ui/WorkspacePageHeader";
 // Tooltip components are configured globally.
 import {
@@ -39,10 +40,15 @@ import { getApiErrorMessage } from "@/lib/authSession";
 
 export default function AdminCategoriesPage() {
   return (
-    <Suspense fallback={<div role="status" aria-busy="true" className="animate-pulse grid gap-4 p-8 md:grid-cols-2">{Array.from({ length: 4 }, (_, index) => <div key={index} className="h-44 rounded-xl bg-muted/70" />)}</div>}>
+    <Suspense fallback={<AdminCategoryLoading/>}>
       <AdminCategoriesPageContent />
     </Suspense>
   );
+}
+
+function AdminCategoryLoading() {
+  const t = useTranslations();
+  return <div className="container mx-auto py-8 lg:px-24 md:px-16 px-4"><WorkspacePageHeader title={t("admin.categories.title")} icon={Shapes}/><MathWorldSkeleton kind="cards" count={6}/></div>;
 }
 
 function AdminCategoriesPageContent() {
@@ -259,9 +265,7 @@ function AdminCategoriesPageContent() {
 
   if (isLoading || isLoadingStages || (validTrack&&track.isLoading))
     return (
-      <div role="status" aria-busy="true" aria-label={t("common.loading")} className="animate-pulse grid gap-4 px-4 py-8 md:grid-cols-2 md:px-16 lg:px-24">
-        {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-44 rounded-xl border border-border/60 bg-card/70" />)}
-      </div>
+      <AdminCategoryLoading/>
     );
 
   if (categoriesError || stagesError || track.isError) return (

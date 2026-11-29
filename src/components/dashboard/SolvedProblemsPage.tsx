@@ -1,5 +1,6 @@
 'use client';
 
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
@@ -47,15 +48,11 @@ export function SolvedProblemsPage() {
 
   return (
     <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
-      <WorkspacePageHeader title={t('solved.title')} icon={Target} count={isLoading || stageLoading || isFetching ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} />
+      <WorkspacePageHeader title={t('solved.title')} icon={Target} count={result == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} />
 
       {/* Problems List */}
       {stageLoading || isLoading || (isFetching&&!result) ? (
-        <div className="space-y-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl border border-border/50 bg-muted/50 motion-safe:animate-pulse" />
-          ))}
-        </div>
+        <MathWorldSkeleton kind="problem" count={5}/>
       ) : solvedProblems && solvedProblems.length > 0 ? (
         <div className="space-y-4">
           {solvedProblems.map((problem) => (

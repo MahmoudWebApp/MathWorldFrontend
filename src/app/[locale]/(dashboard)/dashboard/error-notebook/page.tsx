@@ -1,19 +1,17 @@
 'use client';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGetTrackSelectionQuery } from '@/store/api/stagesApi';
 import { Pagination } from '@/components/ui/Pagination';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  Archive,
-  ArchiveRestore,
   BookOpen,
   CheckCircle2,
   CircleAlert,
   Clock3,
-  Loader2,
   NotebookTabs,
 } from 'lucide-react';
 
@@ -26,44 +24,33 @@ import {
   type ErrorNotebookProblem,
   useGetErrorNotebookPageQuery,
   useGetLearningStageQuery,
-  useSetErrorNotebookArchiveMutation,
 } from '@/store/api/usersApi';
 
-type NotebookTab = 'active' | 'archived';
 
 export default function ErrorNotebookPage() {
   const t = useTranslations();
   const locale = useLocale();
   const isArabic = locale === 'ar';
-  const [activeTab, setActiveTab] = useState<NotebookTab>('active');
-  const [updatingProblemId, setUpdatingProblemId] = useState<number | null>(null);
   const [dueOnly, setDueOnly] = useState(false);
-  const [archiveError, setArchiveError] = useState<string | null>(null);
 
   const { data: selectedStage, isLoading: stageLoading, isError: stageError, refetch: reloadStage } = useGetLearningStageQuery();
   const stageId = selectedStage?.StageId ?? 0;
   const selection = useGetTrackSelectionQuery(undefined,{skip:stageId<=0});
   const trackId = selection.currentData?.StageId===stageId ? selection.currentData?.TrackId??0 : 0;
   const scopeReady = stageId>0 && !selection.isFetching && !!selection.currentData && !selection.isError && (!selection.currentData.Enabled||selection.currentData.StageId===stageId);
-  const requestLock=useRef(false);
-  const scopeRef=useRef(`${stageId}:${trackId}:${locale}`);
-  scopeRef.current=`${stageId}:${trackId}:${locale}`;
   const [page,setPage]=useState(1);
-  useEffect(()=>{setPage(1);setArchiveError(null);},[stageId,trackId,locale]);
-  const active = useGetErrorNotebookPageQuery({archived:false,page:activeTab==='active'&&!dueOnly?page:1,locale,stageId,trackId},{skip:!scopeReady});
-  const archived = useGetErrorNotebookPageQuery({archived:true,page:activeTab==='archived'?page:1,locale,stageId,trackId},{skip:!scopeReady||(activeTab!=='archived'&&!active.currentData&&!active.isError)});
+  useEffect(()=>{setPage(1);},[stageId,trackId,locale]);
+  const active = useGetErrorNotebookPageQuery({archived:false,page:!dueOnly?page:1,locale,stageId,trackId},{skip:!scopeReady});
   const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:true},{skip:!scopeReady||!dueOnly});
-  const selected = activeTab==='archived'?archived:dueOnly?due:active;
+  const selected = dueOnly?due:active;
   const visibleProblems = selected.currentData?.Items ?? [];
   const total = selected.currentData?.Total ?? 0;
   const activeCount=active.currentData?.Total;
-  const archivedCount=archived.currentData?.Total;
   const dueCount=active.currentData?.Due;
   const isLoading=selected.isLoading||(selected.isFetching&&!selected.currentData);
   const isError=selected.isError&&!selected.currentData;
-  const [setArchiveStatus] = useSetErrorNotebookArchiveMutation();
   useEffect(()=>{if(selected.currentData&&page>Math.max(1,Math.ceil(total/5)))setPage(Math.max(1,Math.ceil(total/5)));},[selected.currentData,page,total]);
-  function refetch(){if(scopeReady){if(!active.isUninitialized)void active.refetch();if(!archived.isUninitialized)void archived.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
+  function refetch(){if(scopeReady){if(!active.isUninitialized)void active.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
   const filtersActive = dueOnly;
 
   function getMasteryLabel(status: ErrorNotebookProblem['MasteryStatus']) {
@@ -83,73 +70,13 @@ export default function ErrorNotebookPage() {
     }).format(parsed);
   }
 
-  async function handleArchive(problem: ErrorNotebookProblem) {
-    if (requestLock.current||!scopeReady) return;
-    requestLock.current=true;
-    const scope=scopeRef.current;
-    setArchiveError(null);
-    setUpdatingProblemId(problem.Id);
-
-    try {
-      await setArchiveStatus({
-        ProblemId: problem.Id,
-        NotebookTrackId: problem.NotebookTrackId ?? trackId,
-        IsArchived: !problem.IsArchived,
-      }).unwrap();
-    } catch {
-      if(scopeRef.current===scope)setArchiveError(isArabic
-        ? 'ما قدرنا نحفظ حالة المسألة. جرّب مرة ثانية.'
-        : 'Could not save the problem status. Please retry.');
-    } finally {
-      requestLock.current=false;
-      setUpdatingProblemId(null);
-    }
-  }
-
   return (
     <div className="container mx-auto px-4 py-8 md:px-16 lg:px-24">
       <WorkspacePageHeader title={t('errorNotebook.title')} icon={NotebookTabs} />
 
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => {setActiveTab('active');setPage(1);}}
-          className={`rounded-xl border p-4 text-start transition-colors ${
-            activeTab === 'active'
-              ? 'border-primary bg-primary/5 text-primary'
-              : 'bg-card hover:bg-muted/40'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 font-semibold">
-              <CircleAlert className="h-5 w-5" />
-              {t('errorNotebook.active')}
-            </span>
-            <Badge variant="secondary">{activeCount??'—'}</Badge>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => { setActiveTab('archived'); setDueOnly(false);setPage(1); }}
-          className={`rounded-xl border p-4 text-start transition-colors ${
-            activeTab === 'archived'
-              ? 'border-primary bg-primary/5 text-primary'
-              : 'bg-card hover:bg-muted/40'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 font-semibold">
-              <Archive className="h-5 w-5" />
-              {t('errorNotebook.archived')}
-            </span>
-            <Badge variant="secondary">{archivedCount??'—'}</Badge>
-          </div>
-        </button>
-      </div>
-
-      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4">
-        <button type="button" aria-pressed={dueOnly} disabled={activeTab === 'archived'} onClick={() => {setDueOnly(value => !value);setPage(1);}}
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+        <span className="flex items-center gap-2 font-semibold"><CircleAlert className="h-5 w-5"/>{t('errorNotebook.active')} <Badge variant="secondary">{activeCount??'—'}</Badge></span>
+        <button type="button" aria-pressed={dueOnly} onClick={() => {setDueOnly(value => !value);setPage(1);}}
           className={`min-h-10 rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${dueOnly ? 'border-primary bg-primary/10 text-primary' : 'bg-background hover:bg-muted/50'}`}>
           {isArabic ? `المراجعة المستحقة (${dueCount??'—'})` : `Due for review (${dueCount??'—'})`}
         </button>
@@ -159,17 +86,9 @@ export default function ErrorNotebookPage() {
         </button>}
       </div>
       {selected.isError&&selected.currentData&&<p role="alert" className="mb-4 text-sm text-destructive">{isArabic?'تعذّر تحديث القائمة.':'Could not refresh the list.'} <button className="underline" onClick={()=>void selected.refetch()}>{t('common.retry')}</button></p>}
-      {archiveError && <p role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{archiveError}</p>}
 
       {isLoading || stageLoading || (stageId>0&&!scopeReady&&!selection.isError) ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-56 animate-pulse rounded-2xl border bg-muted/40"
-            />
-          ))}
-        </div>
+        <MathWorldSkeleton kind="notebook" count={5}/>
       ) : isError || stageError || selection.isError ? (
         <Card className="border-destructive/30">
           <CardContent className="p-10 text-center">
@@ -183,26 +102,18 @@ export default function ErrorNotebookPage() {
       ) : visibleProblems.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="p-12 text-center">
-            {activeTab === 'active' ? (
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-500" />
-            ) : (
-              <Archive className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            )}
+            <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-500" />
             <h2 className="mb-2 text-xl font-semibold">
-              {filtersActive ? (isArabic ? 'لا توجد مسائل مطابقة للتصفية' : 'No matching problems') : activeTab === 'active'
-                ? t('errorNotebook.emptyActiveTitle')
-                : t('errorNotebook.emptyArchivedTitle')}
+              {filtersActive ? (isArabic ? 'لا توجد مسائل مطابقة للتصفية' : 'No matching problems') : t('errorNotebook.emptyActiveTitle')}
             </h2>
             <p className="mx-auto mb-5 max-w-lg text-muted-foreground">
-              {filtersActive ? (isArabic ? 'ألغِ تصفية المراجعة المستحقة لعرض بقية أخطاء مرحلتك.' : 'Clear the due-review filter to see the other problems in your stage.') : activeTab === 'active'
-                ? t('errorNotebook.emptyActiveDescription')
-                : t('errorNotebook.emptyArchivedDescription')}
+              {filtersActive ? (isArabic ? 'ألغِ تصفية المراجعة المستحقة لعرض بقية أخطاء مرحلتك.' : 'Clear the due-review filter to see the other problems in your stage.') : t('errorNotebook.emptyActiveDescription')}
             </p>
             {filtersActive ? (
               <Button variant="outline" onClick={() => {setDueOnly(false);setPage(1);}}>
                 {isArabic ? 'عرض كل المسائل' : 'Show all problems'}
               </Button>
-            ) : activeTab === 'active' && (
+            ) : (
               <Button asChild>
                 <Link href="/dashboard/categories">{locale === 'ar' ? 'استكشف الفئات' : 'Explore categories'}</Link>
               </Button>
@@ -287,24 +198,6 @@ export default function ErrorNotebookPage() {
                     </Link>
                   </Button>
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-2"
-                    disabled={updatingProblemId !== null}
-                    onClick={() => handleArchive(problem)}
-                  >
-                    {updatingProblemId === problem.Id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : problem.IsArchived ? (
-                      <ArchiveRestore className="h-4 w-4" />
-                    ) : (
-                      <Archive className="h-4 w-4" />
-                    )}
-                    {problem.IsArchived
-                      ? t('errorNotebook.restore')
-                      : t('errorNotebook.archive')}
-                  </Button>
                 </div>
               </CardContent>
             </Card>

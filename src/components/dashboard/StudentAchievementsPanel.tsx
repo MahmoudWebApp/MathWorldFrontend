@@ -1,6 +1,5 @@
 'use client';
 
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, LockKeyhole, Medal, RefreshCw, Sparkles, GraduationCap, Trophy, Crown, Puzzle, Gem, Target, Flame, Zap, Globe } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -29,10 +28,8 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
   // Free learners must still see Premium milestones, but cannot earn them.
   const available = data?.Badges.filter(badge => badge.IsAvailable) ?? [];
   const premiumLocked = data?.Badges.filter(badge => !badge.IsAvailable) ?? [];
-  const featured = [...(data?.Badges ?? [])].filter(b=>b.Icon&&b.Icon!=='medal'&&b.Icon!=='globe');
-  const displayed = compact
-    ? [...available.filter(b=>b.Earned).slice(0, 2), ...featured, ...available, ...premiumLocked].filter((b,i,list)=>list.findIndex(x=>x.Key===b.Key)===i).slice(0,4)
-    : (data?.Badges ?? []);
+  const ordered = [...available.filter(b=>b.Earned), ...available.filter(b=>!b.Earned), ...premiumLocked];
+  const displayed = compact ? ordered.slice(0,4) : ordered;
 
   return (
     <section className="space-y-4 rounded-3xl border border-primary/15 bg-card p-5 sm:p-6">
@@ -45,7 +42,9 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
       </header>
 
       {isLoading ? (
-        <MathWorldLoading compact mode="tab"/>
+        <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل الشارات':'Loading badges'} className="grid grid-cols-2 gap-3 sm:grid-cols-4 motion-safe:animate-pulse">
+          {Array.from({length:4},(_,i)=><div key={i} aria-hidden="true" className="flex min-h-40 flex-col items-center rounded-2xl border bg-card p-3"><div className="mb-3 h-14 w-14 rounded-2xl bg-muted"/><div className="h-4 w-3/4 rounded bg-muted"/><div className="mt-auto h-3 w-12 rounded bg-muted"/><div className="mt-2 h-1.5 w-full rounded-full bg-muted"/></div>)}
+        </div>
       ) : isError || !data ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm">
           {ar ? 'تعذّر تحميل الشارات.' : 'Could not load badges.'}

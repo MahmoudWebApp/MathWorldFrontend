@@ -1,7 +1,7 @@
 'use client';
 import {Pagination} from '@/components/ui/Pagination';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -281,8 +281,8 @@ export default function AdminUsersPage() {
             <p className="text-destructive">{label.error}</p>
             <button type="button" onClick={() => refetch()} className="mt-3 rounded-xl border border-primary/30 px-4 py-2 text-primary">{label.retry}</button>
           </div>
-        ) : searching || isLoading || isFetching ? (
-          <MathWorldLoading compact mode={searching||search?'search':'filter'}/>
+        ) : searching || isLoading || (isFetching&&!data) ? (
+          <div className="p-3"><div className="md:hidden"><MathWorldSkeleton kind="certificate" count={5}/></div><div className="hidden md:block"><MathWorldSkeleton kind="table" count={5}/></div></div>
         ) : !data?.Learners.length ? (
           <div className="p-12 text-center text-muted-foreground">{label.empty}</div>
         ) : (

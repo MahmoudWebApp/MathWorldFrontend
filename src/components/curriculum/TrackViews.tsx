@@ -2,7 +2,7 @@
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import {ProblemCard} from '@/components/problems/ProblemCard';
 import {Pagination} from '@/components/ui/Pagination';
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { StudentCategoryLoading } from '@/components/dashboard/StudentCategoryLoading';
 import {useEffect,useState} from 'react';
 import {motion} from 'framer-motion';
@@ -41,7 +41,7 @@ function TopicHeading({name,icon,count,accent,ar}:{name:string;icon:string;count
 }
 function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  const {currentData:data,isFetching,isError,refetch}=useGetPublishedTrackQuery(id,{refetchOnMountOrArgChange:120});
- if(isFetching&&!data)return <MathWorldLoading compact mode="tab"/>;
+ if(isFetching&&!data)return <MathWorldSkeleton kind="cards" count={6}/>;
  if(isError)return <p role="alert">{ar?'تعذّر تحميل المسار.':'Could not load track.'} <button onClick={()=>void refetch()} className={btn}>{ar?'إعادة المحاولة':'Retry'}</button></p>;
  if(!data)return null;
  const accent=getStageAccent({Id:data.Track.StageId});
@@ -89,7 +89,7 @@ function Practice({id,categoryId,ar}:{id:number;categoryId:number;ar:boolean}){
       </div>
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideSolved} onChange={e=>{setHideSolved(e.target.checked);setPage(1);}}/>{ar?'إخفاء المحلولة':'Hide solved'}</label>
     </div>
-    {(pending||(isFetching&&!data))&&<MathWorldLoading compact mode="filter"/>}
+    {(pending||(isFetching&&!data))&&<MathWorldSkeleton kind="problem" count={5}/>}
     {isError&&<p role="alert">{ar?'تعذّر تحميل المسائل.':'Could not load problems.'} <button className={btn} onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
     {data&&!isError&&!pending&&<>
       {data.Items.length===0&&<p role="status" className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">{ar?'لا توجد مسائل مطابقة':'No matching problems'}</p>}
@@ -107,12 +107,17 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
   const [target,setTarget]=useState<{categoryId?:number;name:string}|null>(null);
   const [reset,resetState]=useResetPracticeMutation();
   const [notice,setNotice]=useState('');const [error,setError]=useState('');
-  async function confirm(){if(!target||!stats||!stats.TrackPracticeIsolationEnabled||resetState.isLoading||stats.TrackId!==trackId)return;
+  function canRestart(id?:number){
+    if(!data||!stats||progress.isFetching||progress.isError||!stats.TrackPracticeIsolationEnabled||stats.TrackId!==trackId)return false;
+    const complete=(categoryId:number,total:number)=>{const p=stats.Categories.find(c=>c.CategoryId===categoryId);return total>0&&p?.IsLocked===false&&p.Solved===total;};
+    return id===undefined?stats.ProblemsCount>0&&stats.Solved===stats.ProblemsCount&&data.Categories.every(c=>complete(c.Id,c.ProblemsCount)):data.Categories.some(c=>c.Id===id&&complete(c.Id,c.ProblemsCount));
+  }
+  async function confirm(){if(!target||!stats||resetState.isLoading||!canRestart(target.categoryId))return;
     setError('');try{await reset({StageId:stats.StageId,TrackId:trackId,CategoryId:target.categoryId}).unwrap();setTarget(null);setNotice(ar?'بدأ تدريب جديد ضمن النطاق المحدد.':'A new practice cycle has started in the selected scope.');}
     catch{setError(ar?'تعذّرت إعادة التدريب. حدّث المسار وحاول مجدداً.':'Restart failed. Refresh the track and retry.');}}
 
   if(detail.isError||progress.isError)return <main className="p-6"><p role="alert">{ar?'تعذّر تحميل المسار أو تقدمه.':'Could not load track or progress.'}</p><button className={btn} onClick={()=>{void detail.refetch();void progress.refetch();}}>{ar?'إعادة المحاولة':'Retry'}</button> <Link href="/learning-stage">{ar?'تغيير المسار':'Change track'}</Link></main>;
-  if(!data||!stats)return categoryId===undefined?<StudentCategoryLoading ar={ar}/>:<MathWorldLoading compact mode="tab"/>;
+  if(!data||!stats)return categoryId===undefined?<StudentCategoryLoading ar={ar}/>:<main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-6"><MathWorldSkeleton kind="problem" count={5}/></main>;
   const byId=new Map(stats.Categories.map(c=>[c.CategoryId,c]));
   const accent=getStageAccent({Id:data.Track.StageId});
   if(categoryId!==undefined){
@@ -123,17 +128,17 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     </main>;
   }
   return <main className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6" style={{'--stage-accent':accent} as CSSProperties}>
-    <header className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><p className="mt-2 flex items-center gap-2 text-sm font-semibold" style={{color:accent}}><GraduationCap size={18} aria-hidden="true"/>{ar?data.Track.NameAr:data.Track.NameEn}</p></div><Link className={btn} href="/learning-stage">{ar?'تغيير الصف أو المستوى':'Change grade or level'}</Link></header>
-    <Dialog open={!!target} onOpenChange={open=>{if(!open&&!resetState.isLoading)setTarget(null)}}><DialogContent><DialogHeader><DialogTitle>{ar?'تأكيد إعادة التدريب':'Confirm practice restart'}</DialogTitle><DialogDescription>{target?.name}</DialogDescription></DialogHeader><p>{ar?'يعود تقدم التدريب ودفتر الأخطاء في هذا النطاق فقط إلى البداية. النقاط الدائمة والمفضلة والشهادات وتقدم الصفوف الأخرى محفوظة.':'Only practice progress and review errors in this scope reset. Lifetime points, favorites, certificates and other tracks remain.'}</p>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><button className={btn} disabled={resetState.isLoading} onClick={()=>setTarget(null)}>{ar?'إلغاء':'Cancel'}</button><button className={btn+' bg-primary text-primary-foreground'} disabled={resetState.isLoading} onClick={()=>void confirm()}>{ar?'تأكيد':'Confirm'}</button></DialogFooter></DialogContent></Dialog>
+    <header className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><p className="mt-2 flex items-center gap-2 text-sm font-semibold" style={{color:accent}}><GraduationCap size={18} aria-hidden="true"/>{ar?data.Track.NameAr:data.Track.NameEn}</p></div><Link className="mw-solid-action inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" href="/learning-stage"><GraduationCap size={18} aria-hidden="true"/>{ar?'تغيير الصف أو المستوى':'Change grade or level'}</Link></header>
+    <Dialog open={!!target} onOpenChange={open=>{if(!open&&!resetState.isLoading)setTarget(null)}}><DialogContent><DialogHeader><DialogTitle>{ar?'تأكيد إعادة التدريب':'Confirm practice restart'}</DialogTitle><DialogDescription>{target?.name}</DialogDescription></DialogHeader><p>{ar?'يعود تقدم التدريب ودفتر الأخطاء في هذا النطاق فقط إلى البداية. النقاط الدائمة والمفضلة والشهادات وتقدم الصفوف الأخرى محفوظة.':'Only practice progress and review errors in this scope reset. Lifetime points, favorites, certificates and other tracks remain.'}</p>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><button className={btn} disabled={resetState.isLoading} onClick={()=>setTarget(null)}>{ar?'إلغاء':'Cancel'}</button><button className={btn+' bg-primary text-primary-foreground'} disabled={resetState.isLoading||!target||!canRestart(target.categoryId)} onClick={()=>void confirm()}>{ar?'تأكيد':'Confirm'}</button></DialogFooter></DialogContent></Dialog>
     {notice&&<p role="status" className="text-primary">{notice}</p>}
-    <section className="rounded-xl border bg-card p-4"><p className="flex flex-wrap items-center justify-between gap-2 font-semibold"><span>{ar?'التقدم':'Progress'}</span><span dir="ltr" className="tabular-nums" style={{color:accent}}>{stats.Solved} / {stats.ProblemsCount} · {stats.CompletionPercent}%</span></p><progress aria-label={ar?'تقدم المسار':'Track progress'} className="mw-stage-progress mt-3 w-full" max={100} value={stats.CompletionPercent}/>{stats.TrackPracticeIsolationEnabled&&stats.Categories.some(c=>c.Attempted>0)&&<button className={btn} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({name:ar?data.Track.NameAr:data.Track.NameEn})}}>{ar?'إعادة تدريب الصف أو المستوى':'Restart grade or level'}</button>}</section>
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{[...data.Categories].sort((a,b)=>Number(b.IsFree)-Number(a.IsFree)).map(c=>{const p=byId.get(c.Id);const locked=p?.IsLocked===true;const available=p?.IsLocked===false;const href=`/dashboard/categories/${trackId}/${c.Id}`;return <article key={c.Id} className="relative isolate flex min-h-52 flex-col gap-3 overflow-hidden rounded-2xl border mw-topic-surface p-5 shadow-sm hover:shadow-md">
+    <section className="rounded-xl border bg-card p-4"><p className="flex flex-wrap items-center justify-between gap-2 font-semibold"><span>{ar?'التقدم':'Progress'}</span><span dir="ltr" className="tabular-nums" style={{color:accent}}>{stats.Solved} / {stats.ProblemsCount} · {stats.CompletionPercent}%</span></p><progress aria-label={ar?'تقدم المسار':'Track progress'} className="mw-stage-progress mt-3 w-full" max={100} value={stats.CompletionPercent}/>{canRestart()&&<button className={btn} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({name:ar?data.Track.NameAr:data.Track.NameEn})}}>{ar?'إعادة تدريب الصف أو المستوى':'Restart grade or level'}</button>}</section>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{[...data.Categories].sort((a,b)=>{const rank=(id:number)=>byId.get(id)?.IsLocked===false?0:byId.get(id)?.IsLocked===true?2:1;return rank(a.Id)-rank(b.Id);}).map(c=>{const p=byId.get(c.Id);const locked=p?.IsLocked===true;const available=p?.IsLocked===false;const href=`/dashboard/categories/${trackId}/${c.Id}`;return <article key={c.Id} className="relative isolate flex min-h-52 flex-col gap-3 overflow-hidden rounded-2xl border mw-topic-surface p-5 shadow-sm hover:shadow-md">
       {available&&<Link href={href} aria-label={ar?c.NameAr:c.NameEn} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"/>}
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{backgroundColor:accent}}/><TopicHeading name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
       <p className="text-sm text-muted-foreground">{ar?c.DescriptionAr:c.DescriptionEn}</p>
       <div className="mt-auto flex items-center gap-3 text-xs text-muted-foreground"><span>{ar?'محلولة':'Solved'}: <b dir="ltr">{p?.Solved??0}/{c.ProblemsCount}</b></span><progress aria-label={ar?'تقدم الفئة':'Topic progress'} className="mw-stage-progress min-w-0 flex-1" max={Math.max(1,c.ProblemsCount)} value={p?.Solved??0}/></div>
       <div inert={locked} className="relative z-20 flex flex-wrap gap-2 border-t border-border/60 pt-3"><SkillsPopover title={ar?c.NameAr:c.NameEn} trigger={<button className={btn+' mw-topic-action inline-flex items-center gap-2'}><ListChecks size={16} style={{color:accent}}/>{ar?'عرض المهارات':'View skills'}</button>}><ul className="max-h-[55vh] space-y-3 overflow-y-auto">{data.Skills.filter(s=>s.CategoryId===c.Id).map(s=><li key={s.Id} className="flex gap-2"><ListChecks size={17} className="mt-1 shrink-0" style={{color:accent}}/><div><strong>{ar?s.NameAr:s.NameEn}</strong><p className="text-sm text-muted-foreground">{ar?s.DescriptionAr:s.DescriptionEn}</p></div></li>)}</ul></SkillsPopover>
-      {locked?<span className={btn+" mw-topic-action inline-flex items-center gap-2"}><LockKeyhole size={16}/>{ar?"مقفلة":"Locked"}</span>:available?<Link href={href} className={btn+' mw-topic-action-solid inline-flex items-center gap-2'}><BookOpenText size={16}/>{ar?'عرض المسائل':'View problems'}</Link>:<span className="text-xs text-muted-foreground">{ar?'التحقق من الصلاحيات':'Checking access'}</span>}{available&&stats.TrackPracticeIsolationEnabled&&(p?.Attempted??0)>0&&<button className={btn+' mw-topic-action'} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({categoryId:c.Id,name:ar?c.NameAr:c.NameEn})}}><RotateCcw size={15} className="me-1 inline"/>{ar?'إعادة تدريب الفئة':'Restart topic'}</button>}</div>
+      {locked?<span className={btn+" mw-topic-action inline-flex items-center gap-2"}><LockKeyhole size={16}/>{ar?"مقفلة":"Locked"}</span>:available?<Link href={href} className={btn+' mw-topic-action-solid inline-flex items-center gap-2'}><BookOpenText size={16}/>{ar?'عرض المسائل':'View problems'}</Link>:<span className="text-xs text-muted-foreground">{ar?'التحقق من الصلاحيات':'Checking access'}</span>}{available&&canRestart(c.Id)&&<button className={btn+' mw-topic-action'} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({categoryId:c.Id,name:ar?c.NameAr:c.NameEn})}}><RotateCcw size={15} className="me-1 inline"/>{ar?'إعادة تدريب الفئة':'Restart topic'}</button>}</div>
       {locked&&<LockedCategoryOverlay name={ar?c.NameAr:c.NameEn} accent={accent}/>}
     </article>;})}</div>
   </main>;
