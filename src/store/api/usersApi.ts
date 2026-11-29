@@ -1038,7 +1038,7 @@ export const usersApi = createApi({
 
     getErrorNotebookPage: builder.query<{Items:ErrorNotebookProblem[];Total:number;Due:number},{archived:boolean;page:number;locale:string;stageId:number;trackId?:number;dueOnly?:boolean}>({
       async queryFn({archived,page,stageId,dueOnly},_api,_extra,fetchWithBQ){
-        const result=await fetchWithBQ({url:'/users/error-notebook',params:{includeArchived:archived,page,pageSize:5,stageId,dueOnly:!!dueOnly}});
+        const result=await fetchWithBQ({url:'/users/error-notebook',params:{includeArchived:archived,includeAllUnsolved:!archived,page,pageSize:5,stageId,dueOnly:!!dueOnly}});
         if(result.error)return {error:result.error};
         const totalHeader=result.meta?.response?.headers.get('X-Total-Count');
         const dueHeader=result.meta?.response?.headers.get('X-Due-Count');
