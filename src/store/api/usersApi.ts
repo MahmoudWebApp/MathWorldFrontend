@@ -660,6 +660,7 @@ export const usersApi = createApi({
     answerCustomExam: builder.mutation<CustomExam,{id:string;Position:number;OptionId:number}>({query:({id,...body})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/answer',method:'POST',body})}),
     finishCustomExam: builder.mutation<CustomExam,string>({query:id=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/finish',method:'POST'})}),
     abandonCustomExam: builder.mutation<void,string>({query:id=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/abandon',method:'POST'})}),
+    deleteCustomExam: builder.mutation<void,string>({query:id=>({url:'/users/custom-exams/'+encodeURIComponent(id),method:'DELETE'})}),
     downloadExamCertificate: builder.mutation<Blob,{id:string;lang:'ar'|'en'}>({query:({id,lang})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/certificate',params:{lang},responseHandler:(r:Response)=>r.blob()})}),
     getCertificates: builder.query<CertificateList,void>({
       query:()=>'/users/certificates',providesTags:['Certificates'],keepUnusedDataFor:0,
@@ -1206,6 +1207,7 @@ export const {
   useAnswerCustomExamMutation,
   useFinishCustomExamMutation,
   useAbandonCustomExamMutation,
+  useDeleteCustomExamMutation,
   useDownloadExamCertificateMutation,
   useGetCertificatesQuery,
   useGetCertificatePageQuery,
