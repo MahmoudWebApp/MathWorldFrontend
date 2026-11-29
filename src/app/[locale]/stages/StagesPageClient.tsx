@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertCircle,
   BookOpenText,
-  Loader2,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useSelector } from 'react-redux';
@@ -13,6 +12,7 @@ import type { RootState } from '@/store';
 import { useGetStagesQuery } from '@/store/api/stagesApi';
 import { sortStagesByOrder } from '@/lib/stageVisuals';
 import { StagePremiumCard } from '@/components/stages/StagePremiumCard';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
 export default function StagesPageClient() {
@@ -79,9 +79,7 @@ export default function StagesPageClient() {
         </motion.div>
 
         {isLoading || authLoading ? (
-          <div className="flex min-h-[30vh] items-center justify-center">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-          </div>
+          <MathWorldSkeleton kind="stage" count={4}/>
         ) : !stages?.length ? (
           <div role="status" className="mx-auto max-w-xl rounded-3xl border border-primary/15 bg-card p-6 text-center shadow-sm sm:p-10">
             <BookOpenText className="mx-auto mb-4 h-10 w-10 text-primary" aria-hidden="true" />

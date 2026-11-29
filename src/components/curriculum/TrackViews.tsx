@@ -2,7 +2,7 @@
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import {ProblemCard} from '@/components/problems/ProblemCard';
 import {Pagination} from '@/components/ui/Pagination';
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { StudentCategoryLoading } from '@/components/dashboard/StudentCategoryLoading';
 import {useEffect,useState} from 'react';
 import {motion} from 'framer-motion';
@@ -41,7 +41,7 @@ function TopicHeading({name,icon,count,accent,ar}:{name:string;icon:string;count
 }
 function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  const {currentData:data,isFetching,isError,refetch}=useGetPublishedTrackQuery(id,{refetchOnMountOrArgChange:120});
- if(isFetching&&!data)return <MathWorldLoading compact mode="tab"/>;
+ if(isFetching&&!data)return <MathWorldSkeleton kind="cards" count={6}/>;
  if(isError)return <p role="alert">{ar?'تعذّر تحميل المسار.':'Could not load track.'} <button onClick={()=>void refetch()} className={btn}>{ar?'إعادة المحاولة':'Retry'}</button></p>;
  if(!data)return null;
  const accent=getStageAccent({Id:data.Track.StageId});
@@ -89,7 +89,7 @@ function Practice({id,categoryId,ar}:{id:number;categoryId:number;ar:boolean}){
       </div>
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={hideSolved} onChange={e=>{setHideSolved(e.target.checked);setPage(1);}}/>{ar?'إخفاء المحلولة':'Hide solved'}</label>
     </div>
-    {(pending||(isFetching&&!data))&&<MathWorldLoading compact mode="filter"/>}
+    {(pending||(isFetching&&!data))&&<MathWorldSkeleton kind="problem" count={5}/>}
     {isError&&<p role="alert">{ar?'تعذّر تحميل المسائل.':'Could not load problems.'} <button className={btn} onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
     {data&&!isError&&!pending&&<>
       {data.Items.length===0&&<p role="status" className="rounded-xl border bg-card p-6 text-center text-sm text-muted-foreground">{ar?'لا توجد مسائل مطابقة':'No matching problems'}</p>}
@@ -117,7 +117,7 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     catch{setError(ar?'تعذّرت إعادة التدريب. حدّث المسار وحاول مجدداً.':'Restart failed. Refresh the track and retry.');}}
 
   if(detail.isError||progress.isError)return <main className="p-6"><p role="alert">{ar?'تعذّر تحميل المسار أو تقدمه.':'Could not load track or progress.'}</p><button className={btn} onClick={()=>{void detail.refetch();void progress.refetch();}}>{ar?'إعادة المحاولة':'Retry'}</button> <Link href="/learning-stage">{ar?'تغيير المسار':'Change track'}</Link></main>;
-  if(!data||!stats)return categoryId===undefined?<StudentCategoryLoading ar={ar}/>:<MathWorldLoading compact mode="tab"/>;
+  if(!data||!stats)return categoryId===undefined?<StudentCategoryLoading ar={ar}/>:<main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-6"><MathWorldSkeleton kind="problem" count={5}/></main>;
   const byId=new Map(stats.Categories.map(c=>[c.CategoryId,c]));
   const accent=getStageAccent({Id:data.Track.StageId});
   if(categoryId!==undefined){
