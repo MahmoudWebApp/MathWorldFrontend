@@ -120,13 +120,13 @@ export default function PremiumProgressReportPage() {
                 </div>
                 <div className="flex flex-wrap gap-2 print:hidden">
                   <button type="button" onClick={() => window.print()}
-                    className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold">
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#475569] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#334155]">
                     <Printer className="h-4 w-4" aria-hidden />
                     {ar ? 'طباعة أو حفظ PDF' : 'Print / Save as PDF'}
                   </button>
                   
                   <button type="button" onClick={downloadCsv}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#217346] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#195b38]">
                     <Download className="h-4 w-4" aria-hidden />
                     {ar ? 'تصدير CSV لـExcel' : 'Export CSV for Excel'}
                   </button>

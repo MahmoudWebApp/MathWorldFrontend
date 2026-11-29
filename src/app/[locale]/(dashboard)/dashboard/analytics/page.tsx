@@ -201,19 +201,19 @@ export default function PremiumAnalyticsPage() {
           <div className="premium-report-actions flex flex-wrap items-center gap-2">
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('excel')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#217346] hover:bg-[#195b38] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50">
               <FileSpreadsheet className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingXlsx ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل Excel' : 'Download Excel')}
             </button>
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('pdf')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50">
               <FileDown className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingPdf ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل PDF' : 'Download PDF')}
             </button>
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('print')}
-              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50">
+              className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#475569] hover:bg-[#334155] px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:opacity-50">
               <Printer className="h-[18px] w-[18px]" aria-hidden="true" />
               {ar ? 'طباعة' : 'Print'}
             </button>
