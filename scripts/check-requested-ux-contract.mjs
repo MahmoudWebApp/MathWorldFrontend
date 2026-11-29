@@ -31,7 +31,8 @@ const categoryCard = categories.slice(categories.indexOf('const card = ('));
 assert.match(categoryCard, /'عرض المسائل'/, 'Category card must show View questions');
 assert.match(categoryCard, /'إعادة التدريب'/, 'Category card must show Restart practice');
 assert.ok(categoryCard.indexOf("'عرض المسائل'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
-assert.match(categoryCard, /disabled=\{resetting \|\| \(progress\?\.AttemptedProblems \?\? 0\) <= 0\}/, 'Restart must be disabled before practice');
+assert.match(categoryCard, /disabled=\{resetting \|\| !canRestart\(category.Id\)\}/, 'Restart must be disabled until topic completion');
+assert.match(categories, /p\?\.TotalProblems===total&&p\.SolvedProblems===total/, 'Require completion of every problem, not just an attempt');
 assert.match(categories, /<Dialog open=\{!!target\}/, 'Restart must require confirmation');
 assert.match(categories, /scope: 'stage' \| 'category'/,
   'Stage and category resets must use a scope-aware confirmation.');

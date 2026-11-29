@@ -31,6 +31,7 @@ export type MasteryStatus = 'New' | 'NeedsReview' | 'Practicing' | 'Mastered';
 
 export interface SolutionStructure {Idea:string;FormulaLatex:string;Steps:string[];Substitution:string;Result:string;Unit:string;Verification:string;CommonError:string}
 export interface ProblemForStudent {
+  PracticeCycleVersion?: string | null;
   HasDiagram?: boolean;
   PracticeScopeId?: number|null;
   SolutionStructure?:SolutionStructure|null;
@@ -140,6 +141,7 @@ export interface SearchProblemsParams {
 }
 
 export interface SubmitAnswerRequest {
+  PracticeCycleVersion?: string | null;
   PracticeScopeId?: number|null;
   ProblemId: number;
   SelectedOptionId: number;

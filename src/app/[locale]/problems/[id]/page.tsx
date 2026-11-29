@@ -150,7 +150,7 @@ export default function ProblemPage() {
   // RTK Query's currentData never supplies another route's previous response.
   const problem=query.error?undefined:query.currentData;
   const scope=isStudentProblem(problem)?problem.PracticeScopeId??0:"non-student";
-  return <ProblemPageContent key={JSON.stringify([problemId,locale,scope,isAuthenticated,user?.Id])} query={query} viewerKey={viewerKey}/>;
+  return <ProblemPageContent key={JSON.stringify([problemId,locale,scope,isStudentProblem(problem)?problem.PracticeCycleVersion??null:null,isAuthenticated,user?.Id])} query={query} viewerKey={viewerKey}/>;
 }
 
 function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetProblemQuery>;viewerKey:string}) {
@@ -542,6 +542,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       const result = await submitAnswer({
         ProblemId: studentProblem.Id,
         PracticeScopeId:studentProblem.PracticeScopeId,
+        PracticeCycleVersion:studentProblem.PracticeCycleVersion,
         SelectedOptionId: effectiveSelectedOptionId,
         TimeSpentSeconds: Math.max(
           0,
@@ -565,7 +566,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         status?: number;
         data?: { Message?: string; message?: string };
       };
-      if(normalized.status===409&&(normalized.data?.Message??normalized.data?.message)==="PracticeScopeChanged"){
+      if(normalized.status===409&&["PracticeScopeChanged","PracticeCycleChanged"].includes(normalized.data?.Message??normalized.data?.message??"")){
         setSelectedOptionId(null);
         setLocalAnswerResult(null);
         setSubmissionDone(false);
