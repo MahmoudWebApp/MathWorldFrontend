@@ -62,9 +62,16 @@ export function MathWorldLoading({
 }
 
 /** Layout-preserving skeletons for the first load of known content. */
-export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard';count?:number}) {
+export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard'|'certificate'|'exam';count?:number}) {
   const ar=useLocale()==='ar';
   const shape='rounded bg-muted/80';
+  if(kind==='certificate'||kind==='exam')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className="w-full space-y-3 motion-safe:animate-pulse">
+    {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className={kind==='certificate'?'space-y-3 rounded-2xl border bg-card p-4':'flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3'}>
+      <div className="flex min-w-0 flex-1 items-center gap-3">{kind==='certificate'&&<div className={shape+' h-7 w-7 shrink-0'}/>}<div className="flex-1 space-y-2"><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-4 w-1/2'}/></div></div>
+      {kind==='certificate'&&<div className={shape+' h-4 w-2/3'}/>}
+      <div className="flex flex-wrap gap-2"><div className={shape+' h-11 w-32'}/>{kind==='exam'&&<div className={shape+' h-11 w-20'}/>}</div>
+    </div>)}
+  </div>;
   return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className="w-full space-y-4 motion-safe:animate-pulse">
     {kind==='dashboard'&&<div aria-hidden="true" className="space-y-3 rounded-3xl border bg-card p-6"><div className={shape+' h-8 w-1/2'}/><div className={shape+' h-4 w-2/3'}/><div className={shape+' h-3 w-full'}/></div>}
     <div aria-hidden="true" className={kind==='table'?'divide-y overflow-hidden rounded-xl border bg-card':'grid grid-cols-2 gap-3 sm:grid-cols-3'}>

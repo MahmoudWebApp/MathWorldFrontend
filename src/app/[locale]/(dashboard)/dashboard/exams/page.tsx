@@ -7,7 +7,7 @@ import { Link } from '@/i18n/routing';
 import { GraduationCap, FileDown, Printer, Trash2 } from 'lucide-react';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
 import { Pagination } from '@/components/ui/Pagination';
-import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
+import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { PopoverConfirm } from '@/components/ui/PopoverConfirm';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/Dialog';
 import { LatexPreview } from '@/components/ui/LatexPreview';
@@ -115,7 +115,7 @@ function ExamWorkspace(){
       {hasUnfinished&&<button type="button" className={btn+' ms-2'} onClick={()=>{setHistoryPage(1);setShowHistory(true);}}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>}
     </section>)}
     {!exam&&showHistory&&<section className="space-y-3 rounded-2xl border bg-card p-4"><h2 className="font-bold">{tr('امتحاناتي وشهاداتي','My exams and certificates')}</h2>
-      {history.isFetching&&!history.currentData?<MathWorldLoading compact/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')} <button className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
+      {history.isFetching&&!history.currentData?<MathWorldSkeleton kind="exam" count={5}/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')} <button className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
       {!e.AbandonedAtUtc&&(premium||!!e.FinishedAtUtc)&&<button className={btn} disabled={busy} onClick={()=>void run(async()=>completeIfReady(await load(e.Id,false).unwrap()))}>{e.FinishedAtUtc?tr('النتيجة','Result'):tr('استئناف','Resume')}</button>}
       {!e.FinishedAtUtc&&!e.AbandonedAtUtc&&<PopoverConfirm onConfirm={()=>cancel(e.Id)} trigger={<button disabled={busy} className={btn+' text-destructive'}>{tr('إلغاء','Abandon')}</button>}/>}
       {e.CertificateIssued&&<button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={busy} onClick={()=>download(e.Id)}><FileDown className="h-4 w-4"/>{tr('الشهادة','Certificate')}</button>}
