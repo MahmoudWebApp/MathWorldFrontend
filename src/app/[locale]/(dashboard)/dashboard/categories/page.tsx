@@ -63,9 +63,9 @@ export default function StudentCategoriesPage() {
 
   if(selecting || (stageId>0&&(trackCatalog.isLoading||(!trackCatalog.currentData&&trackCatalog.isFetching)))) return <StudentCategoryLoading ar={ar}/>;
   if(stageId>0&&trackCatalog.isError&&(trackCatalog.error as {status?:number})?.status!==404)
-    return <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackCatalog.refetch()}>{ar?'تعذّر تحميل المسارات. إعادة المحاولة':'Could not load tracks. Retry'}</button></main>;
+    return <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackCatalog.refetch()}>{ar?'تعذّر تحميل المسارات. إعادة المحاولة':'Could not load tracks. Retry'}</button></main>;
   if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(trackSelection.isLoading||trackSelection.isError))
-    return trackSelection.isError ? <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main> : <StudentCategoryLoading ar={ar}/>;
+    return trackSelection.isError ? <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main> : <StudentCategoryLoading ar={ar}/>;
   if(trackCatalog.currentData?.Enabled&&trackSelection.data?.Enabled&&trackSelection.data.TrackId&&trackSelection.data.StageId===stageId)
     return <StudentTrackWorkspace key={trackSelection.data.TrackId} trackId={trackSelection.data.TrackId}/>;
   if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(!trackSelection.data?.TrackId||trackSelection.data.StageId!==stageId))
@@ -74,7 +74,7 @@ export default function StudentCategoriesPage() {
     <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold">{ar ? 'الفئات' : 'Topics'}</h1>
+          <h1 className="text-gradient-math text-3xl font-extrabold">{ar ? 'الفئات' : 'Topics'}</h1>
           {stageName && <p className="mt-2 text-sm text-muted-foreground">{ar ? 'المرحلة التعليمية:' : 'Learning stage:'} {stageName}</p>}
         </div>
         {(journey?.AttemptedProblems ?? 0) > 0 && stageId > 0 && (
