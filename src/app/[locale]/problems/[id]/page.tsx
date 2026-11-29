@@ -239,12 +239,23 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       const blob=await exportDocument({problemId,language:isArabic?'ar':'en',format}).unwrap();
       if(exportOwner.current!==owner)return;
       const mime=format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      if(!(blob instanceof Blob)||blob.type!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
+      if(!(blob instanceof Blob)||blob.type.split(';',1)[0].trim().toLowerCase()!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
+      const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+      if(exportOwner.current!==owner)return;
+      const valid=format==='pdf'
+        ?signature[0]===37&&signature[1]===80&&signature[2]===68&&signature[3]===70&&signature[4]===45
+        :signature[0]===80&&signature[1]===75&&signature[2]===3&&signature[3]===4;
+      if(!valid)throw new Error('Invalid document signature');
       const url=URL.createObjectURL(blob);
       const anchor=document.createElement('a');
-      anchor.href=url;anchor.download=`MathWorld-question-${problemId}-${isArabic?'ar':'en'}.${format}`;
-      document.body.appendChild(anchor);anchor.click();anchor.remove();
-      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      anchor.href=url;anchor.download=`MathSuper-question-${problemId}-${isArabic?'ar':'en'}.${format}`;
+      try{
+        document.body.appendChild(anchor);anchor.click();
+      }finally{
+        anchor.remove();
+        // Give mobile browsers time to hand the object URL to their download manager.
+        window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+      }
     }catch{if(exportOwner.current===owner)setExportError(true);}
     finally{if(exportOwner.current===owner)resetExport();}
   }
