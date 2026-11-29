@@ -120,8 +120,10 @@ assert.match(reportPage, /setPreparingExport\(true\)/,
   'The export dialog must remain open while the file is being prepared.');
 assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
-assert.match(reportPage, /<MathWorldLoading compact message=\{ar/,
-  'Export progress should use the unified branded loader.');
+assert.match(reportPage, /preparingExport &&[^\n]*<MathWorldLoading inline message=\{ar/,
+  'Export progress must use the shared inline branded loader while preparation is active.');
+assert.match(brandedLoader, /if\(inline\)return[^\n]*<BrandMark/,
+  'The compact inline progress variant must retain the approved brand mark.');
 const navbar = read('src/components/layout/Navbar.tsx');
 assert.match(navbar, /!mounted \|\| isLoading \|\| sessionUnavailable/,
   'Navbar must not display temporary Sign in during session verification or API outage.');
