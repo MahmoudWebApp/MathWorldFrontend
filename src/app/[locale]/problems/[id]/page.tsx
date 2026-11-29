@@ -404,7 +404,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   async function showNextHint(){
     if(hintBusy||!studentProblem||!entitlement?.IsPremium||isCorrect)return;
     setHintError(false);
-    try{const value=await revealHint({problemId,Level:(hints?.RevealedCount??0)+1,locale,scope:studentProblem.PracticeScopeId}).unwrap();setHintData(value);}
+    try{const value=await revealHint({problemId,Level:(hints?.RevealedCount??0)+1,locale,scope:studentProblem.PracticeScopeId,cycle:studentProblem.PracticeCycleVersion}).unwrap();setHintData(value);}
     catch{setHintError(true);}
   }
   const canAnswer =
