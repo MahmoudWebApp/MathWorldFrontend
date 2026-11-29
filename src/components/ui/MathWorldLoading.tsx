@@ -48,7 +48,7 @@ export function MathWorldLoading({
         </p>
       </div>
       {skeleton && (
-        <div aria-hidden="true" className="mt-3 grid w-full max-w-5xl animate-pulse grid-cols-2 gap-3 sm:grid-cols-4">
+        <div aria-hidden="true" className="mt-3 grid w-full max-w-5xl motion-safe:animate-pulse grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (
             <div key={index} className="h-24 rounded-2xl border border-border/60 bg-card/65 p-4">
               <div className="h-3 w-3/5 rounded bg-primary/10" />
