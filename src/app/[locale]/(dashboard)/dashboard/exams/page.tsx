@@ -45,6 +45,7 @@ function ExamWorkspace(){
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   useEffect(()=>()=>{if(certificate)URL.revokeObjectURL(certificate.url);},[certificate]);
   const [exam,setExam]=useState<CustomExam|null>(null);
+  const [reviewPage,setReviewPage]=useState(1);
   const [showHistory,setShowHistory]=useState(false);
   const [category,setCategory]=useState<number|null>(null);
   const [count,setCount]=useState(10);
@@ -54,10 +55,11 @@ function ExamWorkspace(){
   const [busy,setBusy]=useState(false);
   const lock=useRef(false),request=useRef<string|null>(null);
   async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await action();}catch(e){
-    const code=(e as {data?:{message?:string}})?.data?.message;
-    setError(code==='InsufficientExamProblems'?tr('لا توجد مسائل كافية لهذا العدد.','Not enough questions for this count.'):code==='ActiveExamExists'?tr('استأنف أو ألغِ الامتحان المفتوح أولاً.','Resume or abandon the active exam first.'):code==='ExamScopeChanged'?tr('تغيّر الصف؛ يمكنك إلغاء الامتحان القديم.','Your grade changed; abandon the old exam.'):tr('تعذر إكمال الطلب. حاول مجدداً.','Request failed. Please retry.'));
+    const data=(e as {data?:{Message?:string;message?:string}})?.data;
+    const code=data?.Message??data?.message;
+    setError(code==='InsufficientExamProblems'?tr('لا توجد مسائل كافية لهذا العدد.','Not enough questions for this count.'):code==='ActiveExamExists'?tr('استأنف أو ألغِ الامتحان المفتوح أولاً.','Resume or abandon the active exam first.'):code==='ExamScopeChanged'?tr('تغيّر الصف؛ يمكنك إلغاء الامتحان القديم.','Your grade changed; abandon the old exam.'):code==='ExamActive'?tr('لا يمكن حذف امتحان مفتوح.','An active exam cannot be deleted.'):tr('تعذر إكمال الطلب. حاول مجدداً.','Request failed. Please retry.'));
   }finally{lock.current=false;setBusy(false);}}
-  function selectExam(e:CustomExam){setExam(e);setChosen(null);setShowHistory(true);}
+  function selectExam(e:CustomExam){setExam(e);setChosen(null);setReviewPage(1);setShowHistory(true);}
   async function completeIfReady(e:CustomExam){
     selectExam(e);
     if(e.FinishedAtUtc||e.AbandonedAtUtc||e.Total<=0||e.Answered!==e.Total)return;
@@ -95,8 +97,9 @@ function ExamWorkspace(){
       {exam.FinishedAtUtc?<><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p>
         {exam.CertificateIssued&&<button disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" onClick={()=>download(exam.Id)}><FileDown className="h-4 w-4"/>{tr('معاينة الشهادة','Preview certificate')}</button>}
         <h3 className="font-bold">{tr('مراجعة الإجابات','Review answers')}</h3>
-        {exam.Review?.map((r,i)=><div key={r.Question.Id} className="rounded-xl border p-3"><p>{i+1}. <MathText value={ar?r.Question.QuestionTextAr:r.Question.QuestionTextEn}/></p>{r.Question.Options.map(o=><div key={o.Id} className={'my-1 rounded-lg p-2 '+(o.Id===r.CorrectOptionId?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300':o.Id===r.SelectedOptionId?'bg-destructive/10 text-destructive':'')}><LatexPreview latex={o.LatexCode}/>{o.Id===r.SelectedOptionId&&<span className="ms-2 text-xs">{tr('إجابتك','Your answer')}</span>}</div>)}</div>)}
-        <div className="flex flex-wrap gap-2"><button className={btn} onClick={()=>setExam(null)}>{tr('العودة للامتحانات','Back to exams')}</button>{deleteControl(exam.Id,exam.CertificateIssued)}</div>
+        {exam.Review?.slice((reviewPage-1)*5,reviewPage*5).map((r,i)=><div key={r.Question.Id} className="rounded-xl border p-3"><p>{(reviewPage-1)*5+i+1}. <MathText value={ar?r.Question.QuestionTextAr:r.Question.QuestionTextEn}/></p>{r.Question.Options.map(o=><div key={o.Id} className={'my-1 rounded-lg p-2 '+(o.Id===r.CorrectOptionId?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300':o.Id===r.SelectedOptionId?'bg-destructive/10 text-destructive':'')}><LatexPreview latex={o.LatexCode}/>{o.Id===r.SelectedOptionId&&<span className="ms-2 text-xs">{tr('إجابتك','Your answer')}</span>}</div>)}</div>)}
+        {(exam.Review?.length??0)>5&&<Pagination page={reviewPage} pageSize={5} total={exam.Review?.length??0} onPageChange={setReviewPage}/>}
+        <div className="flex flex-wrap gap-2"><button className={btn} disabled={busy} onClick={()=>setExam(null)}>{tr('العودة للامتحانات','Back to exams')}</button>{deleteControl(exam.Id,exam.CertificateIssued)}</div>
       </>:<><p className="text-sm text-muted-foreground">{exam.Answered}/{exam.Total} {tr('إجابة','answered')}</p>
         <progress className="block h-2 w-full accent-primary" value={exam.Answered} max={exam.Total}/>
         {q&&<><div className="mt-6 rounded-xl border p-4 text-lg font-semibold"><MathText value={ar?q.QuestionTextAr:q.QuestionTextEn}/></div><div className="grid gap-3 sm:grid-cols-2">{q.Options.map(o=><button key={o.Id} disabled={busy} aria-pressed={chosen===o.Id} className={btn+(chosen===o.Id?' border-primary bg-primary/10':'')} onClick={()=>setChosen(o.Id)}><LatexPreview latex={o.LatexCode}/></button>)}</div><button className={btn+' bg-primary text-primary-foreground'} disabled={busy||chosen===null} onClick={()=>void run(async()=>completeIfReady(await answer({id:exam.Id,Position:exam.Answered,OptionId:chosen!}).unwrap()))}>{tr('إرسال الإجابة','Submit answer')}</button></>}
