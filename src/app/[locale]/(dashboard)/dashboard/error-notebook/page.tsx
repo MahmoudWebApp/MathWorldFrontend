@@ -1,6 +1,7 @@
 'use client';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
+import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
 import { useEffect, useState } from 'react';
 import { useGetTrackSelectionQuery } from '@/store/api/stagesApi';
@@ -87,14 +88,7 @@ export default function ErrorNotebookPage() {
       {selected.isError&&selected.currentData&&<p role="alert" className="mb-4 text-sm text-destructive">{isArabic?'تعذّر تحديث القائمة.':'Could not refresh the list.'} <button className="underline" onClick={()=>void selected.refetch()}>{t('common.retry')}</button></p>}
 
       {isLoading || stageLoading || (stageId>0&&!scopeReady&&!selection.isError) ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-56 animate-pulse rounded-2xl border bg-muted/40"
-            />
-          ))}
-        </div>
+        <MathWorldSkeleton kind="notebook" count={5}/>
       ) : isError || stageError || selection.isError ? (
         <Card className="border-destructive/30">
           <CardContent className="p-10 text-center">

@@ -62,9 +62,17 @@ export function MathWorldLoading({
 }
 
 /** Layout-preserving skeletons for the first load of known content. */
-export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard'|'certificate'|'exam';count?:number}) {
+export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|'dashboard'|'certificate'|'exam'|'problem'|'notebook';count?:number}) {
   const ar=useLocale()==='ar';
   const shape='rounded bg-muted/80';
+  if(kind==='problem'||kind==='notebook')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className={kind==='notebook'?'grid gap-4 md:grid-cols-2 motion-safe:animate-pulse':'space-y-4 motion-safe:animate-pulse'}>
+    {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className="space-y-3 rounded-2xl border bg-card p-4">
+      <div className="flex items-start gap-3"><div className={shape+' h-9 w-9 shrink-0'}/><div className="flex-1 space-y-2"><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-4 w-1/2'}/></div></div>
+      <div className="flex gap-2"><div className={shape+' h-6 w-20'}/><div className={shape+' h-6 w-24'}/></div>
+      {kind==='notebook'&&<><div className={shape+' h-4 w-full'}/><div className={shape+' h-4 w-2/3'}/></>}
+      <div className="flex justify-between gap-2 border-t pt-3"><div className={shape+' h-5 w-12'}/><div className={shape+' h-5 w-24'}/></div>
+    </div>)}
+  </div>;
   if(kind==='certificate'||kind==='exam')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className="w-full space-y-3 motion-safe:animate-pulse">
     {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className={kind==='certificate'?'space-y-3 rounded-2xl border bg-card p-4':'flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3'}>
       <div className="flex min-w-0 flex-1 items-center gap-3">{kind==='certificate'&&<div className={shape+' h-7 w-7 shrink-0'}/>}<div className="flex-1 space-y-2"><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-4 w-1/2'}/></div></div>
