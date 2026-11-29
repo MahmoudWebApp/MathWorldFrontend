@@ -4,6 +4,7 @@ on:
     paths:
       - 'src/**'
       - 'scripts/mobile-browser-smoke.cjs'
+      - 'scripts/hydration-diagnostic.cjs'
       - '.github/workflows/mobile-browser-smoke.yml'
 permissions:
   contents: read
@@ -38,6 +39,15 @@ jobs:
             sleep 2
           done
           node scripts/mobile-browser-smoke.cjs
+      - name: Capture unminified hydration diagnostics on failure
+        if: failure()
+        run: |
+          pnpm exec next dev --hostname 127.0.0.1 --port 4175 > /tmp/mathworld-next-dev.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 http://127.0.0.1:4175/en/login >/dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/hydration-diagnostic.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -46,3 +56,4 @@ jobs:
             mobile-browser-results/
             /tmp/mathworld-next.log
             /tmp/mathworld-fixture.log
+            /tmp/mathworld-next-dev.log

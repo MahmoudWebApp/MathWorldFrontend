@@ -42,7 +42,6 @@ export function Providers({ children, locale, messages, timeZone }: ProvidersPro
             enableSystem
             enableColorScheme
             storageKey="mathworld-theme-v2"
-            disableTransitionOnChange
           >
             <TooltipProvider delayDuration={200} skipDelayDuration={0}>
               <LocaleSync>
