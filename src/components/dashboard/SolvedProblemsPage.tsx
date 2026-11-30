@@ -34,7 +34,7 @@ export function SolvedProblemsPage() {
 
   if ((error || stageError) && !result) {
     return (
-      <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
           <AlertCircle className="h-12 w-12" />
           <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
@@ -47,14 +47,14 @@ export function SolvedProblemsPage() {
   }
 
   return (
-    <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
-      <WorkspacePageHeader title={t('solved.title')} icon={Target} count={result == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} />
+    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <WorkspacePageHeader title={t('solved.title')} icon={Target}  />
 
-      {/* Problems List */}
+      {result && <p className="mb-3 text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount}</strong></p>}
       {stageLoading || isLoading || (isFetching&&!result) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : solvedProblems && solvedProblems.length > 0 ? (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {solvedProblems.map((problem) => (
             <ProblemCard key={problem.Id}
               problem={{ ...problem, IsSolved: true, HasAttempted: true }} />
