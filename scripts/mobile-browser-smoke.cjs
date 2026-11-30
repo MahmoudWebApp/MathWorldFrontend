@@ -38,6 +38,7 @@ function fixture(req){
   '/users/learning-tracks/1/categories/1/next':new URL(req.url,'http://localhost').searchParams.get('afterProblemId')==='1'?{TrackId:1,CategoryId:1,HasNext:true,Problem:{Id:2,CategoryId:1,TitleAr:'طرح',TitleEn:'Subtraction',RequiresRetry:false}}:{TrackId:1,CategoryId:1,HasNext:false},
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
+  '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
   '/users/custom-exams/availability':{Enabled:true},
@@ -123,6 +124,16 @@ if(process.argv.includes('--api')){
        assert(!page.url().includes('/login')||path==='/login','Unexpected authentication redirect');
        if(path==='/dashboard/categories/1/1')await page.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).last().waitFor({timeout:10000});
        if(path==='/dashboard/exams')await page.getByRole('button',{name:locale==='ar'?'إنشاء امتحان':'New exam',exact:true}).waitFor({timeout:10000});
+       if(path==='/dashboard/analytics'){
+        await page.getByRole('heading',{name:locale==='ar'?'مخطط المسائل المحلولة حسب الفئة':'Solved questions by topic',exact:true}).waitFor({timeout:10000});
+        const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
+        assert(await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).isVisible(),'Report topic label missing');
+        const bar=chart.locator('.premium-report-chart-bar > div').first();
+        assert.equal(await bar.evaluate(el=>el.style.width),'75%','Report chart must scale 6 solved against axis maximum 8');
+        const accuracy=page.getByRole('heading',{name:locale==='ar'?'دقة جميع المحاولات':'Overall attempt accuracy',exact:true});
+        assert(await accuracy.locator('../..').getByText('80%',{exact:true}).isVisible(),'Report accuracy must derive from 8 correct / 10 attempts');
+        assert(await page.getByText('6 / 20',{exact:true}).first().isVisible(),'Report solved/total missing');
+       }
        const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
        assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
        assert.equal(pageErrors.length,0,pageErrors.join('; '));
