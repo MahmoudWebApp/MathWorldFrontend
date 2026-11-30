@@ -10,6 +10,7 @@ const lockedTopic={...topic,Id:2,NameAr:'الهندسة',NameEn:'Geometry',IsFre
 const lockedTopic2={...topic,Id:3,NameAr:'الإحصاء',NameEn:'Statistics',IsFree:false};
 function token(role,tier='Premium'){return ['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role,tier,exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.')}
 function roleOf(req){try{return JSON.parse(Buffer.from((req.headers.authorization||'').split('.')[1],'base64url')).role}catch{return 'Student'}}
+const customizations=new Map();
 function fixture(req){
  const path=new URL(req.url,'http://localhost').pathname.replace(/^\/api/,'');
  const role=roleOf(req);
@@ -19,6 +20,8 @@ function fixture(req){
  const solvedFixture=id=>({Id:id,PracticeScopeId:1,Title:'Fixture internal title '+id,QuestionText:'Fixture question '+id,StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',Points:10,ViewsCount:0,IsSolved:true,HasAttempted:true,WasCorrect:true,SelectedOptionId:id*10,CorrectOptionId:id*10,IsFavorite:false,AttemptCount:1,FirstAttemptCorrect:true,CanRetry:false,MasteryStatus:'Mastered',IsInErrorNotebook:false,IsErrorNotebookArchived:false,DetailedSolution:'$1+1=2$',Options:[{Id:id*10,LatexCode:'2',Order:1},{Id:id*10+1,LatexCode:'3',Order:2}]});
  const routes={
   '/users/profile':user,
+  '/users/customization':customizations.get(req.headers.authorization)||{DisplayName:null,AvatarKey:null},
+  '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[]}},
   '/users/onboarding':{NextStep:'Complete'},
   '/users/subscription':{IsPremium:!free,SubscriptionType:tier},
   '/users/learning-stage':{StageId:1,NameAr:'الابتدائية',NameEn:'Primary'},
@@ -49,7 +52,7 @@ if(process.argv.includes('--api')){
  createServer((req,res)=>{
   res.setHeader('Access-Control-Allow-Origin','*');
   res.setHeader('Access-Control-Allow-Headers','*');
-  res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods','GET, POST, PUT, OPTIONS');
   res.setHeader('Content-Type','application/json');
   res.setHeader('Access-Control-Expose-Headers','X-Total-Count,X-Due-Count');
   res.setHeader('X-Total-Count','0');
@@ -61,6 +64,9 @@ if(process.argv.includes('--api')){
     if(email==='not-registered@example.invalid'){res.writeHead(404);res.end(JSON.stringify({Success:false,Errors:{Email:['RecoveryEmailNotRegistered']}}));}
     else{res.writeHead(202);res.end(JSON.stringify({Success:true,Data:{Accepted:true}}));}
    });return;
+  }
+  if(req.method==='PUT'&&new URL(req.url,'http://localhost').pathname==='/api/users/customization'){
+   let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{try{const data=JSON.parse(body);if(!['circle','pi',null].includes(data.AvatarKey)||typeof data.DisplayName!=='string')throw Error('invalid fixture');customizations.set(req.headers.authorization,data);res.writeHead(200);res.end(JSON.stringify({Success:true,Data:data}));}catch{res.writeHead(400);res.end(JSON.stringify({Message:'Invalid fixture customization'}));}});return;
   }
   if(req.method!=='GET'){res.writeHead(405);return res.end(JSON.stringify({Message:'Fixture is read-only'}))}
   const data=fixture(req);
@@ -112,7 +118,26 @@ if(process.argv.includes('--api')){
          console.log('PASS recovery unknown email',locale,width,scheme);
         }
        }
+       if(path==='/contact'){
+        await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
+        await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
+       }
+       if(path==='/dashboard/settings'){
+        const name=page.getByRole('textbox',{name:locale==='ar'?'الاسم المعروض':'Display name'});
+        await name.waitFor({timeout:10000});
+        const chosen='Math Hero '+locale+' '+width;
+        await name.fill(chosen);
+        await page.getByRole('button',{name:locale==='ar'?'باي':'pi',exact:true}).click();
+        await page.getByRole('button',{name:locale==='ar'?'حفظ التعديلات':'Save changes',exact:true}).click();
+        await page.getByRole('status').filter({hasText:locale==='ar'?'تم الحفظ.':'Saved.'}).waitFor({timeout:10000});
+        await page.reload({waitUntil:'domcontentloaded'});
+        await name.waitFor({timeout:10000});
+        assert.equal(await name.inputValue(),chosen,'Display name must persist after reload');
+        assert.equal(await page.getByRole('button',{name:locale==='ar'?'باي':'pi',exact:true}).getAttribute('aria-pressed'),'true');
+       }
        if(path==='/dashboard/categories'){
+        assert.equal(await page.getByText(locale==='ar'?'تغيير الصف أو المستوى':'Change grade or level',{exact:true}).count(),0,'Grade switching belongs in settings only');
+        assert.equal(await page.getByText(locale==='ar'?'تغيير المرحلة':'Change stage',{exact:true}).count(),0,'Stage switching belongs in settings only');
         const card=page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true});
         await card.waitFor({timeout:10000});
         await card.click();
@@ -168,7 +193,7 @@ if(process.argv.includes('--api')){
         console.log('PASS continuation',locale,width,scheme);
        }
        // Keep positive evidence for the changed screens, not just failures.
-       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/categories'].includes(path))||(role==='public'&&['/stages','/premium'].includes(path)))){
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/categories'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path)))){
         await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
        }
        console.log('PASS',tag);
