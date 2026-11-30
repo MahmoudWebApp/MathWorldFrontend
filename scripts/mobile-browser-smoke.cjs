@@ -397,6 +397,14 @@ if(process.argv.includes('--api')){
            assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
            const layout=await page.locator('[data-report-header]').evaluate(el=>{const heading=el.querySelector('h1').getBoundingClientRect();const actions=el.querySelector('[data-report-export-actions]').getBoundingClientRect();return {headingBottom:heading.bottom,actionsTop:actions.top};});
            if(width===768)assert(layout.actionsTop>=layout.headingBottom,'Tablet export controls must not squeeze report heading');
+           if(width===768){
+            const table=page.locator('.premium-report-table');
+            const fit=await table.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+            assert(fit.scroll<=fit.client+2,'Tablet report table must fit without clipping points: '+JSON.stringify(fit));
+            const points=await table.locator('tbody tr').first().locator('td').last().evaluate(el=>({value:el.textContent.trim(),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,containerLeft:el.closest('.premium-report-table').getBoundingClientRect().left,containerRight:el.closest('.premium-report-table').getBoundingClientRect().right}));
+            assert.equal(points.value,'60');
+            assert(points.left>=points.containerLeft-2&&points.right<=points.containerRight+2,'Tablet points column is not entirely visible');
+           }
           }
           await page.waitForTimeout(400);
           const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));

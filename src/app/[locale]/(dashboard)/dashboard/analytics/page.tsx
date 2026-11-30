@@ -365,30 +365,30 @@ export default function PremiumAnalyticsPage() {
               </p>
             ) : (
               <div className="premium-report-table max-w-full overflow-x-auto">
-                <table className="w-full min-w-[660px] border-collapse text-sm">
+                <table className="w-full min-w-[660px] border-collapse text-sm md:table-fixed md:text-xs xl:table-auto xl:text-sm">
                   <thead className="bg-muted/60 text-muted-foreground">
                     <tr>
-                      <th className="p-3 text-start">{reportAr ? 'المرحلة' : 'Stage'}</th>
-                      <th className="p-3 text-start">{reportAr ? 'الفئة' : 'Category'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'المحلولة' : 'Solved'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'المحاولات' : 'Attempts'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'الدقة' : 'Accuracy'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'الإتقان الحالي' : 'Current mastery'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'دفتر الأخطاء' : 'Error notebook'}</th>
-                      <th className="p-3 text-end">{reportAr ? 'النقاط' : 'Points'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-start">{reportAr ? 'المرحلة' : 'Stage'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-start">{reportAr ? 'الفئة' : 'Category'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'المحلولة' : 'Solved'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'المحاولات' : 'Attempts'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'الدقة' : 'Accuracy'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'الإتقان الحالي' : 'Current mastery'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'دفتر الأخطاء' : 'Error notebook'}</th>
+                      <th className="p-3 md:px-2 md:break-words xl:px-3 text-end">{reportAr ? 'النقاط' : 'Points'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.Categories.map(category => (
                       <tr key={category.CategoryId} className="border-t">
-                        <td className="p-3">{reportAr ? category.StageNameAr : category.StageNameEn}</td>
-                        <td className="p-3 font-medium">{reportAr ? category.CategoryNameAr : category.CategoryNameEn}</td>
-                        <td className="p-3 text-end tabular-nums"><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.SolvedProblems} / ${category.TotalProblems}`:category.SolvedProblems}</bdi></td>
-                        <td className="p-3 text-end tabular-nums">{category.Attempts}</td>
-                        <td className="p-3 text-end tabular-nums">{category.Attempts?`${Math.round(category.CorrectAttempts/category.Attempts*100)}%`:'—'}</td>
-                        <td className="p-3 text-end tabular-nums">{category.MasteredProblems===undefined?'—':<><span className={category.TotalProblems&&category.MasteredProblems>=category.TotalProblems?'text-green-600 dark:text-green-400':'text-foreground'}><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.MasteredProblems} / ${category.TotalProblems}`:category.MasteredProblems}</bdi></span>{!!category.TotalProblems&&<span className="block text-xs text-muted-foreground">{Math.round(category.MasteredProblems/category.TotalProblems*100)}%</span>}</>}</td>
-                        <td className="p-3 text-end tabular-nums">{category.ErrorNotebookProblems}</td>
-                        <td className="p-3 text-end font-bold tabular-nums text-amber-600 dark:text-yellow-300">{category.AwardedPoints}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3">{reportAr ? category.StageNameAr : category.StageNameEn}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 font-medium">{reportAr ? category.CategoryNameAr : category.CategoryNameEn}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end tabular-nums"><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.SolvedProblems} / ${category.TotalProblems}`:category.SolvedProblems}</bdi></td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end tabular-nums">{category.Attempts}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end tabular-nums">{category.Attempts?`${Math.round(category.CorrectAttempts/category.Attempts*100)}%`:'—'}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end tabular-nums">{category.MasteredProblems===undefined?'—':<><span className={category.TotalProblems&&category.MasteredProblems>=category.TotalProblems?'text-green-600 dark:text-green-400':'text-foreground'}><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.MasteredProblems} / ${category.TotalProblems}`:category.MasteredProblems}</bdi></span>{!!category.TotalProblems&&<span className="block text-xs text-muted-foreground">{Math.round(category.MasteredProblems/category.TotalProblems*100)}%</span>}</>}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end tabular-nums">{category.ErrorNotebookProblems}</td>
+                        <td className="p-3 md:px-2 md:break-words xl:px-3 text-end font-bold tabular-nums text-amber-600 dark:text-yellow-300">{category.AwardedPoints}</td>
                       </tr>
                     ))}
                   </tbody>
