@@ -608,11 +608,14 @@ export interface StudentAchievements {
   Badges: MathBadge[];
 }
 
+export interface StudentCustomization { DisplayName?: string | null; AvatarKey?: string | null }
+
 export const usersApi = createApi({
   reducerPath: 'usersApi',
   baseQuery,
   tagTypes: [
     'User',
+    'Customization',
     'Favorite',
     'Solved',
     'Dashboard',
@@ -633,6 +636,8 @@ export const usersApi = createApi({
     'PremiumCheckoutOrders',
   ],
   endpoints: (builder) => ({
+    getStudentCustomization: builder.query<StudentCustomization,number>({query:()=>'/users/customization',providesTags:(_r,_e,id)=>[{type:'Customization',id}],keepUnusedDataFor:0}),
+    saveStudentCustomization: builder.mutation<StudentCustomization,{userId:number;customization:StudentCustomization}>({query:({customization})=>({url:'/users/customization',method:'PUT',body:customization}),invalidatesTags:(_r,e,{userId})=>e?[]:[{type:'Customization',id:userId}]}),
     getLeaderboardNamePreference: builder.query<{ShareLeaderboardFullName:boolean},number>({
       query:()=>'/users/leaderboard-preferences',keepUnusedDataFor:0,
     }),
@@ -1200,6 +1205,8 @@ export const usersApi = createApi({
 });
 
 export const {
+  useGetStudentCustomizationQuery,
+  useSaveStudentCustomizationMutation,
   useGetStudentOnboardingQuery,
   useGetLeaderboardNamePreferenceQuery,
   useSaveLeaderboardNamePreferenceMutation,
