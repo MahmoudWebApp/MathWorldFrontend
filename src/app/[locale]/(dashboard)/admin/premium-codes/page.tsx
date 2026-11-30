@@ -175,7 +175,7 @@ export default function AdminPremiumGiftCodesPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="rounded-lg bg-muted px-2.5 py-1 text-xs font-semibold">{statusLabels[code.Status]??code.Status}</span>
-                  {code.CanDelete&&<button type="button" title={ar?'حذف نهائي':'Delete permanently'} aria-label={ar?'حذف نهائي':'Delete permanently'} disabled={deleting} onClick={()=>setDeleteRequest({ids:[code.Id],cleanup:false})} className="rounded-lg border p-2 text-destructive"><Trash2 className="h-4 w-4"/></button>
+                  {code.CanDelete&&<button type="button" title={ar?'حذف نهائي':'Delete permanently'} aria-label={ar?'حذف نهائي':'Delete permanently'} disabled={deleting} onClick={()=>setDeleteRequest({ids:[code.Id],cleanup:false})} className="rounded-lg border p-2 text-destructive"><Trash2 className="h-4 w-4"/></button>}
                   {code.Status === 'Available' &&
                     <button type="button" disabled={revoking} onClick={() => setRevokeId(code.Id)}
                       aria-label={ar ? 'تعطيل كود غير مستخدم' : 'Revoke unused code'}
