@@ -33,10 +33,10 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
 
   const destination = href ?? `${inStudentWorkspace ? "/dashboard" : ""}/problems/${problem.Id}`;
   return (
-    <article className={"brand-surface mw-topic-surface flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 rounded-xl "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
+    <article className={brand-surface atlas-surface atlas-problem-card mw-topic-surface flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 border "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
       style={{ "--stage-accent": stageAccent } as import("react").CSSProperties}>
       <Link href={destination} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:gap-3">
-            <span aria-hidden="true" className={"flex shrink-0 items-center justify-center rounded-lg "+(compact?"h-8 w-8":"h-10 w-10")}
+            <span aria-hidden="true" className={"flex shrink-0 items-center justify-center atlas-topic-glyph "+(compact?"h-8 w-8":"h-10 w-10")}
               style={{ color: stageAccent, backgroundColor: stageAccent + '17' }}>
               <Calculator className="h-5 w-5" />
             </span>

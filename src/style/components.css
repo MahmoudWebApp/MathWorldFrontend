@@ -1055,3 +1055,10 @@ a.atlas-action.bg-primary,
 
 /* Keep the exact stage hue in light mode, lighten topic text in dark mode only. */
 .dark { --atlas-stage-ink-weight: 60%; }
+
+/* Atlas student cards: stage-coloured registration marks and directional glyph frames. */
+.atlas-topic-card::before,.atlas-problem-card::before {
+  border-color: color-mix(in srgb, var(--stage-accent, #5c24ff) 65%, transparent);
+}
+.atlas-topic-glyph { border-start-start-radius: 5px; border-start-end-radius: 11px; border-end-start-radius: 11px; border-end-end-radius: 5px; }
+.atlas-topic-card,.atlas-problem-card { box-shadow: none; }
