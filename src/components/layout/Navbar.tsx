@@ -241,7 +241,7 @@ function NavbarContent() {
             {!mounted || isLoading || sessionUnavailable ? (
               <div className="hidden h-9 w-24 animate-pulse rounded-full bg-muted md:block" />
             ) : isAuthenticated && user ? (
-              <div className={cn("relative", user.Role === "Student" && learnerArea ? "hidden min-[430px]:block" : "hidden md:block")}>
+              <div className="relative hidden md:block">
                 <Button variant="outline" className="flex h-9 items-center gap-1 rounded-full border-primary/20 px-2 hover:bg-primary/5 hover:border-primary/50 sm:h-10 sm:gap-2 sm:px-4" aria-expanded={userMenuOpen} aria-label={locale === "ar" ? "قائمة الحساب" : "Account menu"} onClick={() => {setMobileMenuOpen(false); setUserMenuOpen(!userMenuOpen);}}>
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20">
                     <User className="h-3.5 w-3.5 text-primary" />
