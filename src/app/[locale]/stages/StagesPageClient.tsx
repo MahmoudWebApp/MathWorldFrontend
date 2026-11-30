@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import {useEffect,useState} from 'react';
 import {
   AlertCircle,
   BookOpenText,
@@ -19,11 +20,13 @@ export default function StagesPageClient() {
   const t = useTranslations();
   const locale = useLocale();
   const authLoading = useSelector((state: RootState) => state.auth.isLoading);
+  const [hydrated,setHydrated]=useState(false);
+  useEffect(()=>setHydrated(true),[]);
   const { data: stages, isLoading, error, refetch } = useGetStagesQuery(locale, {
-    refetchOnMountOrArgChange: true,
+    skip:!hydrated, refetchOnMountOrArgChange: true,
   });
 
-  if (error) {
+  if (hydrated && error) {
     return (
       <section className="relative flex min-h-[60vh] items-center justify-center overflow-hidden math-section-bg">
         <div className="math-grid-bg absolute inset-0 opacity-30" />
@@ -78,7 +81,7 @@ export default function StagesPageClient() {
           </p>
         </motion.div>
 
-        {isLoading || authLoading ? (
+        {!hydrated || isLoading || authLoading ? (
           <MathWorldSkeleton kind="stage" count={4}/>
         ) : !stages?.length ? (
           <div role="status" className="mx-auto max-w-xl rounded-3xl border border-primary/15 bg-card p-6 text-center shadow-sm sm:p-10">

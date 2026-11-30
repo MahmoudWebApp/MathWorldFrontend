@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useGetPublicBrandQuery, isSafeBrandLogo } from '@/store/api/platformBrandApi';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,11 @@ interface BrandLogoProps {
 
 export function BrandLogo({ compact = false, className }: BrandLogoProps) {
   const ar = useLocale() === 'ar';
-  const { data } = useGetPublicBrandQuery(undefined, { refetchOnMountOrArgChange: 60 });
+  const [hydrated,setHydrated]=useState(false);
+  useEffect(()=>setHydrated(true),[]);
+  const { data: fetchedBrand } = useGetPublicBrandQuery(undefined, { skip:!hydrated, refetchOnMountOrArgChange: 60 });
+  // Match server markup even when another layout boundary already filled the cache.
+  const data=hydrated?fetchedBrand:undefined;
   const [failedLogo, setFailedLogo] = useState('');
   const logo = data?.Profile.LogoUrl;
   const customLogo = logo && data && !(/\/mathworld-mark-(?:transparent-v3\.png|balanced-v4\.(?:svg|png)|gradient-v5\.png)(?:[?#].*)?$/i.test(logo)) && logo !== failedLogo && isSafeBrandLogo(logo, data.WebsiteUrl) ? logo : null;

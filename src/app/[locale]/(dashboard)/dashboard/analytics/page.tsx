@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import { ProblemTitle } from '@/components/problems/ProblemTitle';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
@@ -32,6 +33,7 @@ export default function PremiumAnalyticsPage() {
   // Export language must never alter the language or direction of this page.
   const reportAr = ar;
   const exportLock = useRef(false);
+  const fileProgress=useFileProgress();
   const isStudent = useSelector(
     (state: { auth: { isAuthenticated: boolean; user: { Role?: string } | null } }) =>
       state.auth.isAuthenticated && state.auth.user?.Role === 'Student',
@@ -140,7 +142,7 @@ export default function PremiumAnalyticsPage() {
     const language = ar ? 'ar' : 'en';
     setPreparingExport(true);
     setDownloadError(false);
-    try {
+    await fileProgress.run(async () => {
       if (action === 'excel') {
         const blob = await getExcelBlob(language);
         saveReportFile(blob, `mathsuper-premium-analytics-${language}.xlsx`);
@@ -149,17 +151,16 @@ export default function PremiumAnalyticsPage() {
         if (action === 'print') await printPdfBlob(blob);
         else saveReportFile(blob, `mathsuper-premium-analytics-${language}.pdf`);
       }
-    } catch {
-      setDownloadError(true);
-    } finally {
+    }, action === 'print');
+    {
       exportLock.current = false;
       setPreparingExport(false);
     }
   };
 
   const { currentData: report, isLoading, isFetching, isError, refetch } = useGetPremiumAnalyticsQuery(canFilter?filters:undefined, {
-    skip: !isStudent || !premium,
-    refetchOnMountOrArgChange: true,
+    skip: !isStudent || !premium || (!j&&!journey.isError),
+    refetchOnMountOrArgChange: 30,
   });
 
   const tiles = report ? [
@@ -178,7 +179,7 @@ export default function PremiumAnalyticsPage() {
     ? Math.round(report.CorrectAttempts / report.Attempts * 100) : 0;
 
   return (
-    <main dir={reportAr ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8 print:max-w-none print:p-0">
+    <main dir={reportAr ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8 print:max-w-none print:p-0">{fileProgress.modal}
       <style jsx global>{`
         @media print {
           @page { size: A4 landscape; margin: 12mm; }
@@ -266,7 +267,7 @@ export default function PremiumAnalyticsPage() {
             </button>
           </LockedPremiumDialog>
         </div>
-      ) : isLoading || (isFetching&&!report) ? (
+      ) : isLoading || (isFetching&&!report) || (!j&&!journey.isError) ? (
         <MathWorldSkeleton kind="report" count={4}/>
       ) : isError || !report ? (
         <div role="alert" className="premium-report-actions space-y-3 rounded-2xl border p-6">

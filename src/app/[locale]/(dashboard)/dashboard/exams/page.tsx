@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import { useEffect,useRef,useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
@@ -40,6 +41,7 @@ function ExamWorkspace(){
   const [abandon]=useAbandonCustomExamMutation();
   const [deleteExam]=useDeleteCustomExamMutation();
   const [pdf]=useDownloadExamCertificateMutation();
+  const fileProgress=useFileProgress();
   const [certificate,setCertificate]=useState<{url:string;filename:string}|null>(null);
   const mounted=useRef(true);
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
@@ -71,11 +73,11 @@ function ExamWorkspace(){
   const q=exam?.CurrentQuestion;
   const scoped=setup.currentData?.Categories.filter(c=>category===null||c.Id===category)??[];
   const max=scoped.reduce((sum,c)=>sum+(difficulty===null?c.Count:(c.DifficultyCounts?.find(d=>d.Level===difficulty)?.Count??0)),0);
-  const download=(id:string)=>void run(async()=>{
+  const download=(id:string)=>void fileProgress.run(async()=>{
     const blob=await pdf({id,lang:ar?'ar':'en'}).unwrap();
     if(blob.type!=='application/pdf'||(await blob.slice(0,5).text())!=='%PDF-')throw Error('Invalid PDF');
     if(mounted.current)setCertificate({url:URL.createObjectURL(blob),filename:'mathsuper-exam-'+id+'.pdf'});
-  });
+  },true);
   const cancel=(id:string)=>run(async()=>{await abandon(id).unwrap();setExam(null);setChosen(null);request.current=null;await history.refetch();});
   const remove=(id:string)=>run(async()=>{
     await deleteExam(id).unwrap();
@@ -83,7 +85,7 @@ function ExamWorkspace(){
     setShowHistory(true);await history.refetch();
   });
   const deleteControl=(id:string,issued:boolean)=><PopoverConfirm onConfirm={()=>remove(id)} title={tr('حذف الامتحان','Delete exam')} description={issued?tr('سيُزال الامتحان وشهادته من حسابك، ولن يبقى رابط التحقق صالحاً. لن تتأثر بقية إنجازاتك.','The exam and its certificate will be removed from your account and verification will become invalid. Other achievements are unchanged.'):tr('سيُزال هذا الامتحان من سجلك دون التأثير على بقية إنجازاتك.','This exam will be removed from your history without affecting other achievements.')} trigger={<button type="button" className={btn+' inline-flex items-center gap-2 border-destructive/40 text-destructive hover:bg-destructive/10'} disabled={busy}><Trash2 className="h-4 w-4" aria-hidden="true"/>{tr('حذف','Delete')}</button>}/>;
-  return <main className="container mx-auto max-w-4xl space-y-4 px-4 py-6">
+  return <main className="container mx-auto max-w-4xl space-y-4 px-4 py-6">{fileProgress.modal}
     <WorkspacePageHeader title={tr('الامتحانات المخصصة','Custom exams')} icon={GraduationCap}/>
     <Dialog open={!!certificate} onOpenChange={open=>{if(!open)setCertificate(null);}}><DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{tr('معاينة شهادة الامتحان','Exam certificate preview')}</DialogTitle></DialogHeader>{certificate&&<><iframe title={tr('معاينة الشهادة PDF','PDF certificate preview')} src={certificate.url} className="h-[55dvh] w-full rounded-xl border bg-muted"/><div className="flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" href={certificate.url} download={certificate.filename}><FileDown className="h-4 w-4"/>{tr('تحميل PDF','Download PDF')}</a><a className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#475569] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#334155] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" href={certificate.url} target="_blank" rel="noopener noreferrer"><Printer className="h-4 w-4"/>{tr('فتح للطباعة','Open for printing')}</a></div><p className="text-xs text-muted-foreground">{tr('استخدم زر الطباعة في قارئ PDF. إذا لم تظهر المعاينة، افتح الملف أو نزّله.','Use the print control in your PDF viewer. If preview is unavailable, open or download the file.')}</p></>}</DialogContent></Dialog>
     {error&&<p role="alert" className="rounded-xl border border-destructive/30 p-3 text-destructive">{error}</p>}

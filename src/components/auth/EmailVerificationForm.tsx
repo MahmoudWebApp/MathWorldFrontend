@@ -33,7 +33,12 @@ export function EmailVerificationForm(){
         body:JSON.stringify({Token:secret.current})
       });
       const data=await response.json().catch(()=>null);
-      if(response.ok&&data?.EmailVerified===true){secret.current=null;setSuccess(true);}
+      if(response.ok&&data?.EmailVerified===true){
+        secret.current=null;setSuccess(true);
+        // Refresh the authenticated session even if the link opened in another tab.
+        window.dispatchEvent(new Event('mathworld:email-verified'));
+        try{window.localStorage.setItem('mathworld:email-verified',String(Date.now()));}catch{/* Storage may be unavailable. */}
+      }
       else if(response.status===400){secret.current=null;setError(ar?'الرابط غير صالح أو مستخدم أو منتهي.':'The link is invalid, used or expired.');}
       else setError(response.status===429?(ar?'محاولات كثيرة. حاول لاحقاً.':'Too many attempts. Try later.'):(ar?'تعذّر تأكيد البريد. حاول مجدداً.':'Could not verify email. Try again.'));
     }catch{setError(ar?'تعذّر الاتصال بالخادم.':'Could not reach the server.');}

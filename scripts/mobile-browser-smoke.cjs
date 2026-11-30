@@ -167,6 +167,10 @@ if(process.argv.includes('--api')){
         assert.equal(pageErrors.length,0,pageErrors.join('; '));
         console.log('PASS continuation',locale,width,scheme);
        }
+       // Keep positive evidence for the changed screens, not just failures.
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/categories'].includes(path))||(role==='public'&&['/stages','/premium'].includes(path)))){
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+       }
        console.log('PASS',tag);
       }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
      }

@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
@@ -11,9 +12,11 @@ import { StageGeometry } from '@/components/math/StageGeometry';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { API_BASE_URL } from '@/store/api/baseQuery';
+import {getClientCookie} from '@/lib/authSession';
 
 export default function AdminAuditPage() {
   const ar = useLocale() === 'ar';
+  const fileProgress=useFileProgress();
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [page, setPage] = useState(1);
   const [userId, setUserId] = useState('');
@@ -47,6 +50,8 @@ export default function AdminAuditPage() {
     if (exporting || !token || (userId.trim() && !actorId)) return;
     setExporting(true);
     setExportError('');
+    await fileProgress.run(async()=>{
+    if(getClientCookie('token')!==token)throw Error('Account changed');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
@@ -62,6 +67,7 @@ export default function AdminAuditPage() {
       });
       if (!response.ok) throw new Error('Export failed');
       const blob = await response.blob();
+      if(getClientCookie('token')!==token)throw Error('Account changed');
       if (!blob.size || blob.size > 15 * 1024 * 1024) {
         throw new Error('Invalid audit export');
       }
@@ -76,14 +82,11 @@ export default function AdminAuditPage() {
       } finally {
         window.setTimeout(() => URL.revokeObjectURL(localUrl), 10000);
       }
-    } catch {
-      setExportError(ar
-        ? 'تعذّر تصدير السجل. تحقق من الاتصال والصلاحيات وأعد المحاولة.'
-        : 'Could not export the audit log. Check your connection and permissions.');
     } finally {
       window.clearTimeout(timeout);
-      setExporting(false);
     }
+    });
+    setExporting(false);
   };
 
   const actionName = (action: string) => {
@@ -103,7 +106,7 @@ export default function AdminAuditPage() {
     };
     return names[action] ?? action;
   };
-  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8">
+  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8">{fileProgress.modal}
     <header className="space-y-2">
       
       <WorkspacePageHeader title={ar?'سجل الإدارة':'Admin activity'} icon={History}/>
@@ -131,7 +134,7 @@ export default function AdminAuditPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{ar ? 'تصفية الأحداث' : 'Filter actions'}</h2>
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={!token || exporting || Boolean(userId.trim() && !actorId)}
+          <button type="button" disabled={!token || exporting || fileProgress.busy || Boolean(userId.trim() && !actorId)}
             onClick={() => void downloadAudit()}
             className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50">
             <Download className="h-4 w-4" />

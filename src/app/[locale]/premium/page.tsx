@@ -1,17 +1,23 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useLocale } from 'next-intl';
 import { useDispatch, useSelector } from 'react-redux';
 import { CheckCircle2, Crown, Ticket } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
 import { Link, usePathname } from '@/i18n/routing';
 import type { RootState, AppDispatch } from '@/store';
-import type { User } from '@/store/api/types';
 import { setCredentials } from '@/store/slices/authSlice';
 import { API_BASE_URL } from '@/store/api/baseQuery';
+import { getClientCookie } from '@/lib/authSession';
+import { stagesApi } from '@/store/api/stagesApi';
 import { categoriesApi } from '@/store/api/categoriesApi';
-import { useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
+import { usersApi, useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
+import { authApi } from '@/store/api/authApi';
+import { problemsApi } from '@/store/api/problemsApi';
+import { statsApi } from '@/store/api/statsApi';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/Dialog';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function PremiumBenefitsPage() {
   const ar = useLocale() === 'ar';
@@ -24,6 +30,10 @@ export default function PremiumBenefitsPage() {
   const {currentData:exams}=useGetCustomExamAvailabilityQuery(undefined,{skip:!student,refetchOnMountOrArgChange:true});
   const [code, setCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
+  const [refreshNeeded, setRefreshNeeded] = useState(false);
+  const locked = useRef(false);
+  const reduceMotion = useReducedMotion();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -34,50 +44,42 @@ export default function PremiumBenefitsPage() {
     ar ? 'الاحتفاظ بالنقاط والتقدم في كل مرحلة' : 'Stage points and progress are preserved',
   ];
 
+  async function refreshUpgrade() {
+    if (!user || !token || getClientCookie('token')!==token) throw Error('Account changed');
+    dispatch(categoriesApi.util.invalidateTags(['Category','StageAccess','Subscription']));
+    const profile = await dispatch(authApi.endpoints.getMe.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap();
+    if(getClientCookie('token')!==token || profile.Id!==user.Id) throw Error('Account changed');
+    if(profile.SubscriptionType?.toLowerCase() !== 'premium') throw Error('Premium not yet confirmed');
+    dispatch(setCredentials({user:{...user,...profile,Token:token},token}));
+    dispatch(problemsApi.util.resetApiState());
+    dispatch(statsApi.util.resetApiState());
+    dispatch(usersApi.util.resetApiState());
+    dispatch(stagesApi.util.invalidateTags(['LearningTrack','LearningJourney','DailyChallenge','TrackPracticeState']));
+    setRefreshNeeded(false);
+    setCode('');
+    setCelebrate(true);
+    setMessage(ar?'تم تفعيل Premium على حسابك.':'Premium is now active on your account.');
+  }
   async function redeem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!user || !token || redeeming || !code.trim()) return;
-    setRedeeming(true);
-    setError('');
-    setMessage('');
-    try {
-      const response = await fetch(`${API_BASE_URL}/users/premium-codes/redeem`, {
-        method: 'POST',
-        cache: 'no-store',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ Code: code.trim() }),
-      });
-      if (!response.ok) {
-        throw new Error(response.status === 404 || response.status === 503
-          ? (ar ? 'خدمة تفعيل الرموز غير متاحة حالياً.' : 'Code activation service is unavailable.')
-          : (ar ? 'الرمز غير صالح أو سبق استخدامه.' : 'This code is invalid or has already been used.'));
+    if(!user||!token||locked.current||!code.trim())return;
+    locked.current=true;setRedeeming(true);setError('');setMessage('');
+    let accepted=refreshNeeded;
+    try{
+      if(!accepted){
+        const response=await fetch(`${API_BASE_URL}/users/premium-codes/redeem`,{
+          method:'POST',cache:'no-store',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+          body:JSON.stringify({Code:code.trim()})
+        });
+        if(!response.ok)throw Error(response.status===404||response.status===503?(ar?'خدمة التفعيل غير متاحة حالياً.':'Activation service unavailable.'):(ar?'الرمز غير صالح أو سبق استخدامه.':'Invalid or previously used code.'));
+        accepted=true;
       }
-      // Refresh the profile from the server; never accept a client-issued entitlement.
-      const profileResponse = await fetch(`${API_BASE_URL}/users/profile`, {
-        cache: 'no-store', headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!profileResponse.ok) {
-        setMessage(ar ? 'تم إرسال رمز التفعيل بنجاح. حدّث صفحتك لتحديث الخطة.'
-          : 'Code accepted. Refresh to update your plan.');
-        return;
-      }
-      const payload = await profileResponse.json() as { Data?: Partial<User> };
-      if (payload.Data?.SubscriptionType?.toLowerCase() === 'premium') {
-        const updated: User = { ...user, ...payload.Data, Token: token };
-        dispatch(setCredentials({ user: updated, token }));
-        dispatch(categoriesApi.util.invalidateTags(['Category']));
-        setCode('');
-        setMessage(ar ? 'تم تفعيل Premium على حسابك.' : 'Premium is now active on your account.');
-      } else {
-        setMessage(ar ? 'تم قبول الرمز. أعد تحميل الصفحة لتحديث الصلاحيات.'
-          : 'Code accepted. Reload to refresh your access.');
-      }
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message
-        : (ar ? 'تعذر تفعيل الرمز.' : 'Unable to redeem this code.'));
-    } finally {
-      setRedeeming(false);
-    }
+      await refreshUpgrade();
+    }catch(caught){
+      if(getClientCookie('token')!==token)return;
+      if(accepted){setRefreshNeeded(true);setError(ar?'تم قبول الكود. أعد محاولة تحديث صلاحيات الحساب دون استخدام الكود مجدداً.':'Code accepted. Retry refreshing account access without redeeming again.');}
+      else setError(caught instanceof Error?caught.message:(ar?'تعذّر تفعيل الرمز.':'Unable to redeem code.'));
+    }finally{locked.current=false;setRedeeming(false);}
   }
 
   return (
@@ -85,6 +87,16 @@ export default function PremiumBenefitsPage() {
       <Link href={inStudentWorkspace ? "/dashboard" : "/"} className="mb-5 inline-block text-sm font-semibold text-primary hover:underline">
         {inStudentWorkspace ? (ar ? 'العودة لحسابي' : 'Back to dashboard') : (ar ? 'العودة للرئيسية' : 'Back to home')}
       </Link>
+      <Dialog open={celebrate} onOpenChange={setCelebrate}>
+        <DialogContent className="overflow-hidden max-w-md text-center">
+          {!reduceMotion&&<div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:28},(_,i)=><motion.span key={i} className="absolute top-0 h-3 w-1.5 rounded-sm" style={{left:`${(i*37)%100}%`,background:['#5c24ff','#ff2399','#eab308'][i%3]}} initial={{y:-20,opacity:1,rotate:0}} animate={{y:380,opacity:0,rotate:360}} transition={{duration:1.7+(i%4)*.2,delay:(i%7)*.07}}/>)}</div>}
+          <Crown className="mx-auto h-12 w-12 fill-amber-300 text-amber-600" aria-hidden="true"/>
+          <DialogTitle>{ar?'مبارك! تم تفعيل اشتراكك بنجاح':'Congratulations! Your subscription is active'}</DialogTitle>
+          <DialogDescription>{ar?'استمتع الآن بجميع مزايا Premium.':'Enjoy all your Premium benefits.'}</DialogDescription>
+          <ul className="space-y-2 text-start">{premiumFeatures.map(feature=><li key={feature.en} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600"/>{ar?feature.ar:feature.en}</li>)}</ul>
+          <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="rounded-xl bg-primary p-3 font-bold text-primary-foreground">{ar?'ابدأ الاستكشاف الآن':'Start exploring'}</Link>
+        </DialogContent>
+      </Dialog>
       <header className="mb-6">
         <h1 className="brand-display-title text-gradient-math text-3xl font-black md:text-4xl">
           {ar ? 'الباقات' : 'Plans'}
@@ -144,14 +156,14 @@ export default function PremiumBenefitsPage() {
             <label className="sr-only" htmlFor="premium-free-code">
               {ar ? 'كود خصم 100%' : '100% access code'}</label>
             <input id="premium-free-code" type="text" value={code}
-              onChange={event => { setCode(event.target.value); setError(''); }}
+              disabled={refreshNeeded || redeeming} onChange={event => { setCode(event.target.value); setError(''); }}
               maxLength={100} autoCapitalize="characters" autoComplete="off"
               dir="ltr" placeholder="MW-XXXXXXXXXXXX-XXXXXXXXXXXX-XXXXXXXXXXXX"
               className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm"
             />
             <button type="submit" disabled={redeeming || !code.trim()}
               className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
-              {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (ar ? 'تفعيل الرمز' : 'Activate code')}
+              {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (refreshNeeded?(ar?'تحديث الصلاحيات':'Refresh access'):(ar ? 'تفعيل الرمز' : 'Activate code'))}
             </button>
           </form>
           {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}

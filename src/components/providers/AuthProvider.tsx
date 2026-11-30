@@ -86,9 +86,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       dispatch(setLoading(true));
       void refreshProfile();
     };
+    const onEmailVerified = () => { recentRefresh.current = null; void refreshProfile(); };
+    const onStorage = (event: StorageEvent) => { if(event.key === 'mathworld:email-verified') onEmailVerified(); };
+    window.addEventListener('mathworld:email-verified', onEmailVerified);
+    window.addEventListener('storage', onStorage);
     window.addEventListener('focus', onFocus);
     window.addEventListener('mathworld:retry-auth', onRetry);
     return () => {
+      window.removeEventListener('mathworld:email-verified', onEmailVerified);
+      window.removeEventListener('storage', onStorage);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('mathworld:retry-auth', onRetry);
     };

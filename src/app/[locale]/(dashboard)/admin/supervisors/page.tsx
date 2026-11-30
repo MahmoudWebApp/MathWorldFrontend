@@ -6,7 +6,11 @@ import { useToast } from '@/components/ui/Toast';
 
 import {DataBadge} from '@/components/admin/AdminDataBadges';
 import {Tooltip,TooltipTrigger,TooltipContent} from '@/components/ui/Tooltip';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Link } from '@/i18n/routing';
+import { EditorialWorkspace } from '@/components/editorial/EditorialWorkspace';
+import { useGetEditorialDraftsQuery } from '@/store/api/platformBrandApi';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/Dialog';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
@@ -105,7 +109,7 @@ function StaffRow({row,ar}:{row:SupervisorAccount;ar:boolean}) {
     </div>
   </article>;
 }
-export default function SupervisorsPage(){
+function SupervisorAccounts(){
   const ar=useLocale()==='ar';
   const notify=useToast();
   const [createOpen,setCreateOpen]=useState(false);
@@ -127,9 +131,7 @@ export default function SupervisorsPage(){
     }catch(e){setError(errorText(e,ar));}
   }
   if(!admin)return null;
-  return <main className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-    <div><WorkspacePageHeader title={ar?'المشرفون':'Supervisors'} icon={UsersRound}/>
-    </div>
+  return <section className="space-y-5">
     <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-primary-foreground" onClick={()=>{setError('');setCreateOpen(true)}}><UserPlus size={18}/>{ar?'إضافة مشرف':'Add supervisor'}</button>
     {message&&<p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{message}</p>}
     <Dialog open={createOpen} onOpenChange={open=>{if(!isLoading)setCreateOpen(open)}}>
@@ -149,5 +151,24 @@ export default function SupervisorsPage(){
       <div className="overflow-hidden rounded-2xl border bg-card"><div className="hidden grid-cols-[minmax(180px,1fr)_minmax(0,1.8fr)_auto] gap-4 bg-muted/50 p-4 text-sm font-bold lg:grid"><span>{ar?'المشرف والحالة':'Supervisor and status'}</span><span>{ar?'الصلاحيات':'Permissions'}</span><span>{ar?'الإجراءات':'Actions'}</span></div>{data.Items.map(row=><StaffRow key={row.Id+'-'+row.Revision} row={row} ar={ar}/>)}</div>
       <Pagination page={page} pageSize={50} total={data.Total} onPageChange={setPage} disabled={isFetching}/>
     </>}
+  </section>;
+}
+
+function SupervisorManagement(){
+  const ar=useLocale()==='ar';
+  const admin=useSelector((s:RootState)=>s.auth.isAuthenticated&&s.auth.user?.Role==='Admin');
+  const reviews=useSearchParams().get('tab')==='reviews';
+  const pending=useGetEditorialDraftsQuery({page:1,activeOnly:true,supervisorOnly:true},{skip:!admin,refetchOnMountOrArgChange:60});
+  if(!admin)return null;
+  return <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
+    <WorkspacePageHeader title={ar?'إدارة المشرفين':'Supervisor management'} icon={UsersRound}/>
+    <nav aria-label={ar?'أقسام إدارة المشرفين':'Supervisor sections'} className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">
+      <Link href="/admin/supervisors" aria-current={!reviews?'page':undefined} className={'rounded-lg px-4 py-2 text-sm font-bold '+(!reviews?'bg-primary/10 text-primary':'text-muted-foreground')}>{ar?'المشرفون والصلاحيات':'Supervisors & permissions'}</Link>
+      <Link href="/admin/supervisors?tab=reviews" aria-current={reviews?'page':undefined} className={'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold '+(reviews?'bg-primary/10 text-primary':'text-muted-foreground')}>{ar?'مراجعة مسائل المشرفين':'Supervisor problem review'}{!pending.isError&&!!pending.currentData?.Total&&<span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary tabular-nums">{pending.currentData.Total}</span>}</Link>
+    </nav>
+    {reviews?<EditorialWorkspace admin canSubmit embedded initialTab="requests"/>:<SupervisorAccounts/>}
   </main>;
+}
+export default function SupervisorsPage(){
+  return <Suspense fallback={null}><SupervisorManagement/></Suspense>;
 }

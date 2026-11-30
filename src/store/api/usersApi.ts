@@ -468,7 +468,9 @@ export interface AdminPremiumGift {
   RedeemedByUserId: number | null;
   RedeemedAtUtc: string | null;
   RevokedAtUtc: string | null;
-  Status: 'Available' | 'Redeemed' | 'Revoked' | 'Expired';
+  Status: 'Available' | 'Redeemed' | 'Revoked' | 'Expired' | 'Orphaned';
+  CanDelete?: boolean;
+  IsTestCode?: boolean;
 }
 
 export interface PremiumGiftPage {
@@ -698,7 +700,7 @@ export const usersApi = createApi({
     }),
     answerLearningSession: builder.mutation<SessionAnswerResult,{Id:string;Body:SessionAnswerBody}>({
       query: ({Id,Body})=>({url:'/users/learning-sessions/'+Id+'/answer',method:'POST',body:Body}),
-      invalidatesTags: result=>result?['SessionAchievements','LearningJourney','Leaderboard']:[],
+      invalidatesTags: result=>result?['SessionAchievements','LearningJourney','Leaderboard','PremiumAnalytics','ErrorNotebook','Dashboard','Solved','Achievements']:[],
     }),
     revealLearningSessionHint: builder.mutation<SessionHints,{Id:string;Position:number;ProblemId:number;Level:number}>({
       query: ({Id,...body})=>({url:'/users/learning-sessions/'+Id+'/hints',method:'POST',body}),
@@ -747,17 +749,17 @@ export const usersApi = createApi({
       ],
     }),
 
-    getAdminPremiumCodes: builder.query<PremiumGiftPage, number>({
-      query: (page = 1) => ({
+    getAdminPremiumCodes: builder.query<PremiumGiftPage, number | {page: number; status: string}>({
+      query: (arg = 1) => ({
         url: '/admin/premium-codes',
-        params: { page, pageSize: 20 },
+        params: { ...(typeof arg === 'number' ? {page:arg} : arg), pageSize: 20 },
       }),
       providesTags: ['PremiumCodes'],
     }),
 
     createAdminPremiumCode: builder.mutation<
       NewlyCreatedPremiumGift,
-      { Label: string; PremiumDays: number; ExpiresInDays: number }
+      { Label: string; PremiumDays: number; ExpiresInDays: number; IsTestCode?: boolean }
     >({
       query: (body) => ({
         url: '/admin/premium-codes',
@@ -775,6 +777,10 @@ export const usersApi = createApi({
       invalidatesTags: ['PremiumCodes'],
     }),
 
+    deleteAdminPremiumCodes: builder.mutation<{Deleted:number},{Ids?:number[];CleanupExpired?:boolean;CleanupTest?:boolean;Confirm:boolean}>({
+      query: body => ({url:'/admin/premium-codes/delete',method:'POST',body}),
+      invalidatesTags: ['PremiumCodes'],
+    }),
     redeemPremiumCode: builder.mutation<PremiumGiftRedemption, string>({
       query: (code) => ({
         url: '/users/premium-codes/redeem',
@@ -949,6 +955,7 @@ export const usersApi = createApi({
     getPremiumAnalytics: builder.query<StudentPremiumAnalyticsReport, AnalyticsFilter | void>({
       query: (filter) => ({url:'/users/premium-analytics',params:filter||{}}),
       providesTags: ['PremiumAnalytics'],
+      keepUnusedDataFor:120,
     }),
 
     grantAnnualPremium: builder.mutation<AnnualPremiumGrantResult, number[]>({
@@ -1050,6 +1057,7 @@ export const usersApi = createApi({
         return {data:{Items:result.data as ErrorNotebookProblem[],Total:total,Due:due}};
       },
       providesTags:['ErrorNotebook'],
+      keepUnusedDataFor:120,
     }),
     getErrorNotebook: builder.query<
       ErrorNotebookProblem[],
@@ -1249,6 +1257,7 @@ export const {
   useUpdateAdminPremiumDiscountSettingsMutation,
   useCreateAdminPremiumCodeMutation,
   useRevokeAdminPremiumCodeMutation,
+  useDeleteAdminPremiumCodesMutation,
   useRedeemPremiumCodeMutation,
   useUpdateAdminLearnerSubscriptionMutation,
   useGrantAnnualPremiumMutation,

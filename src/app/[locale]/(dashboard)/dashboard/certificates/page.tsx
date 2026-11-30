@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
@@ -59,6 +60,7 @@ function IssuePanel({stageId,trackId,categories,onIssued}:{stageId:number;trackI
 function CertificateCard({c}:{c:CertificateRecord}){
   const ar=useLocale()==='ar';
   const [download,state]=useDownloadCertificateMutation();
+  const fileProgress=useFileProgress();
   const [error,setError]=useState(false);
   const [preview,setPreview]=useState<{url:string;filename:string}|null>(null);
   const busy=useRef(false),mounted=useRef(true);
@@ -69,14 +71,14 @@ function CertificateCard({c}:{c:CertificateRecord}){
     busy.current=true;
     setError(false);
     const lang=ar?'ar':'en';
-    try{
+    await fileProgress.run(async()=>{
       const blob=await download({Id:c.Id,Lang:lang}).unwrap();
       if(blob.type!=='application/pdf'||(await blob.slice(0,5).text())!=='%PDF-')throw Error('Invalid PDF');
       if(mounted.current)setPreview({url:URL.createObjectURL(blob),filename:'mathsuper-certificate-'+c.Id+'-'+lang+'.pdf'});
-    }catch{if(mounted.current)setError(true);}
-    finally{busy.current=false;}
+    },true);
+    busy.current=false;
   }
-  return <article className="rounded-2xl border bg-card p-4 space-y-3"><div className="flex items-center gap-3"><Award className="h-7 w-7 shrink-0 text-primary"/><div className="min-w-0 break-words"><h3 className="font-bold">{ar?c.TitleAr:c.TitleEn}</h3><p className="text-sm text-muted-foreground">{c.StudentName} · {new Date(c.IssuedAtUtc).toLocaleDateString(ar?'ar':'en')}</p></div></div>
+  return <article className="rounded-2xl border bg-card p-4 space-y-3">{fileProgress.modal}<div className="flex items-center gap-3"><Award className="h-7 w-7 shrink-0 text-primary"/><div className="min-w-0 break-words"><h3 className="font-bold">{ar?c.TitleAr:c.TitleEn}</h3><p className="text-sm text-muted-foreground">{c.StudentName} · {new Date(c.IssuedAtUtc).toLocaleDateString(ar?'ar':'en')}</p></div></div>
     <p className="text-sm">{ar?'رمز التحقق':'Verification code'}: <code dir="ltr" className="break-all">{c.VerificationCode}</code></p>
     <button disabled={state.isLoading} onClick={()=>void openPdf()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50"><Download className="h-4 w-4"/>{ar?'معاينة الشهادة PDF':'Preview certificate PDF'}</button>
     {state.isLoading&&<div role="status"><MathWorldLoading inline message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}

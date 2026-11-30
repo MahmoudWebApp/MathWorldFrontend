@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { Calculator, Star, CheckCircle2, AlertCircle, CircleDot } from "lucide-react";
+import { Calculator, Star, CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
 import { DirectionalArrow } from "@/components/ui/DirectionalNavigation";
 
 import { Link } from "@/i18n/routing";
 import type { ProblemPreview } from "@/store/api/types";
 import { Badge } from "@/components/ui/Badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/Tooltip";
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 import { usePathname } from "@/i18n/routing";
@@ -46,17 +47,14 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
               <div className={"flex min-w-0 flex-wrap items-center "+(compact?"mt-1.5 gap-1":"mt-2 gap-2")}>
                 {typeof problem.IsSolved === "boolean" && typeof problem.HasAttempted === "boolean" &&
                   (problem.IsSolved ? (
-                    <span role="img" aria-label={locale === "ar" ? "محلولة" : "Solved"} className="inline-flex text-emerald-600 dark:text-emerald-400"><CheckCircle2 aria-hidden="true" className="h-5 w-5" /></span>
+                    <Tooltip><TooltipTrigger asChild><span role="img" aria-label={locale === "ar" ? "محلولة" : "Solved"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /></span></TooltipTrigger><TooltipContent>{locale === "ar" ? "محلولة" : "Solved"}</TooltipContent></Tooltip>
                   ) : problem.HasAttempted ? (
-                    <Badge variant="secondary" className="gap-1 border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300">
-                      <AlertCircle className="h-3.5 w-3.5" />
+                    <Badge variant="secondary" className="gap-1 border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
                       {locale === "ar" ? "تحتاج مراجعة" : "Needs review"}
                     </Badge>
                   ) : (
-                    <Badge variant="secondary" className="gap-1 border-amber-700 !bg-[#956500] !text-white">
-                      <CircleDot className="h-3.5 w-3.5" />
-                      {locale === "ar" ? "جديدة" : "New"}
-                    </Badge>
+                    <Tooltip><TooltipTrigger asChild><span role="img" aria-label={locale === "ar" ? "جديدة" : "New"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff2399]/10 text-[#c51678] dark:text-[#ff79be]"><Sparkles aria-hidden="true" className="h-4 w-4" /></span></TooltipTrigger><TooltipContent>{locale === "ar" ? "جديدة" : "New"}</TooltipContent></Tooltip>
                   ))}
                 {showContext && problem.StageName && (
                   <Badge variant="secondary" className="max-w-full gap-1.5 rounded-lg border bg-background/80 text-foreground [overflow-wrap:anywhere]" style={{ borderColor: stageAccent + '34' }}>
@@ -80,8 +78,8 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
                 <span className="tabular-nums">{problem.Points}</span>
               </span>
             ) : <span aria-hidden="true" />}
-            <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm font-bold transition-colors group-hover:underline"
-              style={{ color: stageAccent }}>
+            <span className={`inline-flex items-center gap-2 whitespace-nowrap text-sm font-bold transition-colors group-hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
+              style={problem.IsSolved || !problem.HasAttempted ? { color: stageAccent } : undefined}>
               {problem.IsSolved ? (locale === "ar" ? "عرض المسألة" : "View question") :
                 problem.HasAttempted ? (locale === "ar" ? "راجع الخطأ" : "Review mistake") : t("common.solveNow")}
               <DirectionalArrow direction="forward" className="h-4 w-4" />

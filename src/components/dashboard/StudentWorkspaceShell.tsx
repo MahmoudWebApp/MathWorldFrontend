@@ -40,7 +40,55 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
   const onboarding = useGetStudentOnboardingQuery(undefined,{skip:!isStudent||!learnerRoute,refetchOnMountOrArgChange:true,pollingInterval:15000,skipPollingIfUnfocused:true});
   const [resend,{isLoading:resending}]=useRequestEmailVerificationMutation();
   const [emailNotice,setEmailNotice]=useState('');
+  const [verificationCode,setVerificationCode]=useState('');
+  const [confirming,setConfirming]=useState(false);
+  const [resendUntil,setResendUntil]=useState(0);
+  const [now,setNow]=useState(0);
+  const remaining=Math.max(0,Math.ceil((resendUntil-now)/1000));
+  useEffect(()=>{
+    if(!resendUntil)return;
+    const interval=window.setInterval(()=>setNow(Date.now()),1000);
+    return ()=>window.clearInterval(interval);
+  },[resendUntil]);
+  const startCooldown=()=>{const current=Date.now();setNow(current);setResendUntil(current+120000);};
+  async function confirmCode(e:React.FormEvent){
+    e.preventDefault();
+    if(confirming||!token||!/^\d{6}$/.test(verificationCode))return;
+    setConfirming(true);setEmailNotice('');
+    const ar=locale==='ar';
+    try{
+      const response=await fetch(API_BASE_URL+'/auth/email-verification/confirm-code',{
+        method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','Accept-Language':locale},
+        body:JSON.stringify({Code:verificationCode})
+      });
+      const result=await response.json().catch(()=>null);
+      if(response.ok&&result?.EmailVerified===true){window.location.reload();return;}
+      setEmailNotice(response.status===429?(ar?'محاولات كثيرة. حاول لاحقاً.':'Too many attempts. Try later.'):(ar?'رمز غير صالح أو منتهٍ.':'Invalid or expired code.'));
+    }catch{setEmailNotice(ar?'تعذّر الاتصال بالخادم.':'Could not reach the server.');}
+    finally{setConfirming(false);}
+  }
+  async function resendCode(){
+    if(resending||remaining>0)return;
+    const ar=locale==='ar';
+    try{
+      const result=await resend(ar?'ar':'en').unwrap();
+      if(result.AlreadyVerified){window.location.reload();return;}
+      startCooldown();setEmailNotice(ar?'تم طلب إرسال رابط ورمز التحقق.':'Verification link and code requested.');
+    }catch(e){
+      if((e as {status?:number}).status===429){startCooldown();setEmailNotice(ar?'انتظر قبل إعادة الإرسال.':'Wait before requesting another code.');}
+      else setEmailNotice(ar?'تعذّر إرسال الرمز حالياً.':'Unable to request a code.');
+    }
+  }
   const step=onboarding.data?.NextStep;
+  const refreshOnboarding=onboarding.refetch;
+  useEffect(()=>{
+    if(step!=='VerifyEmail'||!isStudent||!learnerRoute)return;
+    const refresh=()=>{void refreshOnboarding();};
+    const onStorage=(event:StorageEvent)=>{if(event.key==='mathworld:email-verified')refresh();};
+    window.addEventListener('mathworld:email-verified',refresh);
+    window.addEventListener('storage',onStorage);
+    return ()=>{window.removeEventListener('mathworld:email-verified',refresh);window.removeEventListener('storage',onStorage);};
+  },[step,isStudent,learnerRoute,refreshOnboarding]);
   const complete=step==='Complete';
   useEffect(()=>{if(isStudent&&learnerRoute&&(step==='SelectStage'||step==='SelectTrack')&&pathname!=='/learning-stage')router.replace('/learning-stage');},[isStudent,learnerRoute,step,pathname,router]);
   const { data: subscription, isLoading: membershipLoading, isFetching: membershipFetching,
@@ -103,9 +151,14 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
     const exit=<button type="button" className="text-sm font-semibold text-destructive underline" onClick={()=>void signOut()}>{ar?'تسجيل الخروج':'Sign out'}</button>;
     if(step==='VerifyEmail')return <main className="mx-auto max-w-lg space-y-5 rounded-2xl border bg-card p-6 my-10">
       <h1 className="text-2xl font-bold">{ar?'أكد بريدك الإلكتروني أولاً':'Verify your email first'}</h1>
-      <p>{ar?'تحقق من رابط التأكيد في بريد حسابك. لا يمكنك اختيار المرحلة أو استخدام وظائف الطالب قبل تأكيد البريد.':'Check the verification link in your account email before choosing a stage or using student features.'}</p>
-      <button type="button" className="rounded-xl bg-primary px-4 py-2 text-primary-foreground" onClick={async()=>{const r=await onboarding.refetch();setEmailNotice(r.data?.NextStep==='VerifyEmail'?(ar?'لم يُؤكّد البريد بعد. افتح الرابط الوارد إلى بريدك.':'Email is not verified yet. Open the link from your inbox.'):'');}}>{ar?'تحقق من التأكيد وتابع':'Check verification and continue'}</button>
-      <button type="button" disabled={resending} className="block rounded-xl border px-4 py-2" onClick={async()=>{try{await resend(ar?'ar':'en').unwrap();setEmailNotice(ar?'تم طلب إرسال الرابط. تحقق من بريدك.':'Link requested. Check your inbox.');}catch{setEmailNotice(ar?'تعذّر إرسال الرابط حالياً. حاول بعد قليل.':'Unable to request a link. Try again shortly.');}}}>{ar?'إعادة إرسال رابط التأكيد':'Resend verification link'}</button>
+      <p>{ar?'افتح رابط التفعيل في بريدك أو أدخل رمز التحقق المكوّن من ستة أرقام.':'Open the verification link in your email or enter the six-digit verification code.'}</p>
+      <form className="space-y-3" onSubmit={confirmCode}>
+        <label className="block text-sm font-semibold" htmlFor="student-email-code">{ar?'رمز التحقق':'Verification code'}</label>
+        <input id="student-email-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={verificationCode} onChange={e=>setVerificationCode(e.target.value.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c<='٩'?0x660:0x6f0))).replace(/[^0-9]/g,''))} className="w-full rounded-xl border bg-background p-3 text-center text-lg tracking-[.35em]" />
+        <button type="submit" disabled={confirming||verificationCode.length!==6} className="w-full rounded-xl bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{confirming?(ar?'جارٍ التحقق…':'Verifying…'):(ar?'تأكيد الرمز':'Verify code')}</button>
+      </form>
+      <button type="button" className="rounded-xl border px-4 py-2" onClick={async()=>{const r=await onboarding.refetch();if(r.data&&r.data.NextStep!=='VerifyEmail'){window.location.reload();return;}setEmailNotice(ar?'لم يُؤكّد البريد بعد.':'Email is not verified yet.');}}>{ar?'تحقق من التأكيد وتابع':'Check verification and continue'}</button>
+      <button type="button" disabled={resending||remaining>0} className="block rounded-xl border px-4 py-2 disabled:opacity-50" onClick={()=>void resendCode()}>{ar?'إعادة إرسال الرابط والرمز':'Resend link and code'}{remaining>0&&(' ('+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+')')}</button>
       {emailNotice&&<p role="status">{emailNotice}</p>}{exit}
     </main>;
     if(step==='SelectStage'||step==='SelectTrack')return <><div className="mx-auto max-w-5xl px-4 pt-4 text-end">{exit}</div>{pathname==='/learning-stage'?children:<MathWorldLoading compact/>}</>;

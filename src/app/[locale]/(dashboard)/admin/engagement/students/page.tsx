@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/Tabs';
@@ -10,12 +11,14 @@ import { Search, UserRoundSearch, Download, History } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { API_BASE_URL } from '@/store/api/baseQuery';
+import {getClientCookie} from '@/lib/authSession';
 import {DataBadge,StageDataBadge} from '@/components/admin/AdminDataBadges';
 import {useGetAdminTracksQuery} from '@/store/api/stagesApi';
 import { useGetAdminEngagementOverviewQuery, useGetAdminEngagementStudentsQuery, useGetAdminAuditEventsQuery } from '@/store/api/statsApi';
 
 export default function AdminLearnerActivityPage() {
   const ar = useLocale() === 'ar';
+  const fileProgress=useFileProgress();
   const [searchInput, setSearchInput] = useState('');
   const [term, setTerm] = useState('');
   const [tab,setTab]=useState('students');
@@ -62,6 +65,8 @@ export default function AdminLearnerActivityPage() {
     if (!token || exporting) return;
     setExportError('');
     setExporting(true);
+    await fileProgress.run(async()=>{
+    if(getClientCookie('token')!==token)throw Error('Account changed');
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
@@ -77,6 +82,7 @@ export default function AdminLearnerActivityPage() {
       });
       if (!response.ok) throw new Error('Audit export failed');
       const blob = await response.blob();
+      if(getClientCookie('token')!==token)throw Error('Account changed');
       if (!blob.size || blob.size > 15 * 1024 * 1024) throw new Error('Invalid audit file');
       const downloadUrl = URL.createObjectURL(blob);
       try {
@@ -89,12 +95,11 @@ export default function AdminLearnerActivityPage() {
       } finally {
         window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 10000);
       }
-    } catch {
-      setExportError(ar ? 'تعذّر تصدير سجل الطلاب.' : 'Could not export learner activity.');
     } finally {
       window.clearTimeout(timeout);
-      setExporting(false);
     }
+    });
+    setExporting(false);
   };
 
   const eventLabel = (eventAction: string, resource: string) => {
@@ -135,7 +140,7 @@ export default function AdminLearnerActivityPage() {
   const names = new Map(stages.data?.Stages.map(stage => [
     stage.StageId, ar ? stage.NameAr : stage.NameEn,
   ]) ?? []);
-  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-6 px-4 py-8">{fileProgress.modal}
     <header className="space-y-2">
       
       <WorkspacePageHeader title={ar?'متابعة الطلاب':'Student monitoring'} icon={UserRoundSearch}/>
@@ -283,7 +288,7 @@ export default function AdminLearnerActivityPage() {
             {ar ? 'عرض كل الطلاب' : 'All learners'}
           </button>}
           
-          <button type="button" disabled={exporting || !token}
+          <button type="button" disabled={exporting || fileProgress.busy || !token}
             onClick={() => void downloadStudentEvents()}
             className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold text-primary disabled:opacity-50">
             <Download className="h-4 w-4" />{exporting ? (ar ? 'جارٍ التصدير…' : 'Exporting…') : (ar ? 'تصدير سجل الطلاب CSV' : 'Export student events CSV')}
