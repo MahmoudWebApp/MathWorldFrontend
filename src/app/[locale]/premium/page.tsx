@@ -9,6 +9,8 @@ import { Link, usePathname } from '@/i18n/routing';
 import type { RootState, AppDispatch } from '@/store';
 import { setCredentials } from '@/store/slices/authSlice';
 import { API_BASE_URL } from '@/store/api/baseQuery';
+import { getClientCookie } from '@/lib/authSession';
+import { stagesApi } from '@/store/api/stagesApi';
 import { categoriesApi } from '@/store/api/categoriesApi';
 import { usersApi, useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
 import { authApi } from '@/store/api/authApi';
@@ -43,14 +45,16 @@ export default function PremiumBenefitsPage() {
   ];
 
   async function refreshUpgrade() {
-    if (!user || !token) return;
+    if (!user || !token || getClientCookie('token')!==token) throw Error('Account changed');
     dispatch(categoriesApi.util.invalidateTags(['Category','StageAccess','Subscription']));
     const profile = await dispatch(authApi.endpoints.getMe.initiate(undefined,{subscribe:false,forceRefetch:true})).unwrap();
+    if(getClientCookie('token')!==token || profile.Id!==user.Id) throw Error('Account changed');
     if(profile.SubscriptionType?.toLowerCase() !== 'premium') throw Error('Premium not yet confirmed');
     dispatch(setCredentials({user:{...user,...profile,Token:token},token}));
     dispatch(problemsApi.util.resetApiState());
     dispatch(statsApi.util.resetApiState());
     dispatch(usersApi.util.resetApiState());
+    dispatch(stagesApi.util.invalidateTags(['LearningTrack','LearningJourney','DailyChallenge','TrackPracticeState']));
     setRefreshNeeded(false);
     setCode('');
     setCelebrate(true);
@@ -72,6 +76,7 @@ export default function PremiumBenefitsPage() {
       }
       await refreshUpgrade();
     }catch(caught){
+      if(getClientCookie('token')!==token)return;
       if(accepted){setRefreshNeeded(true);setError(ar?'تم قبول الكود. أعد محاولة تحديث صلاحيات الحساب دون استخدام الكود مجدداً.':'Code accepted. Retry refreshing account access without redeeming again.');}
       else setError(caught instanceof Error?caught.message:(ar?'تعذّر تفعيل الرمز.':'Unable to redeem code.'));
     }finally{locked.current=false;setRedeeming(false);}
