@@ -32,7 +32,7 @@ export default function AdminPremiumGiftCodesPage() {
     setMessage('');
     setRevealed(null);
     if (label.trim().length < 3 || label.trim().length > 80 ||
-      !Number.isInteger(premiumDays) || premiumDays < 1 || premiumDays > 365 ||
+      ![30,60,90,180,365].includes(premiumDays) ||
       !Number.isInteger(expiresInDays) || expiresInDays < 1 || expiresInDays > 365) {
       setError(ar ? 'تحقق من الاسم والمدة: من يوم إلى 365 يوماً.'
         : 'Check the label and durations: 1 to 365 days.');
@@ -92,10 +92,14 @@ export default function AdminPremiumGiftCodesPage() {
               className="w-full rounded-xl border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
           </label>
           <label className="space-y-2">
-            <span className="block text-sm font-semibold">{ar ? 'مدة Premium بالأيام' : 'Premium days'}</span>
-            <input type="number" value={premiumDays} min={1} max={365}
-              onChange={e=>setPremiumDays(Number(e.target.value))}
-              className="w-full rounded-xl border bg-background px-3 py-2.5" />
+            <span className="block text-sm font-semibold">{ar ? 'مدة اشتراك Premium' : 'Premium subscription duration'}</span>
+            <select value={premiumDays} onChange={e=>setPremiumDays(Number(e.target.value))} className="w-full rounded-xl border bg-background px-3 py-2.5">
+              <option value={30}>{ar?'شهر واحد (30 يوماً)':'1 month (30 days)'}</option>
+              <option value={60}>{ar?'شهران (60 يوماً)':'2 months (60 days)'}</option>
+              <option value={90}>{ar?'3 أشهر (90 يوماً)':'3 months (90 days)'}</option>
+              <option value={180}>{ar?'6 أشهر (180 يوماً)':'6 months (180 days)'}</option>
+              <option value={365}>{ar?'سنة كاملة (365 يوماً)':'1 year (365 days)'}</option>
+            </select>
           </label>
           <label className="space-y-2">
             <span className="block text-sm font-semibold">{ar ? 'صلاحية استعمال الكود بالأيام' : 'Redeem within days'}</span>
