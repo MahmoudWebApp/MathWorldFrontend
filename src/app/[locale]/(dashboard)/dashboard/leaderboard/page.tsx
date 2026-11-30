@@ -144,50 +144,51 @@ export default function StudentLeaderboardPage() {
                   {data.Entries.map((entry,index) => {
                     const podium =
                       entry.Rank === 1 ? {
-                        row: 'border-reward-gold/50 bg-reward-gold/10',
                         badge: 'border-reward-gold/50 bg-reward-gold/20 mw-reward',
                         label: ar ? 'المركز الأول' : 'First place',
                       } : entry.Rank === 2 ? {
-                        row: 'border-slate-300 bg-slate-100 dark:border-slate-400/40 dark:bg-slate-300/10',
                         badge: 'border-slate-400/40 bg-slate-200 text-slate-800 dark:bg-slate-300/25 dark:text-slate-100',
                         label: ar ? 'المركز الثاني' : 'Second place',
                       } : entry.Rank === 3 ? {
-                        row: 'border-orange-500/40 bg-orange-50 dark:border-orange-500/40 dark:bg-orange-500/10',
                         badge: 'border-orange-600/40 bg-orange-200 text-orange-900 dark:bg-orange-500/25 dark:text-orange-200',
                         label: ar ? 'المركز الثالث' : 'Third place',
                       } : {
-                        row: 'border-border/70 bg-muted/20',
                         badge: 'border-border bg-muted/60 text-foreground',
                         label: ar ? `المركز ${entry.Rank}` : `Rank ${entry.Rank}`,
                       };
                     return (
                       <motion.li key={entry.Rank} initial={reduced?false:{opacity:.8,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.2,delay:reduced?0:Math.min(index,7)*.035}}
                         aria-label={`${podium.label}، ${entry.IsCurrentUser ? (ar ? 'ترتيبك' : 'Your ranking') : entry.DisplayName}`}
-                        className={`flex flex-wrap items-center gap-3 rounded-2xl border px-3 py-4 transition-colors sm:gap-5 sm:px-5 ${entry.IsCurrentUser
-                          ? 'border-violet-500/60 bg-violet-100 ring-2 ring-violet-500/20 dark:border-violet-400/60 dark:bg-violet-400/15 dark:ring-violet-300/20'
-                          : podium.row}`}>
-                        <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border font-extrabold tabular-nums ${podium.badge}`}
-                          title={podium.label}>
-                          {entry.Rank <= 3 && <Medal className="h-5 w-5" aria-hidden="true" />}
-                          <span className={entry.Rank <= 3 ? 'text-xs leading-4' : 'text-lg'}>{entry.Rank}</span>
-                        </span>
-                        <StudentAvatar avatarKey={entry.AvatarKey} className="h-12 w-12 sm:h-14 sm:w-14"/>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <strong className="min-w-0 break-words text-base sm:text-lg">{entry.DisplayName}</strong>
-                            {entry.IsCurrentUser && (
-                              <span className="shrink-0 rounded-full bg-violet-700 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-violet-300 dark:text-violet-950">
-                                {ar ? 'ترتيبك' : 'Your ranking'}
-                              </span>
-                            )}
+                        className={`grid grid-cols-1 items-center gap-3 rounded-xl border p-3 transition-colors sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6 sm:px-5 ${entry.IsCurrentUser
+                          ? 'border-violet-400/60 bg-violet-50 dark:border-violet-400/60 dark:bg-violet-400/10'
+                          : 'border-border bg-card'}`}>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="relative my-1 me-2 shrink-0">
+                            <StudentAvatar avatarKey={entry.AvatarKey} className="h-12 w-12 sm:h-14 sm:w-14"/>
+                            <span title={podium.label} aria-label={podium.label}
+                              className={`absolute -bottom-1 -end-2 flex min-w-7 items-center justify-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] font-extrabold tabular-nums ring-2 ring-card ${podium.badge}`}>
+                              {entry.Rank <= 3 && <Medal className="h-3.5 w-3.5" aria-hidden="true" />}
+                              {entry.Rank}
+                            </span>
                           </div>
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {ar ? 'صحيحة من أول محاولة:' : 'First-try correct:'} {entry.FirstTryCorrect}
-                          </p>
+                          <div className="min-w-0 flex-1">
+                            <strong dir="auto" className="block break-words text-base font-bold">{entry.DisplayName}</strong>
+                            {entry.IsCurrentUser && <span className="mt-0.5 block text-xs font-semibold text-primary">{ar ? 'ترتيبك' : 'Your ranking'}</span>}
+                          </div>
                         </div>
-                        <div className="text-end">
-                          <strong className="block text-sm text-foreground">{entry.SolvedProblems} {ar ? 'مسألة' : 'solved'}</strong>
-                          <span className="text-xs font-semibold mw-reward">{entry.Points} {ar ? 'نقطة' : 'points'}</span>
+                        <div className="grid grid-cols-3 divide-x divide-border/70 border-t pt-3 text-center sm:border-t-0 sm:pt-0 rtl:divide-x-reverse">
+                          <div className="min-w-0 px-1">
+                            <strong className="block text-base font-extrabold tabular-nums text-foreground">{entry.SolvedProblems}</strong>
+                            <span className="block text-xs text-muted-foreground">{ar ? 'مسائل محلولة' : 'Solved'}</span>
+                          </div>
+                          <div className="min-w-0 px-1">
+                            <strong className="block text-base font-extrabold tabular-nums mw-reward">{entry.Points}</strong>
+                            <span className="block text-xs text-muted-foreground">{ar ? 'النقاط' : 'Points'}</span>
+                          </div>
+                          <div className="min-w-0 px-1">
+                            <strong className="block text-base font-extrabold tabular-nums text-foreground">{entry.FirstTryCorrect}</strong>
+                            <span className="block text-xs text-muted-foreground">{ar ? 'من أول محاولة' : 'First try'}</span>
+                          </div>
                         </div>
                       </motion.li>
                     );
