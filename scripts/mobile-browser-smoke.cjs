@@ -376,7 +376,11 @@ if(process.argv.includes('--api')){
            await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
            await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
           }else if(role==='Admin'){
-           if(path==='/admin/users')await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
+           if(path==='/admin/users'){
+            await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
+            assert.equal(await page.locator('[data-learner-card-list]').isVisible(),width<1280,'Learner cards must remain visible on tablet');
+            assert.equal(await page.locator('[data-learner-table]').isVisible(),width>=1280,'Learner table reserved for wide desktop');
+           }
            else if(path==='/admin/supervisors')await page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true}).waitFor({timeout:15000});
            else await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true}).waitFor({timeout:15000});
           }else{
