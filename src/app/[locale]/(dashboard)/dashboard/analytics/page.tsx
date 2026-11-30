@@ -159,8 +159,8 @@ export default function PremiumAnalyticsPage() {
   };
 
   const { currentData: report, isLoading, isFetching, isError, refetch } = useGetPremiumAnalyticsQuery(canFilter?filters:undefined, {
-    skip: !isStudent || !premium,
-    refetchOnMountOrArgChange: true,
+    skip: !isStudent || !premium || (!j&&!journey.isError),
+    refetchOnMountOrArgChange: 30,
   });
 
   const tiles = report ? [
@@ -267,7 +267,7 @@ export default function PremiumAnalyticsPage() {
             </button>
           </LockedPremiumDialog>
         </div>
-      ) : isLoading || (isFetching&&!report) ? (
+      ) : isLoading || (isFetching&&!report) || (!j&&!journey.isError) ? (
         <MathWorldSkeleton kind="report" count={4}/>
       ) : isError || !report ? (
         <div role="alert" className="premium-report-actions space-y-3 rounded-2xl border p-6">
