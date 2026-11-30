@@ -383,6 +383,8 @@ if(process.argv.includes('--api')){
            const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
            await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
            assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
+           const layout=await page.locator('[data-report-header]').evaluate(el=>{const heading=el.querySelector('h1').getBoundingClientRect();const actions=el.querySelector('[data-report-export-actions]').getBoundingClientRect();return {headingBottom:heading.bottom,actionsTop:actions.top};});
+           if(width===768)assert(layout.actionsTop>=layout.headingBottom,'Tablet export controls must not squeeze report heading');
           }
           await page.waitForTimeout(400);
           const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));

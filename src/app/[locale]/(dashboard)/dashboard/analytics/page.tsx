@@ -196,13 +196,13 @@ export default function PremiumAnalyticsPage() {
         }
       `}</style>
       
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-col items-stretch gap-3 xl:flex-row xl:items-start xl:justify-between" data-report-header>
+        <div className="min-w-0 xl:flex-1">
           <WorkspacePageHeader title={reportAr?'التقارير والإحصائيات':'Reports and analytics'} icon={BarChart3}/>
           
         </div>
         {report && (
-          <div className="premium-report-actions flex flex-wrap items-center gap-2">
+          <div className="premium-report-actions flex min-w-0 flex-wrap items-center gap-2 xl:shrink-0" data-report-export-actions>
             <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
               onClick={() => openReportAction('excel')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-xl bg-[#217346] hover:bg-[#195b38] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
