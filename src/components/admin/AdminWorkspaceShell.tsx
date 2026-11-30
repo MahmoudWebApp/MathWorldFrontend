@@ -101,7 +101,7 @@ export function AdminWorkspaceShell({ children }: { children: React.ReactNode })
         <div className={`mb-3 flex items-center gap-2 px-2 ${collapsed ? 'justify-center' : ''}`}>
           <ShieldCheck className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
           <strong className={collapsed ? 'sr-only' : 'text-sm'}>
-            {ar ? 'إدارة MathWorld' : 'MathWorld Admin'}
+            {ar ? 'إدارة MathSuper' : 'MathSuper Admin'}
           </strong>
         </div>
         <button type="button"
