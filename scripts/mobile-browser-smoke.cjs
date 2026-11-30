@@ -8,6 +8,12 @@ const topic={Id:1,NameAr:'الأعداد والعمليات الحسابية',Na
 const practice={TrackId:1,CategoryId:1,Total:2,Page:1,PageSize:5,Items:[{Id:1,CategoryId:1,TitleAr:'جمع الأعداد',TitleEn:'Addition',Points:10,IsSolved:false},{Id:2,CategoryId:1,TitleAr:'طرح الأعداد',TitleEn:'Subtraction',Points:10,IsSolved:false}]};
 const lockedTopic={...topic,Id:2,NameAr:'الهندسة',NameEn:'Geometry',IsFree:false};
 const lockedTopic2={...topic,Id:3,NameAr:'الإحصاء',NameEn:'Statistics',IsFree:false};
+const publicStages=[
+ {Id:1,Order:1,NameAr:'المرحلة الابتدائية',NameEn:'Primary school',DescriptionAr:'الأعداد والعمليات الحسابية الأساسية',DescriptionEn:'Numbers and basic arithmetic'},
+ {Id:2,Order:2,NameAr:'المرحلة الإعدادية',NameEn:'Middle school',DescriptionAr:'الجبر والهندسة والمهارات الرياضية',DescriptionEn:'Algebra, geometry and mathematical skills'},
+ {Id:3,Order:3,NameAr:'المرحلة الثانوية',NameEn:'High school',DescriptionAr:'الدوال والمثلثات والتحليل الرياضي',DescriptionEn:'Functions, trigonometry and analysis'},
+ {Id:4,Order:4,NameAr:'المرحلة الجامعية',NameEn:'University',DescriptionAr:'التفاضل والتكامل والجبر الخطي',DescriptionEn:'Calculus and linear algebra'}
+];
 function token(role,tier='Premium'){return ['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role,tier,exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.')}
 function roleOf(req){try{return JSON.parse(Buffer.from((req.headers.authorization||'').split('.')[1],'base64url')).role}catch{return 'Student'}}
 const customizations=new Map();
@@ -46,7 +52,7 @@ function fixture(req){
   '/users/custom-exams':{Items:[],Total:0,PageSize:10,HasUnfinished:false},
   '/users/certificates':{IssuanceEnabled:false,Items:[]},
   '/admin/engagement/overview':{TotalStudents:0,NewStudents:0,ActiveSolvers:0,OnlineLearners:0,DailyActivity:[],Stages:[]},
-  '/stages':[], '/categories':[],
+  '/stages':publicStages, '/categories':[],
  };
  return Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
 }
@@ -124,6 +130,13 @@ if(process.argv.includes('--api')){
        assert(!page.url().includes('/login')||path==='/login','Unexpected authentication redirect');
        if(path==='/dashboard/categories/1/1')await page.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).last().waitFor({timeout:10000});
        if(path==='/dashboard/exams')await page.getByRole('button',{name:locale==='ar'?'إنشاء امتحان':'New exam',exact:true}).waitFor({timeout:10000});
+       if(path==='/stages'){
+        for(const stage of publicStages){
+         const card=page.locator('a[href="/'+locale+'/stages/'+stage.Id+'"]').filter({has:page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true})});
+         await card.waitFor({state:'visible',timeout:10000});
+         assert.equal(await card.count(),1,'Each public stage must have one linked card');
+        }
+       }
        if(path==='/dashboard/analytics'){
         await page.getByRole('heading',{name:locale==='ar'?'مخطط المسائل المحلولة حسب الفئة':'Solved questions by topic',exact:true}).waitFor({timeout:10000});
         const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
