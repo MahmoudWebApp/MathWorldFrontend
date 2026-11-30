@@ -167,7 +167,7 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] items-start">
+    <div className="mx-auto flex w-full max-w-[1920px] items-start">
       <aside className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border/70 bg-card/55 py-4 transition-[width,padding] duration-200 lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
         <button
           type="button"
