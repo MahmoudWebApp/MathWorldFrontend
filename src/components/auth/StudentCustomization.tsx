@@ -3,15 +3,16 @@ import {useState} from 'react';
 import {useLocale} from 'next-intl';
 import {useSelector} from 'react-redux';
 import type {RootState} from '@/store';
-import {avatarArtwork,avatarKeys,type AvatarKey} from '@/lib/math-avatar-artwork';
+import {avatarArtwork,avatarKeys,resolveAvatarKey,defaultAvatarKey,type AvatarKey} from '@/lib/math-avatar-artwork';
 import {useGetStudentCustomizationQuery,useSaveStudentCustomizationMutation} from '@/store/api/usersApi';
-import {Check,UserRound} from 'lucide-react';
+import {Check} from 'lucide-react';
 
 const labels:Record<AvatarKey,string>={circle:'الدائرة',cube:'المكعب',diamond:'المعين',divide:'القسمة',hexagon:'السداسي',infinity:'اللانهاية',pi:'باي',plus:'الجمع',root:'الجذر',sigma:'سيغما',square:'المربع',triangle:'المثلث'};
 export function StudentAvatar({avatarKey,className='h-10 w-10'}:{avatarKey?:string|null;className?:string}){
- const svg=avatarKeys.includes(avatarKey as AvatarKey)?avatarArtwork[avatarKey as AvatarKey]:null;
+ const resolvedKey=resolveAvatarKey(avatarKey);
+ const svg=avatarArtwork[resolvedKey];
  // Only trusted, bundled static SVG strings are rendered; the API supplies a key, never markup.
- return <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-primary [&>svg]:h-full [&>svg]:w-full ${className}`}>{svg?<span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{__html:svg}}/>:<UserRound className="h-1/2 w-1/2"/>}</span>;
+ return <span aria-hidden="true" data-avatar-key={resolvedKey} className={`inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary/10 text-primary [&>svg]:h-full [&>svg]:w-full ${className}`}><span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{__html:svg}}/></span>;
 }
 export function useCurrentStudentCustomization(){
  const user=useSelector((s:RootState)=>s.auth.user);
@@ -23,9 +24,9 @@ export function StudentCustomizationEditor(){
  const query=useCurrentStudentCustomization();
  if(query.isLoading)return <p role="status">{ar?'جارٍ تحميل الشخصية…':'Loading your character…'}</p>;
  if(query.isError||!query.currentData||!user)return <div role="alert" className="space-y-2"><p>{ar?'تعذّر تحميل الشخصية.':'Could not load your character.'}</p><button className="text-primary underline" onClick={()=>void query.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
- return <Editor key={user.Id} userId={user.Id} fullName={user.FullName} ar={ar} savedName={query.currentData.DisplayName??''} savedAvatar={query.currentData.AvatarKey??null}/>;
+ return <Editor key={user.Id} userId={user.Id} fullName={user.FullName} ar={ar} savedName={query.currentData.DisplayName??''} savedAvatar={resolveAvatarKey(query.currentData.AvatarKey)}/>;
 }
-function Editor({userId,fullName,ar,savedName,savedAvatar}:{userId:number;fullName:string;ar:boolean;savedName:string;savedAvatar:string|null}){
+function Editor({userId,fullName,ar,savedName,savedAvatar}:{userId:number;fullName:string;ar:boolean;savedName:string;savedAvatar:AvatarKey}){
  const [name,setName]=useState(savedName),[avatar,setAvatar]=useState(savedAvatar),[status,setStatus]=useState<'idle'|'saved'|'error'>('idle');
  const [save,{isLoading}]=useSaveStudentCustomizationMutation();
  const changed=name.trim()!==savedName||avatar!==savedAvatar;
@@ -33,7 +34,7 @@ function Editor({userId,fullName,ar,savedName,savedAvatar}:{userId:number;fullNa
   <div className="flex items-center gap-4"><StudentAvatar avatarKey={avatar} className="h-20 w-20"/><div><h2 className="font-bold">{ar?'خصّص شخصيتك':'Customize your character'}</h2><p className="text-sm text-muted-foreground">{ar?'اختر شخصيتك الرياضية واسمك المعروض.':'Choose your math character and display name.'}</p></div></div>
   <label className="block space-y-2 text-sm font-bold">{ar?'الاسم المعروض':'Display name'}<input className="block w-full rounded-xl border bg-background p-3" maxLength={60} minLength={2} placeholder={fullName} value={name} onChange={e=>{setName(e.target.value);setStatus('idle');}} disabled={isLoading}/><span className="block font-normal text-muted-foreground">{ar?'الاسم المعروض والأفاتار يظهران في المتفوقين. اسمك الرسمي للشهادات يبقى كما هو.':'Your display name and avatar appear in the leaderboard. Your official certificate name stays unchanged.'}</span></label>
   <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">{avatarKeys.map(key=><button type="button" key={key} aria-pressed={avatar===key} aria-label={ar?labels[key]:key} disabled={isLoading} onClick={()=>{setAvatar(key);setStatus('idle');}} className={`relative flex min-w-0 flex-col items-center gap-1 rounded-xl border p-2 text-xs font-medium ${avatar===key?'border-primary ring-2 ring-primary/30':'hover:border-primary/40'}`}><StudentAvatar avatarKey={key} className="h-14 w-14 max-w-full"/><span className="capitalize">{ar?labels[key]:key}</span>{avatar===key&&<Check className="absolute end-1 top-1 h-4 w-4 rounded-full bg-primary text-white"/>}</button>)}</div>
-  <div className="flex flex-wrap gap-2"><button type="submit" disabled={!changed||isLoading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ التعديلات':'Save changes')}</button><button type="button" disabled={isLoading} onClick={()=>{setName('');setAvatar(null);setStatus('idle');}} className="rounded-xl border px-4 py-3 text-sm font-semibold">{ar?'استعادة الافتراضي':'Restore default'}</button></div>
+  <div className="flex flex-wrap gap-2"><button type="submit" disabled={!changed||isLoading} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ التعديلات':'Save changes')}</button><button type="button" disabled={isLoading} onClick={()=>{setName('');setAvatar(defaultAvatarKey);setStatus('idle');}} className="rounded-xl border px-4 py-3 text-sm font-semibold">{ar?'استعادة الافتراضي':'Restore default'}</button></div>
   {status==='saved'&&<p role="status" className="text-emerald-700 dark:text-emerald-300">{ar?'تم الحفظ.':'Saved.'}</p>}{status==='error'&&<p role="alert" className="text-destructive">{ar?'تعذّر الحفظ، تحقق من الاسم وحاول مجدداً.':'Could not save. Check the name and retry.'}</p>}
  </form>;
 }

@@ -15,3 +15,9 @@ export const avatarArtwork = {
 } as const;
 export type AvatarKey = keyof typeof avatarArtwork;
 export const avatarKeys = Object.keys(avatarArtwork) as AvatarKey[];
+
+// The first approved avatar is the default for all learners.
+export const defaultAvatarKey: AvatarKey = avatarKeys[0];
+export function resolveAvatarKey(key?: string | null): AvatarKey {
+  return avatarKeys.includes(key as AvatarKey) ? key as AvatarKey : defaultAvatarKey;
+}
