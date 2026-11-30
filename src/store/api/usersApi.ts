@@ -470,6 +470,7 @@ export interface AdminPremiumGift {
   RevokedAtUtc: string | null;
   Status: 'Available' | 'Redeemed' | 'Revoked' | 'Expired' | 'Orphaned';
   CanDelete?: boolean;
+  IsTestCode?: boolean;
 }
 
 export interface PremiumGiftPage {
@@ -758,7 +759,7 @@ export const usersApi = createApi({
 
     createAdminPremiumCode: builder.mutation<
       NewlyCreatedPremiumGift,
-      { Label: string; PremiumDays: number; ExpiresInDays: number }
+      { Label: string; PremiumDays: number; ExpiresInDays: number; IsTestCode?: boolean }
     >({
       query: (body) => ({
         url: '/admin/premium-codes',
@@ -776,7 +777,7 @@ export const usersApi = createApi({
       invalidatesTags: ['PremiumCodes'],
     }),
 
-    deleteAdminPremiumCodes: builder.mutation<{Deleted:number},{Ids?:number[];CleanupExpired?:boolean;Confirm:boolean}>({
+    deleteAdminPremiumCodes: builder.mutation<{Deleted:number},{Ids?:number[];CleanupExpired?:boolean;CleanupTest?:boolean;Confirm:boolean}>({
       query: body => ({url:'/admin/premium-codes/delete',method:'POST',body}),
       invalidatesTags: ['PremiumCodes'],
     }),
