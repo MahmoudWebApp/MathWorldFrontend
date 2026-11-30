@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -89,6 +90,7 @@ function convertFile(contents: string): ProposedCurriculumProblem[] {
 export default function CurriculumCsvPreviewPage() {
   const locale = useLocale();
   const ar = locale === 'ar';
+  const fileProgress=useFileProgress();
   const [name, setName] = useState('');
   const [draft, setDraft] = useState<ProposedCurriculumProblem[]>([]);
   const [parseError, setParseError] = useState('');
@@ -99,15 +101,15 @@ export default function CurriculumCsvPreviewPage() {
   const { data: stages, isLoading: loadingStages, isError: stagesError, refetch: retryStages } = useGetAdminStagesQuery();
   const { data: categories, isLoading: loadingCategories, isError: categoriesError, refetch: retryCategories } = useGetAdminCategoriesQuery();
 
-  const downloadTemplate = () => {
+  const downloadTemplate = () => { void fileProgress.run(async()=>{
     const blob = new Blob(['\uFEFF' + COLUMNS.join(',') + '\r\n'], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = 'mathworld-question-template.csv';
     link.click();
-    URL.revokeObjectURL(url);
-  };
+    window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+  }); };
 
   const chooseFile = async (file?: File) => {
     setName(file?.name ?? '');
@@ -152,7 +154,7 @@ export default function CurriculumCsvPreviewPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">{fileProgress.modal}
       <Link href="/admin/problems" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'الرجوع لإدارة المسائل' : 'Back to question management'}
       </Link>
@@ -170,7 +172,7 @@ export default function CurriculumCsvPreviewPage() {
       </div>
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={downloadTemplate}
+          <button type="button" onClick={downloadTemplate} disabled={fileProgress.busy}
             className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold hover:bg-muted">
             <FileDown className="h-4 w-4" />
             {ar ? 'تنزيل قالب CSV' : 'Download CSV template'}
