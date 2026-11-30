@@ -311,6 +311,53 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
     finally{await context.close();}
    }
+   // Capture populated tablet and desktop layouts in each language and theme.
+   // Same isolated API fixtures; no deployment or real account is used.
+   for(const locale of ['ar','en']){
+    for(const width of [768,1440]){
+     for(const scheme of ['light','dark']){
+      for(const role of ['public','Student']){
+       const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,deviceScaleFactor:1});
+       try{
+        await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+        if(role==='Student')await context.addCookies([{name:'token',value:token(role),url:base}]);
+        const page=await context.newPage();
+        const pageErrors=[];
+        page.on('pageerror',e=>pageErrors.push(e.message));
+        page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
+        for(const path of role==='public'?['/stages','/contact']:['/dashboard/categories','/dashboard/analytics']){
+         const tag=['wide',locale,width,scheme,role,path.replaceAll('/','_')].join('-');
+         try{
+          pageErrors.length=0;
+          const response=await page.goto(base+'/'+locale+path,{waitUntil:'domcontentloaded',timeout:25000});
+          assert(response?.ok(),'HTTP '+response?.status());
+          if(path==='/stages'){
+           for(const stage of publicStages)await page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true}).waitFor({timeout:15000});
+          }else if(path==='/contact'){
+           await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:15000});
+          }else if(path==='/dashboard/categories'){
+           await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
+           await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
+          }else{
+           const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
+           await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
+           assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
+          }
+          await page.waitForTimeout(400);
+          const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
+          assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+          assert.equal(size.dir,locale==='ar'?'rtl':'ltr','Incorrect layout direction');
+          assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark','Incorrect theme');
+          assert.equal(pageErrors.length,0,pageErrors.join('; '));
+          await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+          console.log('PASS',tag);
+         }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+        }
+       }finally{await context.close();}
+      }
+     }
+    }
+   }
    // Validate actual geometric background in both motion preferences.
    for(const reducedMotion of ['reduce','no-preference']){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
