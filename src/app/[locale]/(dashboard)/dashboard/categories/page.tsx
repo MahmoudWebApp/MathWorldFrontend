@@ -6,6 +6,7 @@ import { useGetTrackSelectionQuery,useGetPublishedTracksQuery } from '@/store/ap
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import {StageTopicArtwork} from '@/components/stages/StageTopicArtwork';
+import {TopicGeometry,topicGeometryKind} from '@/components/math/TopicGeometry';
 import { Link } from '@/i18n/routing';
 import { BookOpen, ListChecks, Calculator, LockKeyhole, RefreshCw, RotateCcw } from 'lucide-react';
 import { useGetLearningStageQuery, useGetLearningJourneyQuery, useResetPracticeMutation } from '@/store/api/usersApi';
@@ -177,11 +178,11 @@ export default function StudentCategoriesPage() {
               const totalCount = progress?.TotalProblems ?? category.ProblemsCount ?? 0;
               const completion = totalCount > 0 ? Math.min(100, Math.round(100 * solvedCount / totalCount)) : 0;
               const card = (
-                <div className="flex h-full min-h-52 flex-col rounded-2xl border mw-topic-surface p-4 hover:shadow-md" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+                <div className="flex h-full min-h-52 flex-col atlas-surface border mw-topic-surface p-4" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
                   <div className="mb-4 flex items-start justify-between gap-2">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm"
                       style={{ backgroundColor: `${accent}18`, borderColor: `${accent}40` }}>
-                      {iconUrl && (iconUrl.startsWith('/') || iconUrl.startsWith('https://'))
+                      {topicGeometryKind(name) ? <TopicGeometry name={name} className="h-9 w-9" style={{color:accent}}/> : iconUrl && (iconUrl.startsWith('/') || iconUrl.startsWith('https://'))
                         ? <StageTopicArtwork src={iconUrl} size={36} accent={accent}/>
                         : <BookOpen className="h-6 w-6" style={{color:accent}} />}
                     </div>
