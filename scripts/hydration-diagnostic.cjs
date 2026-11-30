@@ -6,13 +6,13 @@ const fs=require('node:fs');
  const browser=await chromium.launch({headless:true});
  const records=[];
  try{
-  for(const width of [320,430]){
+  for(const width of [320,390,430]){
    const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
    page.on('pageerror',e=>records.push({url:page.url(),message:e.stack||e.message}));
    page.on('console',m=>{if(m.type()==='error')records.push({url:page.url(),message:m.text()});});
-   for(const route of ['/login','/register','/contact','/premium']){
+   for(const route of ['/login','/register','/contact','/premium','/stages','/forgot-password']){
     try{await page.goto('http://127.0.0.1:4175/en'+route,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1000);}
     catch(e){records.push({route,message:e.message});}
    }
