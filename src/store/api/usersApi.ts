@@ -83,11 +83,15 @@ export interface PracticeResetRequest {
   StageId: number;
   TrackId?: number;
   CategoryId?: number;
+  ProblemId?: number;
+  SolvedOnly?: boolean;
 }
 export interface PracticeResetResult {
   StageId: number;
   TrackId?: number|null;
   CategoryId?: number | null;
+  ProblemId?: number | null;
+  SolvedOnly?: boolean;
   ResetProblems: number;
   ResetSolved: number;
   PreservedFavorites: number;
@@ -1020,10 +1024,10 @@ export const usersApi = createApi({
 
     resetPractice: builder.mutation<PracticeResetResult, PracticeResetRequest>({
       async queryFn(body,_api,_extra,fetchWithBQ){
-        const result=await fetchWithBQ({url:'/users/practice/reset',method:'POST',body});
+        const result=await fetchWithBQ({url:body.SolvedOnly?'/users/practice/reset-solved':'/users/practice/reset',method:'POST',body});
         if(result.error)return {error:result.error};
         const data=result.data as PracticeResetResult;
-        if(data?.PracticeCycleReset!==true||data.StageId!==body.StageId||(data.TrackId??null)!==(body.TrackId??null)||(data.CategoryId??null)!==(body.CategoryId??null)||!Number.isSafeInteger(data.ResetProblems)||data.ResetProblems<0||!Number.isSafeInteger(data.ResetSolved)||data.ResetSolved<0||!Number.isSafeInteger(data.PreservedFavorites)||data.PreservedFavorites<0)
+        if(data?.PracticeCycleReset!==true||data.StageId!==body.StageId||(data.TrackId??null)!==(body.TrackId??null)||(data.CategoryId??null)!==(body.CategoryId??null)||(body.SolvedOnly===true&&(data.SolvedOnly!==true||(data.ProblemId??null)!==(body.ProblemId??null)))||!Number.isSafeInteger(data.ResetProblems)||data.ResetProblems<0||!Number.isSafeInteger(data.ResetSolved)||data.ResetSolved<0||!Number.isSafeInteger(data.PreservedFavorites)||data.PreservedFavorites<0)
           return {error:{status:'CUSTOM_ERROR',error:'Practice reset scope not confirmed',data:{message:'Practice reset scope not confirmed'}}};
         return {data};
       },
