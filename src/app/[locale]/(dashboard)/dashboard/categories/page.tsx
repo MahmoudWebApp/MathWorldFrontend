@@ -200,7 +200,7 @@ export default function StudentCategoriesPage() {
                       <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}
                         aria-label={ar ? `تقدمك في ${name}` : `Your progress in ${name}`}
                         className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full " style={{ width: `${completion}%`, backgroundColor: accent }} />
+                        <div className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none" style={{ width: `${completion}%`, backgroundColor: accent }} />
                       </div>
                     </div>
                   )}

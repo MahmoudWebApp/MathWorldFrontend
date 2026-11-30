@@ -12,6 +12,7 @@ import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 import { usePathname } from "@/i18n/routing";
 import { getStageAccent } from "@/lib/stageVisuals";
+import { TopicGeometry, topicGeometryKind } from "@/components/math/TopicGeometry";
 
 interface ProblemCardProps {
   problem: ProblemPreview;
@@ -38,7 +39,7 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
       <Link href={destination} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:gap-3">
             <span aria-hidden="true" className={"flex shrink-0 items-center justify-center atlas-topic-glyph "+(compact?"h-8 w-8":"h-10 w-10")}
               style={{ color: stageAccent, backgroundColor: stageAccent + '17' }}>
-              <Calculator className="h-5 w-5" />
+              {typeof problem.CategoryId === "number" && topicGeometryKind(problem.CategoryId) ? <TopicGeometry categoryId={problem.CategoryId} className="h-6 w-6"/> : <Calculator className="h-5 w-5" />}
             </span>
             <div className="min-w-0 flex-1">
               <ProblemTitle text={problem.Title} className={"font-bold text-foreground transition-colors "+(compact?"text-sm leading-5":"text-base leading-6")}/>
