@@ -98,6 +98,25 @@ if(process.argv.includes('--api')){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
        pageErrors.length=0;
+       let solvedItems=[],restartRequests=[];
+       if(path==='/dashboard/solved'){
+        solvedItems=[101,102].map(Id=>({Id,Title:locale==='ar'?'حل المعادلة $2x+7=19$':'Solve $2x+7=19$',StageId:1,StageName:locale==='ar'?'الابتدائية':'Primary',CategoryId:1,CategoryName:locale==='ar'?'الأعداد':'Numbers',Points:10,IsSolved:true,HasAttempted:true}));
+        await page.route(url=>url.pathname==='/api/users/solved'||url.pathname==='/api/users/practice/reset-solved',async route=>{
+         const req=route.request(),pathname=new URL(req.url()).pathname;
+         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-expose-headers':'X-Total-Count','x-total-count':String(solvedItems.length)};
+         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+         if(pathname==='/api/users/solved'&&req.method()==='GET')return route.fulfill({status:200,headers,json:{Success:true,Data:solvedItems}});
+         if(pathname==='/api/users/practice/reset-solved'&&req.method()==='POST'){
+          const body=req.postDataJSON();restartRequests.push(body);
+          if(body.StageId!==1||body.TrackId!==1||body.SolvedOnly!==true)return route.fulfill({status:400,headers,json:{Message:'Incorrect fixture scope'}});
+          const previous=solvedItems.length;
+          solvedItems=body.ProblemId==null?[]:solvedItems.filter(p=>p.Id!==body.ProblemId);
+          const count=previous-solvedItems.length;
+          return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,CategoryId:null,ProblemId:body.ProblemId??null,SolvedOnly:true,ResetProblems:count,ResetSolved:count,PreservedFavorites:0,PracticeCycleReset:true}}});
+         }
+         return route.fulfill({status:405,headers});
+        });
+       }
        const response=await page.goto(base+'/'+locale+(path==='/'?'':path),{waitUntil:'domcontentloaded',timeout:25000});
        assert(response&&response.ok(),'HTTP '+response?.status());
        await page.waitForTimeout(650);
@@ -122,6 +141,37 @@ if(process.argv.includes('--api')){
        if(path==='/contact'){
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
+       }
+       if(path==='/dashboard/solved'){
+        const individual=page.getByRole('button',{name:locale==='ar'?'إعادة التدريب':'Restart practice',exact:true});
+        const bulk=page.getByRole('button',{name:locale==='ar'?'إعادة تدريب جميع المحلولة':'Restart all solved',exact:true});
+        await individual.first().waitFor({timeout:15000});
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
+        assert.equal(await individual.count(),2,'Two initial solved cards');
+        await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+        await individual.first().click();
+        const dialog=page.getByRole('dialog');
+        await dialog.getByRole('button',{name:locale==='ar'?'إلغاء':'Cancel',exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+        assert.equal(restartRequests.length,0,'Cancel must never submit a reset');
+        await individual.first().click();
+        const singleResponse=page.waitForResponse(r=>r.url().endsWith('/api/users/practice/reset-solved')&&r.request().method()==='POST');
+        await dialog.getByRole('button',{name:locale==='ar'?'تأكيد':'Confirm',exact:true}).click();
+        assert.equal((await singleResponse).status(),200);
+        await dialog.waitFor({state:'hidden'});
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===1,locale==='ar'?'إعادة التدريب':'Restart practice');
+        assert.equal(restartRequests.length,1);assert.equal(restartRequests[0].ProblemId,101);
+        await bulk.click();
+        await dialog.getByText(locale==='ar'?'إعادة تدريب جميع المسائل المحلولة في صفك الحالي؟':'Restart all solved questions in your current grade?',{exact:false}).waitFor();
+        const bulkResponse=page.waitForResponse(r=>r.url().endsWith('/api/users/practice/reset-solved')&&r.request().method()==='POST');
+        await dialog.getByRole('button',{name:locale==='ar'?'تأكيد':'Confirm',exact:true}).click();
+        assert.equal((await bulkResponse).status(),200);
+        await dialog.waitFor({state:'hidden'});
+        await bulk.waitFor({state:'hidden',timeout:15000});
+        assert.equal(restartRequests.length,2,'Exactly two confirmed reset requests');assert.equal(restartRequests[1].ProblemId,undefined);
+        assert.equal(await individual.count(),0);
+        console.log('PASS solved reset cancel, single and bulk',locale,width,scheme);
        }
        if(path==='/dashboard/leaderboard'){
         const defaultRow=page.locator('li').filter({hasText:'Fixture Default'}).last();

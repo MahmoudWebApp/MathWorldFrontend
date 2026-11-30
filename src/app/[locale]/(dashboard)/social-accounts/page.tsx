@@ -51,7 +51,7 @@ export default function SocialAccountsPage() {
   const alreadyLinked = linkStatus?.GoogleLinked === true;
 
   return (
-    <main className="container mx-auto min-h-[70vh] max-w-3xl px-4 py-12">
+    <main className={`mx-auto w-full min-h-[70vh] px-4 sm:px-6 py-6 ${withinSettings ? "max-w-6xl" : "max-w-3xl"}`}>
       <section className="brand-surface math-card rounded-3xl p-6 md:p-10">
         <WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>
         {withinSettings&&user?.Role==='Student'&&<div className="mb-5 flex min-w-0 items-center gap-3 rounded-2xl border bg-card p-4"><StudentAvatar avatarKey={customization?.AvatarKey} className="h-14 w-14"/><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words font-bold">{customization?.DisplayName||user.FullName||user.Email}</span>{premium&&<Crown className="h-5 w-5 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div><p className="break-all text-sm text-muted-foreground">{user.Email}</p>{subscription.currentData&&<span className={premium?'text-sm font-bold text-amber-700 dark:text-amber-300':'text-sm text-muted-foreground'}>{premium?'Premium':'Free'}</span>}</div></div>}
