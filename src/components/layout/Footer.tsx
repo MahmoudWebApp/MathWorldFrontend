@@ -1,6 +1,7 @@
 "use client"; // Note: Footer is now a Client component for Framer Motion interactions
 
 import { Link } from '@/i18n/routing';
+import {useEffect,useState} from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import { useGetPublicBrandQuery, publishedSocialLinks, defaultSocialLinks } from '@/store/api/platformBrandApi';
@@ -11,7 +12,10 @@ import { BrandLogo } from './BrandLogo';
 export function Footer() {
   const t = useTranslations();
   const ar = useLocale() === 'ar';
-  const { data: brand } = useGetPublicBrandQuery(undefined, { refetchOnMountOrArgChange: 60 });
+  const [hydrated,setHydrated]=useState(false);
+  useEffect(()=>setHydrated(true),[]);
+  const { data: fetchedBrand } = useGetPublicBrandQuery(undefined, { skip:!hydrated, refetchOnMountOrArgChange: 60 });
+  const brand=hydrated?fetchedBrand:undefined;
   const profile = brand?.Profile;
   const published = brand?.Revision===0 && !profile?.SocialLinks.length ? defaultSocialLinks : publishedSocialLinks(profile);
 
