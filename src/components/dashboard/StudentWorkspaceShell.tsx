@@ -80,6 +80,15 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
     }
   }
   const step=onboarding.data?.NextStep;
+  const refreshOnboarding=onboarding.refetch;
+  useEffect(()=>{
+    if(step!=='VerifyEmail'||!isStudent||!learnerRoute)return;
+    const refresh=()=>{void refreshOnboarding();};
+    const onStorage=(event:StorageEvent)=>{if(event.key==='mathworld:email-verified')refresh();};
+    window.addEventListener('mathworld:email-verified',refresh);
+    window.addEventListener('storage',onStorage);
+    return ()=>{window.removeEventListener('mathworld:email-verified',refresh);window.removeEventListener('storage',onStorage);};
+  },[step,isStudent,learnerRoute,refreshOnboarding]);
   const complete=step==='Complete';
   useEffect(()=>{if(isStudent&&learnerRoute&&(step==='SelectStage'||step==='SelectTrack')&&pathname!=='/learning-stage')router.replace('/learning-stage');},[isStudent,learnerRoute,step,pathname,router]);
   const { data: subscription, isLoading: membershipLoading, isFetching: membershipFetching,
