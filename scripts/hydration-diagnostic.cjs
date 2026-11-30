@@ -6,15 +6,17 @@ const fs=require('node:fs');
  const browser=await chromium.launch({headless:true});
  const records=[];
  try{
-  for(const width of [320,390,430]){
-   const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,colorScheme:'dark'});
+  // Reproduce the failed tablet navigation as well as the original phone routes.
+  for(const width of [320,390,430,768,1440]){
+   const phone=width<768;
+   const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:'dark'});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
-   page.on('pageerror',e=>records.push({url:page.url(),message:e.stack||e.message}));
-   page.on('console',m=>{if(m.type()==='error')records.push({url:page.url(),message:m.text()});});
-   for(const route of ['/login','/register','/contact','/premium','/stages','/forgot-password']){
+   page.on('pageerror',e=>records.push({width,url:page.url(),message:e.stack||e.message}));
+   page.on('console',m=>{if(m.type()==='error')records.push({width,url:page.url(),message:m.text()});});
+   for(const route of (phone?['/login','/register','/contact','/premium','/stages','/forgot-password']:['/stages','/contact'])){
     try{await page.goto('http://127.0.0.1:4175/en'+route,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1000);}
-    catch(e){records.push({route,message:e.message});}
+    catch(e){records.push({width,route,message:e.message});}
    }
    await context.close();
   }
