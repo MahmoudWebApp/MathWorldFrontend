@@ -1005,3 +1005,38 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-solid-action, .mw-pagination [aria-current="page"] { background:#5c24ff; color:#fff; animation:none; }
 .mw-solid-action:hover, .mw-pagination [aria-current="page"]:hover { background:#4c1fd5; color:#fff; }
 .mw-points-chip:hover { background:none; box-shadow:none; transform:none; }
+
+
+/* Mathematical Atlas — opt-in shared surface primitives. The corner marks
+   never clip content or intercept interaction. No perpetual CTA animation. */
+.atlas-surface {
+  position: relative;
+  border-radius: 6px 16px 6px 16px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.atlas-surface::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 19px;
+  height: 19px;
+  border-block-start: 2px solid rgb(var(--sr-primary-rgb) / .52);
+  border-inline-start: 2px solid rgb(var(--sr-primary-rgb) / .52);
+  border-start-start-radius: 6px;
+  pointer-events: none;
+}
+.atlas-action {
+  border-radius: 6px 12px 6px 12px;
+  box-shadow: none;
+  animation: none;
+  background-size: 100% 100%;
+}
+.atlas-action.sr-wave-button::before { display: none; }
+.atlas-action:hover { box-shadow: none; }
+[dir="rtl"] .atlas-surface { border-radius: 16px 6px 16px 6px; }
+[dir="rtl"] .atlas-action { border-radius: 12px 6px 12px 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-action { transform: none !important; transition: none; }
+}
