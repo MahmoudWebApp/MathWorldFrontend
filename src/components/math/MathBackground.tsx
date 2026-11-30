@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 
 // Mathematical Atlas: a deterministic coordinate field, not invented student data.
 // All paths are computed from functions; SSR and client receive identical geometry.
-const width=1440, height=900;
+const width=1440;
 const wave=(x:number)=>450-105*Math.sin((x-40)*Math.PI/340);
 const parabola=(x:number)=>170+0.00054*(x-760)**2;
 const sample=(fn:(x:number)=>number)=>Array.from({length:121},(_,i)=>{
@@ -11,6 +11,7 @@ const sample=(fn:(x:number)=>number)=>Array.from({length:121},(_,i)=>{
   return (i===0?'M':'L')+x.toFixed(2)+' '+fn(x).toFixed(2);
 }).join(' ');
 const nodes=[120,300,480,660,840,1020,1200,1380];
+const markerSamples=Array.from({length:61},(_,i)=>300+i*12);
 const steps=Array.from({length:9},(_,i)=>i*180);
 
 export function MathBackground(){
@@ -42,8 +43,8 @@ export function MathBackground(){
         <path d="M748 170H772M760 158V182" stroke="#ff2399"/>
       </g>
       <motion.circle r="5" fill="#ff2399" opacity=".25" initial={false}
-        animate={animate?{cx:[300,480,660,840,1020],cy:[300,480,660,840,1020].map(wave)}:{cx:660,cy:wave(660)}}
-        transition={{duration:5,ease:'linear'}}/>
+        animate={animate?{cx:markerSamples,cy:markerSamples.map(wave)}:{cx:660,cy:wave(660)}}
+        transition={{duration:1.35,ease:'easeOut'}}/>
       <g fill="#5c24ff" opacity=".12" fontFamily="monospace" fontSize="14">
         <text x="96" y="418">y = sin(x)</text>
         <text x="805" y="155">y = ax² + c</text>
