@@ -183,6 +183,272 @@ if(process.argv.includes('--api')){
         const accuracy=page.getByRole('heading',{name:locale==='ar'?'دقة جميع المحاولات':'Overall attempt accuracy',exact:true});
         assert(await accuracy.locator('../..').getByText('80%',{exact:true}).isVisible(),'Report accuracy must derive from 8 correct / 10 attempts');
         assert(await page.getByText('6 / 20',{exact:true}).first().isVisible(),'Report solved/total missing');
+        // RTL can reverse the visual numerator and denominator even when textContent is correct.
+        for(const [value,count] of [['6 / 20',2],['5 / 20',1]]){
+         const ratios=page.locator('bdi[dir="ltr"]').filter({hasText:new RegExp('^'+value+'
+       }
+       const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+       assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+       assert.equal(pageErrors.length,0,pageErrors.join('; '));
+       if(path==='/forgot-password'){
+        const email=page.locator('input[type=email]');
+        await email.fill('not-registered@example.invalid');
+        const submit=page.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
+        assert(await submit.isEnabled(),'Local recovery fixture must be ready without external CAPTCHA');
+        {
+         await submit.click();
+         await page.getByRole('alert').filter({hasText:locale==='ar'?'البريد الإلكتروني غير مستخدم في المنصة.':'This email is not registered on the platform.'}).waitFor({timeout:10000});
+         assert.equal(await email.inputValue(),'not-registered@example.invalid');
+         console.log('PASS recovery unknown email',locale,width,scheme);
+        }
+       }
+       if(path==='/contact'){
+        await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
+        await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
+       }
+       if(path==='/dashboard/solved'){
+        const individual=page.getByRole('button',{name:locale==='ar'?'إعادة التدريب':'Restart practice',exact:true});
+        const bulk=page.getByRole('button',{name:locale==='ar'?'إعادة تدريب جميع المحلولة':'Restart all solved',exact:true});
+        await individual.first().waitFor({timeout:15000});
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
+        assert.equal(await individual.count(),2,'Two initial solved cards');
+        await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+        await individual.first().click();
+        const dialog=page.getByRole('dialog');
+        await dialog.getByRole('button',{name:locale==='ar'?'إلغاء':'Cancel',exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+        assert.equal(restartRequests.length,0,'Cancel must never submit a reset');
+        await individual.first().click();
+        const singleResponse=page.waitForResponse(r=>r.url().endsWith('/api/users/practice/reset-solved')&&r.request().method()==='POST');
+        await dialog.getByRole('button',{name:locale==='ar'?'تأكيد':'Confirm',exact:true}).click();
+        assert.equal((await singleResponse).status(),200);
+        await dialog.waitFor({state:'hidden'});
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===1,locale==='ar'?'إعادة التدريب':'Restart practice');
+        assert.equal(restartRequests.length,1);assert.equal(restartRequests[0].ProblemId,101);
+        await bulk.click();
+        await dialog.getByText(locale==='ar'?'إعادة تدريب جميع المسائل المحلولة في صفك الحالي؟':'Restart all solved questions in your current grade?',{exact:false}).waitFor();
+        const bulkResponse=page.waitForResponse(r=>r.url().endsWith('/api/users/practice/reset-solved')&&r.request().method()==='POST');
+        await dialog.getByRole('button',{name:locale==='ar'?'تأكيد':'Confirm',exact:true}).click();
+        assert.equal((await bulkResponse).status(),200);
+        await dialog.waitFor({state:'hidden'});
+        await bulk.waitFor({state:'hidden',timeout:15000});
+        assert.equal(restartRequests.length,2,'Exactly two confirmed reset requests');assert.equal(restartRequests[1].ProblemId,undefined);
+        assert.equal(await individual.count(),0);
+        console.log('PASS solved reset cancel, single and bulk',locale,width,scheme);
+       }
+       if(path==='/dashboard/leaderboard'){
+        const defaultRow=page.locator('li').filter({hasText:'Fixture Default'}).last();
+        const piRow=page.locator('li').filter({hasText:'Fixture Pi'}).last();
+        await defaultRow.locator('[data-avatar-key="circle"]').waitFor({timeout:10000});
+        await piRow.locator('[data-avatar-key="pi"]').waitFor({timeout:10000});
+        assert.equal(await defaultRow.locator('[data-avatar-key]').count(),1);
+        assert.equal(await piRow.locator('[data-avatar-key]').count(),1);
+       }
+       if(path==='/dashboard/settings'){
+        const name=page.getByRole('textbox',{name:locale==='ar'?'الاسم المعروض':'Display name'});
+        await name.waitFor({timeout:10000});
+        const chosen='Math Hero '+locale+' '+width;
+        await name.fill(chosen);
+        await page.getByRole('button',{name:locale==='ar'?'باي':'pi',exact:true}).click();
+        await page.getByRole('button',{name:locale==='ar'?'حفظ التعديلات':'Save changes',exact:true}).click();
+        await page.getByRole('status').filter({hasText:locale==='ar'?'تم الحفظ.':'Saved.'}).waitFor({timeout:10000});
+        await page.reload({waitUntil:'domcontentloaded'});
+        await name.waitFor({timeout:10000});
+        assert.equal(await name.inputValue(),chosen,'Display name must persist after reload');
+        assert.equal(await page.getByRole('button',{name:locale==='ar'?'باي':'pi',exact:true}).getAttribute('aria-pressed'),'true');
+       }
+       if(path==='/dashboard/categories'){
+        assert.equal(await page.getByText(locale==='ar'?'تغيير الصف أو المستوى':'Change grade or level',{exact:true}).count(),0,'Grade switching belongs in settings only');
+        assert.equal(await page.getByText(locale==='ar'?'تغيير المرحلة':'Change stage',{exact:true}).count(),0,'Stage switching belongs in settings only');
+        const card=page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true});
+        await card.waitFor({timeout:10000});
+        const glyph=page.locator('[data-topic-geometry="arithmetic"]');
+        await glyph.first().waitFor({state:'visible',timeout:10000});
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+        await card.click();
+        await page.waitForURL('**/dashboard/categories/1/1');
+       }
+       if(path==='/dashboard/exams'){
+        await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
+        await page.getByText(locale==='ar'?'لا توجد امتحانات سابقة.':'No previous exams.',{exact:true}).waitFor({timeout:10000});
+       }
+       if(path==='/dashboard/categories/1/1'){
+        const search=page.getByRole('searchbox',{name:locale==='ar'?'البحث في مسائل الفئة':'Search topic problems'});
+        await page.getByRole('link').filter({hasText:locale==='ar'?'جمع الأعداد':'Addition'}).waitFor({timeout:15000});
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+        await search.fill(locale==='ar'?'طرح':'Subtraction');
+        await page.getByRole('link').filter({hasText:locale==='ar'?'طرح الأعداد':'Subtraction'}).waitFor({timeout:10000});
+        await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>{const u=new URL(e.name);return u.pathname.endsWith('/categories/1/problems')&&u.searchParams.get('q')&&u.searchParams.get('pageSize')==='5'}),{},{timeout:10000});
+        assert.equal(await page.getByRole('link').filter({hasText:locale==='ar'?'جمع الأعداد':'Addition'}).count(),0,'Search must remove nonmatching card');
+        await search.fill('');
+        const crumb=page.getByRole('navigation',{name:locale==='ar'?'مسار التنقل':'Breadcrumb',exact:true});
+        await crumb.getByRole('link',{name:locale==='ar'?'الفئات':'Topics',exact:true}).waitFor({timeout:10000});
+        assert.equal(await page.getByRole('link',{name:locale==='ar'?'العودة للفئات':'Back to topics',exact:true}).count(),0,'Duplicate category back action');
+        await crumb.getByRole('link',{name:locale==='ar'?'الفئات':'Topics',exact:true}).click();
+        await page.waitForURL('**/dashboard/categories');
+        const detailRequests=[];
+        const recordRequest=req=>{const url=new URL(req.url());if(url.port==='4174')detailRequests.push(url.pathname);};
+        page.on('request',recordRequest);
+        await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+        const resultButton=page.getByRole('button',{name:locale==='ar'?'عرض الحل والنتيجة':'View result and solution',exact:true});
+        await resultButton.waitFor({timeout:15000});
+        const dialog=page.getByRole('dialog');
+        const next=dialog.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true});
+        await page.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true}).waitFor({timeout:15000});
+        assert.equal(await dialog.count(),0,'Historical solved result must not open automatically');
+        await resultButton.click();
+        await dialog.waitFor({timeout:10000});
+        await next.waitFor({timeout:15000});
+        assert.equal(await page.getByText('Fixture internal title 1',{exact:true}).count(),0,'Duplicate question title visible');
+        await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/api/problems/2'),{},{timeout:15000});
+        assert.equal(detailRequests.filter(p=>p==='/api/problems/2').length,1,'Next problem prefetched once before click');
+        assert.equal(detailRequests.filter(p=>p==='/api/users/favorite/check/1').length,0,'No duplicate favorite lookup');
+        const transitionStart=Date.now();
+        await next.click();
+        await page.waitForURL('**/dashboard/problems/2?trackId=1&categoryId=1');
+        await page.getByText('Fixture question 2',{exact:true}).waitFor({timeout:15000});
+        console.log('LOCAL next problem render ms',Date.now()-transitionStart,locale,width,scheme);
+        page.off('request',recordRequest);
+        await resultButton.click();
+        await dialog.getByText(locale==='ar'?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await next.count(),0,'Next link should not exist at end of category');
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        await page.getByRole('navigation',{name:locale==='ar'?'مسار التنقل':'Breadcrumb',exact:true}).getByRole('link',{name:'Numbers',exact:true}).click();
+        await page.waitForURL('**/dashboard/categories/1/1');
+        assert.equal(pageErrors.length,0,pageErrors.join('; '));
+        console.log('PASS continuation',locale,width,scheme);
+       }
+       // Keep positive evidence for the changed screens, not just failures.
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+       }
+       console.log('PASS',tag);
+      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+     }
+     await context.close();
+    }
+   }
+   for(const [locale,width,scheme] of [['ar',390,'dark'],['en',1440,'light']]){
+    const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student','Free'),url:base}]);
+     const page=await context.newPage();
+     await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const locks=page.locator('[data-category-locked="true"]');
+     await locks.first().waitFor({timeout:15000});
+     assert.equal(await locks.count(),2,'Only restricted categories have overlays');
+     assert.equal(await page.getByRole('link',{name:locale==='ar'?lockedTopic.NameAr:lockedTopic.NameEn,exact:true}).count(),0,'Locked card must not expose a practice link');
+     if(width>=1280){
+      const columns=await locks.first().evaluate(el=>getComputedStyle(el.closest('article').parentElement).gridTemplateColumns.split(' ').length);
+      assert.equal(columns,3,'Wide category grid must have three columns');
+     }
+     await locks.first().getByRole('button').click();
+     await page.getByRole('dialog').waitFor({timeout:10000});
+     console.log('PASS locked category overlay',locale,width,scheme);
+    }catch(e){errors.push('locked category '+locale+': '+e.message);}
+    finally{await context.close();}
+   }
+   // Capture populated tablet and desktop layouts in each language and theme.
+   // Same isolated API fixtures; no deployment or real account is used.
+   for(const locale of ['ar','en']){
+    for(const width of [768,1440]){
+     for(const scheme of ['light','dark']){
+      for(const role of ['public','Student','Admin']){
+       const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,deviceScaleFactor:1});
+       try{
+        await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+        if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
+        const page=await context.newPage();
+        const pageErrors=[];
+        page.on('pageerror',e=>pageErrors.push(e.message));
+        page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
+        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
+         const tag=['wide',locale,width,scheme,role,path.replaceAll('/','_')].join('-');
+         try{
+          pageErrors.length=0;
+          const response=await page.goto(base+'/'+locale+path,{waitUntil:'domcontentloaded',timeout:25000});
+          assert(response?.ok(),'HTTP '+response?.status());
+          if(path==='/stages'){
+           for(const stage of publicStages)await page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true}).waitFor({timeout:15000});
+          }else if(path==='/contact'){
+           await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:15000});
+          }else if(path==='/dashboard/categories'){
+           await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
+           await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
+          }else if(role==='Admin'){
+           if(path==='/admin/users'){
+            await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
+            assert.equal(await page.locator('[data-learner-card-list]').isVisible(),width<1280,'Learner cards must remain visible on tablet');
+            assert.equal(await page.locator('[data-learner-table]').isVisible(),width>=1280,'Learner table reserved for wide desktop');
+           }
+           else if(path==='/admin/supervisors')await page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true}).waitFor({timeout:15000});
+           else await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true}).waitFor({timeout:15000});
+          }else{
+           const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
+           await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
+           assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
+           const layout=await page.locator('[data-report-header]').evaluate(el=>{const heading=el.querySelector('h1').getBoundingClientRect();const actions=el.querySelector('[data-report-export-actions]').getBoundingClientRect();return {headingBottom:heading.bottom,actionsTop:actions.top};});
+           if(width===768)assert(layout.actionsTop>=layout.headingBottom,'Tablet export controls must not squeeze report heading');
+          }
+          await page.waitForTimeout(400);
+          const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
+          assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+          assert.equal(size.dir,locale==='ar'?'rtl':'ltr','Incorrect layout direction');
+          assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark','Incorrect theme');
+          assert.equal(pageErrors.length,0,pageErrors.join('; '));
+          await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+          console.log('PASS',tag);
+         }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+        }
+       }finally{await context.close();}
+      }
+     }
+    }
+   }
+   // Validate actual geometric background in both motion preferences.
+   for(const reducedMotion of ['reduce','no-preference']){
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const page=await context.newPage();
+     const errorsOnPage=[];
+     page.on('pageerror',e=>errorsOnPage.push(e.message));
+     await page.goto(base+'/ar/contact',{waitUntil:'domcontentloaded'});
+     const bg=page.locator('[data-atlas-motion]');
+     await bg.waitFor({state:'attached'});
+     await page.waitForFunction(expected=>document.querySelector('[data-atlas-motion]')?.getAttribute('data-atlas-motion')===expected,reducedMotion==='reduce'?'static':'enabled');
+     assert.equal(await bg.getAttribute('aria-hidden'),'true');
+     // Exercise the CSS cascade with the same class combinations used by shared actions.
+     const actionAnimations=await page.evaluate(()=>{
+       const probes=[['button','atlas-action bg-primary'],['a','atlas-action bg-primary'],['button','atlas-action sr-wave-button']];
+       return probes.map(([tag,classes])=>{
+         const el=document.createElement(tag);el.className=classes;document.body.appendChild(el);
+         const animation=getComputedStyle(el).animationName;el.remove();return animation;
+       });
+     });
+     assert.deepEqual(actionAnimations,['none','none','none']);
+     assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+     await page.waitForTimeout(1600);
+     assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));
+     await page.screenshot({path:'mobile-browser-results/atlas-'+reducedMotion+'.png',animations:'disabled'});
+     console.log('PASS Atlas motion',reducedMotion);
+    }catch(e){errors.push('Atlas '+reducedMotion+': '+e.message);}
+    finally{await context.close();}
+   }
+  }finally{await browser.close();fs.writeFileSync('mobile-browser-results/report.json',JSON.stringify({errors},null,2))}
+  assert.equal(errors.length,0,errors.join('\n'));
+ }
+ run().catch(error=>{console.error(error);process.exitCode=1});
+}
+)});
+         assert.equal(await ratios.count(),count,'All report ratios must be directionally isolated');
+         for(const ratio of await ratios.all()){
+          assert(await ratio.evaluate(el=>{const t=el.firstChild;const first=document.createRange();const last=document.createRange();first.setStart(t,0);first.setEnd(t,1);last.setStart(t,t.length-1);last.setEnd(t,t.length);return getComputedStyle(el).direction==='ltr'&&first.getBoundingClientRect().left<last.getBoundingClientRect().left;}),'Solved/mastered numerator must appear before denominator');
+         }
+        }
        }
        const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
        assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));

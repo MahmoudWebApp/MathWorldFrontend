@@ -299,7 +299,7 @@ export default function PremiumAnalyticsPage() {
             {tiles.map(tile => (
               <section className="premium-report-card atlas-surface min-w-0 border bg-card p-3 sm:p-4" key={tile.label}>
                 <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
-                <strong className={`mt-2 block break-words text-xl font-extrabold tabular-nums sm:text-3xl ${tile.gold?"text-amber-600 dark:text-yellow-300":"text-primary"}`}>{tile.value}</strong>
+                <strong className={`mt-2 block break-words text-xl font-extrabold tabular-nums sm:text-3xl ${tile.gold?"text-amber-600 dark:text-yellow-300":"text-primary"}`}><bdi dir="ltr">{tile.value}</bdi></strong>
               </section>
             ))}
           </div>
@@ -316,7 +316,7 @@ export default function PremiumAnalyticsPage() {
                 <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" strokeOpacity=".13" strokeWidth="4"/>
                 <circle cx="24" cy="24" r="19" fill="none" stroke="#5c24ff" strokeWidth="4" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,correctness))} 100`} transform="rotate(-90 24 24)" className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-200"/>
               </svg>}
-              <strong className="text-3xl font-extrabold tabular-nums text-primary">{correctness===null?'—':`${correctness}%`}</strong>
+              <strong className="text-3xl font-extrabold tabular-nums text-primary"><bdi dir="ltr">{correctness===null?'—':`${correctness}%`}</bdi></strong>
             </div>
           </div>
           {categoriesForChart.length > 0 && (
@@ -383,10 +383,10 @@ export default function PremiumAnalyticsPage() {
                       <tr key={category.CategoryId} className="border-t">
                         <td className="p-3">{reportAr ? category.StageNameAr : category.StageNameEn}</td>
                         <td className="p-3 font-medium">{reportAr ? category.CategoryNameAr : category.CategoryNameEn}</td>
-                        <td className="p-3 text-end tabular-nums">{category.SolvedProblems}{category.TotalProblems!==undefined?` / ${category.TotalProblems}`:''}</td>
+                        <td className="p-3 text-end tabular-nums"><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.SolvedProblems} / ${category.TotalProblems}`:category.SolvedProblems}</bdi></td>
                         <td className="p-3 text-end tabular-nums">{category.Attempts}</td>
                         <td className="p-3 text-end tabular-nums">{category.Attempts?`${Math.round(category.CorrectAttempts/category.Attempts*100)}%`:'—'}</td>
-                        <td className="p-3 text-end tabular-nums">{category.MasteredProblems===undefined?'—':<><span className={category.TotalProblems&&category.MasteredProblems>=category.TotalProblems?'text-green-600 dark:text-green-400':'text-foreground'}>{category.MasteredProblems}{category.TotalProblems!==undefined?` / ${category.TotalProblems}`:''}</span>{!!category.TotalProblems&&<span className="block text-xs text-muted-foreground">{Math.round(category.MasteredProblems/category.TotalProblems*100)}%</span>}</>}</td>
+                        <td className="p-3 text-end tabular-nums">{category.MasteredProblems===undefined?'—':<><span className={category.TotalProblems&&category.MasteredProblems>=category.TotalProblems?'text-green-600 dark:text-green-400':'text-foreground'}><bdi dir="ltr">{category.TotalProblems!==undefined?`${category.MasteredProblems} / ${category.TotalProblems}`:category.MasteredProblems}</bdi></span>{!!category.TotalProblems&&<span className="block text-xs text-muted-foreground">{Math.round(category.MasteredProblems/category.TotalProblems*100)}%</span>}</>}</td>
                         <td className="p-3 text-end tabular-nums">{category.ErrorNotebookProblems}</td>
                         <td className="p-3 text-end font-bold tabular-nums text-amber-600 dark:text-yellow-300">{category.AwardedPoints}</td>
                       </tr>
