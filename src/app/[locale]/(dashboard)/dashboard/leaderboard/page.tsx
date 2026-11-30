@@ -171,9 +171,10 @@ export default function StudentLeaderboardPage() {
                           {entry.Rank <= 3 && <Medal className="h-5 w-5" aria-hidden="true" />}
                           <span className={entry.Rank <= 3 ? 'text-xs leading-4' : 'text-lg'}>{entry.Rank}</span>
                         </span>
+                        <StudentAvatar avatarKey={entry.AvatarKey} className="h-12 w-12 sm:h-14 sm:w-14"/>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <div className="flex min-w-0 items-center gap-2"><StudentAvatar avatarKey={entry.AvatarKey} className="h-9 w-9"/><strong className="min-w-0 break-words text-base">{entry.DisplayName}</strong></div>
+                            <strong className="min-w-0 break-words text-base sm:text-lg">{entry.DisplayName}</strong>
                             {entry.IsCurrentUser && (
                               <span className="shrink-0 rounded-full bg-violet-700 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-violet-300 dark:text-violet-950">
                                 {ar ? 'ترتيبك' : 'Your ranking'}
