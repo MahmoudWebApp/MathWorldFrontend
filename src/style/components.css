@@ -1045,3 +1045,6 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .atlas-skeleton { animation: atlas-loading-breathe 1.25s ease-in-out infinite alternate; }
 @keyframes atlas-loading-breathe { from { opacity: .64; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .atlas-skeleton { animation: none; opacity: 1; } }
+
+/* Keep the exact stage hue in light mode, lighten topic text in dark mode only. */
+.dark { --atlas-stage-ink-weight: 60%; }
