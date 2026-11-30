@@ -1,4 +1,5 @@
 "use client";
+import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -228,6 +229,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},850);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
   const [exportDocument,{isLoading:exporting,reset:resetExport}]=useExportProblemDocumentMutation();
   const [exportError,setExportError]=useState(false);
+  const fileProgress=useFileProgress();
   const exportOwner=useRef(viewerKey);
   exportOwner.current=viewerKey;
   useEffect(()=>()=>{exportOwner.current='';},[]);
@@ -235,9 +237,11 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     if(exporting||!entitlement?.IsPremium||!isCorrect||retryMode)return;
     const owner=exportOwner.current;
     setExportError(false);
-    try{
+    await fileProgress.run(async()=>{
+      try{
+      if(exportOwner.current!==owner)throw Error('Account changed');
       const blob=await exportDocument({problemId,language:isArabic?'ar':'en',format}).unwrap();
-      if(exportOwner.current!==owner)return;
+      if(exportOwner.current!==owner)throw Error('Account changed');
       const mime=format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       if(!(blob instanceof Blob)||blob.type.split(';',1)[0].trim().toLowerCase()!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
       const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
@@ -256,8 +260,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         // Give mobile browsers time to hand the object URL to their download manager.
         window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
       }
-    }catch{if(exportOwner.current===owner)setExportError(true);}
-    finally{if(exportOwner.current===owner)resetExport();}
+      }finally{if(exportOwner.current===owner)resetExport();}
+    });
   }
 
   const [toggleFavorite] = useToggleFavoriteMutation();
@@ -666,7 +670,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:px-16 lg:px-24">
+    <div className="container mx-auto px-4 py-8 md:px-16 lg:px-24">{fileProgress.modal}
       <Breadcrumbs
         surface
         className="mb-6"
