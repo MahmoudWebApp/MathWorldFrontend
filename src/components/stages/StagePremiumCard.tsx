@@ -5,7 +5,7 @@ import { LockKeyhole } from "lucide-react";
 
 import { Link } from "@/i18n/routing";
 import type { Stage } from "@/store/api/stagesApi";
-import { getStageVisual, getStageAccent } from "@/lib/stageVisuals";
+import { getStageVisual } from "@/lib/stageVisuals";
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 import { StageGeometry } from "@/components/math/StageGeometry";
 
@@ -20,7 +20,6 @@ interface StagePremiumCardProps {
 export function StagePremiumCard({ stage, locale, locked = false }: StagePremiumCardProps) {
   const t = useTranslations();
   const visual = getStageVisual(stage);
-  const accent = getStageAccent(stage);
   const variants = [
     { edge: "border-cyan-500/30 hover:border-cyan-500/55", bg: "from-cyan-500/12 via-card to-card", text: "text-cyan-700 dark:text-cyan-300", bar: "bg-cyan-500" },
     { edge: "border-orange-500/30 hover:border-orange-500/55", bg: "from-orange-500/12 via-card to-card", text: "text-orange-700 dark:text-orange-300", bar: "bg-orange-500" },
@@ -43,16 +42,14 @@ export function StagePremiumCard({ stage, locale, locked = false }: StagePremium
       <div className="relative mb-3 flex h-12 w-12 sm:mb-5 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-card/70">
         <StageIconBadge stage={stage} size="lg" className="border-0 bg-transparent shadow-none" />
       </div>
-      <h3 className="relative mb-2 text-base font-extrabold sm:mb-3 sm:text-xl leading-snug group-hover:underline"
-        style={{ color: accent }}>
+      <h3 className={`relative mb-2 text-base font-extrabold sm:mb-3 sm:text-xl leading-snug group-hover:underline ${tone.text}`}>
         {locale === "ar" ? stage.NameAr : stage.NameEn}
       </h3>
       <p className="mb-4 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mb-6 sm:line-clamp-none sm:text-sm sm:leading-7">
         {(locale === 'ar' ? stage.DescriptionAr : stage.DescriptionEn)?.trim()
           || (locale === 'ar' ? 'استكشف هذه المرحلة وفئاتها ومسائلها التعليمية.' : 'Explore the learning stage, topics and practice questions.')}
       </p>
-      <div className="mt-auto flex items-center gap-3 border-t border-border/70 pt-3 text-xs font-bold sm:pt-4 sm:text-sm"
-        style={{ color: accent }}>
+      <div data-stage-explore className={`mt-auto flex items-center gap-3 border-t border-border/70 pt-3 text-xs font-bold sm:pt-4 sm:text-sm ${tone.text}`}>
         <span>{t("common.explore")}</span>
       </div>
     </Link>

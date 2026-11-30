@@ -145,6 +145,11 @@ if(process.argv.includes('--api')){
          const card=page.locator('a[href="/'+locale+'/stages/'+stage.Id+'"]').filter({has:page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true})});
          await card.waitFor({state:'visible',timeout:10000});
          assert.equal(await card.count(),1,'Each public stage must have one linked card');
+         const tone=['cyan','orange','emerald','violet'][stage.Order-1];
+         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]');return {heading:h.className,action:a.className,inline:h.style.color||a.style.color,headingColor:getComputedStyle(h).color,actionColor:getComputedStyle(a).color};});
+         for(const value of [stageText.heading,stageText.action]){assert(value.split(' ').includes('text-'+tone+'-700'));assert(value.split(' ').includes('dark:text-'+tone+'-300'));}
+         assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
+         assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
         }
        }
        if(path==='/admin/users'){
