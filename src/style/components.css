@@ -1062,3 +1062,9 @@ a.atlas-action.bg-primary,
 }
 .atlas-topic-glyph { border-start-start-radius: 5px; border-start-end-radius: 11px; border-end-start-radius: 11px; border-end-end-radius: 5px; }
 .atlas-topic-card,.atlas-problem-card { box-shadow: none; }
+
+/* Atlas overlays keep their fixed positioning; never inherit atlas-surface position. */
+.atlas-dialog { border-radius: 6px 16px 6px 16px; box-shadow: none; }
+.atlas-dialog[dir="rtl"] { border-radius: 16px 6px 16px 6px; }
+.atlas-loader-grid { border-radius: 6px 16px 6px 16px; background-image: linear-gradient(to right, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px); background-size: 12px 12px; }
+[dir="rtl"] .atlas-loader-grid { border-radius: 16px 6px 16px 6px; }

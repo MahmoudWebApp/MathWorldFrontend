@@ -35,9 +35,9 @@ export function MathWorldLoading({
       aria-label={copy}
       className={`flex w-full flex-col items-center justify-center gap-4 px-5 text-center ${compact ? 'min-h-36 py-5' : 'min-h-[240px] py-9'} ${className}`}>
       <div className={`relative flex items-center justify-center ${compact ? 'h-[74px] w-[74px]' : 'h-[98px] w-[98px]'}`}>
-        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-500/15 via-fuchsia-500/10 to-transparent blur-lg" />
+        <div aria-hidden="true" className="absolute inset-0 atlas-loader-grid border border-primary/15" />
         <div className="absolute inset-[3px] animate-spin rounded-full border-2 border-primary/15 border-t-primary border-r-fuchsia-400 motion-reduce:animate-none" style={{ animationDuration: '1.7s' }} />
-        <div className="relative rounded-full bg-card/85 p-3 shadow-[0_0_30px_-13px_rgba(168,85,247,0.6)]">
+        <div className="relative atlas-topic-glyph border border-primary/15 bg-card p-3">
           <BrandMark className={compact ? 'h-10 w-10' : 'h-14 w-14'} priority={false} />
         </div>
       </div>
@@ -82,14 +82,14 @@ export function MathWorldSkeleton({kind='cards',count=6}:{kind?:'cards'|'table'|
     </div>)}
   </div>;
   if(kind==='certificate'||kind==='exam')return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className="w-full space-y-3 atlas-skeleton">
-    {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className={kind==='certificate'?'space-y-3 atlas-surface border bg-card p-4':'flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-3'}>
+    {Array.from({length:count},(_,i)=><div key={i} aria-hidden="true" className={kind==='certificate'?'space-y-3 atlas-surface border bg-card p-4':'flex flex-wrap items-center justify-between gap-3 atlas-surface border bg-card p-3'}>
       <div className="flex min-w-0 flex-1 items-center gap-3">{kind==='certificate'&&<div className={shape+' h-7 w-7 shrink-0'}/>}<div className="flex-1 space-y-2"><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-4 w-1/2'}/></div></div>
       {kind==='certificate'&&<div className={shape+' h-4 w-2/3'}/>}
       <div className="flex flex-wrap gap-2"><div className={shape+' h-11 w-32'}/>{kind==='exam'&&<div className={shape+' h-11 w-20'}/>}</div>
     </div>)}
   </div>;
   return <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل المحتوى':'Loading content'} className="w-full space-y-4 atlas-skeleton">
-    {kind==='dashboard'&&<div aria-hidden="true" className="space-y-3 rounded-3xl border bg-card p-6"><div className={shape+' h-8 w-1/2'}/><div className={shape+' h-4 w-2/3'}/><div className={shape+' h-3 w-full'}/></div>}
+    {kind==='dashboard'&&<div aria-hidden="true" className="space-y-3 atlas-surface border bg-card p-6"><div className={shape+' h-8 w-1/2'}/><div className={shape+' h-4 w-2/3'}/><div className={shape+' h-3 w-full'}/></div>}
     <div aria-hidden="true" className={kind==='table'?'divide-y overflow-hidden rounded-xl border bg-card':'grid grid-cols-2 gap-3 sm:grid-cols-3'}>
     {Array.from({length:count},(_,i)=>kind==='table'?<div key={i} className="grid grid-cols-[1fr_4fr_2fr_1fr] items-center gap-3 p-4"><div className={shape+' h-4 w-10'}/><div className={shape+' h-4 w-4/5'}/><div className={shape+' h-6 w-20 max-w-full'}/><div className={shape+' h-7 w-full'}/></div>:<div key={i} className="space-y-3 atlas-surface border bg-card p-4"><div className={shape+' h-10 w-10'}/><div className={shape+' h-5 w-3/4'}/><div className={shape+' h-3 w-full'}/><div className={shape+' h-3 w-2/3'}/></div>)}
     </div>

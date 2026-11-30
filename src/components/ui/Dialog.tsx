@@ -19,7 +19,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'mw-dialog-overlay fixed inset-0 z-[60] bg-brand-night/80 backdrop-blur-sm',
+      'mw-dialog-overlay fixed inset-0 z-[60] bg-brand-night/80',
       className
     )}
     {...props}
@@ -42,7 +42,7 @@ const DialogContent = React.forwardRef<
         ref={ref}
         dir={isRtl ? 'rtl' : 'ltr'}
         className={cn(
-          'mw-dialog-content brand-surface fixed inset-x-0 top-1/2 z-[70] mx-auto grid max-h-[min(88dvh,760px)] w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-2xl p-5 shadow-2xl sm:p-6',
+          'mw-dialog-content atlas-dialog brand-surface fixed inset-x-0 top-1/2 z-[70] mx-auto grid max-h-[min(88dvh,760px)] w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain border p-5 sm:p-6',
           className
         )}
         {...props}
@@ -64,7 +64,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      'flex flex-col space-y-1.5 text-center sm:text-start',
+      'flex flex-col space-y-1.5 pe-9 text-start',
       className
     )}
     {...props}
