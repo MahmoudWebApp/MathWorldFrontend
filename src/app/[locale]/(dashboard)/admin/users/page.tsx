@@ -282,12 +282,12 @@ export default function AdminUsersPage() {
             <button type="button" onClick={() => refetch()} className="mt-3 rounded-xl border border-primary/30 px-4 py-2 text-primary">{label.retry}</button>
           </div>
         ) : searching || isLoading || (isFetching&&!data) ? (
-          <div className="p-3"><div className="md:hidden"><MathWorldSkeleton kind="certificate" count={5}/></div><div className="hidden md:block"><MathWorldSkeleton kind="table" count={5}/></div></div>
+          <div className="p-3"><div className="xl:hidden"><MathWorldSkeleton kind="certificate" count={5}/></div><div className="hidden xl:block"><MathWorldSkeleton kind="table" count={5}/></div></div>
         ) : !data?.Learners.length ? (
           <div className="p-12 text-center text-muted-foreground">{label.empty}</div>
         ) : (
           <>
-            <div className="grid gap-3 p-3 sm:grid-cols-2 md:hidden">
+            <div data-learner-card-list className="grid min-w-0 gap-3 p-3 sm:grid-cols-2 xl:hidden">
               {data.Learners.map(u => (
                 <article key={u.Id} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4">
                   <div className="flex items-start gap-2">
@@ -330,7 +330,7 @@ export default function AdminUsersPage() {
                 </article>
               ))}
             </div>
-            <div className="hidden overflow-x-auto md:block">
+            <div data-learner-table className="hidden overflow-x-auto xl:block">
               <table className="mw-workspace-table w-full min-w-[680px] text-sm">
                 <thead className="bg-muted/40 text-muted-foreground">
                   <tr>

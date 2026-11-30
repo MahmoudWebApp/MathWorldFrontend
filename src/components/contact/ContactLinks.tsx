@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { useGetPublicBrandQuery, publishedSocialLinks } from '@/store/api/platformBrandApi';
 import { socialLinks as icons } from '@/components/layout/socialLinks';
@@ -8,8 +9,15 @@ import { socialLinks as icons } from '@/components/layout/socialLinks';
 export function ContactLinks() {
   const ar = useLocale() === 'ar';
   const t = useTranslations('contact');
-  const { data, isLoading, isError, refetch } = useGetPublicBrandQuery(undefined, { refetchOnMountOrArgChange: 60 });
-  const profile = data?.Profile;
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const query = useGetPublicBrandQuery(undefined, { skip: !hydrated, refetchOnMountOrArgChange: 60 });
+  // Another layout boundary may already have populated the shared brand cache.
+  // Keep the first render identical to the server, even in that case.
+  const isLoading = !hydrated || query.isLoading || query.isUninitialized;
+  const isError = hydrated && query.isError;
+  const refetch = query.refetch;
+  const profile = hydrated ? query.data?.Profile : undefined;
   const published = publishedSocialLinks(profile);
   const address = ar ? profile?.ContactAddressAr : profile?.ContactAddressEn;
   return <section className="min-w-0 rounded-3xl border bg-card p-5 sm:p-8">

@@ -6,6 +6,7 @@ import { useGetTrackSelectionQuery,useGetPublishedTracksQuery } from '@/store/ap
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import {StageTopicArtwork} from '@/components/stages/StageTopicArtwork';
+import {TopicGeometry,topicGeometryKind} from '@/components/math/TopicGeometry';
 import { Link } from '@/i18n/routing';
 import { BookOpen, ListChecks, Calculator, LockKeyhole, RefreshCw, RotateCcw } from 'lucide-react';
 import { useGetLearningStageQuery, useGetLearningJourneyQuery, useResetPracticeMutation } from '@/store/api/usersApi';
@@ -177,18 +178,18 @@ export default function StudentCategoriesPage() {
               const totalCount = progress?.TotalProblems ?? category.ProblemsCount ?? 0;
               const completion = totalCount > 0 ? Math.min(100, Math.round(100 * solvedCount / totalCount)) : 0;
               const card = (
-                <div className="flex h-full min-h-52 flex-col rounded-2xl border mw-topic-surface p-4 hover:shadow-md" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
-                  <div className="mb-4 flex items-start justify-between gap-2">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border shadow-sm"
+                <div className="flex h-full min-w-0 flex-col atlas-surface atlas-topic-card border mw-topic-surface p-3 sm:p-4" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center atlas-topic-glyph border"
                       style={{ backgroundColor: `${accent}18`, borderColor: `${accent}40` }}>
-                      {iconUrl && (iconUrl.startsWith('/') || iconUrl.startsWith('https://'))
+                      {topicGeometryKind(category.Id) ? <TopicGeometry categoryId={category.Id} className="h-9 w-9" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/> : iconUrl && (iconUrl.startsWith('/') || iconUrl.startsWith('https://'))
                         ? <StageTopicArtwork src={iconUrl} size={36} accent={accent}/>
-                        : <BookOpen className="h-6 w-6" style={{color:accent}} />}
+                        : <BookOpen className="h-6 w-6" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}} />}
                     </div>
-                    {locked && <LockKeyhole className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
+                    <h2 className="min-w-0 flex-1 self-center break-words text-base font-bold [overflow-wrap:anywhere]" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }}>{name}</h2>
+                    {locked && <LockKeyhole className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                   </div>
-                  <h2 className="text-base font-bold" style={{ color: accent }}>{name}</h2>
-                  {description && <p className="mt-2 line-clamp-3 text-xs leading-6 text-muted-foreground">{description}</p>}
+                  {description && <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground">{description}</p>}
                   {progress && progress.AttemptedProblems > 0 && (
                     <div className="mt-3 space-y-1.5">
                       <p className="text-xs text-muted-foreground">
@@ -199,21 +200,21 @@ export default function StudentCategoriesPage() {
                       <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}
                         aria-label={ar ? `تقدمك في ${name}` : `Your progress in ${name}`}
                         className="h-1.5 overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full " style={{ width: `${completion}%`, backgroundColor: accent }} />
+                        <div className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none" style={{ width: `${completion}%`, backgroundColor: accent }} />
                       </div>
                     </div>
                   )}
-                  <div className="mt-auto pt-4 text-xs font-extrabold">
+                  <div className="mt-auto pt-3 text-xs font-extrabold">
                     {locked ? <span className="text-muted-foreground">{ar ? 'Premium · مقفولة' : 'Premium · Locked'}</span> :
                       empty ? <span className="text-muted-foreground">{ar ? 'لا توجد مسائل حالياً' : 'No problems yet'}</span> :
                       <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5"
-                        style={{ color: accent, backgroundColor: accent + '15' }}>
+                        style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`, backgroundColor: accent + '15' }}>
                         <Calculator className="h-4 w-4" aria-hidden="true" />
                         {category.ProblemsCount ?? '—'} {ar ? 'مسألة' : 'problems'}
                       </span>}
                   </div>
                   {!locked && (
-                    <div className="mt-4 grid grid-cols-1 gap-2 border-t border-border/60 pt-4 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
                       {empty ? (
                         <span aria-disabled="true" className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-muted px-2 py-2 text-center text-xs font-bold text-muted-foreground">
                           <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -242,7 +243,7 @@ export default function StudentCategoriesPage() {
               // locked. Keep this button outside the paywall trigger.
               const skillsButton = (
                 <CategorySkillsPopover stageId={stageId} category={category} trigger={<button type="button" className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
-                  <ListChecks className="h-4 w-4" style={{ color: accent }} aria-hidden="true" />
+                  <ListChecks className="h-4 w-4" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }} aria-hidden="true" />
                   {ar ? 'عرض المهارات' : 'View skills'}
                 </button>}/>
               );

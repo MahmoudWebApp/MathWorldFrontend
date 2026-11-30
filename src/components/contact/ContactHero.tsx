@@ -2,64 +2,37 @@
 
 import { useTranslations } from 'next-intl';
 import { MessageCircle } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
-const floatingSymbols = [
-  { symbol: 'π', className: 'top-[10%] left-[10%]', size: 'text-5xl', delay: '0s', duration: '7s' },
-  { symbol: 'Σ', className: 'top-[30%] right-[8%]', size: 'text-4xl', delay: '1s', duration: '8s' },
-  { symbol: 'x²', className: 'bottom-[25%] left-[5%]', size: 'text-4xl', delay: '2s', duration: '6s' },
-];
-
 export function ContactHero() {
   const t = useTranslations('contact');
+  const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
+  useEffect(() => setMounted(true), []);
+  const animate = mounted && reduced === false;
+  const reveal = (delay:number) => ({
+    initial: false as const,
+    animate: animate ? { y:[7,0], opacity:[.82,1] } : {y:0,opacity:1},
+    transition:{duration:.32,delay:animate?delay:0},
+  });
   return (
-    <section className={`brand-hero-bg relative min-h-[230px] overflow-hidden flex items-center justify-center ${mounted ? 'hero-loaded' : ''}`}>
-      <div className="absolute inset-0 math-grid-bg opacity-30" />
-      
-      {floatingSymbols.map((sym, index) => (
-        <div
-          key={index}
-          className={`absolute ${sym.className} ${sym.size} opacity-20 pointer-events-none select-none hidden lg:block animate-float`}
-          style={{
-            animationDelay: sym.delay,
-            animationDuration: sym.duration,
-          }}
-        >
-          {sym.symbol}
-        </div>
-      ))}
-
-      <div className="absolute top-1/3 -left-20 w-60 h-60 bg-brand-primary/10 rounded-full blur-[80px]" />
-      <div className="absolute bottom-1/4 -right-20 w-48 h-48 bg-brand-secondary/10 rounded-full blur-[60px]" />
-
-      <div className="container mx-auto lg:px-24 md:px-16 px-4 relative z-10 pt-12 pb-10">
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="hero-anim-down hero-delay-1 inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium text-primary mb-6">
+    <section className="relative flex min-h-[200px] items-center justify-center overflow-hidden border-b border-border/40">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-brand-primary/20 to-transparent"/>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-8 pt-10 sm:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <motion.div {...reveal(0)} className="mb-4 inline-flex items-center gap-2 rounded-md border border-primary/20 bg-background/80 px-3 py-1.5 text-sm font-medium text-primary">
             <MessageCircle className="h-4 w-4" />
             <span>{t('hero.badge')}</span>
-          </div>
-
-          <h1 className="brand-display-title hero-anim hero-delay-2 text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-foreground">
+          </motion.div>
+          <motion.h1 {...reveal(.045)} className="brand-display-title mb-3 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
             <AccentHeadingText text={t('hero.title')} />
-          </h1>
-
-          <p className="hero-anim hero-delay-3 text-lg text-muted-foreground max-w-xl mx-auto">
+          </motion.h1>
+          <motion.p {...reveal(.09)} className="mx-auto max-w-xl text-lg text-muted-foreground">
             {t('hero.subtitle')}
-          </p>
+          </motion.p>
         </div>
-      </div>
-
-      <div className="absolute bottom-0 left-0 w-full overflow-hidden -mb-px">
-        <svg className="w-full h-10 md:h-14 text-muted/20 dark:text-muted/10" viewBox="0 0 1440 50" preserveAspectRatio="none">
-          <path d="M0,25 C360,50 720,0 1080,25 C1260,37 1380,30 1440,25 L1440,50 L0,50 Z" fill="currentColor" />
-        </svg>
       </div>
     </section>
   );

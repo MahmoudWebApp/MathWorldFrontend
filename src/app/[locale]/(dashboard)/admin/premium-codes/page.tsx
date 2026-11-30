@@ -108,7 +108,7 @@ export default function AdminPremiumGiftCodesPage() {
           <label className="space-y-2 sm:col-span-3">
             <span className="block text-sm font-semibold">{ar ? 'وصف داخلي للكود' : 'Internal code label'}</span>
             <input value={label} onChange={e => setLabel(e.target.value)} maxLength={80}
-              placeholder={ar ? 'كود تجربة إطلاق MathWorld' : 'MathWorld launch promotion'}
+              placeholder={ar ? 'كود تجربة إطلاق MathSuper' : 'MathSuper launch promotion'}
               className="w-full rounded-xl border bg-background px-3 py-2.5 outline-none focus:ring-2 focus:ring-primary" />
           </label>
           <label className="space-y-2">

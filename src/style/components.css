@@ -965,10 +965,11 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-admin-action.mw-action-premium:hover { background:color-mix(in srgb,var(--color-reward-gold) 14%,var(--color-card)); }
 .mw-admin-action.mw-action-delete:hover { background:color-mix(in srgb,var(--color-destructive) 10%,var(--color-card)); }
 /* Points use the same foreground for the number and its icon. */
-.mw-reward, .mw-reward-icon { color:#FFD700; }
+.mw-reward, .mw-reward-icon { color:#926400; }
 .mw-reward { text-shadow:none; }
 .mw-reward-icon { filter:none; }
-.mw-points-chip { color:#FFD700; background:none; border:0; box-shadow:none; padding:0; }
+.mw-points-chip { color:#926400; background:none; border:0; box-shadow:none; padding:0; }
+.dark .mw-points-chip { color:#FFD700; }
 .mw-points-chip .mw-reward, .mw-points-chip .mw-reward-icon { text-shadow:none; filter:none; }
 .dark .mw-reward, .dark .mw-reward-icon { color:#FFD700; text-shadow:none; filter:none; }
 .mw-reward-icon.fill-reward-gold-bright { fill:currentColor; }
@@ -989,7 +990,7 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .dark .mw-social-brand { color:#9ca3af; border-color:#6b7280; }
 .dark .mw-social-brand:focus-visible,.dark .mw-social-brand:active { color:#fff; }
 @media (hover:hover) { .dark .mw-social-brand:hover { color:#fff; } }
-@media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgb(var(--sr-primary-rgb) / .22); } }
+@media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:none; } }
 .mw-social-brand:focus-visible,.mw-social-brand:active { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; }
 /* Decorative, independent of the dialog scroll surface; never catches clicks. */
 .mw-answer-celebration span { position:absolute; width:7px; height:12px; border-radius:2px; opacity:0; animation:mw-answer-confetti .8s ease-out both; }
@@ -1005,3 +1006,66 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-solid-action, .mw-pagination [aria-current="page"] { background:#5c24ff; color:#fff; animation:none; }
 .mw-solid-action:hover, .mw-pagination [aria-current="page"]:hover { background:#4c1fd5; color:#fff; }
 .mw-points-chip:hover { background:none; box-shadow:none; transform:none; }
+
+
+/* Mathematical Atlas — opt-in shared surface primitives. The corner marks
+   never clip content or intercept interaction. No perpetual CTA animation. */
+.atlas-surface {
+  position: relative;
+  border-radius: 6px 16px 6px 16px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.atlas-surface::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 19px;
+  height: 19px;
+  border-block-start: 2px solid rgb(var(--sr-primary-rgb) / .52);
+  border-inline-start: 2px solid rgb(var(--sr-primary-rgb) / .52);
+  border-start-start-radius: 6px;
+  pointer-events: none;
+}
+.atlas-action {
+  border-radius: 6px 12px 6px 12px;
+  box-shadow: none;
+  animation: none;
+  background-size: 100% 100%;
+}
+/* Match the earlier element-qualified primary selectors so the legacy
+   gradient drift cannot override the Atlas finite-interaction policy. */
+button.atlas-action.bg-primary:not([role="tab"]),
+a.atlas-action.bg-primary,
+.atlas-action.sr-wave-button,
+.atlas-action.sr-cta-ring,
+.atlas-action.mw-admin-action-primary { animation: none; background-size: 100% 100%; }
+.atlas-action.sr-wave-button::before { display: none; }
+.atlas-action:hover { box-shadow: none; }
+[dir="rtl"] .atlas-surface { border-radius: 16px 6px 16px 6px; }
+[dir="rtl"] .atlas-action { border-radius: 12px 6px 12px 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-action { transform: none !important; transition: none; }
+}
+
+/* Atlas placeholders preserve layout and animate a single layer. */
+.atlas-skeleton { animation: atlas-loading-breathe 1.25s ease-in-out infinite alternate; }
+@keyframes atlas-loading-breathe { from { opacity: .64; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .atlas-skeleton { animation: none; opacity: 1; } }
+
+/* Keep the exact stage hue in light mode, lighten topic text in dark mode only. */
+.dark { --atlas-stage-ink-weight: 60%; }
+
+/* Atlas student cards: stage-coloured registration marks and directional glyph frames. */
+.atlas-topic-card::before,.atlas-problem-card::before {
+  border-color: color-mix(in srgb, var(--stage-accent, #5c24ff) 65%, transparent);
+}
+.atlas-topic-glyph { border-start-start-radius: 5px; border-start-end-radius: 11px; border-end-start-radius: 11px; border-end-end-radius: 5px; }
+.atlas-topic-card,.atlas-problem-card { box-shadow: none; }
+
+/* Atlas overlays keep their fixed positioning; never inherit atlas-surface position. */
+.atlas-dialog { border-radius: 6px 16px 6px 16px; box-shadow: none; }
+.atlas-dialog[dir="rtl"] { border-radius: 16px 6px 16px 6px; }
+.atlas-loader-grid { border-radius: 6px 16px 6px 16px; background-image: linear-gradient(to right, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px); background-size: 12px 12px; }
+[dir="rtl"] .atlas-loader-grid { border-radius: 16px 6px 16px 6px; }

@@ -8,6 +8,12 @@ const topic={Id:1,NameAr:'الأعداد والعمليات الحسابية',Na
 const practice={TrackId:1,CategoryId:1,Total:2,Page:1,PageSize:5,Items:[{Id:1,CategoryId:1,TitleAr:'جمع الأعداد',TitleEn:'Addition',Points:10,IsSolved:false},{Id:2,CategoryId:1,TitleAr:'طرح الأعداد',TitleEn:'Subtraction',Points:10,IsSolved:false}]};
 const lockedTopic={...topic,Id:2,NameAr:'الهندسة',NameEn:'Geometry',IsFree:false};
 const lockedTopic2={...topic,Id:3,NameAr:'الإحصاء',NameEn:'Statistics',IsFree:false};
+const publicStages=[
+ {Id:1,Order:1,NameAr:'المرحلة الابتدائية',NameEn:'Primary school',DescriptionAr:'الأعداد والعمليات الحسابية الأساسية',DescriptionEn:'Numbers and basic arithmetic'},
+ {Id:2,Order:2,NameAr:'المرحلة الإعدادية',NameEn:'Middle school',DescriptionAr:'الجبر والهندسة والمهارات الرياضية',DescriptionEn:'Algebra, geometry and mathematical skills'},
+ {Id:3,Order:3,NameAr:'المرحلة الثانوية',NameEn:'High school',DescriptionAr:'الدوال والمثلثات والتحليل الرياضي',DescriptionEn:'Functions, trigonometry and analysis'},
+ {Id:4,Order:4,NameAr:'المرحلة الجامعية',NameEn:'University',DescriptionAr:'التفاضل والتكامل والجبر الخطي',DescriptionEn:'Calculus and linear algebra'}
+];
 function token(role,tier='Premium'){return ['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role,tier,exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.')}
 function roleOf(req){try{return JSON.parse(Buffer.from((req.headers.authorization||'').split('.')[1],'base64url')).role}catch{return 'Student'}}
 const customizations=new Map();
@@ -18,7 +24,17 @@ function fixture(req){
  const free=tier==='Free';
  const user={Id:1,FullName:'Responsive Fixture Student',Email:'responsive-fixture@example.invalid',Role:role,SubscriptionType:tier,CurrentStageId:1};
  const solvedFixture=id=>({Id:id,PracticeScopeId:1,Title:'Fixture internal title '+id,QuestionText:'Fixture question '+id,StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',Points:10,ViewsCount:0,IsSolved:true,HasAttempted:true,WasCorrect:true,SelectedOptionId:id*10,CorrectOptionId:id*10,IsFavorite:false,AttemptCount:1,FirstAttemptCorrect:true,CanRetry:false,MasteryStatus:'Mastered',IsInErrorNotebook:false,IsErrorNotebookArchived:false,DetailedSolution:'$1+1=2$',Options:[{Id:id*10,LatexCode:'2',Order:1},{Id:id*10+1,LatexCode:'3',Order:2}]});
+ const stamp='2026-11-29T12:00:00Z';
+ const codeBase={CreatedByAdminId:1,CreatedAtUtc:stamp,ExpiresAtUtc:'2026-12-29T12:00:00Z',RedeemedByUserId:null,RedeemedAtUtc:null,RevokedAtUtc:null,IsTestCode:false};
+ const adminRoutes={
+  '/admin/stages':publicStages,
+  '/admin/learners':{Total:2,Page:1,PageSize:10,TotalPages:1,Learners:[{Id:101,FullName:'Fixture Premium Learner',Email:'premium@example.invalid',CurrentStageId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',SubscriptionType:'Premium',PremiumExpiresAtUtc:'2027-11-29T12:00:00Z',IsActive:true,CreatedAt:stamp,SolvedProblems:6,AttemptedProblems:8,TotalAwardedPoints:60},{Id:102,FullName:'Fixture Free Learner',Email:'free@example.invalid',CurrentStageId:2,StageNameAr:'الإعدادية',StageNameEn:'Middle school',SubscriptionType:'Free',PremiumExpiresAtUtc:null,IsActive:false,CreatedAt:stamp,SolvedProblems:0,AttemptedProblems:0,TotalAwardedPoints:0}]},
+  '/admin/premium-codes':{Total:3,Page:1,PageSize:20,Codes:[{...codeBase,Id:201,Label:'Fixture available code',PremiumDays:365,Status:'Available',CanDelete:false},{...codeBase,Id:202,Label:'Fixture expired code',PremiumDays:30,Status:'Expired',ExpiresAtUtc:'2026-11-29T13:00:00Z',CanDelete:true},{...codeBase,Id:203,Label:'Fixture redeemed code',PremiumDays:90,Status:'Redeemed',RedeemedByUserId:101,RedeemedAtUtc:stamp,CanDelete:false}]},
+  '/admin/supervisors':{Total:2,Items:[{Id:301,FullName:'Fixture Content Supervisor',Email:'content@example.invalid',IsActive:true,StaffSetupPending:false,Permissions:3,Revision:1,CreatedAt:stamp},{Id:302,FullName:'Fixture Pending Supervisor',Email:'pending@example.invalid',IsActive:true,StaffSetupPending:true,Permissions:0,Revision:1,CreatedAt:stamp}]},
+  '/editorial/problems':{Total:0,Items:[]}
+ };
  const routes={
+  ...(role==='Admin'?adminRoutes:{}),
   '/users/profile':user,
   '/users/leaderboard':{StageId:1,NameAr:'الابتدائية',NameEn:'Primary',Period:'all',Page:1,PageSize:20,TotalLearners:2,StageParticipants:2,MyRank:1,Entries:[{Rank:1,DisplayName:'Fixture Default',AvatarKey:null,SolvedProblems:6,Points:60,FirstTryCorrect:5,IsCurrentUser:true},{Rank:2,DisplayName:'Fixture Pi',AvatarKey:'pi',SolvedProblems:1,Points:10,FirstTryCorrect:1,IsCurrentUser:false}]},
   '/users/customization':customizations.get(req.headers.authorization)||{DisplayName:null,AvatarKey:null},
@@ -38,6 +54,7 @@ function fixture(req){
   '/users/learning-tracks/1/categories/1/next':new URL(req.url,'http://localhost').searchParams.get('afterProblemId')==='1'?{TrackId:1,CategoryId:1,HasNext:true,Problem:{Id:2,CategoryId:1,TitleAr:'طرح',TitleEn:'Subtraction',RequiresRetry:false}}:{TrackId:1,CategoryId:1,HasNext:false},
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
+  '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
   '/users/custom-exams/availability':{Enabled:true},
@@ -45,7 +62,7 @@ function fixture(req){
   '/users/custom-exams':{Items:[],Total:0,PageSize:10,HasUnfinished:false},
   '/users/certificates':{IssuanceEnabled:false,Items:[]},
   '/admin/engagement/overview':{TotalStudents:0,NewStudents:0,ActiveSolvers:0,OnlineLearners:0,DailyActivity:[],Stages:[]},
-  '/stages':[], '/categories':[],
+  '/stages':publicStages, '/categories':[],
  };
  return Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
 }
@@ -92,8 +109,8 @@ if(process.argv.includes('--api')){
      const page=await context.newPage();
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
-     page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text()))console.error('HYDRATION_CONSOLE',page.url(),message.text());});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
+     page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -123,6 +140,64 @@ if(process.argv.includes('--api')){
        assert(!page.url().includes('/login')||path==='/login','Unexpected authentication redirect');
        if(path==='/dashboard/categories/1/1')await page.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).last().waitFor({timeout:10000});
        if(path==='/dashboard/exams')await page.getByRole('button',{name:locale==='ar'?'إنشاء امتحان':'New exam',exact:true}).waitFor({timeout:10000});
+       if(path==='/stages'){
+        for(const stage of publicStages){
+         const card=page.locator('a[href="/'+locale+'/stages/'+stage.Id+'"]').filter({has:page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true})});
+         await card.waitFor({state:'visible',timeout:10000});
+         assert.equal(await card.count(),1,'Each public stage must have one linked card');
+         const tone=['cyan','orange','emerald','violet'][stage.Order-1];
+         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]');return {heading:h.className,action:a.className,inline:h.style.color||a.style.color,headingColor:getComputedStyle(h).color,actionColor:getComputedStyle(a).color};});
+         for(const value of [stageText.heading,stageText.action]){assert(value.split(' ').includes('text-'+tone+'-700'));assert(value.split(' ').includes('dark:text-'+tone+'-300'));}
+         assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
+         assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
+        }
+       }
+       if(path==='/admin/users'){
+        await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
+       }
+       if(path==='/admin/supervisors'){
+        const staff=page.locator('article').filter({has:page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true})});
+        await staff.waitFor({timeout:15000});
+        const edit=staff.getByRole('checkbox',{name:locale==='ar'?'إضافة وتعديل مسائله':'Add/edit own problems',exact:true});
+        const submit=staff.getByRole('checkbox',{name:locale==='ar'?'إرسال للمراجعة':'Submit for review',exact:true});
+        assert(await edit.isChecked()&&await submit.isChecked(),'Supervisor capabilities must match server');
+        await edit.uncheck();
+        assert(!(await submit.isChecked())&&await submit.isDisabled(),'Submission requires edit permission');
+        await edit.check();
+        await submit.check();
+       }
+       if(path==='/admin/premium-codes'){
+        await page.getByPlaceholder(locale==='ar'?'كود تجربة إطلاق MathSuper':'MathSuper launch promotion',{exact:true}).waitFor({timeout:10000});
+        const expired=page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true});
+        await expired.waitFor({timeout:15000});
+        assert.equal(await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture redeemed code',exact:true}).count(),0,'Active redeemed code must not be selectable');
+        await expired.check();
+        await page.getByRole('button',{name:locale==='ar'?'حذف المحدد (1)':'Delete selected (1)',exact:true}).click();
+        const dialog=page.getByRole('dialog');
+        await dialog.waitFor({timeout:10000});
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-delete-confirm.png',fullPage:true,animations:'disabled'});
+        await dialog.getByRole('button',{name:locale==='ar'?'إلغاء':'Cancel',exact:true}).click();
+        await dialog.waitFor({state:'hidden'});
+        await expired.uncheck();
+       }
+       if(path==='/dashboard/analytics'){
+        await page.getByRole('heading',{name:locale==='ar'?'مخطط المسائل المحلولة حسب الفئة':'Solved questions by topic',exact:true}).waitFor({timeout:10000});
+        const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
+        assert(await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).isVisible(),'Report topic label missing');
+        const bar=chart.locator('.premium-report-chart-bar > div').first();
+        assert.equal(await bar.evaluate(el=>el.style.width),'75%','Report chart must scale 6 solved against axis maximum 8');
+        const accuracy=page.getByRole('heading',{name:locale==='ar'?'دقة جميع المحاولات':'Overall attempt accuracy',exact:true});
+        assert(await accuracy.locator('../..').getByText('80%',{exact:true}).isVisible(),'Report accuracy must derive from 8 correct / 10 attempts');
+        assert(await page.getByText('6 / 20',{exact:true}).first().isVisible(),'Report solved/total missing');
+        // Verify actual visual order of numerator and denominator, not just textContent.
+        for(const [value,count] of [['6 / 20',2],['5 / 20',1]]){
+         const ratios=page.locator('bdi[dir="ltr"]').filter({hasText:new RegExp('^'+value+String.fromCharCode(36))});
+         assert.equal(await ratios.count(),count,'All report ratios must be directionally isolated');
+         for(const ratio of await ratios.all()){
+          assert(await ratio.evaluate(el=>{const t=el.firstChild;const first=document.createRange();const last=document.createRange();first.setStart(t,0);first.setEnd(t,1);last.setStart(t,t.length-1);last.setEnd(t,t.length);return getComputedStyle(el).direction==='ltr'&&first.getBoundingClientRect().left<last.getBoundingClientRect().left;}),'Solved/mastered numerator must appear before denominator');
+         }
+        }
+       }
        const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
        assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
        assert.equal(pageErrors.length,0,pageErrors.join('; '));
@@ -148,6 +223,12 @@ if(process.argv.includes('--api')){
         await individual.first().waitFor({timeout:15000});
         await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
         assert.equal(await individual.count(),2,'Two initial solved cards');
+        const reward=page.locator('.mw-points-chip').first();
+        await reward.waitFor({state:'visible'});
+        const colors=await reward.evaluate(el=>({text:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('.mw-reward-icon')).color,background:getComputedStyle(el).backgroundColor}));
+        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)');
+        assert.equal(colors.icon,colors.text,'Reward number and star must share color');
+        assert.equal(colors.background,'rgba(0, 0, 0, 0)','No reward chip background');
         await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
         await individual.first().click();
@@ -180,6 +261,9 @@ if(process.argv.includes('--api')){
         await piRow.locator('[data-avatar-key="pi"]').waitFor({timeout:10000});
         assert.equal(await defaultRow.locator('[data-avatar-key]').count(),1);
         assert.equal(await piRow.locator('[data-avatar-key]').count(),1);
+        const points=defaultRow.locator('strong.mw-reward');
+        assert.equal(await points.innerText(),'60');
+        assert.equal(await points.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)','Leaderboard points need readable gold in both themes');
        }
        if(path==='/dashboard/settings'){
         const name=page.getByRole('textbox',{name:locale==='ar'?'الاسم المعروض':'Display name'});
@@ -199,6 +283,8 @@ if(process.argv.includes('--api')){
         assert.equal(await page.getByText(locale==='ar'?'تغيير المرحلة':'Change stage',{exact:true}).count(),0,'Stage switching belongs in settings only');
         const card=page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true});
         await card.waitFor({timeout:10000});
+        const glyph=page.locator('[data-topic-geometry="arithmetic"]');
+        await glyph.first().waitFor({state:'visible',timeout:10000});
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
         await card.click();
         await page.waitForURL('**/dashboard/categories/1/1');
@@ -255,7 +341,7 @@ if(process.argv.includes('--api')){
         console.log('PASS continuation',locale,width,scheme);
        }
        // Keep positive evidence for the changed screens, not just failures.
-       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path)))){
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
         await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
        }
        console.log('PASS',tag);
@@ -283,6 +369,101 @@ if(process.argv.includes('--api')){
      await page.getByRole('dialog').waitFor({timeout:10000});
      console.log('PASS locked category overlay',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
+    finally{await context.close();}
+   }
+   // Capture populated tablet and desktop layouts in each language and theme.
+   // Same isolated API fixtures; no deployment or real account is used.
+   for(const locale of ['ar','en']){
+    for(const width of [768,1440]){
+     for(const scheme of ['light','dark']){
+      for(const role of ['public','Student','Admin']){
+       const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,deviceScaleFactor:1});
+       try{
+        await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+        if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
+        const page=await context.newPage();
+        const pageErrors=[];
+        page.on('pageerror',e=>pageErrors.push(e.message));
+        page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
+        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
+         const tag=['wide',locale,width,scheme,role,path.replaceAll('/','_')].join('-');
+         try{
+          pageErrors.length=0;
+          const response=await page.goto(base+'/'+locale+path,{waitUntil:'domcontentloaded',timeout:25000});
+          assert(response?.ok(),'HTTP '+response?.status());
+          if(path==='/stages'){
+           for(const stage of publicStages)await page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true}).waitFor({timeout:15000});
+          }else if(path==='/contact'){
+           await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:15000});
+          }else if(path==='/dashboard/categories'){
+           await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
+           await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
+          }else if(role==='Admin'){
+           if(path==='/admin/users'){
+            await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
+            assert.equal(await page.locator('[data-learner-card-list]').isVisible(),width<1280,'Learner cards must remain visible on tablet');
+            assert.equal(await page.locator('[data-learner-table]').isVisible(),width>=1280,'Learner table reserved for wide desktop');
+           }
+           else if(path==='/admin/supervisors')await page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true}).waitFor({timeout:15000});
+           else await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true}).waitFor({timeout:15000});
+          }else{
+           const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
+           await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
+           assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
+           const layout=await page.locator('[data-report-header]').evaluate(el=>{const heading=el.querySelector('h1').getBoundingClientRect();const actions=el.querySelector('[data-report-export-actions]').getBoundingClientRect();return {headingBottom:heading.bottom,actionsTop:actions.top};});
+           if(width===768)assert(layout.actionsTop>=layout.headingBottom,'Tablet export controls must not squeeze report heading');
+           if(width===768){
+            const table=page.locator('.premium-report-table');
+            const fit=await table.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
+            assert(fit.scroll<=fit.client+2,'Tablet report table must fit without clipping points: '+JSON.stringify(fit));
+            const points=await table.locator('tbody tr').first().locator('td').last().evaluate(el=>({value:el.textContent.trim(),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,containerLeft:el.closest('.premium-report-table').getBoundingClientRect().left,containerRight:el.closest('.premium-report-table').getBoundingClientRect().right}));
+            assert.equal(points.value,'60');
+            assert(points.left>=points.containerLeft-2&&points.right<=points.containerRight+2,'Tablet points column is not entirely visible');
+           }
+          }
+          await page.waitForTimeout(400);
+          const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
+          assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+          assert.equal(size.dir,locale==='ar'?'rtl':'ltr','Incorrect layout direction');
+          assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark','Incorrect theme');
+          assert.equal(pageErrors.length,0,pageErrors.join('; '));
+          await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
+          console.log('PASS',tag);
+         }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+        }
+       }finally{await context.close();}
+      }
+     }
+    }
+   }
+   // Validate actual geometric background in both motion preferences.
+   for(const reducedMotion of ['reduce','no-preference']){
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const page=await context.newPage();
+     const errorsOnPage=[];
+     page.on('pageerror',e=>errorsOnPage.push(e.message));
+     await page.goto(base+'/ar/contact',{waitUntil:'domcontentloaded'});
+     const bg=page.locator('[data-atlas-motion]');
+     await bg.waitFor({state:'attached'});
+     await page.waitForFunction(expected=>document.querySelector('[data-atlas-motion]')?.getAttribute('data-atlas-motion')===expected,reducedMotion==='reduce'?'static':'enabled');
+     assert.equal(await bg.getAttribute('aria-hidden'),'true');
+     // Exercise the CSS cascade with the same class combinations used by shared actions.
+     const actionAnimations=await page.evaluate(()=>{
+       const probes=[['button','atlas-action bg-primary'],['a','atlas-action bg-primary'],['button','atlas-action sr-wave-button']];
+       return probes.map(([tag,classes])=>{
+         const el=document.createElement(tag);el.className=classes;document.body.appendChild(el);
+         const animation=getComputedStyle(el).animationName;el.remove();return animation;
+       });
+     });
+     assert.deepEqual(actionAnimations,['none','none','none']);
+     assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+     await page.waitForTimeout(1600);
+     assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));
+     await page.screenshot({path:'mobile-browser-results/atlas-'+reducedMotion+'.png',animations:'disabled'});
+     console.log('PASS Atlas motion',reducedMotion);
+    }catch(e){errors.push('Atlas '+reducedMotion+': '+e.message);}
     finally{await context.close();}
    }
   }finally{await browser.close();fs.writeFileSync('mobile-browser-results/report.json',JSON.stringify({errors},null,2))}
