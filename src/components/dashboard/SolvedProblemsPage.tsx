@@ -10,7 +10,6 @@ import { ProblemCard } from '@/components/problems/ProblemCard';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { AlertCircle, Target, RotateCcw } from 'lucide-react';
-import { AnimatedCounter } from '@/components/home/AnimatedCounter';
 import { DirectionalArrow } from '@/components/ui/DirectionalNavigation';
 import { useState, useEffect, useRef } from 'react';
 import {useGetTrackSelectionQuery} from '@/store/api/stagesApi';
@@ -19,12 +18,6 @@ import {useConfirmDialog} from '@/components/ui/useConfirmDialog';
 export function SolvedProblemsPage() {
   const t = useTranslations();
   const locale = useLocale();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   const {data:stage,isLoading:stageLoading,isError:stageError,refetch:reloadStage}=useGetLearningStageQuery();
   const stageId=stage?.StageId??0;
   const [page,setPage]=useState(1);
@@ -76,7 +69,7 @@ export function SolvedProblemsPage() {
 
       {confirm.dialog}
       {notice&&<p role={notice.error?"alert":"status"} className={notice.error?"mb-3 text-sm text-destructive":"mb-3 text-sm text-foreground"}>{notice.text}</p>}
-      {result && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
+      {result && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
       {stageLoading || isLoading || (isFetching&&!result) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : solvedProblems && solvedProblems.length > 0 ? (
