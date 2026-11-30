@@ -989,7 +989,7 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .dark .mw-social-brand { color:#9ca3af; border-color:#6b7280; }
 .dark .mw-social-brand:focus-visible,.dark .mw-social-brand:active { color:#fff; }
 @media (hover:hover) { .dark .mw-social-brand:hover { color:#fff; } }
-@media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:0 6px 18px rgb(var(--sr-primary-rgb) / .22); } }
+@media (hover:hover) { .mw-social-brand:hover { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; box-shadow:none; } }
 .mw-social-brand:focus-visible,.mw-social-brand:active { background:var(--sr-grad, linear-gradient(90deg,#5c24ff,#ff2399)); color:#fff; border-color:transparent; }
 /* Decorative, independent of the dialog scroll surface; never catches clicks. */
 .mw-answer-celebration span { position:absolute; width:7px; height:12px; border-radius:2px; opacity:0; animation:mw-answer-confetti .8s ease-out both; }
@@ -1033,6 +1033,13 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
   animation: none;
   background-size: 100% 100%;
 }
+/* Match the earlier element-qualified primary selectors so the legacy
+   gradient drift cannot override the Atlas finite-interaction policy. */
+button.atlas-action.bg-primary:not([role="tab"]),
+a.atlas-action.bg-primary,
+.atlas-action.sr-wave-button,
+.atlas-action.sr-cta-ring,
+.atlas-action.mw-admin-action-primary { animation: none; background-size: 100% 100%; }
 .atlas-action.sr-wave-button::before { display: none; }
 .atlas-action:hover { box-shadow: none; }
 [dir="rtl"] .atlas-surface { border-radius: 16px 6px 16px 6px; }
