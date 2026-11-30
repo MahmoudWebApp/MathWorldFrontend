@@ -162,6 +162,7 @@ if(process.argv.includes('--api')){
         await submit.check();
        }
        if(path==='/admin/premium-codes'){
+        await page.getByPlaceholder(locale==='ar'?'كود تجربة إطلاق MathSuper':'MathSuper launch promotion',{exact:true}).waitFor({timeout:10000});
         const expired=page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true});
         await expired.waitFor({timeout:15000});
         assert.equal(await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture redeemed code',exact:true}).count(),0,'Active redeemed code must not be selectable');
@@ -217,6 +218,12 @@ if(process.argv.includes('--api')){
         await individual.first().waitFor({timeout:15000});
         await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
         assert.equal(await individual.count(),2,'Two initial solved cards');
+        const reward=page.locator('.mw-points-chip').first();
+        await reward.waitFor({state:'visible'});
+        const colors=await reward.evaluate(el=>({text:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('.mw-reward-icon')).color,background:getComputedStyle(el).backgroundColor}));
+        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)');
+        assert.equal(colors.icon,colors.text,'Reward number and star must share color');
+        assert.equal(colors.background,'rgba(0, 0, 0, 0)','No reward chip background');
         await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
         await individual.first().click();
@@ -249,6 +256,9 @@ if(process.argv.includes('--api')){
         await piRow.locator('[data-avatar-key="pi"]').waitFor({timeout:10000});
         assert.equal(await defaultRow.locator('[data-avatar-key]').count(),1);
         assert.equal(await piRow.locator('[data-avatar-key]').count(),1);
+        const points=defaultRow.locator('strong.mw-reward');
+        assert.equal(await points.innerText(),'60');
+        assert.equal(await points.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)','Leaderboard points need readable gold in both themes');
        }
        if(path==='/dashboard/settings'){
         const name=page.getByRole('textbox',{name:locale==='ar'?'الاسم المعروض':'Display name'});

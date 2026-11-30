@@ -965,10 +965,11 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-admin-action.mw-action-premium:hover { background:color-mix(in srgb,var(--color-reward-gold) 14%,var(--color-card)); }
 .mw-admin-action.mw-action-delete:hover { background:color-mix(in srgb,var(--color-destructive) 10%,var(--color-card)); }
 /* Points use the same foreground for the number and its icon. */
-.mw-reward, .mw-reward-icon { color:#FFD700; }
+.mw-reward, .mw-reward-icon { color:#926400; }
 .mw-reward { text-shadow:none; }
 .mw-reward-icon { filter:none; }
-.mw-points-chip { color:#FFD700; background:none; border:0; box-shadow:none; padding:0; }
+.mw-points-chip { color:#926400; background:none; border:0; box-shadow:none; padding:0; }
+.dark .mw-points-chip { color:#FFD700; }
 .mw-points-chip .mw-reward, .mw-points-chip .mw-reward-icon { text-shadow:none; filter:none; }
 .dark .mw-reward, .dark .mw-reward-icon { color:#FFD700; text-shadow:none; filter:none; }
 .mw-reward-icon.fill-reward-gold-bright { fill:currentColor; }
