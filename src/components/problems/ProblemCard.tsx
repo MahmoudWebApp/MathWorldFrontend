@@ -31,15 +31,11 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
   const stageIdentity = { Id: problem.StageId, Name: problem.StageName };
   const stageAccent = getStageAccent(stageIdentity);
 
+  const destination = href ?? `${inStudentWorkspace ? "/dashboard" : ""}/problems/${problem.Id}`;
   return (
-    <article className={"brand-surface mw-topic-surface flex flex-wrap items-center gap-2 rounded-xl "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
-        style={{ "--stage-accent": stageAccent } as import("react").CSSProperties}>
-      <Link
-        href={href ?? `${inStudentWorkspace ? "/dashboard" : ""}/problems/${problem.Id}`}
-        className="group block min-w-0 flex-1 basis-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:basis-0"
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-          <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
+    <article className={"brand-surface mw-topic-surface flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4 rounded-xl "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
+      style={{ "--stage-accent": stageAccent } as import("react").CSSProperties}>
+      <Link href={destination} className="group flex min-w-0 flex-1 items-start gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:gap-3">
             <span aria-hidden="true" className={"flex shrink-0 items-center justify-center rounded-lg "+(compact?"h-8 w-8":"h-10 w-10")}
               style={{ color: stageAccent, backgroundColor: stageAccent + '17' }}>
               <Calculator className="h-5 w-5" />
@@ -71,8 +67,8 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
                 )}
               </div>
             </div>
-          </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/60 pt-1.5 sm:w-auto sm:shrink-0 sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0">
+      </Link>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 pt-1.5 sm:w-auto sm:shrink-0 sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0">
             {typeof problem.Points === "number" ? (
               <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward mw-points-chip"
                 aria-label={(locale === "ar" ? "النقاط: " : "Points: ") + problem.Points}>
@@ -80,19 +76,17 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
                 <span className="tabular-nums">{problem.Points}</span>
               </span>
             ) : <span aria-hidden="true" />}
-            <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold transition-colors group-hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
+      {onReset && problem.IsSolved && <button type="button" disabled={resetDisabled} onClick={onReset}
+        className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
+        <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{locale === "ar" ? "إعادة التدريب" : "Restart practice"}
+      </button>}
+            <Link href={destination} className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold transition-colors hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
               style={problem.IsSolved || !problem.HasAttempted ? { color: stageAccent } : undefined}>
               {problem.IsSolved ? (locale === "ar" ? "عرض المسألة" : "View question") :
                 problem.HasAttempted ? (locale === "ar" ? "راجع الخطأ" : "Review mistake") : t("common.solveNow")}
               <DirectionalArrow direction="forward" className="h-4 w-4" />
-            </span>
-          </div>
-        </div>
-      </Link>
-      {onReset && problem.IsSolved && <button type="button" disabled={resetDisabled} onClick={onReset}
-        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
-        <RotateCcw className="h-4 w-4" aria-hidden="true"/>{locale === "ar" ? "إعادة التدريب" : "Restart practice"}
-      </button>}
+            </Link>
+      </div>
     </article>
   );
 }
