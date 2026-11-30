@@ -241,8 +241,8 @@ function NavbarContent() {
             {!mounted || isLoading || sessionUnavailable ? (
               <div className="hidden h-9 w-24 animate-pulse rounded-full bg-muted md:block" />
             ) : isAuthenticated && user ? (
-              <div className={cn("relative", user.Role === "Student" && learnerArea ? "block" : "hidden md:block")}>
-                <Button variant="outline" className="flex items-center gap-2 rounded-full border-primary/20 hover:bg-primary/5 hover:border-primary/50" aria-expanded={userMenuOpen} aria-label={locale === "ar" ? "قائمة الحساب" : "Account menu"} onClick={() => {setMobileMenuOpen(false); setUserMenuOpen(!userMenuOpen);}}>
+              <div className={cn("relative", user.Role === "Student" && learnerArea ? "hidden min-[430px]:block" : "hidden md:block")}>
+                <Button variant="outline" className="flex h-9 items-center gap-1 rounded-full border-primary/20 px-2 hover:bg-primary/5 hover:border-primary/50 sm:h-10 sm:gap-2 sm:px-4" aria-expanded={userMenuOpen} aria-label={locale === "ar" ? "قائمة الحساب" : "Account menu"} onClick={() => {setMobileMenuOpen(false); setUserMenuOpen(!userMenuOpen);}}>
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/20">
                     <User className="h-3.5 w-3.5 text-primary" />
                   </div>
@@ -250,7 +250,7 @@ function NavbarContent() {
                     {user.FullName || user.Email?.split('@')[0] || t('nav.user')}
                   </span>
                   {user.Role === "Student" && hasUpgraded && <Crown className="h-4 w-4 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium" />}
-                  <ArrowDown2 className="h-4 w-4 text-muted-foreground" />
+                  <ArrowDown2 className="hidden h-4 w-4 text-muted-foreground sm:block" />
                 </Button>
                 <AnimatePresence>
                   {userMenuOpen && (
@@ -338,7 +338,7 @@ function NavbarContent() {
               </div>
             )}
 
-            <Button variant="ghost" size="icon" aria-label={locale === 'ar' ? (mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة') : (mobileMenuOpen ? 'Close menu' : 'Open menu')} aria-controls="mathworld-mobile-menu" aria-expanded={mobileMenuOpen} className="h-9 w-9 shrink-0 rounded-full lg:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            <Button variant="ghost" size="icon" aria-label={locale === 'ar' ? (mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة') : (mobileMenuOpen ? 'Close menu' : 'Open menu')} aria-controls="mathworld-mobile-menu" aria-expanded={mobileMenuOpen} className="h-9 w-9 shrink-0 rounded-full lg:hidden" onClick={() => {setUserMenuOpen(false);setMobileMenuOpen(!mobileMenuOpen);}}>
               {mobileMenuOpen ? <CloseCircle className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </Button>
           </div>
@@ -386,7 +386,12 @@ function NavbarContent() {
                 <MathWorldLoading compact />
               ) : isAuthenticated && user ? (
                 <>
-                  <div className="mt-2 break-all border-t px-4 py-3 text-xs text-muted-foreground">{user.Email}</div>
+                  <div className="mt-2 min-w-0 space-y-2 border-t px-4 py-3">
+                    <div className="flex items-center gap-2"><span className="min-w-0 break-words text-sm font-bold">{user.FullName || user.Email?.split('@')[0] || t('nav.user')}</span>{user.Role==='Student'&&hasUpgraded&&<Crown className="h-4 w-4 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div>
+                    <p className="break-all text-xs text-muted-foreground">{user.Email}</p>
+                    {user.Role==='Student'&&subscription&&<span className={cn("inline-flex rounded-full px-2 py-1 text-xs font-bold",hasUpgraded?"bg-amber-500/10 text-amber-700 dark:text-amber-300":"bg-muted text-foreground")}>{hasUpgraded?'Premium':'Free'}</span>}
+                  </div>
+                  {user.Role==='Student'&&<Link href="/dashboard/settings" onClick={()=>setMobileMenuOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold hover:bg-muted"><Settings2 className="h-5 w-5"/>{locale==='ar'?'الملف الشخصي والإعدادات':'Profile & settings'}</Link>}
                   <button type="button" onClick={() => { setMobileMenuOpen(false); void handleLogout(); }}
                     className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-semibold text-destructive hover:bg-destructive/10">
                     <Logout className="h-5 w-5" />{t('nav.logout')}
