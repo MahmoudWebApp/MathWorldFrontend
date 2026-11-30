@@ -1,4 +1,5 @@
 'use client';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -81,6 +82,7 @@ function parseProposal(source: string): ProposedStageCategory[] {
 
 export default function AdminProposedCategoryImportPage() {
   const ar = useLocale() === 'ar';
+  const fileProgress=useFileProgress();
   const [filename, setFilename] = useState('');
   const [drafts, setDrafts] = useState<ProposedStageCategory[]>([]);
   const [preview, setPreview] = useState<CategoryImportPreview | null>(null);
@@ -88,7 +90,7 @@ export default function AdminProposedCategoryImportPage() {
   const [runPreview, { isLoading }] = usePreviewCategoriesImportMutation();
   const { data: stages, isLoading: loadingStages, isError: stagesError, refetch: retryStages } = useGetAdminStagesQuery();
 
-  const downloadTemplate = () => {
+  const downloadTemplate = () => { void fileProgress.run(async()=>{
     const csv = '\uFEFF' + HEADERS.join(',') + '\r\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -96,8 +98,8 @@ export default function AdminProposedCategoryImportPage() {
     link.href = url;
     link.download = 'mathworld-category-proposal-template.csv';
     link.click();
-    URL.revokeObjectURL(url);
-  };
+    window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+  }); };
 
   const selectFile = async (file?: File) => {
     setFilename(file?.name ?? '');
@@ -129,7 +131,7 @@ export default function AdminProposedCategoryImportPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">{fileProgress.modal}
       <Link href="/admin/categories" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'الرجوع لإدارة الفئات' : 'Back to categories'}
       </Link>
@@ -151,7 +153,7 @@ export default function AdminProposedCategoryImportPage() {
       </header>
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={downloadTemplate}
+          <button type="button" onClick={downloadTemplate} disabled={fileProgress.busy}
             className="rounded-xl border px-4 py-2.5 text-sm font-semibold hover:bg-muted">
             {ar ? 'تنزيل قالب الفئات' : 'Download category template'}
           </button>
