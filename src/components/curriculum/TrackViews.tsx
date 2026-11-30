@@ -27,18 +27,18 @@ export function GradeAge({code,ar}:{code:string;ar:boolean}){
  if(grade<1||grade>12)return null;
  return <span className="block text-xs opacity-80">{ar?`العمر التقريبي: ${grade+5}–${grade+6} سنة`:`Typical age: ${grade+5}–${grade+6} years`}</span>;
 }
-function TopicIcon({icon,accent,name}:{icon:string;accent:string;name:string}){
+function TopicIcon({icon,accent,categoryId}:{icon:string;accent:string;categoryId:number}){
  const path=icon?.trim().replace(/^https:\/\/math-world-frontend\.vercel\.app(?=\/)/,'');
  // The SVG artwork already has its stage-coloured background and white
  // mathematical glyph. A CSS mask destroys the internal glyph.
  const safe=path&&(/^\/category-icons\/[a-zA-Z0-9_-]+\.svg$/.test(path)||/^https:\/\/[^\s]+\.(?:svg|png|webp|jpg|jpeg)(?:\?[^\s]*)?$/i.test(path));
- return <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl" style={{backgroundColor:accent+'12',color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{topicGeometryKind(name)?<TopicGeometry name={name} className="h-9 w-9"/>:safe?<StageTopicArtwork src={path} size={40} accent={accent}/>:<BookOpenText size={25} aria-hidden="true"/>}</span>;
+ return <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl" style={{backgroundColor:accent+'12',color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{topicGeometryKind(categoryId)?<TopicGeometry categoryId={categoryId} className="h-9 w-9"/>:safe?<StageTopicArtwork src={path} size={40} accent={accent}/>:<BookOpenText size={25} aria-hidden="true"/>}</span>;
 }
 function TopicCount({count,ar,accent}:{count:number;ar:boolean;accent:string}){
  return <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`,backgroundColor:accent+'16'}}><Calculator size={15} aria-hidden="true"/><span className="tabular-nums">{count}</span>{ar?'مسألة':'problems'}</span>;
 }
-function TopicHeading({name,icon,count,accent,ar}:{name:string;icon:string;count:number;accent:string;ar:boolean}){
- return <div className="flex flex-wrap items-start justify-between gap-2"><div className="flex min-w-0 flex-1 items-start gap-3"><TopicIcon icon={icon} accent={accent} name={name}/><h3 className="min-w-0 break-words pt-1 text-base font-extrabold sm:text-lg" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{name}</h3></div><TopicCount count={count} accent={accent} ar={ar}/></div>;
+function TopicHeading({name,icon,count,accent,ar,categoryId}:{name:string;icon:string;count:number;accent:string;ar:boolean;categoryId:number}){
+ return <div className="flex flex-wrap items-start justify-between gap-2"><div className="flex min-w-0 flex-1 items-start gap-3"><TopicIcon icon={icon} accent={accent} categoryId={categoryId}/><h3 className="min-w-0 break-words pt-1 text-base font-extrabold sm:text-lg" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{name}</h3></div><TopicCount count={count} accent={accent} ar={ar}/></div>;
 }
 function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  const {currentData:data,isFetching,isError,refetch}=useGetPublishedTrackQuery(id,{refetchOnMountOrArgChange:120});
@@ -49,7 +49,7 @@ function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  return <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.22}} className="space-y-5">
  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[...data.Categories].sort((a,b)=>Number(b.IsFree)-Number(a.IsFree)).map(c=><article key={c.Id} className="relative flex min-h-44 flex-col gap-3 overflow-hidden atlas-surface border mw-topic-surface p-4" style={{"--stage-accent":accent} as CSSProperties}>
  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{backgroundColor:accent}}/>
- <TopicHeading name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
+ <TopicHeading categoryId={c.Id} name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
  <p className="text-sm leading-7 text-muted-foreground">{ar?c.DescriptionAr:c.DescriptionEn}</p>
  <div className="mt-auto border-t border-border/60 pt-3"><SkillsPopover title={ar?c.NameAr:c.NameEn} trigger={<button className="inline-flex min-h-10 items-center gap-2 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold"><ListChecks size={16} style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/>{ar?'عرض المهارات':'View skills'}</button>}><ul className="max-h-[55vh] space-y-3 overflow-y-auto ps-4">{data.Skills.filter(s=>s.CategoryId===c.Id).map(s=><li key={s.Id}><strong>{ar?s.NameAr:s.NameEn}</strong><p className="text-sm text-muted-foreground">{ar?s.DescriptionAr:s.DescriptionEn}</p></li>)}</ul></SkillsPopover></div>
  </article>)}</div>
@@ -125,7 +125,7 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     const topic=data.Categories.find(c=>c.Id===categoryId);
     const access=byId.get(categoryId);
     return <main className="mx-auto w-full max-w-4xl space-y-4 p-4 sm:p-6" style={{'--stage-accent':accent} as CSSProperties}>
-      {topic&&access&&!access.IsLocked?<><TopicHeading name={ar?topic.NameAr:topic.NameEn} icon={topic.Icon} count={topic.ProblemsCount} accent={accent} ar={ar}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
+      {topic&&access&&!access.IsLocked?<><TopicHeading categoryId={topic.Id} name={ar?topic.NameAr:topic.NameEn} icon={topic.Icon} count={topic.ProblemsCount} accent={accent} ar={ar}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
     </main>;
   }
   return <main className="mx-auto w-full max-w-7xl space-y-5 p-4 sm:p-6" style={{'--stage-accent':accent} as CSSProperties}>
@@ -135,7 +135,7 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     <section className="rounded-xl border bg-card p-4"><p className="flex flex-wrap items-center justify-between gap-2 font-semibold"><span>{ar?'التقدم':'Progress'}</span><span dir="ltr" className="tabular-nums" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{stats.Solved} / {stats.ProblemsCount} · {stats.CompletionPercent}%</span></p><progress aria-label={ar?'تقدم المسار':'Track progress'} className="mw-stage-progress mt-3 w-full" max={100} value={stats.CompletionPercent}/>{canRestart()&&<button className={btn} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({name:ar?data.Track.NameAr:data.Track.NameEn})}}>{ar?'إعادة تدريب الصف أو المستوى':'Restart grade or level'}</button>}</section>
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">{[...data.Categories].sort((a,b)=>{const rank=(id:number)=>byId.get(id)?.IsLocked===false?0:byId.get(id)?.IsLocked===true?2:1;return rank(a.Id)-rank(b.Id);}).map(c=>{const p=byId.get(c.Id);const locked=p?.IsLocked===true;const available=p?.IsLocked===false;const href=`/dashboard/categories/${trackId}/${c.Id}`;return <article key={c.Id} className="relative isolate flex min-h-52 flex-col gap-3 overflow-hidden atlas-surface border mw-topic-surface p-4">
       {available&&<Link href={href} aria-label={ar?c.NameAr:c.NameEn} className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"/>}
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{backgroundColor:accent}}/><TopicHeading name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{backgroundColor:accent}}/><TopicHeading categoryId={c.Id} name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
       <p className="text-sm text-muted-foreground">{ar?c.DescriptionAr:c.DescriptionEn}</p>
       <div className="mt-auto flex items-center gap-3 text-xs text-muted-foreground"><span>{ar?'محلولة':'Solved'}: <b dir="ltr">{p?.Solved??0}/{c.ProblemsCount}</b></span><progress aria-label={ar?'تقدم الفئة':'Topic progress'} className="mw-stage-progress min-w-0 flex-1" max={Math.max(1,c.ProblemsCount)} value={p?.Solved??0}/></div>
       <div inert={locked} className="relative z-20 flex flex-wrap gap-2 border-t border-border/60 pt-3"><SkillsPopover title={ar?c.NameAr:c.NameEn} trigger={<button className={btn+' mw-topic-action inline-flex items-center gap-2'}><ListChecks size={16} style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/>{ar?'عرض المهارات':'View skills'}</button>}><ul className="max-h-[55vh] space-y-3 overflow-y-auto">{data.Skills.filter(s=>s.CategoryId===c.Id).map(s=><li key={s.Id} className="flex gap-2"><ListChecks size={17} className="mt-1 shrink-0" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/><div><strong>{ar?s.NameAr:s.NameEn}</strong><p className="text-sm text-muted-foreground">{ar?s.DescriptionAr:s.DescriptionEn}</p></div></li>)}</ul></SkillsPopover>
