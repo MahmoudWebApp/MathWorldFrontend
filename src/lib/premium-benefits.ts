@@ -10,7 +10,7 @@ export const premiumBenefits = [
   { id:'analytics', icon:ChartNoAxesCombined, ar:'تقارير وإحصائيات شخصية مع تصدير PDF وExcel', en:'Personal analytics with PDF and Excel reports' },
   { id:'challenge', icon:Sparkles, ar:'تحدٍ يومي تفاعلي حتى خمس مسائل متتالية', en:'Sequential daily challenge with up to five questions' },
   { id:'exams', icon:GraduationCap, ar:'امتحانات مخصصة وشهادة عند الاجتياز', en:'Custom exams with a certificate on passing' },
-  { id:'adfree', icon:ShieldCheck, ar:'بدون إعلانات ضمن MathWorld', en:'Ad-free MathWorld' },
+  { id:'adfree', icon:ShieldCheck, ar:'بدون إعلانات ضمن MathSuper', en:'Ad-free MathSuper' },
 ] as const;
 
 export function getPremiumBenefits(examsEnabled=false){
