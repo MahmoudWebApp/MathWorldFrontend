@@ -35,22 +35,23 @@ export default function ErrorNotebookPage() {
 
   const { data: selectedStage, isLoading: stageLoading, isError: stageError, refetch: reloadStage } = useGetLearningStageQuery();
   const stageId = selectedStage?.StageId ?? 0;
-  const selection = useGetTrackSelectionQuery(undefined,{skip:stageId<=0});
+  const selection = useGetTrackSelectionQuery();
   const trackId = selection.currentData?.StageId===stageId ? selection.currentData?.TrackId??0 : 0;
-  const scopeReady = stageId>0 && !selection.isFetching && !!selection.currentData && !selection.isError && (!selection.currentData.Enabled||selection.currentData.StageId===stageId);
+  const scopeReady = stageId>0 && !!selection.currentData && !selection.isError && (!selection.currentData.Enabled||selection.currentData.StageId===stageId);
   const [page,setPage]=useState(1);
   useEffect(()=>{setPage(1);},[stageId,trackId,locale]);
-  const active = useGetErrorNotebookPageQuery({archived:false,page:!dueOnly?page:1,locale,stageId,trackId},{skip:!scopeReady});
-  const due = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:true},{skip:!scopeReady||!dueOnly});
-  const selected = dueOnly?due:active;
+  const selected = useGetErrorNotebookPageQuery({archived:false,page,locale,stageId,trackId,dueOnly:dueOnly||undefined},{skip:!scopeReady});
   const visibleProblems = selected.currentData?.Items ?? [];
   const total = selected.currentData?.Total ?? 0;
-  const activeCount=active.currentData?.Total;
-  const dueCount=active.currentData?.Due;
+  const scopeKey=stageId+':'+trackId+':'+locale;
+  const [lastActive,setLastActive]=useState<{scope:string;count:number}|null>(null);
+  useEffect(()=>{if(!dueOnly&&selected.currentData)setLastActive({scope:scopeKey,count:selected.currentData.Total});},[dueOnly,selected.currentData,scopeKey]);
+  const activeCount=dueOnly?(lastActive?.scope===scopeKey?lastActive.count:undefined):selected.currentData?.Total;
+  const dueCount=selected.currentData?.Due;
   const isLoading=selected.isLoading||(selected.isFetching&&!selected.currentData);
   const isError=selected.isError&&!selected.currentData;
   useEffect(()=>{if(selected.currentData&&page>Math.max(1,Math.ceil(total/5)))setPage(Math.max(1,Math.ceil(total/5)));},[selected.currentData,page,total]);
-  function refetch(){if(scopeReady){if(!active.isUninitialized)void active.refetch();if(dueOnly&&!due.isUninitialized)void due.refetch();}}
+  function refetch(){if(scopeReady&&!selected.isUninitialized)void selected.refetch();}
   const filtersActive = dueOnly;
 
   function getMasteryLabel(status: ErrorNotebookProblem['MasteryStatus']) {
@@ -140,7 +141,7 @@ export default function ErrorNotebookPage() {
                       className={
                         problem.MasteryStatus === 'Mastered'
                           ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                          : 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                       }
                     >
                       {getMasteryLabel(problem.MasteryStatus)}
@@ -191,7 +192,7 @@ export default function ErrorNotebookPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 p-4">
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" size="sm" className="border-rose-500/30 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300" asChild>
                     <Link href={`/dashboard/problems/${problem.Id}?review=1`}>
                       <BookOpen className="me-2 h-4 w-4" />
                       {t('errorNotebook.practiceNow')}
