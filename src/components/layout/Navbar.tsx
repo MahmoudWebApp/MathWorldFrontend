@@ -185,7 +185,7 @@ function NavbarContent() {
           <Link
             href="/"
             className="group flex shrink-0 items-center rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="MathWorld"
+            aria-label="MathSuper"
           >
             <BrandLogo compact className="transition-transform duration-300 group-hover:scale-[1.025]" />
           </Link>
