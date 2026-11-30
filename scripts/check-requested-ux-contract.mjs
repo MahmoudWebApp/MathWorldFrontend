@@ -21,9 +21,14 @@ const categoryApi = read('src/store/api/categoriesApi.ts');
 const stageApi = read('src/store/api/stagesApi.ts');
 const problemList = read('src/app/[locale]/problems/ProblemsPageClient.tsx');
 
-assert.match(card, /max-w-5xl/, 'Problem preview cards must stay reasonably narrow');
-assert.match(card, /flex w-full min-w-0 items-start/, 'Question title should receive the full card width without action compression');
-assert.match(card, /flex w-full flex-wrap items-center justify-between gap-2 border-t/, 'Score and view action should remain in a separate responsive row');
+assert.match(card, /flex min-w-0 flex-1 items-start/, 'Question titles must wrap in a flexible content column');
+assert.match(card, /flex flex-col gap-2 sm:flex-row sm:items-center/, 'Compact cards use a stacked mobile layout and inline desktop actions');
+assert.match(card, /border-t[\s\S]*?sm:border-t-0 sm:border-s/, 'Actions retain a separator on both viewport sizes');
+assert.match(card, /<\/Link>[\s\S]*?onClick=\{onReset\}/, 'Restart is a separate button, never nested in the problem link');
+const solvedPage=read('src/components/dashboard/SolvedProblemsPage.tsx');
+assert.match(solvedPage,/await confirm\.ask\(/,'Solved resets require explicit confirmation');
+assert.match(solvedPage,/await selection\.refetch\(\)\.unwrap\(\)/,'Verify current grade before resetting');
+assert.match(solvedPage,/SolvedOnly:true,ProblemId:problemId/,'Reset only solved items with optional question ID');
 assert.match(card, /<Star\b/, 'Problem points star missing');
 assert.match(card, /<DirectionalArrow direction="forward"/, 'Problem open action missing');
 assert.match(card, /problem\.IsSolved\s*\?\s*\(/, 'Solved status must use server-owned progress');
