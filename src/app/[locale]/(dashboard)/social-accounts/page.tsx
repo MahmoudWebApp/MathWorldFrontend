@@ -4,7 +4,10 @@ import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 import { Tabs,TabsList,TabsTrigger,TabsContent } from '@/components/ui/Tabs';
 import { useLocale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
-import { LockKeyhole, ShieldCheck } from 'lucide-react';
+import { Crown, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react';
+import {useSelector} from 'react-redux';
+import type {RootState} from '@/store';
+import {useGetStudentSubscriptionQuery} from '@/store/api/categoriesApi';
 import { LeaderboardNamePreference } from '@/components/auth/LeaderboardNamePreference';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
@@ -34,6 +37,9 @@ const localized = {
 export default function SocialAccountsPage() {
   const locale = useLocale();
   const withinSettings = usePathname() === '/dashboard/settings';
+  const user=useSelector((s:RootState)=>s.auth.user);
+  const subscription=useGetStudentSubscriptionQuery(undefined,{skip:!withinSettings||user?.Role!=='Student'});
+  const premium=subscription.currentData?.IsPremium===true;
   const copy = locale === 'en' ? localized.en : localized.ar;
   const enabled = process.env.NEXT_PUBLIC_SOCIAL_LOGIN_ENABLED === 'true';
   const { data: linkStatus, isLoading: checkingLink, isError: linkError, refetch: retryLink } = useGetSocialLinkStatusQuery(undefined, {
@@ -46,6 +52,7 @@ export default function SocialAccountsPage() {
     <main className="container mx-auto min-h-[70vh] max-w-3xl px-4 py-12">
       <section className="brand-surface math-card rounded-3xl p-6 md:p-10">
         <WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>
+        {withinSettings&&user?.Role==='Student'&&<div className="mb-5 flex min-w-0 items-center gap-3 rounded-2xl border bg-card p-4"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><UserRound className="h-5 w-5" aria-hidden="true"/></div><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words font-bold">{user.FullName||user.Email}</span>{premium&&<Crown className="h-5 w-5 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div><p className="break-all text-sm text-muted-foreground">{user.Email}</p>{subscription.currentData&&<span className={premium?'text-sm font-bold text-amber-700 dark:text-amber-300':'text-sm text-muted-foreground'}>{premium?'Premium':'Free'}</span>}</div></div>}
         <Tabs defaultValue="connections" dir={locale==="ar"?"rtl":"ltr"}><TabsList className="mb-5 flex h-auto w-full flex-wrap justify-start gap-1">{withinSettings&&<TabsTrigger value="stage">{locale==="ar"?"المرحلة التعليمية":"Learning stage"}</TabsTrigger>}<TabsTrigger value="connections">{locale==="ar"?"ربط الحساب":"Connections"}</TabsTrigger>{withinSettings&&<><TabsTrigger value="password">{locale==="ar"?"كلمة المرور":"Password"}</TabsTrigger><TabsTrigger value="email">{locale==="ar"?"البريد الإلكتروني":"Email"}</TabsTrigger><TabsTrigger value="privacy">{locale==="ar"?"الخصوصية":"Privacy"}</TabsTrigger></>}</TabsList>
         {withinSettings&&<TabsContent value="stage">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-card p-4">
