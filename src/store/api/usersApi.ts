@@ -700,7 +700,7 @@ export const usersApi = createApi({
     }),
     answerLearningSession: builder.mutation<SessionAnswerResult,{Id:string;Body:SessionAnswerBody}>({
       query: ({Id,Body})=>({url:'/users/learning-sessions/'+Id+'/answer',method:'POST',body:Body}),
-      invalidatesTags: result=>result?['SessionAchievements','LearningJourney','Leaderboard']:[],
+      invalidatesTags: result=>result?['SessionAchievements','LearningJourney','Leaderboard','PremiumAnalytics','ErrorNotebook','Dashboard','Solved','Achievements']:[],
     }),
     revealLearningSessionHint: builder.mutation<SessionHints,{Id:string;Position:number;ProblemId:number;Level:number}>({
       query: ({Id,...body})=>({url:'/users/learning-sessions/'+Id+'/hints',method:'POST',body}),
@@ -955,6 +955,7 @@ export const usersApi = createApi({
     getPremiumAnalytics: builder.query<StudentPremiumAnalyticsReport, AnalyticsFilter | void>({
       query: (filter) => ({url:'/users/premium-analytics',params:filter||{}}),
       providesTags: ['PremiumAnalytics'],
+      keepUnusedDataFor:120,
     }),
 
     grantAnnualPremium: builder.mutation<AnnualPremiumGrantResult, number[]>({
@@ -1056,6 +1057,7 @@ export const usersApi = createApi({
         return {data:{Items:result.data as ErrorNotebookProblem[],Total:total,Due:due}};
       },
       providesTags:['ErrorNotebook'],
+      keepUnusedDataFor:120,
     }),
     getErrorNotebook: builder.query<
       ErrorNotebookProblem[],
