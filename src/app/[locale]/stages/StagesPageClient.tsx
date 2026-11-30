@@ -6,7 +6,7 @@ import {
   AlertCircle,
   BookOpenText,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 
@@ -22,7 +22,9 @@ export default function StagesPageClient() {
   const authLoading = useSelector((state: RootState) => state.auth.isLoading);
   const [hydrated,setHydrated]=useState(false);
   useEffect(()=>setHydrated(true),[]);
-  const { data: stages, isLoading, error, refetch } = useGetStagesQuery(locale, {
+  const reduced = useReducedMotion();
+  const animate = hydrated && reduced === false;
+  const { currentData: stages, isLoading, isUninitialized, error, refetch } = useGetStagesQuery(locale, {
     skip:!hydrated, refetchOnMountOrArgChange: true,
   });
 
@@ -60,17 +62,17 @@ export default function StagesPageClient() {
 
       <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-12">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          initial={false}
+          animate={animate ? { opacity: [.82, 1], y: [8, 0] } : { opacity: 1, y: 0 }}
+          transition={{ duration: animate ? .32 : 0 }}
           className="mb-16 text-center"
         >
           <div className="math-equation-chip mb-6 inline-flex items-center justify-center gap-3 rounded-full px-4 py-2">
-            <span className="flex h-2 w-2 rounded-full bg-brand-primary animate-pulse" />
+            <span className="flex h-2 w-2 rounded-full bg-brand-primary motion-safe:animate-pulse" />
             <span className="text-sm font-bold uppercase tracking-widest text-primary">
               {t('stages.title')}
             </span>
-            <span className="flex h-2 w-2 rounded-full bg-brand-secondary animate-pulse" />
+            <span className="flex h-2 w-2 rounded-full bg-brand-secondary motion-safe:animate-pulse" />
           </div>
           <h1 className="brand-display-title text-foreground mb-6 text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl">
             <AccentHeadingText text={locale === 'ar' ? 'المراحل' : 'Stages'} />
@@ -81,7 +83,7 @@ export default function StagesPageClient() {
           </p>
         </motion.div>
 
-        {!hydrated || isLoading || authLoading ? (
+        {!hydrated || isUninitialized || isLoading || authLoading ? (
           <MathWorldSkeleton kind="stage" count={4}/>
         ) : !stages?.length ? (
           <div role="status" className="mx-auto max-w-xl rounded-3xl border border-primary/15 bg-card p-6 text-center shadow-sm sm:p-10">
