@@ -165,7 +165,7 @@ export default function PremiumAnalyticsPage() {
 
   const tiles = report ? [
     { label: reportAr ? 'المسائل المحلولة' : 'Unique solved', value: report.TotalProblems===undefined?report.SolvedProblems:`${report.SolvedProblems} / ${report.TotalProblems}` },
-     { label: reportAr ? 'نسبة الإنجاز' : 'Completion', value: report.TotalProblems?`${Math.min(100,Math.round(report.SolvedProblems/report.TotalProblems*100))}%`:'0%' },
+     { label: reportAr ? 'نسبة الإنجاز' : 'Completion', value: report.TotalProblems!==undefined&&report.TotalProblems>0?`${Math.min(100,Math.round(report.SolvedProblems/report.TotalProblems*100))}%`:'—' },
     { label: reportAr ? 'عدد المحاولات' : 'Total attempts', value: report.Attempts },
     { label: reportAr ? 'الإجابات الصحيحة' : 'Correct attempts', value: report.CorrectAttempts },
     { label: reportAr ? 'النقاط المكتسبة' : 'Earned points', value: report.AwardedPoints, gold:true },
@@ -175,8 +175,11 @@ export default function PremiumAnalyticsPage() {
         .slice(0, 10)
     : [];
   const maxCategorySolved = Math.max(1, ...categoriesForChart.map(c => c.SolvedProblems));
+  const chartStep = Math.max(1, Math.ceil(maxCategorySolved / 4));
+  const chartMax = chartStep * 4;
+  const chartTicks = [0, chartStep, chartStep * 2, chartStep * 3, chartMax];
   const correctness = report && report.Attempts > 0
-    ? Math.round(report.CorrectAttempts / report.Attempts * 100) : 0;
+    ? Math.round(report.CorrectAttempts / report.Attempts * 100) : null;
 
   return (
     <main dir={reportAr ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8 print:max-w-none print:p-0">{fileProgress.modal}
@@ -222,7 +225,7 @@ export default function PremiumAnalyticsPage() {
         )}
       </div>
 
-      {canFilter&&premium&&j&&<section className="premium-report-actions grid min-w-0 gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+      {canFilter&&premium&&j&&<section className="premium-report-actions atlas-surface grid min-w-0 gap-3 border bg-card p-4 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'النطاق':'Scope'}<select disabled={preparingExport} className="mw-filter-field" value={validCategory?scope:"track"} onChange={e=>setScope(e.target.value)}>
           <option value="track">{ar?'الصف أو المساق الحالي':'Current grade or course'}</option>
           
@@ -294,13 +297,13 @@ export default function PremiumAnalyticsPage() {
           </header>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {tiles.map(tile => (
-              <section className="premium-report-card rounded-2xl border bg-card p-4 shadow-sm sm:p-5" key={tile.label}>
+              <section className="premium-report-card atlas-surface min-w-0 border bg-card p-3 sm:p-4" key={tile.label}>
                 <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
-                <strong className={`mt-2 block text-2xl font-extrabold tabular-nums sm:text-3xl ${tile.gold?"text-amber-600 dark:text-yellow-300":"text-primary"}`}>{tile.value}</strong>
+                <strong className={`mt-2 block break-words text-xl font-extrabold tabular-nums sm:text-3xl ${tile.gold?"text-amber-600 dark:text-yellow-300":"text-primary"}`}>{tile.value}</strong>
               </section>
             ))}
           </div>
-          <div className="premium-report-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5">
+          <div className="premium-report-card atlas-surface flex flex-wrap items-center justify-between gap-3 border bg-card p-4">
             <div>
               <h2 className="font-bold">{reportAr ? 'دقة جميع المحاولات' : 'Overall attempt accuracy'}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -308,24 +311,32 @@ export default function PremiumAnalyticsPage() {
                   : 'Correct answers divided by all recorded attempts.'}
               </p>
             </div>
-            <strong className="text-3xl font-extrabold text-primary">{correctness}%</strong>
+            <div className="flex min-w-[7rem] items-center gap-3">
+              {correctness!==null&&<svg viewBox="0 0 48 48" className="h-14 w-14 shrink-0" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" strokeOpacity=".13" strokeWidth="4"/>
+                <circle cx="24" cy="24" r="19" fill="none" stroke="#5c24ff" strokeWidth="4" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,correctness))} 100`} transform="rotate(-90 24 24)" className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-200"/>
+              </svg>}
+              <strong className="text-3xl font-extrabold tabular-nums text-primary">{correctness===null?'—':`${correctness}%`}</strong>
+            </div>
           </div>
           {categoriesForChart.length > 0 && (
-            <section className="premium-report-card space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+            <section className="premium-report-card atlas-surface space-y-4 border bg-card p-4 sm:p-6">
               <h2 className="text-xl font-bold">{reportAr ? 'مخطط المسائل المحلولة حسب الفئة' : 'Solved questions by topic'}</h2>
-              <div className="space-y-3" role="img" aria-label={reportAr ? 'مخطط عدد المسائل المحلولة في الفئات' : 'Bar chart of solved questions by topic'}>
+              <div className="space-y-3" aria-label={reportAr ? 'مخطط عدد المسائل المحلولة في الفئات' : 'Bar chart of solved questions by topic'}>
+                <div dir="ltr" className="flex justify-between text-xs tabular-nums text-muted-foreground" aria-hidden="true">
+                  {chartTicks.map(tick=><span key={tick}>{tick}</span>)}
+                </div>
                 {categoriesForChart.map(category => (
-                  <div key={category.CategoryId} className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3 sm:grid-cols-[minmax(9rem,1fr)_minmax(12rem,3fr)_3rem]">
-                    <span className="min-w-0 truncate text-xs font-medium sm:text-sm">
-                      {reportAr ? category.CategoryNameAr : category.CategoryNameEn}
-                    </span>
-                    <div className="premium-report-chart-bar h-3 overflow-hidden rounded-full bg-primary/10">
-                      <div className="h-full rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500"
-                        style={{ width: `${100 * category.SolvedProblems / maxCategorySolved}%` }} />
+                  <div key={category.CategoryId} className="min-w-0 space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 break-words text-xs font-medium sm:text-sm">{reportAr ? category.CategoryNameAr : category.CategoryNameEn}</span>
+                      <span className="shrink-0 text-xs font-bold tabular-nums text-primary">{category.SolvedProblems}</span>
                     </div>
-                    <span className="col-span-2 text-end text-xs font-bold tabular-nums text-primary sm:col-span-1">
-                      {category.SolvedProblems}
-                    </span>
+                    <div dir="ltr" className="premium-report-chart-bar relative h-3 overflow-hidden rounded-sm bg-primary/10" aria-hidden="true">
+                      <div className="h-full rounded-sm bg-gradient-to-r from-violet-600 to-fuchsia-500 motion-safe:transition-[width] motion-safe:duration-200"
+                        style={{ width: `${100 * Math.max(0,category.SolvedProblems) / chartMax}%` }} />
+                      {[25,50,75].map(tick=><span key={tick} className="pointer-events-none absolute inset-y-0 border-l border-foreground/15" style={{left:`${tick}%`}}/>)}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -335,7 +346,7 @@ export default function PremiumAnalyticsPage() {
               </p>}
             </section>
           )}
-          <section className="premium-report-card space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+          <section className="premium-report-card atlas-surface space-y-4 border bg-card p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <FileText className="h-5 w-5 text-primary" />
