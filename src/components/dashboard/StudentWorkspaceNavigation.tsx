@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import { usePathname, Link } from '@/i18n/routing';
 import {
   BookOpen, ChartNoAxesCombined, Heart, House, LockKeyhole,
-  Medal, NotebookPen, Settings, Trophy, CheckCheck, Crown, CalendarCheck
+  Medal, NotebookPen, Settings, Trophy, CheckCheck, Crown, CalendarCheck, GraduationCap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
@@ -18,6 +18,7 @@ export const STUDENT_NAV_ITEMS = [
   { href: '/dashboard/leaderboard', ar: 'المتفوقون', en: 'Leaderboard', icon: Trophy },
   { href: '/dashboard/achievements', ar: 'الشارات والإنجازات', en: 'Badges', icon: Medal },
   { href: '/dashboard/daily-challenge', ar: 'تحدي اليوم', en: 'Daily challenge', icon: CalendarCheck, premium: true },
+  { href: '/dashboard/exams', ar: 'الامتحانات المخصصة', en: 'Custom exams', icon: GraduationCap, premium: true },
   { href: '/dashboard/analytics', ar: 'التقارير والإحصائيات', en: 'Reports & analytics', icon: ChartNoAxesCombined, premium: true },
   { href: '/dashboard/settings', ar: 'الإعدادات', en: 'Settings', icon: Settings },
   { href: '/dashboard/upgrade', ar: 'ترقية الحساب', en: 'Upgrade', icon: Crown },
@@ -41,7 +42,7 @@ export function StudentWorkspaceNavigation({ onNavigate, isPremium = false, coll
           <>
             <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className={collapsed ? "sr-only" : "min-w-0 flex-1"}>{title}</span>
-            {locked && !collapsed && <LockKeyhole className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            {locked && !collapsed && (item.href === '/dashboard/exams' ? <Crown className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />)}
           </>
         );
         return locked ? (
