@@ -5,6 +5,7 @@ import { CheckCircle2, LockKeyhole, Medal, RefreshCw, Sparkles, GraduationCap, T
 import { motion, useReducedMotion } from 'framer-motion';
 import { useGetAchievementsQuery } from '@/store/api/usersApi';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
+import { AtlasEmblem } from '@/components/ui/AtlasEmblem';
 import { Link } from '@/i18n/routing';
 
 const icons = { medal: Medal, graduation: GraduationCap, trophy: Trophy, crown: Crown, puzzle: Puzzle, gem: Gem, target: Target, flame: Flame, bolt: Zap, globe: Globe };
@@ -66,15 +67,15 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
               const Emblem = icons[badge.Icon as keyof typeof icons] ?? Medal;
               const description = ar ? badge.DescriptionAr : badge.DescriptionEn;
               const card = (
-                <motion.div whileHover={reduced ? undefined : { y: -3 }} transition={{duration:0.18}} className={`flex h-full min-h-40 flex-col items-center rounded-2xl border p-3 text-center ${locked
+                <motion.div whileHover={reduced ? undefined : { y: -3 }} transition={{duration:0.18}} className={`flex h-full min-h-40 flex-col items-center atlas-surface border p-3 text-center ${locked
                   ? 'border-border bg-muted/20 text-muted-foreground'
                   : badge.Earned
                     ? 'border-reward-gold/60 bg-reward-gold/5'
                     : 'border-border bg-card'}`}>
-                  <span className={`relative mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-reward-gold/40 mw-reward ${badge.Earned && !locked ? 'bg-reward-gold/25 shadow-sm shadow-reward-gold/20' : 'bg-reward-gold/10'}`}>
-                    <Emblem className="h-8 w-8 mw-reward-icon" aria-hidden="true" />
+                  <AtlasEmblem className="mb-3 h-16 w-16" earned={badge.Earned} locked={locked}>
+                    <Emblem className="h-8 w-8" aria-hidden="true" />
                     {locked ? <LockKeyhole className="absolute -bottom-1 -end-1 h-5 w-5 rounded-full border bg-card p-0.5 text-muted-foreground" aria-hidden="true"/> : badge.Earned ? <CheckCircle2 className="absolute -bottom-1 -end-1 h-5 w-5 rounded-full bg-card text-emerald-600 dark:text-emerald-400" aria-hidden="true"/> : null}
-                  </span>
+                  </AtlasEmblem>
                   <strong className="text-sm">{name}</strong>
                   {description && !compact && <span className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</span>}
                   {locked ? (
