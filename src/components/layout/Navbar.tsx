@@ -45,14 +45,14 @@ import { statsApi } from '@/store/api/statsApi';
 import { usersApi } from '@/store/api/usersApi';
 import { clearAuthSession } from '@/lib/authSession';
 import { API_BASE_URL } from '@/store/api/baseQuery';
-import { useSearchParams } from 'next/navigation';
+
   
 function NavbarContent() {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams(); 
+
   const dispatch = useDispatch<AppDispatch>();
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -142,8 +142,8 @@ function NavbarContent() {
     dispatch(usersApi.util.resetApiState());
     dispatch(notificationsApi.util.resetApiState());
 
-    const currentQuery = searchParams.toString();
-    const newPath = currentQuery ? `${pathname}?${currentQuery}` : pathname;
+    // Read the query only on the click; do not suspend the shared navbar during initial hydration.
+    const newPath = `${pathname}${window.location.search}${window.location.hash}`;
     
     // Hard refresh to the new locale URL
     window.location.assign(`/${newLocale}${newPath}`);
