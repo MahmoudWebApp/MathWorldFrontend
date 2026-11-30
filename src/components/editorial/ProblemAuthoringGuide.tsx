@@ -1,4 +1,5 @@
 "use client";
+import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useTranslations,useLocale } from "next-intl";
 import { useState } from "react";
@@ -37,20 +38,21 @@ export default function DataEntryGuidePage() {
   const t = useTranslations("admin.guide");const ar=useLocale()==='ar';
   const [download,{isLoading:downloading}]=useDownloadEditorialGuideMutation();
   const [downloadError,setDownloadError]=useState(false);
+  const fileProgress=useFileProgress();
   async function savePdf(){
     setDownloadError(false);
-    try{
+    await fileProgress.run(async()=>{
       const blob=await download({lang:ar?'ar':'en'}).unwrap();
       if(blob.type!=='application/pdf'||(await blob.slice(0,5).text())!=='%PDF-')throw Error('Invalid PDF');
       const url=URL.createObjectURL(blob),link=document.createElement('a');
       link.href=url;link.download='mathworld-authoring-guide-'+(ar?'ar':'en')+'.pdf';link.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-    }catch{setDownloadError(true);}
+    });
   }
 
 
   return (
-    <div className="mx-auto space-y-6 max-w-5xl">
+    <div className="mx-auto space-y-6 max-w-5xl">{fileProgress.modal}
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <BookOpen className="w-8 h-8 text-primary" />
