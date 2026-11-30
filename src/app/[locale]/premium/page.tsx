@@ -149,7 +149,7 @@ export default function PremiumBenefitsPage() {
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {ar
-              ? 'كود خصم 100% تصدره إدارة MathWorld لتفعيل Premium بالكامل دون دفع. صالح للاستخدام مرة واحدة.'
+              ? 'كود خصم 100% تصدره إدارة MathSuper لتفعيل Premium بالكامل دون دفع. صالح للاستخدام مرة واحدة.'
               : 'An administrator-issued single-use 100% code activates full Premium without payment.'}
           </p>
           <form onSubmit={redeem} className="mt-4 flex flex-col gap-3 sm:flex-row">
