@@ -3,6 +3,7 @@ import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
 import { useMemo } from 'react';
+import {useFileProgress} from '@/components/ui/useFileProgress';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { BarChart3, Download, Printer, LockKeyhole } from 'lucide-react';
@@ -19,6 +20,7 @@ const formatCell = (value: string | number) => {
 
 export default function PremiumProgressReportPage() {
   const ar = useLocale() === 'ar';
+  const fileProgress=useFileProgress();
   const user = useSelector((state: RootState) => state.auth.user);
   const premium = user?.SubscriptionType?.toLowerCase() === 'premium';
   const stageId = user?.CurrentStageId ?? null;
@@ -34,8 +36,9 @@ export default function PremiumProgressReportPage() {
 
   const downloadCsv = () => {
     if (!data) return;
+    void fileProgress.run(async()=>{
     const lines: (string | number)[][] = [
-      ['Category', 'Total problems', 'Attempted', 'Solved',
+      ar?['الفئة','إجمالي المسائل','المسائل المجرّبة','المحلولة','صحيحة من أول محاولة','متقنة','نسبة الإنجاز','النقاط']:['Category', 'Total problems', 'Attempted', 'Solved',
         'First try correct', 'Mastered', 'Completion %', 'Awarded points'],
       ...data.Categories.map(row => [
         row.Name, row.TotalProblems, row.AttemptedProblems, row.SolvedProblems,
@@ -52,11 +55,12 @@ export default function PremiumProgressReportPage() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(()=>URL.revokeObjectURL(url),60_000);
+    });
   };
 
   return (
-    <main className="container mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-8 print:max-w-none print:px-0 print:py-0 print:text-black">
+    <main className="container mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-8 print:max-w-none print:px-0 print:py-0 print:text-black">{fileProgress.modal}
       
       <header>
         <WorkspacePageHeader title={ar?'تقرير التقدم':'Progress report'} icon={BarChart3}/>
@@ -124,7 +128,7 @@ export default function PremiumProgressReportPage() {
                     {ar ? 'طباعة أو حفظ PDF' : 'Print / Save as PDF'}
                   </button>
                   
-                  <button type="button" onClick={downloadCsv}
+                  <button type="button" onClick={downloadCsv} disabled={fileProgress.busy}
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#217346] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#195b38] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     <Download className="h-4 w-4" aria-hidden />
                     {ar ? 'تصدير CSV لـExcel' : 'Export CSV for Excel'}
