@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import {
   ChartNoAxesCombined, ChevronDown,
-  ClipboardCheck, GraduationCap, LayoutDashboard, ShieldCheck, UsersRound, BellRing, Gift, Settings,
+  GraduationCap, LayoutDashboard, ShieldCheck, UsersRound, BellRing, Gift, Settings,
 } from 'lucide-react';
 import { DirectionalChevron } from '@/components/ui/DirectionalNavigation';
 import { cn } from '@/lib/utils';
@@ -90,15 +90,6 @@ export const ADMIN_NAV_ITEMS = [
     labelEn: 'Learning content',
     descriptionAr: 'مرحلة ثم صف أو مستوى ثم فئة ثم مسائل',
     descriptionEn: 'Stage → grade or level → topic → problems',
-    group: 'content',
-  },
-  {
-    href: '/admin/supervisor-reviews',
-    icon: ClipboardCheck,
-    labelAr: 'مراجعة مسائل المشرفين',
-    labelEn: 'Supervisor problem review',
-    descriptionAr: 'قبول المسائل المقدمة أو إعادتها للتعديل',
-    descriptionEn: 'Approve submitted problems or return for changes',
     group: 'content',
   },
 ] as const;
