@@ -468,7 +468,8 @@ export interface AdminPremiumGift {
   RedeemedByUserId: number | null;
   RedeemedAtUtc: string | null;
   RevokedAtUtc: string | null;
-  Status: 'Available' | 'Redeemed' | 'Revoked' | 'Expired';
+  Status: 'Available' | 'Redeemed' | 'Revoked' | 'Expired' | 'Orphaned';
+  CanDelete?: boolean;
 }
 
 export interface PremiumGiftPage {
@@ -747,10 +748,10 @@ export const usersApi = createApi({
       ],
     }),
 
-    getAdminPremiumCodes: builder.query<PremiumGiftPage, number>({
-      query: (page = 1) => ({
+    getAdminPremiumCodes: builder.query<PremiumGiftPage, number | {page: number; status: string}>({
+      query: (arg = 1) => ({
         url: '/admin/premium-codes',
-        params: { page, pageSize: 20 },
+        params: { ...(typeof arg === 'number' ? {page:arg} : arg), pageSize: 20 },
       }),
       providesTags: ['PremiumCodes'],
     }),
@@ -775,6 +776,10 @@ export const usersApi = createApi({
       invalidatesTags: ['PremiumCodes'],
     }),
 
+    deleteAdminPremiumCodes: builder.mutation<{Deleted:number},{Ids?:number[];CleanupExpired?:boolean;Confirm:boolean}>({
+      query: body => ({url:'/admin/premium-codes/delete',method:'POST',body}),
+      invalidatesTags: ['PremiumCodes'],
+    }),
     redeemPremiumCode: builder.mutation<PremiumGiftRedemption, string>({
       query: (code) => ({
         url: '/users/premium-codes/redeem',
@@ -1249,6 +1254,7 @@ export const {
   useUpdateAdminPremiumDiscountSettingsMutation,
   useCreateAdminPremiumCodeMutation,
   useRevokeAdminPremiumCodeMutation,
+  useDeleteAdminPremiumCodesMutation,
   useRedeemPremiumCodeMutation,
   useUpdateAdminLearnerSubscriptionMutation,
   useGrantAnnualPremiumMutation,
