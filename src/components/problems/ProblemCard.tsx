@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { Calculator, Star, CheckCircle2, AlertCircle, Sparkles } from "lucide-react";
+import { Calculator, Star, CheckCircle2, AlertCircle, Sparkles, RotateCcw } from "lucide-react";
 import { DirectionalArrow } from "@/components/ui/DirectionalNavigation";
 
 import { Link } from "@/i18n/routing";
@@ -18,10 +18,12 @@ interface ProblemCardProps {
   compact?: boolean;
   href?: string;
   showContext?: boolean;
+  onReset?: () => void;
+  resetDisabled?: boolean;
 }
 
 /** A readable, accessible preview. A green check is never used for unsolved work. */
-export function ProblemCard({ problem, compact=false, href, showContext=true }: ProblemCardProps) {
+export function ProblemCard({ problem, compact=false, href, showContext=true, onReset, resetDisabled=false }: ProblemCardProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const inStudentWorkspace = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
@@ -30,12 +32,12 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
   const stageAccent = getStageAccent(stageIdentity);
 
   return (
-    <Link
-      href={href ?? `${inStudentWorkspace ? "/dashboard" : ""}/problems/${problem.Id}`}
-      className="group block w-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-    >
-      <article className={"brand-surface mw-topic-surface rounded-xl "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
+    <article className={"brand-surface mw-topic-surface flex flex-wrap items-center gap-2 rounded-xl "+(compact?"p-2.5":"px-3 py-3 sm:px-4")}
         style={{ "--stage-accent": stageAccent } as import("react").CSSProperties}>
+      <Link
+        href={href ?? `${inStudentWorkspace ? "/dashboard" : ""}/problems/${problem.Id}`}
+        className="group block min-w-0 flex-1 basis-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-primary sm:basis-0"
+      >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:gap-3">
             <span aria-hidden="true" className={"flex shrink-0 items-center justify-center rounded-lg "+(compact?"h-8 w-8":"h-10 w-10")}
@@ -86,7 +88,11 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
             </span>
           </div>
         </div>
-      </article>
-    </Link>
+      </Link>
+      {onReset && problem.IsSolved && <button type="button" disabled={resetDisabled} onClick={onReset}
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
+        <RotateCcw className="h-4 w-4" aria-hidden="true"/>{locale === "ar" ? "إعادة التدريب" : "Restart practice"}
+      </button>}
+    </article>
   );
 }
