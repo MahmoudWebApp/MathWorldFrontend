@@ -232,6 +232,27 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
     finally{await context.close();}
    }
+   // Validate actual geometric background in both motion preferences.
+   for(const reducedMotion of ['reduce','no-preference']){
+    const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const page=await context.newPage();
+     const errorsOnPage=[];
+     page.on('pageerror',e=>errorsOnPage.push(e.message));
+     await page.goto(base+'/ar/contact',{waitUntil:'domcontentloaded'});
+     const bg=page.locator('[data-atlas-motion]');
+     await bg.waitFor({state:'attached'});
+     await page.waitForFunction(expected=>document.querySelector('[data-atlas-motion]')?.getAttribute('data-atlas-motion')===expected,reducedMotion==='reduce'?'static':'enabled');
+     assert.equal(await bg.getAttribute('aria-hidden'),'true');
+     assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+     await page.waitForTimeout(1600);
+     assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));
+     await page.screenshot({path:'mobile-browser-results/atlas-'+reducedMotion+'.png',animations:'disabled'});
+     console.log('PASS Atlas motion',reducedMotion);
+    }catch(e){errors.push('Atlas '+reducedMotion+': '+e.message);}
+    finally{await context.close();}
+   }
   }finally{await browser.close();fs.writeFileSync('mobile-browser-results/report.json',JSON.stringify({errors},null,2))}
   assert.equal(errors.length,0,errors.join('\n'));
  }
