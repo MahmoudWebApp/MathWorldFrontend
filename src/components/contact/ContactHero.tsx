@@ -20,7 +20,7 @@ export function ContactHero() {
   }, []);
 
   return (
-    <section className={`brand-hero-bg relative min-h-[50vh] overflow-hidden flex items-center justify-center ${mounted ? 'hero-loaded' : ''}`}>
+    <section className={`brand-hero-bg relative min-h-[230px] overflow-hidden flex items-center justify-center ${mounted ? 'hero-loaded' : ''}`}>
       <div className="absolute inset-0 math-grid-bg opacity-30" />
       
       {floatingSymbols.map((sym, index) => (
@@ -39,7 +39,7 @@ export function ContactHero() {
       <div className="absolute top-1/3 -left-20 w-60 h-60 bg-brand-primary/10 rounded-full blur-[80px]" />
       <div className="absolute bottom-1/4 -right-20 w-48 h-48 bg-brand-secondary/10 rounded-full blur-[60px]" />
 
-      <div className="container mx-auto lg:px-24 md:px-16 px-4 relative z-10 pt-24 pb-16">
+      <div className="container mx-auto lg:px-24 md:px-16 px-4 relative z-10 pt-12 pb-10">
         <div className="text-center max-w-3xl mx-auto">
           <div className="hero-anim-down hero-delay-1 inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm font-medium text-primary mb-6">
             <MessageCircle className="h-4 w-4" />

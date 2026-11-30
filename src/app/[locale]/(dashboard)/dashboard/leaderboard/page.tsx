@@ -1,4 +1,5 @@
 'use client';
+import {StudentAvatar} from '@/components/auth/StudentCustomization';
 
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
@@ -172,7 +173,7 @@ export default function StudentLeaderboardPage() {
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <strong className="min-w-0 break-words text-base">{entry.DisplayName}</strong>
+                            <div className="flex min-w-0 items-center gap-2"><StudentAvatar avatarKey={entry.AvatarKey} className="h-9 w-9"/><strong className="min-w-0 break-words text-base">{entry.DisplayName}</strong></div>
                             {entry.IsCurrentUser && (
                               <span className="shrink-0 rounded-full bg-violet-700 px-2.5 py-0.5 text-xs font-bold text-white dark:bg-violet-300 dark:text-violet-950">
                                 {ar ? 'ترتيبك' : 'Your ranking'}

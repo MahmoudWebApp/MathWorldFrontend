@@ -54,7 +54,7 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
                       {locale === "ar" ? "تحتاج مراجعة" : "Needs review"}
                     </Badge>
                   ) : (
-                    <Tooltip><TooltipTrigger asChild><span role="img" aria-label={locale === "ar" ? "جديدة" : "New"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff2399]/10 text-[#c51678] dark:text-[#ff79be]"><Sparkles aria-hidden="true" className="h-4 w-4" /></span></TooltipTrigger><TooltipContent>{locale === "ar" ? "جديدة" : "New"}</TooltipContent></Tooltip>
+                    <span className="inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-full border border-[#ff2399]/20 bg-[#ff2399]/10 px-2.5 py-0.5 text-xs font-bold text-[#c51678] dark:text-[#ff79be]"><Sparkles aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{locale === "ar" ? "جديدة" : "New"}</span>
                   ))}
                 {showContext && problem.StageName && (
                   <Badge variant="secondary" className="max-w-full gap-1.5 rounded-lg border bg-background/80 text-foreground [overflow-wrap:anywhere]" style={{ borderColor: stageAccent + '34' }}>

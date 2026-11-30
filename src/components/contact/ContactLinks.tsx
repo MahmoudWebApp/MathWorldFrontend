@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Mail, ExternalLink } from 'lucide-react';
+import { Mail, Phone, MapPin, ExternalLink } from 'lucide-react';
 import { useGetPublicBrandQuery, publishedSocialLinks } from '@/store/api/platformBrandApi';
 import { socialLinks as icons } from '@/components/layout/socialLinks';
 
@@ -12,13 +12,13 @@ export function ContactLinks() {
   const profile = data?.Profile;
   const published = publishedSocialLinks(profile);
   const address = ar ? profile?.ContactAddressAr : profile?.ContactAddressEn;
-  return <section className="math-section-bg px-4 py-16">
-    <div className="mx-auto max-w-4xl space-y-6">
+  return <section className="min-w-0 rounded-3xl border bg-card p-5 sm:p-8">
+    <div className="space-y-5"><h2 className="text-xl font-bold">{ar?'معلومات التواصل':'Contact information'}</h2>
       {isLoading && <p role="status" className="text-center">{ar?'جارٍ التحميل…':'Loading…'}</p>}
       {isError && <p role="alert" className="text-center">{ar?'تعذّر تحميل بيانات التواصل.':'Could not load contact details.'} <button type="button" className="text-primary underline" onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
       {!isLoading && !isError && !profile?.SupportEmail && !profile?.Phone && !address && published.length===0 && <p className="text-center text-muted-foreground">{ar?'لا توجد بيانات تواصل منشورة حالياً.':'No contact details are published yet.'}</p>}
-      {profile?.SupportEmail && <div className="brand-surface math-card rounded-2xl p-6"><Mail className="mb-2 text-primary" /><h2 className="font-bold">{t('email.title')}</h2><a className="break-all text-primary underline" href={`mailto:${profile.SupportEmail}`}>{profile.SupportEmail}</a></div>}
-      {(profile?.Phone || address) && <div className="rounded-2xl border bg-card p-5 space-y-2">{profile?.Phone && <p dir="ltr">{profile.Phone}</p>}{address && <p>{address}</p>}</div>}
+      {profile?.SupportEmail && <div className="rounded-2xl border p-4"><Mail className="mb-2 text-primary" /><h2 className="font-bold">{t('email.title')}</h2><a className="break-all text-primary underline" href={`mailto:${profile.SupportEmail}`}>{profile.SupportEmail}</a></div>}
+      {(profile?.Phone || address) && <div className="rounded-2xl border bg-card p-5 space-y-2">{profile?.Phone && <div className="flex items-start gap-3"><Phone className="mt-1 h-5 w-5 shrink-0 text-primary"/><div className="min-w-0"><h3 className="font-bold">{ar?'الهاتف':'Phone'}</h3><a dir="ltr" className="break-all text-primary underline" href={`tel:${profile.Phone.replace(/[^+\d]/g,'')}`}>{profile.Phone}</a></div></div>}{address && <div className="flex items-start gap-3"><MapPin className="mt-1 h-5 w-5 shrink-0 text-primary"/><p className="min-w-0 break-words">{address}</p></div>}</div>}
       {published.length>0 && <div className="space-y-4 text-center"><h2 className="text-lg font-bold">{t('social.title')}</h2><div className="flex flex-wrap justify-center gap-3">{published.map(link=><a key={link.Platform} href={link.Url} target="_blank" rel="noopener noreferrer" aria-label={ar?link.LabelAr:link.LabelEn} title={ar?link.LabelAr:link.LabelEn} className="grid h-14 w-14 shrink-0 place-items-center rounded-xl mw-social-brand [&_svg]:h-6 [&_svg]:w-6 sm:h-16 sm:w-16 transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">{icons.find(icon=>icon.name.toLowerCase()===link.Platform.toLowerCase())?.icon ?? <ExternalLink className="h-5 w-5" />}</a>)}</div></div>}
     </div>
   </section>;

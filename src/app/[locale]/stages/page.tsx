@@ -22,9 +22,9 @@ export async function generateMetadata({
     openGraph: {
       title: t('stagesTitle'),
       description: t('stagesDescription'),
-      siteName: 'MathWorld', type: 'website',
+      siteName: 'MathSuper', type: 'website',
       url: `${SITE_URL}/${locale}/stages`,
-      images: [{ url: `${SITE_URL}/mathworld-logo.png`, alt: 'MathWorld' }],
+      images: [{ url: `${SITE_URL}/mathworld-logo.png`, alt: 'MathSuper' }],
     },
   };
 }

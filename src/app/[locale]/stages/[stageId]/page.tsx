@@ -17,13 +17,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     || (ar ? 'استكشف فئات الرياضيات والمهارات المرتبطة بهذه المرحلة.' : 'Explore this stage’s coherent mathematics topics and learning skills.');
   const path = `/stages/${stageId}`;
   return {
-    title: `${name} | MathWorld`, description,
+    title: `${name} | MathSuper`, description,
     alternates: {
       canonical: `${SITE_URL}/${locale}${path}`,
       languages: { ar: `${SITE_URL}/ar${path}`, en: `${SITE_URL}/en${path}` },
     },
     openGraph: {
-      title: `${name} | MathWorld`, description, siteName: 'MathWorld',
+      title: `${name} | MathSuper`, description, siteName: 'MathSuper',
       type: 'website', url: `${SITE_URL}/${locale}${path}`,
     },
     robots: !stage || !Number.isSafeInteger(stageId) ? { index: false, follow: true } : undefined,
@@ -48,7 +48,7 @@ export default async function StagePage({ params }: Props) {
     '@type': 'LearningResource',
     name, description, inLanguage: locale, educationalLevel: name,
     url: `${SITE_URL}/${locale}/stages/${stageId}`,
-    provider: { '@type': 'EducationalOrganization', name: 'MathWorld', url: SITE_URL },
+    provider: { '@type': 'EducationalOrganization', name: 'MathSuper', url: SITE_URL },
     hasPart: topics.map(topic => ({
       '@type': 'LearningResource',
       name: ar ? topic.NameAr : topic.NameEn,
