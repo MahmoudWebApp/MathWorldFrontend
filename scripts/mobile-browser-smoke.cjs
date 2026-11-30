@@ -300,6 +300,15 @@ if(process.argv.includes('--api')){
      await bg.waitFor({state:'attached'});
      await page.waitForFunction(expected=>document.querySelector('[data-atlas-motion]')?.getAttribute('data-atlas-motion')===expected,reducedMotion==='reduce'?'static':'enabled');
      assert.equal(await bg.getAttribute('aria-hidden'),'true');
+     // Exercise the CSS cascade with the same class combinations used by shared actions.
+     const actionAnimations=await page.evaluate(()=>{
+       const probes=[['button','atlas-action bg-primary'],['a','atlas-action bg-primary'],['button','atlas-action sr-wave-button']];
+       return probes.map(([tag,classes])=>{
+         const el=document.createElement(tag);el.className=classes;document.body.appendChild(el);
+         const animation=getComputedStyle(el).animationName;el.remove();return animation;
+       });
+     });
+     assert.deepEqual(actionAnimations,['none','none','none']);
      assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
      await page.waitForTimeout(1600);
      assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));
