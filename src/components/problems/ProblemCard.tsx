@@ -7,6 +7,7 @@ import { DirectionalArrow } from "@/components/ui/DirectionalNavigation";
 import { Link } from "@/i18n/routing";
 import type { ProblemPreview } from "@/store/api/types";
 import { Badge } from "@/components/ui/Badge";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/Tooltip";
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 import { usePathname } from "@/i18n/routing";
@@ -46,14 +47,14 @@ export function ProblemCard({ problem, compact=false, href, showContext=true }: 
               <div className={"flex min-w-0 flex-wrap items-center "+(compact?"mt-1.5 gap-1":"mt-2 gap-2")}>
                 {typeof problem.IsSolved === "boolean" && typeof problem.HasAttempted === "boolean" &&
                   (problem.IsSolved ? (
-                    <span role="img" aria-label={locale === "ar" ? "محلولة" : "Solved"} title={locale === "ar" ? "محلولة" : "Solved"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /></span>
+                    <Tooltip><TooltipTrigger asChild><span role="img" aria-label={locale === "ar" ? "محلولة" : "Solved"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"><CheckCircle2 aria-hidden="true" className="h-4 w-4" /></span></TooltipTrigger><TooltipContent>{locale === "ar" ? "محلولة" : "Solved"}</TooltipContent></Tooltip>
                   ) : problem.HasAttempted ? (
                     <Badge variant="secondary" className="gap-1 border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300">
                       <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
                       {locale === "ar" ? "تحتاج مراجعة" : "Needs review"}
                     </Badge>
                   ) : (
-                    <span role="img" aria-label={locale === "ar" ? "جديدة" : "New"} title={locale === "ar" ? "جديدة" : "New"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff2399]/10 text-[#c51678] dark:text-[#ff79be]"><Sparkles aria-hidden="true" className="h-4 w-4" /></span>
+                    <Tooltip><TooltipTrigger asChild><span role="img" aria-label={locale === "ar" ? "جديدة" : "New"} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#ff2399]/10 text-[#c51678] dark:text-[#ff79be]"><Sparkles aria-hidden="true" className="h-4 w-4" /></span></TooltipTrigger><TooltipContent>{locale === "ar" ? "جديدة" : "New"}</TooltipContent></Tooltip>
                   ))}
                 {showContext && problem.StageName && (
                   <Badge variant="secondary" className="max-w-full gap-1.5 rounded-lg border bg-background/80 text-foreground [overflow-wrap:anywhere]" style={{ borderColor: stageAccent + '34' }}>
