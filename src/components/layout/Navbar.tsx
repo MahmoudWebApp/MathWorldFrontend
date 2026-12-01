@@ -328,8 +328,8 @@ function NavbarContent() {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-2">
-                <Button variant="ghost" className="rounded-full font-semibold" asChild><Link href="/login">{t('nav.login')}</Link></Button>
-                <Button className={cn("px-5 font-bold",portalArea?"sr-cta-ring rounded-full":"rounded-none border border-transparent bg-[#5c24ff] text-white hover:bg-[#4613ce]")} asChild><Link href="/register">{t('nav.register')}</Link></Button>
+                <Button variant="outline" className="font-semibold" asChild><Link href="/login">{t('nav.login')}</Link></Button>
+                <Button className="mw-button-wave px-5 font-bold" asChild><Link href="/register">{locale === 'ar' ? 'انضم لنا' : 'Join us'}</Link></Button>
               </div>
             )}
 
@@ -395,7 +395,7 @@ function NavbarContent() {
               ) : (
                 <div className="grid grid-cols-2 gap-3 border-t pt-3">
                   <Button variant="outline" asChild><Link href="/login" onClick={() => setMobileMenuOpen(false)}>{t('nav.login')}</Link></Button>
-                  <Button asChild><Link href="/register" onClick={() => setMobileMenuOpen(false)}>{t('nav.register')}</Link></Button>
+                  <Button className="mw-button-wave" asChild><Link href="/register" onClick={() => setMobileMenuOpen(false)}>{locale === 'ar' ? 'انضم لنا' : 'Join us'}</Link></Button>
                 </div>
               )}
             </motion.div>
