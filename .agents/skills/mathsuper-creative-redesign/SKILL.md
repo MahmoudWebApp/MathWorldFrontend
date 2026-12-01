@@ -43,4 +43,4 @@ Web-wide B01 is required before visual acceptance. Restore a refined wave on sig
 
 B01 priority: geometric fill-on-hover with square corners (border-radius: 0) for standard Web action buttons; retain a restrained wave-edge variant for signature CTAs. See button-motion.md for exceptions and tests.
 
-Public guest account CTA copy: «انضم لنا» / “Join us” everywhere on public Web, with login-specific labels preserved in actual authentication screens. One guest entry CTA in the shared navigation; see B01 spec. Do not globally rename login translations.
+Public account CTA copy (latest owner decision): desktop/mobile header «تسجيل الدخول» / “Sign in” for returning users; marketing entry CTAs «انضم لنا» / “Join us”. Preserve distinct registration access and actual auth labels. See B01 spec; do not globally rename login translations.
