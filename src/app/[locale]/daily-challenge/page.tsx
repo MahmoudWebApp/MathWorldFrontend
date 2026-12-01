@@ -1,4 +1,5 @@
 'use client';
+import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
@@ -42,12 +43,12 @@ export default function DailyChallengePage() {
   const loading = student && (checking || (isPremium && (stageLoading || (stageId > 0 && (isLoading || (isFetching && data === undefined))))));
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-7 sm:px-6" dir={ar ? 'rtl' : 'ltr'}>
-      <header className="space-y-3">
+    <main data-competition-studio="challenge" className={`${studio.workspace} ${studio.challenge}`} dir={ar ? 'rtl' : 'ltr'}>
+      <header className={`${studio.header} flex-col !items-start`}>
         <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary">
           <Crown className="h-4 w-4" aria-hidden="true" /> Premium
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">{ar ? 'تحدي اليوم' : 'Daily challenge'}</h1>
+        <h1 className={`${studio.title} ${studio.challengeTitle}`}>{ar ? 'تحدي اليوم' : 'Daily challenge'}</h1>
         <p className="max-w-2xl text-sm leading-7 text-muted-foreground">{ar
           ? 'خمس مسائل من مرحلتك، بتحلّها واحدة وراء الثانية. بعد كل إجابة بتشوف النتيجة وطريقة الحل، وبتنتقل للمسألة التالية تلقائياً أو بزر التالي.'
           : 'Five questions from your stage in a guided sequence. Read the answer and solution after each submission, then advance automatically or use Next.'}</p>
@@ -105,20 +106,20 @@ export default function DailyChallengePage() {
       </div>}
 
       {isPremium && data && !loading && !isError && <>
-        <section className="rounded-2xl border border-primary/20 bg-card p-5 sm:p-6">
+        <section data-challenge-progress className={studio.field}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-bold text-muted-foreground">{challengeDate}</p>
               <h2 className="mt-1 text-lg font-extrabold">{ar ? 'تقدّم التحدي' : 'Challenge progress'}</h2>
             </div>
-            <strong className="rounded-xl bg-primary/10 px-3 py-2 text-lg tabular-nums text-primary" dir="ltr">{completed} / {total}</strong>
+            <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
           </div>
-          <div className="mt-4 grid grid-cols-5 gap-2">
+          <div className={studio.steps}>
             {data.Problems.map((item, index) => (
               <div key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
                 (item.IsAnswered ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
                   : index === nextIndex ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
-                className={'flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-extrabold ' +
+                data-current={index===nextIndex} className={studio.step+' ' +
                   (item.IsAnswered ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
@@ -145,7 +146,7 @@ export default function DailyChallengePage() {
           <Link href="/dashboard/categories" className="inline-flex rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">
             {ar ? 'الذهاب للفئات' : 'Explore topics'}
           </Link>
-        </section> : next ? <section className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
+        </section> : next ? <section className={`${studio.field} space-y-4`}>
           <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
             <Target className="h-4 w-4" aria-hidden="true" />
             {ar ? 'المسألة ' + (nextIndex + 1) + ' من ' + total : 'Question ' + (nextIndex + 1) + ' of ' + total}
@@ -155,7 +156,7 @@ export default function DailyChallengePage() {
             ? 'اضغط ابدأ لفتح السؤال. بعد الإجابة بنعرض النتيجة والحل، وبيكون الانتقال للسؤال التالي متاح مباشرة.'
             : 'Open the question, submit an answer, review its solution, and move to the next question.'}</p>
           <div className="flex flex-wrap gap-3">
-            <Link href={questionUrl} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 py-3 font-bold text-primary-foreground">
+            <Link href={questionUrl} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#b91c1c] px-6 py-3 font-bold text-white hover:bg-[#991b1b]">
               <BookOpen className="h-5 w-5" aria-hidden="true" />
               {completed ? (ar ? 'متابعة التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
             </Link>
