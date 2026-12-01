@@ -40,3 +40,5 @@ Actual Android screenshots supersede visual approval based on fixture renders. M
 
 ## Owner clarification — button motion (2026-12-01)
 Web-wide B01 is required before visual acceptance. Restore a refined wave on signature CTAs, keep fixed purple/pink identity (no blue/red/blue cycling), and give utility and semantic actions distinct restrained hover/focus/press states. Read [button motion specification](references/button-motion.md) before touching buttons. Preserve existing title motion, semantics, reduced motion and role behavior.
+
+B01 priority: geometric fill-on-hover with square corners (border-radius: 0) for standard Web action buttons; retain a restrained wave-edge variant for signature CTAs. See button-motion.md for exceptions and tests.
