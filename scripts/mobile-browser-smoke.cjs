@@ -520,6 +520,31 @@ if(process.argv.includes('--api')){
       assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
       assert.equal(pageErrors.length,0,pageErrors.join('; '));
       await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
+      // Navigation uses the same grouped component on desktop and in the mobile menu.
+      const desktop=width>=1024;
+      const sidebar=page.locator('[data-student-sidebar]');
+      const menu=page.locator('button[aria-controls="mathworld-mobile-menu"]');
+      if(!desktop)await menu.click();
+      const nav=(desktop?sidebar:page.locator('#mathworld-mobile-menu')).locator('[data-student-navigation]');
+      await nav.waitFor({timeout:15000});
+      assert.equal(await nav.locator('section').count(),3);
+      assert.equal(await nav.locator('a,button').count(),12);
+      const current=nav.locator('[aria-current="page"]');
+      assert.equal(await current.count(),1);
+      assert.equal(await current.getAttribute('href'),'/'+locale+'/dashboard');
+      await page.screenshot({path:'mobile-browser-results/'+tag+'-navigation.png',animations:'disabled'});
+      if(desktop){
+       const collapse=sidebar.locator('button[aria-expanded]').first();
+       await collapse.click();
+       assert.equal(await collapse.getAttribute('aria-expanded'),'false');
+       assert.equal(await current.getAttribute('aria-label'),locale==='ar'?'الرئيسية':'Home');
+       assert.equal(await nav.locator('a,button').count(),12);
+       await collapse.click();
+       assert.equal(await collapse.getAttribute('aria-expanded'),'true');
+      }else{
+       await menu.click();
+       assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      }
       console.log('PASS',tag);
      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
      finally{await context.close();}
