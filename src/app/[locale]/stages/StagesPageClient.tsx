@@ -15,6 +15,7 @@ import { sortStagesByOrder } from '@/lib/stageVisuals';
 import { StagePremiumCard } from '@/components/stages/StagePremiumCard';
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import styles from '@/components/home/MathematicalArchitecture.module.css';
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
 export default function StagesPageClient() {
   const t = useTranslations();
@@ -65,7 +66,7 @@ export default function StagesPageClient() {
         >
           <div>
             <p className={styles.stageKicker}>{t('stages.title')}</p>
-            <h1 className={styles.stageHeading}>{t('stages.heading')}</h1>
+            <h1 className={styles.stageHeading}><AccentHeadingText text={t('stages.heading')} /></h1>
           </div>
           <p>{t('stages.subtitle')}</p>
         </motion.div>

@@ -47,7 +47,7 @@ export function CurriculumSourcesSection({ architecture=false }: { architecture?
       <div className={styles.referenceGrid}>
         <div>
           <p className={styles.stageKicker}>{ar?'الأسس العلمية':'THE FOUNDATIONS'}</p>
-          <h2 id="curriculum-references-title" className={styles.referenceTitle}>{ar?'مراجع تعليم الرياضيات العالمية':'Global mathematics references'}</h2>
+          <h2 id="curriculum-references-title" className={`${styles.referenceTitle} text-gradient-math`}>{ar?'مراجع تعليم الرياضيات العالمية':'Global mathematics references'}</h2>
           <p className={styles.referenceDescription}>{ar?'ننظّم الفئات والمهارات بتدرّج واضح مسترشدين بأطر تعليمية ورياضية دولية، وننوّع المسائل حسب ما يحتاجه كل موضوع.':'We organize topics and skills into a clear progression informed by international mathematical and educational frameworks, with varied practice for each topic.'}</p>
         </div>
         <div className={styles.referenceList}>{references.map(reference=>(

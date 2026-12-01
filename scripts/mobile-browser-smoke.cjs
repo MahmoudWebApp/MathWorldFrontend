@@ -698,6 +698,15 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
       await hero.locator('h1').waitFor();
+      const accent=hero.locator('h1 .sr-title-accent');
+      await accent.waitFor();
+      assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion must disable the title wave');
+      assert.equal(await accent.evaluate(el=>getComputedStyle(el).backgroundClip),'text','Reduced motion must retain the gradient');
+      if(width===1440){
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'mw-title-wave','Original brand title wave must remain active');
+        await page.emulateMedia({reducedMotion:'reduce'});
+      }
       const range=hero.locator('[data-architecture-rotation]');
       await range.waitFor();
       const mesh=hero.locator('[data-math-architecture-field] polygon');

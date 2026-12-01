@@ -122,7 +122,7 @@ export function HeroSection() {
           <motion.div className={styles.editorial} initial={{ opacity: .94, y: 12 }}
             animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .46, ease: [0.2, 0.8, 0.2, 1] }}>
             <p className={styles.kicker}><span aria-hidden="true">+</span>{t("hero.tagline")}</p>
-            <h1 className={styles.title}>{words.join(" ")}{" "}<span>{emphasis}</span></h1>
+            <h1 className={styles.title}>{words.join(" ")}{" "}<span className="sr-title-accent">{emphasis}</span></h1>
             <p className={styles.subtitle}>{t("hero.subtitle")}</p>
             <div className={styles.actions}>
               <Link className={styles.primaryAction} href="/stages">

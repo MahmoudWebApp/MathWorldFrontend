@@ -9,7 +9,7 @@
 .kicker span{font-size:26px;line-height:1;color:var(--color-primary)}
 .title{font-size:clamp(36px,4.4vw,76px);font-weight:900;letter-spacing:-.05em;line-height:1.04;text-wrap:balance;overflow-wrap:break-word}
 :global([dir=rtl]) .title{letter-spacing:0;line-height:1.24;font-size:clamp(32px,3.8vw,64px)}
-.title span{color:var(--color-primary)}
+.title span:not(:global(.sr-title-accent)){color:var(--color-primary)}
 .subtitle{color:var(--color-muted-foreground);font-size:clamp(14px,1.25vw,19px);line-height:1.85;margin-top:24px;max-width:36ch}
 .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;margin-top:clamp(25px,4vw,52px)}
 .primaryAction{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 15px 12px 20px;min-height:64px;background:#5c24ff;color:#fff;font-size:15px;font-weight:900;max-width:100%;transition:background .22s}
@@ -102,7 +102,7 @@
 .editorial{position:relative;z-index:1;padding-block:clamp(40px,6vw,104px);padding-inline-end:clamp(18px,2.4vw,36px)}
 .title{font-size:clamp(40px,5.25vw,88px);line-height:1.04}
 :global([dir=rtl]) .title{font-size:clamp(34px,4.7vw,78px);line-height:1.25}
-.title span{color:var(--color-primary)}
+.title span:not(:global(.sr-title-accent)){color:var(--color-primary)}
 .subtitle{max-width:45ch}
 .primaryAction{background:linear-gradient(110deg,#5c24ff,#a41286);border-radius:8px 26px 26px 8px;gap:18px}
 :global([dir=rtl]) .primaryAction{border-radius:26px 8px 8px 26px}
@@ -140,3 +140,6 @@
 @media(max-width:850px){.heroGrid{grid-template-columns:1fr;min-height:0}.editorial{padding:32px 0 24px}.field{min-height:0}.surface{flex:none}.title{font-size:clamp(38px,8vw,60px)}:global([dir=rtl]) .title{font-size:clamp(32px,7vw,55px)}}
 @media(max-width:540px){.stageList{grid-template-columns:1fr}.stageEntry,.stageEntry:nth-child(odd){display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,.42fr);align-items:center;gap:12px;border-inline-end:0;padding:18px 0}.stageFigure{min-width:0}.stageEntry h3{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.stageFigure svg{transition:none!important}.stageEntry:hover .stageFigure svg{transform:none}}
+
+/* Preserve the original title wave on the dark impact ledger in both themes. */
+.metricCopy .referenceTitle { --color-one:#c4b5fd; --color-two:#f9a8d4; --color-three:#e879f9; }
