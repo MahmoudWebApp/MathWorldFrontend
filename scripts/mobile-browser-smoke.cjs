@@ -944,6 +944,25 @@ if(process.argv.includes('--api')){
        });
      });
      assert.deepEqual(actionAnimations,['none','none','none']);
+     // Real production CSS cascade: semantic utility classes must not
+     // override the geometric fill on combined primary actions.
+     const actionStates=await page.evaluate(()=>{
+       const host=document.createElement('div');
+       host.style.cssText='position:fixed;top:80px;left:20px;z-index:10000;background:var(--color-card);padding:8px';
+       const classes=['mw-button-standard mw-button-primary mw-button-semantic','mw-button-standard mw-button-secondary mw-button-semantic','mw-button-standard mw-button-semantic'];
+       const nodes=classes.map(c=>{const el=document.createElement('button');el.className=c;el.textContent='Fixture action';el.style.padding='12px';host.appendChild(el);return el;});
+       document.body.appendChild(host);
+       const result=nodes.map(el=>{const st=getComputedStyle(el);return {radius:st.borderRadius,animation:st.animationName,transition:st.transitionProperty,duration:st.transitionDuration};});
+       host.remove();return result;
+     });
+     assert(actionStates.every(s=>s.radius==='0px'&&s.animation==='none'),'Standard actions remain square and finite');
+     if(reducedMotion==='no-preference'){
+       assert(actionStates[0].transition.includes('background-position'),'Primary fill retains its transition on combined semantic class');
+       assert(actionStates[1].transition.includes('background-size'),'Secondary fill retains its transition on combined semantic class');
+     }else{
+       assert(actionStates.every(s=>s.transition==='none'||s.duration.split(',').every(d=>parseFloat(d)===0)),'Reduced motion disables action transitions');
+     }
+
      assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
      await page.waitForTimeout(1600);
      assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));
