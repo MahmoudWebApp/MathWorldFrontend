@@ -475,6 +475,40 @@ if(process.argv.includes('--api')){
      finally{await context.close();}
     }
    }
+   // Test the student atlas against nonzero isolated API fixtures.
+   for(const [locale,scheme] of [['ar','light'],['en','dark']]){
+    for(const width of [1440,390,320]){
+     const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce',deviceScaleFactor:1});
+     const tag=['learning-atlas',locale,scheme,width].join('-');
+     try{
+      await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+      await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+      const page=await context.newPage();
+      const pageErrors=[];
+      page.on('pageerror',e=>pageErrors.push(e.message));
+      await page.route(url=>url.pathname==='/api/users/journey',async route=>{
+       const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
+      });
+      const response=await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
+      assert(response?.ok(),'HTTP '+response?.status());
+      const atlas=page.locator('[data-learning-atlas]');
+      await atlas.waitFor({timeout:15000});
+      const progress=atlas.getByRole('progressbar',{name:locale==='ar'?'إنجاز المرحلة':'Stage completion',exact:true});
+      await progress.waitFor();
+      assert.equal(await progress.getAttribute('aria-valuenow'),'30');
+      await progress.getByText('30%',{exact:true}).waitFor();
+      assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
+      const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+      assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+      assert.equal(pageErrors.length,0,pageErrors.join('; '));
+      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
+      console.log('PASS',tag);
+     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
+     finally{await context.close();}
+    }
+   }
    // Validate actual geometric background in both motion preferences.
    for(const reducedMotion of ['reduce','no-preference']){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});

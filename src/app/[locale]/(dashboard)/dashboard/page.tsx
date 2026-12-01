@@ -138,10 +138,10 @@ export default function UserDashboardPage() {
                   {Array.from({length:40},(_,i)=><line key={i} x1="150" y1="13" x2="150" y2={i%5===0?25:19} transform={`rotate(${i*9} 150 150)`}/>)}
                 </g>
                 <circle cx="150" cy="150" r="119" stroke="#ffffff26" strokeWidth="13" fill="none"/>
-                <motion.circle cx="150" cy="150" r="119" pathLength={1} stroke={completion===100?'#38d9a0':'#f6c958'}
+                <motion.circle cx="150" cy="150" r="119" stroke={completion===100?'#38d9a0':'#f6c958'}
                   strokeWidth="13" strokeLinecap="butt" fill="none" transform="rotate(-90 150 150)"
-                  strokeDasharray="1 1" initial={false}
-                  animate={{strokeDashoffset:1-completion/100}} transition={{duration:reduced?0:.65}}/>
+                  strokeDasharray={String(2*Math.PI*119)} initial={false}
+                  animate={{strokeDashoffset:2*Math.PI*119*(1-completion/100)}} transition={{duration:reduced?0:.65}}/>
               </svg>
               <strong dir="ltr">{journey?`${completion}%`:'—'}</strong>
             </div>
