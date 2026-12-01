@@ -60,3 +60,5 @@ Evidence and priorities: user screenshots show bottom content visually crossing 
 Required before VA08/D09. [Detailed specification](button-motion.md). B01.1 inventory and computed-style audit; B01.2 real local motion specimens and canonical tokens; B01.3 migrate all public/student/admin/supervisor action families; B01.4 keyboard/touch/RTL/theme/reduced-motion and visual regression acceptance. Current source audit confirms conflicting wave overrides. Documentation only; implementation pending. No new preview or deployment.
 
 B01 owner refinement: geometric fill first, square-corner standard buttons, restrained wave-edge signature variant; compare actual specimens before migrating every action role.
+
+B01 copy acceptance: public guest entry CTA «انضم لنا» / “Join us”, no duplicate guest entry buttons in desktop/mobile navigation; preserve actual authentication labels and both auth routes. Verify guest/authenticated variants AR/EN.
