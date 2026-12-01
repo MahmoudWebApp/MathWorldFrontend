@@ -1116,7 +1116,7 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
   --mw-fill-target: 100% 50%;
   background: linear-gradient(var(--mw-fill-angle),
     var(--mw-action-fill-base) 0 48%,
-    var(--sr-secondary,#ff2399) 48% 49%,
+    var(--mw-action-fill-seam,#c41982) 48% 49%,
     var(--mw-action-fill-hover) 49% 100%) var(--mw-fill-origin) / 260% 100%;
   color: #fff;
   animation: none;
@@ -1156,20 +1156,20 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
    shades. One local vector, no timers, no external requests or text overlay. */
 .mw-button-primary.mw-button-standard.mw-button-wave {
   background-color:var(--mw-action-fill-base);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C555 24 445 76 500 100H1000V0Z'/%3E%3Cpath fill='none' stroke='%23ff2399' stroke-width='2' d='M500 0C555 24 445 76 500 100'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C555 24 445 76 500 100H1000V0Z'/%3E%3Cpath fill='none' stroke='%23c41982' stroke-width='2' d='M500 0C555 24 445 76 500 100'/%3E%3C/svg%3E");
   background-size: 260% 100%;
   background-repeat:no-repeat;
 }
 [dir="rtl"] .mw-button-primary.mw-button-standard.mw-button-wave {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C445 24 555 76 500 100H0V0Z'/%3E%3Cpath fill='none' stroke='%23ff2399' stroke-width='2' d='M500 0C445 24 555 76 500 100'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C445 24 555 76 500 100H0V0Z'/%3E%3Cpath fill='none' stroke='%23c41982' stroke-width='2' d='M500 0C445 24 555 76 500 100'/%3E%3C/svg%3E");
 }
 /* Semantic controls keep their own background, text and role. */
-.mw-button-semantic,.mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
+.mw-button-semantic:not(.mw-button-primary,.mw-button-secondary),.mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
   transition: background-color 180ms ease,border-color 180ms ease,color 180ms ease;
 }
 .mw-button-standard[aria-busy="true"],.mw-button-standard[aria-disabled="true"] { cursor:default; }
 @media (hover:hover) and (pointer:fine) {
-  .mw-button-semantic:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+  .mw-button-semantic:not(.mw-button-primary,.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
     filter:brightness(.96);
   }
 }
