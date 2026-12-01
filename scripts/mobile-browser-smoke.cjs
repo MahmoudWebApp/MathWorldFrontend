@@ -28,6 +28,10 @@ function fixture(req){
  const codeBase={CreatedByAdminId:1,CreatedAtUtc:stamp,ExpiresAtUtc:'2026-12-29T12:00:00Z',RedeemedByUserId:null,RedeemedAtUtc:null,RevokedAtUtc:null,IsTestCode:false};
  const adminRoutes={
   '/admin/stages':publicStages,
+  '/admin/learning-tracks':{Enabled:true,Items:[{Track:{...track,SortOrder:1,IsPublished:true,Revision:1},CategoryCount:1,SkillCount:1,ProblemCount:20}]},
+  '/admin/learning-tracks/1':{Track:{...track,SortOrder:1,IsPublished:true,Revision:1},CategoryIds:[1],SkillIds:[],ProblemIds:[],FreeCategoryIds:[1],Coverage:{Categories:1,Skills:0,Problems:20,FreeProblems:20}},
+  '/admin/categories':[{...topic,StageId:1}],
+  '/editorial/problems/bank':{Total:1,Items:[{Id:101,StageId:1,CategoryId:1,TitleAr:'مسألة اختبارية',TitleEn:'Fixture editorial problem',HasOpenReview:false,OpenDraftId:null}]},
   '/admin/learners':{Total:2,Page:1,PageSize:10,TotalPages:1,Learners:[{Id:101,FullName:'Fixture Premium Learner',Email:'premium@example.invalid',CurrentStageId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',SubscriptionType:'Premium',PremiumExpiresAtUtc:'2027-11-29T12:00:00Z',IsActive:true,CreatedAt:stamp,SolvedProblems:6,AttemptedProblems:8,TotalAwardedPoints:60},{Id:102,FullName:'Fixture Free Learner',Email:'free@example.invalid',CurrentStageId:2,StageNameAr:'الإعدادية',StageNameEn:'Middle school',SubscriptionType:'Free',PremiumExpiresAtUtc:null,IsActive:false,CreatedAt:stamp,SolvedProblems:0,AttemptedProblems:0,TotalAwardedPoints:0}]},
   '/admin/premium-codes':{Total:3,Page:1,PageSize:20,Codes:[{...codeBase,Id:201,Label:'Fixture available code',PremiumDays:365,Status:'Available',CanDelete:false},{...codeBase,Id:202,Label:'Fixture expired code',PremiumDays:30,Status:'Expired',ExpiresAtUtc:'2026-11-29T13:00:00Z',CanDelete:true},{...codeBase,Id:203,Label:'Fixture redeemed code',PremiumDays:90,Status:'Redeemed',RedeemedByUserId:101,RedeemedAtUtc:stamp,CanDelete:false}]},
   '/admin/supervisors':{Total:2,Items:[{Id:301,FullName:'Fixture Content Supervisor',Email:'content@example.invalid',IsActive:true,StaffSetupPending:false,Permissions:3,Revision:1,CreatedAt:stamp},{Id:302,FullName:'Fixture Pending Supervisor',Email:'pending@example.invalid',IsActive:true,StaffSetupPending:true,Permissions:0,Revision:1,CreatedAt:stamp}]},
@@ -118,7 +122,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -209,6 +213,24 @@ if(process.argv.includes('--api')){
           await toggle.click();
         }
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-admin-atlas.png',fullPage:true,animations:'disabled'});
+       }
+       if(path==='/admin/stages'){
+        const stages=page.locator('[data-admin-content-index="stages"]');
+        const gradeLink=stages.locator('a[href*="/admin/learning-tracks?stageId=1"]').first();
+        await gradeLink.waitFor({timeout:15000});
+        await gradeLink.click();
+        const tracks=page.locator('[data-admin-content-index="tracks"]');
+        const topicLink=tracks.locator('a[href*="/admin/categories?stageId=1&trackId=1"]').first();
+        await topicLink.waitFor({timeout:15000});
+        await topicLink.click();
+        const topics=page.locator('[data-admin-content-index="topics"]');
+        const editorialLink=topics.locator('a[href*="/admin/editorial?stageId=1&trackId=1&categoryId=1"]').first();
+        await editorialLink.waitFor({timeout:15000});
+        await editorialLink.click();
+        const editor=page.locator('[data-editorial-studio="admin"]');
+        await editor.getByText(locale==='ar'?'مسألة اختبارية':'Fixture editorial problem',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await editor.getByRole('button',{name:locale==='ar'?'إضافة مسألة':'Add problem',exact:true}).count(),1);
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-editorial.png',fullPage:true,animations:'disabled'});
        }
        if(path==='/admin/users'){
         const directory=page.locator('[data-admin-directory="learners"]');
