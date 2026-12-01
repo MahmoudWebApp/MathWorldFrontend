@@ -109,3 +109,5 @@ R01 follow-up: expanded local fixture coverage for explicit null, omitted accura
 R01 fixture CI a4b7960 passed 3/3 (385 PASS, report errors=[]); reviewed report, learner atlas and sampled public screenshots from 15515974084. Added focused actual loader/skills/CTA stage interaction cases; next CI and visual evidence pending. Export/account switch and live/device parity remain open.
 
 R01 final fixture extension: actual bilingual PDF/XLSX download transport, exact scope parameters and invalid signature rejection; same browser session restoration across two fixture accounts and grade change. Native print and production document validity are not verified; new CI pending. No app changes or release.
+
+R01–R07: 6f2e70f CI 3/3, 392 PASS, artifact 15523627069 reviewed for all new stage/export/account screenshots. Confirmed low contrast on legacy dark stage card; narrow shared-token ink fix plus actual contrast assertions added. New CI/revised captures pending. No expanded design scope; native print and device/signed APK gates remain separate.

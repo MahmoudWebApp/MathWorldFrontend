@@ -1029,6 +1029,16 @@ if(process.argv.includes('--api')){
      releaseCatalog();
      await page.locator('[data-public-topic-card]').waitFor({timeout:15000});
      await loader.waitFor({state:'hidden'});
+     // Use actual browser-resolved colors (including color-mix and alpha backgrounds).
+     const contrast=await page.locator('[data-public-topic-card]').evaluate(card=>{
+      const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      const rgba=(value,base)=>{ctx.clearRect(0,0,1,1);if(base){ctx.fillStyle=base;ctx.fillRect(0,0,1,1);}ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);};
+      const lum=rgb=>rgb.reduce((sum,v,i)=>{const x=v/255;return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);
+      const surface=getComputedStyle(card).backgroundColor;
+      const elements=[card.querySelector('h3'),card.querySelector('span.font-extrabold'),card.querySelector('button')];
+      return elements.map(el=>{const st=getComputedStyle(el);const bg=rgba(st.backgroundColor,surface);const fg=rgba(st.color,'rgb('+bg.join(',')+')');const levels=[lum(bg),lum(fg)].sort((a,b)=>a-b);return (levels[1]+.05)/(levels[0]+.05);});
+     });
+     assert(contrast.every(ratio=>ratio>=4.5),'Legacy stage text contrast below 4.5:1: '+JSON.stringify(contrast));
      const join=page.locator('[data-stage-join]');
      assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us');
      assert.equal(await join.getAttribute('href'),'/'+locale+'/register');
