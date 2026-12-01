@@ -440,7 +440,7 @@ if(process.argv.includes('--api')){
    }
    // Public redesign: actual app with isolated fixtures, not a mock screenshot.
    for(const [locale,scheme] of [['ar','light'],['ar','dark'],['en','light'],['en','dark']]){
-    for(const width of [1440,390,320]){
+    for(const width of [1440,1280,768,390,360,320]){
      const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce',deviceScaleFactor:1});
      const tag=['architecture',locale,scheme,width].join('-');
      try{
@@ -454,7 +454,11 @@ if(process.argv.includes('--api')){
       await hero.locator('h1').waitFor();
       const range=hero.locator('[data-architecture-rotation]');
       await range.waitFor();
-      const polygon=hero.locator('polygon').first();
+      const mesh=hero.locator('[data-math-architecture-field] polygon');
+      assert.equal(await mesh.count(),640,'Parametric surface must retain complete tessellation');
+      const points=await mesh.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('points')));
+      assert(points.every(value=>value && !/NaN|Infinity/.test(value) && value.split(' ').length===4),'Mesh coordinates must be finite quadrilaterals');
+      const polygon=mesh.first();
       const old=await polygon.getAttribute('points');
       await range.focus();
       await range.press('ArrowRight');
