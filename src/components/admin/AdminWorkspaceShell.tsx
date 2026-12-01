@@ -88,7 +88,7 @@ export function AdminWorkspaceShell({ children }: { children: React.ReactNode })
           {ar ? 'سجّل الدخول بحساب مسؤول للمتابعة.' : 'Sign in with an administrator account to continue.'}
         </p>
         <Link href={isAuthenticated ? '/' : '/login'}
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+          className="mw-button-standard mw-button-primary px-5 py-3 text-sm font-bold text-primary-foreground">
           {isAuthenticated ? (ar ? 'الموقع العام' : 'Public website') : (ar ? 'تسجيل الدخول' : 'Sign in')}
         </Link>
       </div>
