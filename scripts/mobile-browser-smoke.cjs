@@ -717,6 +717,10 @@ if(process.argv.includes('--api')){
       await metricBand.getByText('60',{exact:true}).waitFor();
       await metricBand.getByText('8',{exact:true}).waitFor();
       assert.equal(await metricBand.locator(':scope > div').count(),3);
+      if(width<=420){
+        const cells=await metricBand.locator(':scope > div').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};}));
+        assert(cells.every((cell,i)=>i===0||Math.abs(cell.left-cells[0].left)<=1&&Math.abs(cell.width-cells[0].width)<=1&&cell.top>=cells[i-1].bottom-1),'Narrow metric ledger must stack without overlap');
+      }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
       // A document overflow check alone misses local text/CTA collisions.
