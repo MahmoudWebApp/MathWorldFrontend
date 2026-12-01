@@ -131,13 +131,15 @@ export default function UserDashboardPage() {
               aria-label={ar?'إنجاز المرحلة':'Stage completion'} aria-valuemin={journey?0:undefined}
               aria-valuemax={journey?100:undefined} aria-valuenow={journey?completion:undefined}>
               <svg viewBox="0 0 300 300" aria-hidden="true">
-                <g stroke="#c6b7e7" strokeOpacity=".22" fill="none">
+                <g stroke="currentColor" strokeOpacity=".20" fill="none">
+                  <ellipse cx="150" cy="150" rx="145" ry="66" transform="rotate(-32 150 150)"/>
+                  <ellipse cx="150" cy="150" rx="145" ry="66" transform="rotate(32 150 150)"/>
                   <circle cx="150" cy="150" r="141" strokeDasharray="1 7"/>
                   <circle cx="150" cy="150" r="100"/>
                   <path d="M150 0V300M0 150H300"/>
                   {Array.from({length:40},(_,i)=><line key={i} x1="150" y1="13" x2="150" y2={i%5===0?25:19} transform={`rotate(${i*9} 150 150)`}/>)}
                 </g>
-                <circle cx="150" cy="150" r="119" stroke="#ffffff26" strokeWidth="13" fill="none"/>
+                <circle cx="150" cy="150" r="119" stroke="currentColor" strokeOpacity=".15" strokeWidth="13" fill="none"/>
                 <motion.circle cx="150" cy="150" r="119" stroke={completion===100?'#38d9a0':'#f6c958'}
                   strokeWidth="13" strokeLinecap="butt" fill="none" transform="rotate(-90 150 150)"
                   strokeDasharray={String(2*Math.PI*119)} initial={false}
@@ -150,12 +152,16 @@ export default function UserDashboardPage() {
           {progressError&&<button type="button" onClick={()=>void reloadProgress()} className={styles.reload}>{ar?'إعادة تحميل التقدم':'Reload progress'}</button>}
         </div>
         <div className={styles.atlasRight}>
-          <div className={styles.metrics}>
-            {stats.map((item,index)=><motion.div key={item.label} className={styles.metric}
-              initial={false} animate={{opacity:1}} transition={{duration:reduced?0:.2,delay:reduced?0:index*.05}}>
-              <span className={styles.metricLabel}><item.icon className={item.icon===Trophy?'mw-reward-icon':''} aria-hidden="true"/>{item.label}</span>
-              <strong className={item.icon===Trophy?'mw-reward':''}>{item.value}</strong>
-            </motion.div>)}
+          <div className={styles.destination}>
+            <svg viewBox="0 0 360 200" className={styles.destinationGeometry} aria-hidden="true" focusable="false">
+              <g fill="none" stroke="currentColor">
+                {Array.from({length:10},(_,i)=><path key={i} d={`M${12+i*11} 188 V${112-i*5} A${168-i*11} ${100-i*5} 0 0 1 ${348-i*11} ${112-i*5} V188`} opacity={.12+i*.045}/>)}
+                <path d="M12 188H348M180 12V188" strokeDasharray="3 7" opacity=".35"/>
+                <path d="M12 188H348" strokeWidth="2"/>
+              </g>
+            </svg>
+            <p className={styles.destinationKicker}>{ar?'مسار التعلّم':'YOUR LEARNING PATH'}</p>
+            <h2>{ar?'كل خطوة تقرّبك من الإتقان':'Every step builds mastery'}</h2>
           </div>
           <Link href={nextProblemId
             ? `/dashboard/problems/${nextProblemId}${trackId?'?trackId='+trackId:''}`
@@ -166,11 +172,18 @@ export default function UserDashboardPage() {
             <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>
           </Link>
         </div>
+          <div className={styles.metrics} data-atlas-metrics>
+            {stats.map((item,index)=><motion.div key={item.label} className={styles.metric}
+              initial={false} animate={{opacity:1}} transition={{duration:reduced?0:.2,delay:reduced?0:index*.05}}>
+              <span aria-hidden="true" dir="ltr" className={styles.metricIndex}>0{index+1}</span><span className={styles.metricLabel}><item.icon className={item.icon===Trophy?'mw-reward-icon':''} aria-hidden="true"/>{item.label}</span>
+              <strong className={item.icon===Trophy?'mw-reward':''}>{item.value}</strong>
+            </motion.div>)}
+          </div>
       </section>
 
-      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className="grid min-w-0 grid-cols-1 items-center gap-3 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5"><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'ابدأ تحدي اليوم أو تابع إنجازك':'Start or continue today’s challenge'}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{ar?'فتح التحدي':'Open challenge'}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className={styles.actionRow+" "+styles.challengeRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'ابدأ تحدي اليوم أو تابع إنجازك':'Start or continue today’s challenge'}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{ar?'فتح التحدي':'Open challenge'}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
       {journey?.LearningSessionsEnabled === true && stageId > 0 && <LearningSessionCards stageId={stageId} trackId={trackId} premium={isPremium}/>}
-      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className="grid min-w-0 grid-cols-1 items-center gap-3 border border-border bg-card p-4 transition-colors hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5"><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'امتحن نفسك واحصل على شهادة اجتياز':'Test yourself and earn an exam certificate'}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className={styles.actionRow+" "+styles.examRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'امتحن نفسك واحصل على شهادة اجتياز':'Test yourself and earn an exam certificate'}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
       {journey?.CertificatesEnabled===true&&<Link href="/dashboard/certificates" className="flex items-center justify-between rounded-2xl border bg-card p-4 font-semibold"><span>{ar?'شهاداتي التعليمية':'My learning certificates'}</span><span className="text-primary">{ar?'عرض':'View'}</span></Link>}
       <div className={styles.activityGrid}>
         <div className="space-y-4"><StudentAchievementsPanel compact />{journey?.LearningSessionsEnabled === true && <SessionBadges/>}</div>
