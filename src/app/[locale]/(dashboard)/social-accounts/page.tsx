@@ -1,4 +1,5 @@
 'use client';
+import studio from '@/components/dashboard/AccountStudio.module.css';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
 import { Tabs,TabsList,TabsTrigger,TabsContent } from '@/components/ui/Tabs';
@@ -51,13 +52,13 @@ export default function SocialAccountsPage() {
   const alreadyLinked = linkStatus?.GoogleLinked === true;
 
   return (
-    <main className={`mx-auto w-full min-h-[70vh] px-4 sm:px-6 py-6 ${withinSettings ? "max-w-6xl" : "max-w-3xl"}`}>
-      <section className="brand-surface math-card rounded-3xl p-6 md:p-10">
-        <WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>
-        {withinSettings&&user?.Role==='Student'&&<div className="mb-5 flex min-w-0 items-center gap-3 rounded-2xl border bg-card p-4"><StudentAvatar avatarKey={customization?.AvatarKey} className="h-14 w-14"/><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words font-bold">{customization?.DisplayName||user.FullName||user.Email}</span>{premium&&<Crown className="h-5 w-5 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div><p className="break-all text-sm text-muted-foreground">{user.Email}</p>{subscription.currentData&&<span className={premium?'text-sm font-bold text-amber-700 dark:text-amber-300':'text-sm text-muted-foreground'}>{premium?'Premium':'Free'}</span>}</div></div>}
-        <Tabs defaultValue={withinSettings?"profile":"connections"} dir={locale==="ar"?"rtl":"ltr"}><TabsList className="mb-5 flex h-auto w-full flex-wrap justify-start gap-1">{withinSettings&&<TabsTrigger value="profile">{locale==="ar"?"تخصيص الشخصية":"Customize profile"}</TabsTrigger>}{withinSettings&&<TabsTrigger value="stage">{locale==="ar"?"المرحلة التعليمية":"Learning stage"}</TabsTrigger>}<TabsTrigger value="connections">{locale==="ar"?"ربط الحساب":"Connections"}</TabsTrigger>{withinSettings&&<><TabsTrigger value="password">{locale==="ar"?"كلمة المرور":"Password"}</TabsTrigger><TabsTrigger value="email">{locale==="ar"?"البريد الإلكتروني":"Email"}</TabsTrigger><TabsTrigger value="privacy">{locale==="ar"?"الخصوصية":"Privacy"}</TabsTrigger></>}</TabsList>
-        {withinSettings&&<TabsContent value="profile"><StudentCustomizationEditor/></TabsContent>}
-        {withinSettings&&<TabsContent value="stage">
+    <main data-account-studio={withinSettings?"settings":undefined} className={withinSettings?studio.workspace:"mx-auto w-full min-h-[70vh] max-w-3xl px-4 sm:px-6 py-6"}>
+      <section className={withinSettings?"min-w-0":"brand-surface math-card rounded-3xl p-6 md:p-10"}>
+        {withinSettings?<header className={studio.header}><div className="min-w-0"><p className={studio.kicker}>{locale==="ar"?"مساحة الحساب":"ACCOUNT STUDIO"}</p><h1 className={`${studio.title} text-gradient-math`}>{copy.title}</h1></div><ShieldCheck className="h-9 w-9 shrink-0 text-primary" aria-hidden="true"/></header>:<WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>}
+        {withinSettings&&user?.Role==='Student'&&<div className={studio.profile}><StudentAvatar avatarKey={customization?.AvatarKey} className="h-14 w-14"/><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words font-bold">{customization?.DisplayName||user.FullName||user.Email}</span>{premium&&<Crown className="h-5 w-5 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div><p className="break-all text-sm text-muted-foreground">{user.Email}</p>{subscription.currentData&&<span className={premium?'text-sm font-bold text-amber-700 dark:text-amber-300':'text-sm text-muted-foreground'}>{premium?'Premium':'Free'}</span>}</div></div>}
+        <Tabs defaultValue={withinSettings?"profile":"connections"} dir={locale==="ar"?"rtl":"ltr"}><TabsList className={withinSettings?studio.tabs:"mb-5 flex h-auto w-full flex-wrap justify-start gap-1"}>{withinSettings&&<TabsTrigger value="profile">{locale==="ar"?"تخصيص الشخصية":"Customize profile"}</TabsTrigger>}{withinSettings&&<TabsTrigger value="stage">{locale==="ar"?"المرحلة التعليمية":"Learning stage"}</TabsTrigger>}<TabsTrigger value="connections">{locale==="ar"?"ربط الحساب":"Connections"}</TabsTrigger>{withinSettings&&<><TabsTrigger value="password">{locale==="ar"?"كلمة المرور":"Password"}</TabsTrigger><TabsTrigger value="email">{locale==="ar"?"البريد الإلكتروني":"Email"}</TabsTrigger><TabsTrigger value="privacy">{locale==="ar"?"الخصوصية":"Privacy"}</TabsTrigger></>}</TabsList>
+        {withinSettings&&<TabsContent value="profile" className={studio.panel}><StudentCustomizationEditor/></TabsContent>}
+        {withinSettings&&<TabsContent value="stage" className={studio.panel}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-card p-4">
             <div>
               <h2 className="font-bold">{locale === 'ar' ? 'المرحلة والصف الدراسي' : 'Learning stage and grade'}</h2>
@@ -68,7 +69,7 @@ export default function SocialAccountsPage() {
             </Link>
           </div>
         </TabsContent>}
-        <TabsContent value="connections">
+        <TabsContent value="connections" className={withinSettings?studio.panel:undefined}>
         <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4 text-sm">
           <div className="flex items-start gap-2">
             <LockKeyhole size={18} className="shrink-0 text-primary" />
@@ -99,7 +100,7 @@ export default function SocialAccountsPage() {
         ) : (
           <p className="mt-6 text-sm text-muted-foreground">{copy.inactive}</p>
         )}
-        </TabsContent>{withinSettings&&<><TabsContent value="password"><ChangePasswordForm/></TabsContent><TabsContent value="email"><EmailPreferencesForm/></TabsContent><TabsContent value="privacy"><LeaderboardNamePreference/></TabsContent></>}</Tabs>
+        </TabsContent>{withinSettings&&<><TabsContent value="password" className={studio.panel}><ChangePasswordForm/></TabsContent><TabsContent value="email" className={studio.panel}><EmailPreferencesForm/></TabsContent><TabsContent value="privacy" className={studio.panel}><LeaderboardNamePreference/></TabsContent></>}</Tabs>
       </section>
     </main>
   );
