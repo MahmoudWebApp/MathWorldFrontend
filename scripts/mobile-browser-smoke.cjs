@@ -427,7 +427,7 @@ if(process.argv.includes('--api')){
         console.log('PASS continuation',locale,width,scheme);
        }
        // Keep positive evidence for the changed screens, not just failures.
-       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/achievements','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
         await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
        }
        console.log('PASS',tag);
@@ -454,6 +454,15 @@ if(process.argv.includes('--api')){
      await locks.first().getByRole('button').click();
      await page.getByRole('dialog').waitFor({timeout:10000});
      console.log('PASS locked category overlay',locale,width,scheme);
+     await page.goto(base+'/'+locale+'/dashboard/achievements',{waitUntil:'domcontentloaded'});
+     const gallery=page.locator('[data-achievement-gallery="full"]');
+     const lockedBadge=gallery.locator('button').filter({has:page.locator('[data-badge-state="locked"]')});
+     await lockedBadge.waitFor({timeout:15000});
+     assert.equal(await lockedBadge.count(),1);
+     assert.equal(await lockedBadge.locator('[role="progressbar"]').count(),0);
+     await lockedBadge.click();
+     await page.getByRole('dialog').waitFor({timeout:10000});
+     console.log('PASS locked achievement entitlement',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
     finally{await context.close();}
    }
