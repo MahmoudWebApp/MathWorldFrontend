@@ -322,6 +322,15 @@ if(process.argv.includes('--api')){
         await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
         const resultButton=page.getByRole('button',{name:locale==='ar'?'عرض الحل والنتيجة':'View result and solution',exact:true});
         await resultButton.waitFor({timeout:15000});
+        const studio=page.locator('[data-problem-studio="student"]');
+        await studio.waitFor();
+        const options=studio.locator('[data-problem-options] label');
+        assert.equal(await options.count(),2,'Historical problem fixture retains two answer options');
+        assert.equal(await options.filter({has:page.locator('input[type="radio"]')}).count(),0,'Solved problem cannot be re-answered');
+        assert.equal(await options.locator('[data-option-state="correct"]').count(),0,'State belongs to option label, not a nested control');
+        assert.equal(await studio.locator('[data-option-state="correct"]').count(),1);
+        assert(await options.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Problem option overflow');
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-problem-studio.png',fullPage:true,animations:'disabled'});
         const dialog=page.getByRole('dialog');
         const next=dialog.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true});
         await page.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true}).waitFor({timeout:15000});
