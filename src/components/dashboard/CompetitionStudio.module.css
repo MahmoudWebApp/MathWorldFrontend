@@ -1,0 +1,24 @@
+.workspace{width:100%;max-width:1160px;min-width:0;margin-inline:auto;padding:clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:24px}
+.header{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding:14px 0 22px;border-block-start:3px solid var(--competition-ink,var(--color-primary));border-block-end:1px solid var(--color-border)}
+.title{font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.3}
+.kicker{font:800 11px/1.5 inherit;color:var(--color-muted-foreground);letter-spacing:.04em}
+.field{min-width:0;border-block:1px solid var(--color-border);padding:clamp(16px,2.4vw,28px);background:var(--color-card)}
+.rankList{display:flex;flex-direction:column;gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.rankRow{min-width:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:18px;padding:18px;border-inline-start:3px solid transparent;background:var(--color-card)}
+.rankRow[data-rank="1"]{border-inline-start-color:#d4a227}.rankRow[data-rank="2"]{border-inline-start-color:#94a3b8}.rankRow[data-rank="3"]{border-inline-start-color:#b87333}
+.rankRow[data-current="true"]{background:color-mix(in srgb,var(--color-primary) 7%,var(--color-card));outline:1px solid color-mix(in srgb,var(--color-primary) 35%,transparent);outline-offset:-1px}
+.rankSummary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-block-end:1px solid var(--color-border)}
+.challenge{--competition-ink:#b91c1c;max-width:1000px}
+.challenge .header{background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,#b91c1c 8%,transparent),transparent 75%)}
+.challengeTitle{color:#b91c1c}
+:global(.dark) .challengeTitle{color:#fca5a5}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px}
+.step{min-height:64px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--color-border);font-size:12px;font-weight:800}
+.step[data-current="true"]{border-color:#b91c1c;box-shadow:inset 0 -3px #b91c1c}
+.examTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-block:1px solid var(--color-border);background:var(--color-border)}
+.examTabs button{min-height:48px;overflow-wrap:anywhere;border-radius:0}
+.examForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.examForm>h2,.examForm>p,.examForm>button{grid-column:1/-1}
+.examForm select{width:100%;max-width:100%}
+.examForm>button{justify-self:start;min-height:44px}
+@media(max-width:639px){.rankRow{grid-template-columns:1fr;gap:12px;padding:14px}.examForm{grid-template-columns:1fr}.steps{gap:3px}.step{min-height:54px}.header{padding-bottom:18px}}
