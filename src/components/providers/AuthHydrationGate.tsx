@@ -30,7 +30,7 @@ export function AuthHydrationGate({ children }: { children: React.ReactNode }) {
           : 'The server could not verify your session'} />
         <button type="button"
           onClick={() => window.dispatchEvent(new Event('mathworld:retry-auth'))}
-          className="mt-3 min-h-11 rounded-xl bg-primary px-6 py-2.5 font-semibold text-primary-foreground">
+          className="mw-button-standard mw-button-primary mt-3 min-h-11 px-6 py-2.5 font-semibold text-white">
           {locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
         </button>
       </main>
