@@ -125,12 +125,12 @@ export function HeroSection() {
             <h1 className={styles.title}>{words.join(" ")}{" "}<span className="sr-title-accent">{emphasis}</span></h1>
             <p className={styles.subtitle}>{t("hero.subtitle")}</p>
             <div className={styles.actions}>
-              <Link className={styles.primaryAction} href="/stages">
+              <Link className={`${styles.primaryAction} mw-button-primary mw-button-standard mw-hero-action`} href="/stages">
                 <span>{t("hero.browseStages")}</span>
                 <motion.span className={styles.actionIcon} whileTap={reduced?undefined:{scale:.88}}><Arrow aria-hidden="true" /></motion.span>
               </Link>
-              <Link className={styles.secondaryAction} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
-                {isAuthenticated ? t("nav.dashboard") : t("nav.login")}
+              <Link className={`${styles.secondaryAction} mw-button-secondary mw-button-standard mw-hero-action`} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
+                {isAuthenticated ? t("nav.dashboard") : (ar ? "انضم لنا" : "Join us")}
                 <Arrow size={19} aria-hidden="true"/>
               </Link>
             </div>
