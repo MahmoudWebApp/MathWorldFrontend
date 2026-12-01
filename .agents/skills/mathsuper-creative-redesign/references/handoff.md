@@ -261,3 +261,9 @@ Applied palette candidate in LearningAtlas.module.css and updated the exact comp
 
 
 Post-release editorial headings follow-up: applied the existing static final-word AccentHeadingText to active About mission, vision, values, features and CTA block headings. Home and About use the shared references and statistics components already corrected. Contact/Privacy/Stages main headings already use the shared component. Deliberately retained ordinary contact form labels, contact information subheadings, legal article headings, curriculum stage colors, question titles and workspace controls. Unused legacy home StatsSection not modified; active home imports About StatsSection. Hero wave untouched. Latest CI 9e30be11 was in progress when checked; new revision verification required. No production deploy or DB/backend/bank work.
+
+
+## R01 — post-release fixture coverage extension (2026-12-01)
+- Verified incoming PR #169 draft, HEAD 59805bd53af8088fd6eed17b1a88344ae6c11cec, build 46701591188 and stage typecheck 46701591155 successful; browser 46701591133 in progress when inspected, artifact not yet available.
+- Source review confirms nullable percentage rendering preserves zero and unknown separately; strict stage/track/scope guards retained. Expanded existing offline smoke fixtures to cover omitted accuracy, explicit null, measured zero accuracy/mastery, Free report gating/no protected requests, and HTTP 200 responses with wrong track, wrong stage or contradictory isolation. Preserved aggregate 7/142, 4.9%, 11, 72.7%, 70, prior assertions and advanced report checks. No application code or Next.js API change.
+- New tests are authored, not yet verified by a completed run. Actual rendered screenshots, export interaction, same-browser account/grade switch and physical Flutter parity remain pending. No Aiven, backend, bank, Flutter change, preview or production release. Next: inspect new CI and actual fixture captures; fix only confirmed failures.

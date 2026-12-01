@@ -68,7 +68,7 @@ function fixture(req){
   '/users/learning-tracks/1/categories/1/next':new URL(req.url,'http://localhost').searchParams.get('afterProblemId')==='1'?{TrackId:1,CategoryId:1,HasNext:true,Problem:{Id:2,CategoryId:1,TitleAr:'طرح',TitleEn:'Subtraction',RequiresRetry:false}}:{TrackId:1,CategoryId:1,HasNext:false},
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
-  '/users/current-grade-report':{TrackId:1,StageId:1,Track:{Id:1,NameAr:track.NameAr,NameEn:track.NameEn},ProblemsCount:142,Solved:7,CompletionPercent:4.9,Attempts:11,AccuracyPercent:72.7,Points:70,Categories:[{CategoryId:1,NameAr:topic.NameAr,NameEn:topic.NameEn,ProblemsCount:140,Solved:7,Mastered:5,MasteryPercent:3.6,Attempts:11,AccuracyPercent:72.7,Correct:8,Points:70},{CategoryId:2,NameAr:'فئة بدون محاولات',NameEn:'Unattempted topic',ProblemsCount:2,Solved:0,Mastered:0,MasteryPercent:0,Attempts:0,Correct:0,Points:0}],RecentAttempts:[{ProblemId:1,CategoryId:1,TitleAr:'احسب $2+2$',TitleEn:'Calculate $2+2$',IsCorrect:true,PointsEarned:10,SubmittedAtUtc:'2026-12-01T10:00:00Z',Source:'shared-practice'}],MetricsScope:'CurrentTrack',HistoryScope:'SharedPracticeAndRecordedTrackAttempts',ProgressScope:'SharedStagePracticeCycle',TrackPracticeIsolationEnabled:false},
+  '/users/current-grade-report':{TrackId:1,StageId:1,Track:{Id:1,NameAr:track.NameAr,NameEn:track.NameEn},ProblemsCount:142,Solved:7,CompletionPercent:4.9,Attempts:11,AccuracyPercent:72.7,Points:70,Categories:[{CategoryId:1,NameAr:topic.NameAr,NameEn:topic.NameEn,ProblemsCount:138,Solved:7,Mastered:5,MasteryPercent:3.6,Attempts:10,AccuracyPercent:80,Correct:8,Points:70},{CategoryId:2,NameAr:'فئة بدون محاولات',NameEn:'Unattempted topic',ProblemsCount:2,Solved:0,Mastered:0,MasteryPercent:0,Attempts:0,Correct:0,Points:0},{CategoryId:3,NameAr:'فئة بدقة غير متاحة',NameEn:'Null accuracy topic',ProblemsCount:1,Solved:0,Mastered:0,MasteryPercent:0,Attempts:0,AccuracyPercent:null,Correct:0,Points:0},{CategoryId:4,NameAr:'فئة بدقة صفرية',NameEn:'Zero accuracy topic',ProblemsCount:1,Solved:0,Mastered:0,MasteryPercent:0,Attempts:1,AccuracyPercent:0,Correct:0,Points:0}],RecentAttempts:[{ProblemId:1,CategoryId:1,TitleAr:'احسب $2+2$',TitleEn:'Calculate $2+2$',IsCorrect:true,PointsEarned:10,SubmittedAtUtc:'2026-12-01T10:00:00Z',Source:'shared-practice'}],MetricsScope:'CurrentTrack',HistoryScope:'SharedPracticeAndRecordedTrackAttempts',ProgressScope:'SharedStagePracticeCycle',TrackPracticeIsolationEnabled:false},
   '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false,CertificatesEnabled:true},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
@@ -354,6 +354,10 @@ if(process.argv.includes('--api')){
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
         assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
+        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
+        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
+        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
         assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
         assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
         await grade.locator('summary').click();
@@ -672,6 +676,13 @@ if(process.argv.includes('--api')){
      await lockedBadge.click();
      await page.getByRole('dialog').waitFor({timeout:10000});
      console.log('PASS locked achievement entitlement',locale,width,scheme);
+     const reportRequests=[];
+     page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))reportRequests.push(req.url());});
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     await page.getByRole('heading',{name:locale==='ar'?'التقرير المتقدم من مزايا Premium':'Advanced reports require Premium',exact:true}).waitFor({timeout:15000});
+     assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
+     assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
+     console.log('PASS locked report entitlement',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
     finally{await context.close();}
    }
@@ -716,6 +727,10 @@ if(process.argv.includes('--api')){
            const gradeMetrics=grade.locator('[data-grade-metrics]');
            assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
         assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
+        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
+        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
+        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
         assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
            assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
            const gradeSize=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
@@ -943,6 +958,39 @@ if(process.argv.includes('--api')){
      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
      finally{await context.close();}
     }
+   }
+   // Reject successful HTTP responses containing an unauthorized or contradictory grade scope.
+   for(const [label,override] of [
+    ['wrong-track',{TrackId:2}],
+    ['wrong-stage',{StageId:2}],
+    ['contradictory-isolation',{TrackPracticeIsolationEnabled:true}],
+   ]){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     let reportGets=0;
+     await page.route(url=>url.pathname==='/api/users/current-grade-report',async route=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      assert.equal(route.request().method(),'GET');
+      assert.equal(new URL(route.request().url()).searchParams.get('allowSharedPractice'),'true');
+      reportGets++;
+      const report=fixture({url:'/api/users/current-grade-report',headers:{authorization:'Bearer '+token('Student')}});
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{...report,...override}}});
+     });
+     await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     await page.getByText('Could not load the current grade report. Your progress has not changed.',{exact:true}).waitFor({timeout:15000});
+     assert(reportGets>0,'Scope test must exercise the actual report request');
+     assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions]').count(),0,'Rejected grade scope must not expose report or exports');
+     assert.deepEqual(incidents,[],'Unexpected browser error');
+     console.log('PASS report scope rejection',label);
+    }catch(e){errors.push('report scope '+label+': '+e.message);console.error('FAIL report scope',label,e.message);}
+    finally{await context.close();}
    }
    // Production-only targeted hydration gate. Reproduce the failing viewport
    // using both fresh and reused documents. No retries may erase a failure.
