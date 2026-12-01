@@ -1155,6 +1155,7 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 /* Signature CTA: the single curved boundary moves across two stable brand
    shades. One local vector, no timers, no external requests or text overlay. */
 .mw-button-primary.mw-button-standard.mw-button-wave {
+  background-color:var(--mw-action-fill-base);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C555 24 445 76 500 100H1000V0Z'/%3E%3Cpath fill='none' stroke='%23ff2399' stroke-width='2' d='M500 0C555 24 445 76 500 100'/%3E%3C/svg%3E");
   background-size: 260% 100%;
   background-repeat:no-repeat;
