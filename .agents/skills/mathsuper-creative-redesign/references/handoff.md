@@ -184,3 +184,5 @@ Owner requested refined mathematical hovers throughout Web, restoring the earlie
 Owner follow-up: prefers fill-on-hover and geometric buttons without rounded corners. Recorded square-edge default and diagonal/wave fill comparison in B01; implementation still pending.
 
 Owner follow-up: public account-entry buttons should always say «انضم لنا», except actual login/auth UI. Source inspection confirms HeroSection and desktop/mobile Navbar use nav.login. Added copy gate and single-navigation-CTA decision to B01; implementation pending. No UI, auth flow or production changes in this checkpoint.
+
+Owner correction (supersedes prior CTA note): retain explicit sign-in in desktop/mobile header for student clarity, use Join us in marketing sections. Retain distinct registration access, no auth flow change. Continue B01 and remaining M08–M12 work, no production release.
