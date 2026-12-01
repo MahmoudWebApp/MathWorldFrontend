@@ -80,7 +80,7 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
               </span>
             ) : <span aria-hidden="true" />}
       {onReset && problem.IsSolved && <button type="button" disabled={resetDisabled} onClick={onReset}
-        className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
+        className="mw-button-standard mw-button-semantic inline-flex min-h-11 items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
         <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{locale === "ar" ? "إعادة التدريب" : "Restart practice"}
       </button>}
             <Link href={destination} className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-bold transition-colors hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
@@ -90,7 +90,7 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
               <DirectionalArrow direction="forward" className="h-4 w-4" />
             </Link>
       {onRemoveFavorite && <button type="button" data-remove-favorite disabled={removeFavoriteDisabled} onClick={onRemoveFavorite}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold text-red-700 hover:bg-red-500/10 dark:text-red-300 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+        className="mw-button-standard mw-button-semantic inline-flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-bold text-red-700 hover:bg-red-500/10 dark:text-red-300 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
         <HeartOff className="h-4 w-4 shrink-0" aria-hidden="true"/>{t('favorites.remove')}
       </button>}
       </div>
