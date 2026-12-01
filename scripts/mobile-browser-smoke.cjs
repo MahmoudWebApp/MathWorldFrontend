@@ -63,6 +63,8 @@ function fixture(req){
   '/users/certificates':{IssuanceEnabled:false,Items:[]},
   '/admin/engagement/overview':{TotalStudents:0,NewStudents:0,ActiveSolvers:0,OnlineLearners:0,DailyActivity:[],Stages:[]},
   '/stages':publicStages, '/categories':[],
+  // Synthetic public numbers for local visual and data-binding verification only.
+  '/stats':{TotalUsers:128,TotalProblems:1600,TotalCategories:88,TotalSkills:312,TotalSolved:0,TotalViews:0},
  };
  return Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
 }
@@ -462,6 +464,7 @@ if(process.argv.includes('--api')){
       const stages=page.locator('[data-architecture-stages]');
       await stages.locator('a').first().waitFor({timeout:15000});
       assert.equal(await stages.locator('a').count(),publicStages.length);
+      await page.locator('[data-architecture-metrics]').getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
       const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
       assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
       assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark');

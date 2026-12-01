@@ -106,7 +106,7 @@ export function HeroSection() {
       <div className={styles.plate}>
         <div className={styles.index} aria-hidden="true"><span dir="ltr">01 / ∞</span><span>{ar ? "عالم من الاحتمالات" : "A WORLD OF POSSIBILITIES"}</span></div>
         <div className={styles.heroGrid}>
-          <motion.div className={styles.editorial} initial={reduced ? false : { opacity: .94, y: 12 }}
+          <motion.div className={styles.editorial} initial={{ opacity: .94, y: 12 }}
             animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .46, ease: [0.2, 0.8, 0.2, 1] }}>
             <p className={styles.kicker}><span aria-hidden="true">+</span>{t("hero.tagline")}</p>
             <h1 className={styles.title}>{words.join(" ")}{" "}<span>{emphasis}</span></h1>
