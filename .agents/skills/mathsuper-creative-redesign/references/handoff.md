@@ -182,3 +182,5 @@ Owner supplied actual Arabic/light Android screenshots and rejected mobile visua
 Owner requested refined mathematical hovers throughout Web, restoring the earlier wave feeling while removing perceived blue/red/blue cycling. Reviewed DEV Webdeasy article (Awwwards URL retrieval timed out), current Button.tsx and components.css cascade, representative raw actions. Added references/button-motion.md and mandatory B01 gate. No UI code edited; full route inventory, actual computed styles, live demos and visual tests pending. Resume B01 before VA08; mobile M08/M09 can continue separately. No production, Aiven, bank or backend change.
 
 Owner follow-up: prefers fill-on-hover and geometric buttons without rounded corners. Recorded square-edge default and diagonal/wave fill comparison in B01; implementation still pending.
+
+Owner follow-up: public account-entry buttons should always say «انضم لنا», except actual login/auth UI. Source inspection confirms HeroSection and desktop/mobile Navbar use nav.login. Added copy gate and single-navigation-CTA decision to B01; implementation pending. No UI, auth flow or production changes in this checkpoint.
