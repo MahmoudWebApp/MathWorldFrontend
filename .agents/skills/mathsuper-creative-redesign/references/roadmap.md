@@ -64,3 +64,5 @@ B01 owner refinement: geometric fill first, square-corner standard buttons, rest
 B01 copy acceptance (revised): header/mobile menu «تسجيل الدخول» / “Sign in”; marketing CTAs «انضم لنا» / “Join us”; distinct registration access retained. Preserve actual authentication labels and both auth routes. Verify guest/authenticated variants AR/EN.
 
 B01-A: shared Button and home hero candidate geometric fill implemented, header sign-in retained, old broad color drift stopped, browser assertions authored. Pending actual CI and visual QA, wave-edge variant and remaining route-specific actions. No release.
+
+B01-B: signature wave CTA and representative public/student controls migrated; shared admin action geometry aligned. Previous B01-A typecheck/build passed, browser smoke failed on two auth pages with React #418 (root cause open). New wave test/captures authored. Remaining exhaustive admin/supervisor and route-specific action inventory, hydration diagnosis, all-state visual QA and latest CI. Flutter M10 analyze/geometry/navigation passed, Android builds pending at observation. Next acceptance and remediation only; no release.
