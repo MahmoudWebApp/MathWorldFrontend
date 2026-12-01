@@ -1,4 +1,5 @@
 "use client";
+import studio from './ProblemStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -670,7 +671,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:px-16 lg:px-24">{fileProgress.modal}
+    <div data-problem-studio={learnerWorkspace ? "student" : undefined} className={learnerWorkspace ? studio.workspace : "container mx-auto px-4 py-8 md:px-16 lg:px-24"} style={learnerWorkspace ? { "--problem-stage-accent": stageAccent } as React.CSSProperties : undefined}>{fileProgress.modal}
       <Breadcrumbs
         surface
         className="mb-6"
@@ -700,9 +701,9 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ]}
       />
 
-      <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4">
+      <div className={learnerWorkspace ? studio.context : "mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4"}>
         <div className="min-w-0 flex-1">
-          <h1 className="sr-only">{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
+          <h1 className={learnerWorkspace ? studio.kicker : "sr-only"}>{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
 
           <div
             className="flex min-w-0 flex-wrap items-center justify-start gap-2"
@@ -778,7 +779,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       <div className="grid grid-cols-1 gap-8">
         <div
           ref={questionCardRef}
-          className="brand-surface math-card scroll-mt-20 overflow-hidden rounded-2xl"
+          className={learnerWorkspace ? studio.question : "brand-surface math-card scroll-mt-20 overflow-hidden rounded-2xl"}
         >
           {showVideoTab && (
             <div className="flex border-b">
@@ -810,11 +811,12 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
           )}
 
           {activeTab === "question" && (
-            <div className="p-6">
+            <div className={learnerWorkspace ? studio.questionBody : "p-6"}>
+              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span dir="ltr">03 / ∞</span></div>}
               <RichText
                 text={questionText}
                 isArabic={isArabic}
-                className="mb-6 text-lg"
+                className={learnerWorkspace ? studio.statement : "mb-6 text-lg"}
               />
               {diagram && <GeometryDiagram scene={diagram} locale={locale} />}
 
@@ -852,15 +854,16 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       </div>
                     )}
                   </div>
-                  <div className="mb-6 space-y-3">
-                    {studentProblem.Options.map((option) => {
+                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined}>
+                    {studentProblem.Options.map((option,index) => {
                       const optionState = getOptionState(option);
                       const isOptionDisabled = !canAnswer || isSubmitting;
 
                       return (
                         <label
                           key={option.Id}
-                          className={`flex items-start gap-3 rounded-xl border p-4 transition-all ${
+                          data-option-state={learnerWorkspace ? optionState : undefined}
+                          className={`${learnerWorkspace ? studio.option : "flex items-start gap-3 rounded-xl border p-4 transition-all"} ${
                             optionState === "correct"
                               ? "border-green-300 bg-green-50 dark:border-green-800 dark:bg-green-900/20"
                               : optionState === "wrong"
@@ -874,6 +877,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                               : "cursor-pointer"
                           }`}
                         >
+                          {learnerWorkspace && <span aria-hidden="true" className={studio.optionIndex} dir="ltr">{String(index+1).padStart(2,"0")}</span>}
                           {canAnswer && (
                             <input
                               type="radio"
@@ -911,7 +915,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   )}
 
                   {canAnswer && (
-                    <div className="flex justify-end">
+                    <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
                       <Button
                         onClick={handleSubmit}
                         disabled={
@@ -948,7 +952,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
-                      <DialogTitle tabIndex={-1} data-answer-dialog-heading className="pe-8 leading-normal">{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
+                      <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
                       <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
                     <div
                       role="status"
