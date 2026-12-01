@@ -1057,6 +1057,121 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{releaseCatalog();await context.close();}
    }
+   // Test actual browser download and scope parameters with deterministic local
+   // transport payloads. The fixtures test the frontend, not backend document generation.
+   for(const locale of ['ar','en']){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light',acceptDownloads:true});
+    const tag='grade-export-'+locale;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const incidents=[],requests=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     // Deliberately synthetic byte payloads; validate delivery and signature checks only.
+     const pdf=Buffer.from('%PDF-1.4\n'+ '% local transport fixture\n'.repeat(12)+'%%EOF\n');
+     const xlsx=Buffer.concat([Buffer.from([0x50,0x4b,0x03,0x04]),Buffer.from('local spreadsheet transport fixture '.repeat(12))]);
+     let invalid=false;
+     await page.route(url=>/^\/api\/users\/current-grade-report\/export\.(pdf|xlsx)$/.test(url.pathname),async route=>{
+      const req=route.request(),u=new URL(req.url());
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      const format=u.pathname.endsWith('.pdf')?'pdf':'xlsx';
+      requests.push({format,method:req.method(),lang:u.searchParams.get('lang'),stageId:u.searchParams.get('stageId'),trackId:u.searchParams.get('trackId'),shared:u.searchParams.get('allowSharedPractice'),authorized:Boolean(req.headers().authorization)});
+      return route.fulfill({status:200,headers,contentType:format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',body:invalid?Buffer.alloc(256,65):format==='pdf'?pdf:xlsx});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const grade=page.locator('[data-current-grade-report]');
+     await grade.waitFor({timeout:15000});
+     const actions=page.locator('[data-report-export-actions]');
+     assert.equal(await actions.getByRole('button').count(),3,'Preserve Excel, PDF and print controls');
+     for(const [format,label,bytes] of [['xlsx',locale==='ar'?'تحميل Excel':'Download Excel',xlsx],['pdf',locale==='ar'?'تحميل PDF':'Download PDF',pdf]]){
+      const button=actions.getByRole('button',{name:label,exact:true});
+      const delivered=page.waitForEvent('download',{timeout:15000});
+      await button.click();
+      const download=await delivered;
+      assert.equal(download.suggestedFilename(),'mathsuper-grade-1-'+locale+'.'+format);
+      assert.equal(await download.failure(),null);
+      assert.deepEqual(fs.readFileSync(await download.path()),bytes,'Browser download must preserve exact fixture bytes');
+      await page.getByRole('dialog').waitFor({state:'hidden',timeout:10000});
+     }
+     assert.deepEqual(requests,['xlsx','pdf'].map(format=>({format,method:'GET',lang:locale,stageId:'1',trackId:'1',shared:'true',authorized:true})));
+     assert.equal(await page.locator('[data-analytics-studio]').getAttribute('dir'),locale==='ar'?'rtl':'ltr');
+     assert.deepEqual(await grade.locator('[data-grade-metrics] strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     // Wrong signature despite HTTP 200 and a matching MIME type must fail closed.
+     invalid=true;
+     let unexpectedDownloads=0;
+     page.on('download',()=>unexpectedDownloads++);
+     await actions.getByRole('button',{name:locale==='ar'?'تحميل PDF':'Download PDF',exact:true}).click();
+     await page.getByRole('heading',{name:locale==='ar'?'تعذّر تجهيز الملف':'Could not prepare file',exact:true}).waitFor({timeout:15000});
+     assert.equal(unexpectedDownloads,0,'Invalid report must never download');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-invalid.png',animations:'disabled'});
+     await page.keyboard.press('Escape');
+     await page.getByRole('dialog').waitFor({state:'hidden'});
+     assert.deepEqual(incidents,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // Same browser context, distinct local session credentials, grade selection
+   // and API responses. Reload deliberately exercises session restoration,
+   // not a simulated production login or an in-memory Redux mutation.
+   {
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light'});
+    const tag='grade-account-transition';
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const accountToken=id=>['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role:'Student',tier:'Premium',sub:String(id),exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.');
+     const first=accountToken(1),second=accountToken(2);
+     let changedGrade=false,reportRequests=[];
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     await page.route(url=>['/api/users/profile','/api/users/journey','/api/users/current-grade-report','/api/users/learning-track'].includes(url.pathname),async route=>{
+      const req=route.request(),path=new URL(req.url()).pathname;
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      const auth=req.headers().authorization;
+      if(auth!=='Bearer '+first&&auth!=='Bearer '+second)return route.fulfill({status:403,headers});
+      const id=auth==='Bearer '+first?1:2;
+      const trackId=id===2&&changedGrade?2:1;
+      const selected={...track,Id:trackId,NameAr:trackId===2?'الصف الثاني':track.NameAr,NameEn:trackId===2?'Grade two':track.NameEn};
+      let data=fixture({url:req.url(),headers:{authorization:auth}});
+      if(path.endsWith('/profile'))data={...data,Id:id,FullName:'Fixture Student '+id,Email:'student-'+id+'@example.invalid'};
+      if(path.endsWith('/journey'))data={...data,TrackId:trackId};
+      if(path.endsWith('/learning-track'))data={...data,TrackId:trackId,Track:selected};
+      if(path.endsWith('/current-grade-report')){
+       reportRequests.push({id,trackId});
+       if(id===2){
+        const count=trackId===2?30:20;
+        data={...data,TrackId:trackId,Track:{Id:trackId,NameAr:selected.NameAr,NameEn:selected.NameEn},ProblemsCount:count,Solved:0,CompletionPercent:0,Attempts:0,AccuracyPercent:null,Points:0,Categories:[],RecentAttempts:[]};
+       }
+      }
+      return route.fulfill({status:200,headers,json:{Success:true,Data:data}});
+     });
+     await context.addCookies([{name:'token',value:first,url:base}]);
+     await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const grade=page.locator('[data-current-grade-report]'),metrics=grade.locator('[data-grade-metrics] strong');
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     await context.addCookies([{name:'token',value:second,url:base}]);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['0 / 20','0.0%','0','—','0'],'Second account must not inherit first account report');
+     assert.equal(await grade.locator('time').count(),0);
+     changedGrade=true;
+     await page.reload({waitUntil:'domcontentloaded'});
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['0 / 30','0.0%','0','—','0'],'New grade must not inherit prior grade report');
+     assert(reportRequests.some(r=>r.id===1&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===2),'All three report scopes must be requested');
+     assert.deepEqual(incidents,[]);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // Production-only targeted hydration gate. Reproduce the failing viewport
    // using both fresh and reused documents. No retries may erase a failure.
    for(const scheme of ['dark','light']){

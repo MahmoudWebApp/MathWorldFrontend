@@ -107,3 +107,5 @@ Post-release headings: active About block headings migrated to static last-word 
 R01 follow-up: expanded local fixture coverage for explicit null, omitted accuracy, measured zero, Free entitlement and incorrect report scopes (HTTP 200). Existing aggregate and advanced report assertions retained. CI/visual evidence, export interaction and account/grade transition tests remain open; no release or new design scope.
 
 R01 fixture CI a4b7960 passed 3/3 (385 PASS, report errors=[]); reviewed report, learner atlas and sampled public screenshots from 15515974084. Added focused actual loader/skills/CTA stage interaction cases; next CI and visual evidence pending. Export/account switch and live/device parity remain open.
+
+R01 final fixture extension: actual bilingual PDF/XLSX download transport, exact scope parameters and invalid signature rejection; same browser session restoration across two fixture accounts and grade change. Native print and production document validity are not verified; new CI pending. No app changes or release.
