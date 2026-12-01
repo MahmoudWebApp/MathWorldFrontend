@@ -742,6 +742,19 @@ if(process.argv.includes('--api')){
         const active=await fill.evaluate(el=>getComputedStyle(el).backgroundPosition);
         assert.notEqual(active,idle,'Directional fill changes on hover even with reduced motion (static state)');
         await page.mouse.move(0,0);
+        const wave=page.locator('header a.mw-button-wave:visible').first();
+        await wave.waitFor();
+        assert.equal(await wave.innerText(),locale==='ar'?'انضم لنا':'Join us','Header registration copy');
+        assert((await wave.getAttribute('href')).endsWith('/register'),'Registration route retained');
+        const signIn=page.locator('header a[href$="/login"]:visible').first();
+        assert.match((await signIn.innerText()).trim(),locale==='ar'?/تسجيل\s+(?:ال)?دخول/:/sign\s*in|log\s*in/i,'Explicit sign-in in navigation');
+        assert.equal(await wave.evaluate(el=>getComputedStyle(el).borderRadius),'0px','Square wave CTA');
+        assert.match(await wave.evaluate(el=>getComputedStyle(el).backgroundImage),/image\/svg\+xml/,'Signature wave uses a local vector');
+        const waveIdle=await wave.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        await wave.hover();
+        assert.notEqual(await wave.evaluate(el=>getComputedStyle(el).backgroundPosition),waveIdle,'Wave moves on hover with no perpetual animation');
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-wave-hover.png',animations:'disabled'});
+        await page.mouse.move(0,0);
       }
       const accent=hero.locator('h1 .sr-title-accent');
       await accent.waitFor();
