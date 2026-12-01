@@ -100,7 +100,7 @@ export default function PremiumBenefitsPage() {
           <DialogTitle>{ar?'مبارك! تم تفعيل اشتراكك بنجاح':'Congratulations! Your subscription is active'}</DialogTitle>
           <DialogDescription>{ar?'استمتع الآن بجميع مزايا Premium.':'Enjoy all your Premium benefits.'}</DialogDescription>
           <ul className="space-y-2 text-start">{premiumFeatures.map(feature=><li key={feature.en} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600"/>{ar?feature.ar:feature.en}</li>)}</ul>
-          <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="rounded-xl bg-primary p-3 font-bold text-primary-foreground">{ar?'ابدأ الاستكشاف الآن':'Start exploring'}</Link>
+          <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="mw-button-primary mw-button-standard p-3 font-bold text-primary-foreground">{ar?'ابدأ الاستكشاف الآن':'Start exploring'}</Link>
         </DialogContent>
       </Dialog>
       <header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
@@ -117,7 +117,7 @@ export default function PremiumBenefitsPage() {
       <PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={premiumFeatures}
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
         premiumAction={inStudentWorkspace && student && premium ? <Link href="/dashboard/analytics"
-          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">
+          className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
           {ar ? 'عرض تقريري' : 'Open my report'}</Link> : undefined}/>
 
       {inStudentWorkspace && !premium && user?.Role === 'Student' && (
@@ -141,7 +141,7 @@ export default function PremiumBenefitsPage() {
               className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm"
             />
             <button type="submit" disabled={redeeming || !code.trim()}
-              className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
+              className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
               {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (refreshNeeded?(ar?'تحديث الصلاحيات':'Refresh access'):(ar ? 'تفعيل الرمز' : 'Activate code'))}
             </button>
           </form>
@@ -153,10 +153,10 @@ export default function PremiumBenefitsPage() {
         <section className="mt-7 rounded-2xl border border-primary/20 bg-primary/5 p-5">
           <p className="text-sm font-semibold">{ar ? 'استكشف مميزات Free وPremium، واختر الحساب الأنسب لتعلمك.' : 'Start with Free and explore the benefits before upgrading.'}</p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/register" className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
-              {ar ? 'إنشاء حساب' : 'Create an account'}
+            <Link href="/register" className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground">
+              {ar ? 'انضم لنا' : 'Join us'}
             </Link>
-            <Link href="/login" className="rounded-xl border border-primary/20 px-5 py-3 text-sm font-bold text-primary">
+            <Link href="/login" className="mw-button-secondary mw-button-standard border border-primary/20 px-5 py-3 text-sm font-bold text-primary">
               {ar ? 'لديّ حساب' : 'I have an account'}
             </Link>
           </div>
