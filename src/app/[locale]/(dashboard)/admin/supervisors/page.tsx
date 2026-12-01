@@ -1,5 +1,5 @@
 'use client';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 import {UsersRound,Save,History,Trash2,Mail,AlertTriangle,UserPlus} from 'lucide-react';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
@@ -72,12 +72,12 @@ function StaffRow({row,ar}:{row:SupervisorAccount;ar:boolean}) {
         : (ar?'أضيفت الدعوة للطابور لكن عامل البريد معطّل.':'Invitation queued, but the mail worker is disabled.'));
     }catch(e){setError(errorText(e,ar));}
   }
-  return <article className="grid gap-4 border-b last:border-b-0 bg-card p-4 lg:grid-cols-[minmax(180px,1fr)_minmax(0,1.8fr)_auto] lg:items-start">
+  return <article data-supervisor-row data-active={row.IsActive} className={atlas.staffRow}>
     <div className="space-y-2">
       <div><h2 className="font-bold">{row.FullName}</h2><p className="break-all text-sm text-muted-foreground">{row.Email}</p></div>
       <DataBadge tone={!row.IsActive?'red':row.StaffSetupPending?'amber':'green'}>{!row.IsActive?(ar?'معطّل':'Disabled'):row.StaffSetupPending?(ar?'بانتظار تعيين كلمة المرور':'Awaiting password setup'):(ar?'مفعّل':'Active')}</DataBadge>
     </div>
-    <div className="grid gap-2 text-sm sm:grid-cols-2">
+    <div data-supervisor-permissions className={`${atlas.staffPermissions} text-sm`}>
       <label className="flex items-center gap-2"><input type="checkbox" checked={active} onChange={e=>setActive(e.target.checked)} disabled={saving||sending}/>{ar?'الحساب مفعّل':'Account enabled'}</label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={(permissions&1)!==0} onChange={e=>setPermissions(p=>e.target.checked?p|1:p&~3)} disabled={saving||sending}/>{ar?'إضافة وتعديل مسائله':'Add/edit own problems'}</label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={(permissions&2)!==0} onChange={e=>setPermissions(p=>e.target.checked?p|2:p&~2)} disabled={saving||sending||(permissions&1)===0}/>{ar?'إرسال للمراجعة':'Submit for review'}</label>
@@ -85,7 +85,7 @@ function StaffRow({row,ar}:{row:SupervisorAccount;ar:boolean}) {
       <label className="flex items-center gap-2"><input type="checkbox" checked={(permissions&8)!==0} onChange={e=>setPermissions(p=>e.target.checked?p|8:p&~8)} disabled={saving||sending||(permissions&4)===0}/>{ar?'عرض سجلات الطلاب':'View student activity'}</label>
       <label className="flex items-center gap-2"><input type="checkbox" checked={(permissions&16)!==0} onChange={e=>setPermissions(p=>e.target.checked?p|16:p&~16)} disabled={saving||sending}/>{ar?'عرض التقارير':'View reports'}</label>
     </div>
-    <div className="flex flex-wrap gap-2">
+    <div className={atlas.staffActions}>
       <Tooltip><TooltipTrigger asChild><button className={button+' text-emerald-600'} disabled={saving||sending||(active===row.IsActive&&permissions===row.Permissions)} onClick={()=>void save()} aria-label={ar?'حفظ الصلاحيات':'Save permissions'}><Save size={17}/></button></TooltipTrigger><TooltipContent>{ar?'حفظ الصلاحيات':'Save permissions'}</TooltipContent></Tooltip>
       {row.StaffSetupPending&&row.IsActive&&<Tooltip><TooltipTrigger asChild><button className={button} disabled={saving||sending||active!==row.IsActive||permissions!==row.Permissions} onClick={()=>void send()} aria-label={ar?'إرسال الدعوة':'Send invitation'}><Mail size={17}/></button></TooltipTrigger><TooltipContent>{ar?'إرسال الدعوة':'Send invitation'}</TooltipContent></Tooltip>}
       <Tooltip><TooltipTrigger asChild><button className={button+' mw-action-view'} aria-expanded={showActivity} onClick={()=>setShowActivity(v=>!v)} aria-label={ar?'سجل النشاط':'Activity history'}><History size={17}/></button></TooltipTrigger><TooltipContent>{ar?'سجل النشاط':'Activity history'}</TooltipContent></Tooltip>
@@ -103,7 +103,7 @@ function StaffRow({row,ar}:{row:SupervisorAccount;ar:boolean}) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <div className="lg:col-span-3 empty:hidden">
+    <div className="xl:col-span-3 empty:hidden">
     {message&&<p role="status" className="text-sm text-primary">{message}</p>}{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
     {showActivity&&<StaffActivity id={row.Id} ar={ar}/>}
     </div>
@@ -148,7 +148,7 @@ function SupervisorAccounts(){
     <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{ar?'المشرفون':'Supervisors'} {data?('('+data.Total+')'):''}</h2></div>
     {isFetching&&!data&&<p role="status">{ar?'جارٍ التحميل…':'Loading…'}</p>}{isError&&<p role="alert">{ar?'تعذّر تحميل المشرفين.':'Could not load supervisors.'} <button className="underline" onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
     {data&&!isError&&<>{data.Items.length===0&&<p className="text-muted-foreground">{ar?'لا يوجد مشرفون حالياً.':'No supervisors yet.'}</p>}
-      <div className="overflow-hidden rounded-2xl border bg-card"><div className="hidden grid-cols-[minmax(180px,1fr)_minmax(0,1.8fr)_auto] gap-4 bg-muted/50 p-4 text-sm font-bold lg:grid"><span>{ar?'المشرف والحالة':'Supervisor and status'}</span><span>{ar?'الصلاحيات':'Permissions'}</span><span>{ar?'الإجراءات':'Actions'}</span></div>{data.Items.map(row=><StaffRow key={row.Id+'-'+row.Revision} row={row} ar={ar}/>)}</div>
+      <div className={atlas.staffList}><div className="hidden grid-cols-[minmax(160px,1fr)_minmax(0,1.8fr)_minmax(0,auto)] gap-4 bg-muted/50 p-4 text-sm font-bold xl:grid"><span>{ar?'المشرف والحالة':'Supervisor and status'}</span><span>{ar?'الصلاحيات':'Permissions'}</span><span>{ar?'الإجراءات':'Actions'}</span></div>{data.Items.map(row=><StaffRow key={row.Id+'-'+row.Revision} row={row} ar={ar}/>)}</div>
       <Pagination page={page} pageSize={50} total={data.Total} onPageChange={setPage} disabled={isFetching}/>
     </>}
   </section>;
@@ -160,9 +160,9 @@ function SupervisorManagement(){
   const reviews=useSearchParams().get('tab')==='reviews';
   const pending=useGetEditorialDraftsQuery({page:1,activeOnly:true,supervisorOnly:true},{skip:!admin,refetchOnMountOrArgChange:60});
   if(!admin)return null;
-  return <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
-    <WorkspacePageHeader title={ar?'إدارة المشرفين':'Supervisor management'} icon={UsersRound}/>
-    <nav aria-label={ar?'أقسام إدارة المشرفين':'Supervisor sections'} className="flex flex-wrap gap-2 rounded-xl border bg-card p-2">
+  return <main data-admin-directory="supervisors" className={atlas.workspace}>
+    <header className={atlas.heading}><div><p className="text-xs font-bold text-primary">{ar?'إدارة فريق المحتوى':'EDITORIAL TEAM'}</p><h1 className="text-gradient-math">{ar?'إدارة المشرفين':'Supervisor management'}</h1></div><UsersRound className="h-9 w-9 text-primary" aria-hidden="true"/></header>
+    <nav aria-label={ar?'أقسام إدارة المشرفين':'Supervisor sections'} className={atlas.staffTabs}>
       <Link href="/admin/supervisors" aria-current={!reviews?'page':undefined} className={'rounded-lg px-4 py-2 text-sm font-bold '+(!reviews?'bg-primary/10 text-primary':'text-muted-foreground')}>{ar?'المشرفون والصلاحيات':'Supervisors & permissions'}</Link>
       <Link href="/admin/supervisors?tab=reviews" aria-current={reviews?'page':undefined} className={'flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold '+(reviews?'bg-primary/10 text-primary':'text-muted-foreground')}>{ar?'مراجعة مسائل المشرفين':'Supervisor problem review'}{!pending.isError&&!!pending.currentData?.Total&&<span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary tabular-nums">{pending.currentData.Total}</span>}</Link>
     </nav>
