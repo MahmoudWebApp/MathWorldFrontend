@@ -124,7 +124,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -272,7 +272,21 @@ if(process.argv.includes('--api')){
         await edit.check();
         await submit.check();
        }
+       if(path==='/admin/settings'){
+        const studio=page.locator('[data-admin-operations="settings"]');
+        await studio.getByRole('tab').first().waitFor({timeout:15000});
+        assert.equal(await studio.getByRole('tab').count(),4);
+       }
+       if(path==='/admin/notifications'){
+        const studio=page.locator('[data-admin-operations="notifications"]');
+        const all=studio.getByRole('radio',{name:locale==='ar'?'جميع الطلاب':'All students',exact:true});
+        await all.waitFor({timeout:15000});
+        await all.check();
+        assert(await studio.getByRole('radio',{name:locale==='ar'?/إشعار مع بريد إلكتروني/:/Notice with email/}).isDisabled(),'Bulk email must remain unavailable');
+        assert(await studio.getByRole('radio',{name:locale==='ar'?'إشعار داخل التطبيق':'In-app notice',exact:true}).isChecked());
+       }
        if(path==='/admin/premium-codes'){
+        await page.locator('[data-admin-operations="codes"]').waitFor();
         await page.getByPlaceholder(locale==='ar'?'كود تجربة إطلاق MathSuper':'MathSuper launch promotion',{exact:true}).waitFor({timeout:10000});
         const expired=page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true});
         await expired.waitFor({timeout:15000});
