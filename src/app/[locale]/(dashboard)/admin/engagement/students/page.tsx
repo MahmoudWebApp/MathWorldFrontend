@@ -284,13 +284,13 @@ export default function AdminLearnerActivityPage() {
         <div className="flex flex-wrap gap-2">
           {selectedStudentId && <button type="button"
             onClick={() => { setSelectedStudentId(null); setActivityPage(1); }}
-            className="rounded-xl border px-3 py-2 text-sm font-semibold">
+            className="mw-button-standard mw-button-secondary border px-3 py-2 text-sm font-semibold">
             {ar ? 'عرض كل الطلاب' : 'All learners'}
           </button>}
           
           <button type="button" disabled={exporting || fileProgress.busy || !token}
             onClick={() => void downloadStudentEvents()}
-            className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold text-primary disabled:opacity-50">
+            className="mw-button-standard mw-button-secondary inline-flex items-center gap-2 border px-3 py-2 text-sm font-semibold text-primary disabled:opacity-50">
             <Download className="h-4 w-4" />{exporting ? (ar ? 'جارٍ التصدير…' : 'Exporting…') : (ar ? 'تصدير سجل الطلاب CSV' : 'Export student events CSV')}
           </button>
         </div>
