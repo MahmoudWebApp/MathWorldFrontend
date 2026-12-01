@@ -287,7 +287,7 @@ function AdminCategoriesPageContent() {
         <p className="text-muted-foreground">{locale === 'ar'
           ? 'لإدارة الفئات، اختر المرحلة ثم الصف أو المستوى المطلوب.'
           : 'To manage topics, choose the stage and then a grade or level.'}</p>
-        <Link href="/admin/stages" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-5 py-2 font-bold text-primary-foreground">
+        <Link href="/admin/stages" className="mw-button-standard mw-button-primary inline-flex min-h-11 items-center px-5 py-2 font-bold text-white">
           {locale === 'ar' ? 'المراحل التعليمية' : 'Educational stages'}
         </Link>
       </main>
