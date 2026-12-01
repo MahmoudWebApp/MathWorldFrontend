@@ -14,6 +14,7 @@ import { Edit } from "iconsax-reactjs";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/Dialog";
+import atlas from "@/components/admin/AdminAtlas.module.css";
 import { WorkspacePageHeader } from "@/components/ui/WorkspacePageHeader";
 import { GraduationCap, Layers } from "lucide-react";
 import {Tooltip,TooltipTrigger,TooltipContent} from "@/components/ui/Tooltip";
@@ -81,8 +82,8 @@ export default function AdminStagesPage() {
 
   if (isLoading)
     return (
-      <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
-        <WorkspacePageHeader title={t("admin.stages.title")} icon={GraduationCap}/>
+      <div data-admin-content-index="stages" className={atlas.workspace}>
+        <header className={atlas.contentHeader}><div><p className="text-xs font-bold text-primary">01 / {ar?"الفهرس التعليمي":"CURRICULUM INDEX"}</p><h1 className="text-gradient-math">{t("admin.stages.title")}</h1></div><GraduationCap className="h-9 w-9 text-primary" aria-hidden="true"/></header>
         <MathWorldSkeleton kind="table" count={4}/>
       </div>
     );
@@ -100,14 +101,14 @@ export default function AdminStagesPage() {
   );
 
   return (
-    <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
+    <div data-admin-content-index="stages" className={atlas.workspace}>
 
-      <WorkspacePageHeader title={t("admin.stages.title")} icon={GraduationCap}/>
+      <header className={atlas.contentHeader}><div><p className="text-xs font-bold text-primary">01 / {ar?"الفهرس التعليمي":"CURRICULUM INDEX"}</p><h1 className="text-gradient-math">{t("admin.stages.title")}</h1></div><GraduationCap className="h-9 w-9 text-primary" aria-hidden="true"/></header>
 
       {saved && <p role="status" className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">{ar ? "تم حفظ المرحلة" : "Stage saved"}</p>}
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          <div className={atlas.contentTable}>
             <table className="mw-workspace-table w-full text-center">
               <thead className="bg-muted/50 border-b">
                 <tr>
