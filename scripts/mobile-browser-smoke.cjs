@@ -129,7 +129,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -385,6 +385,18 @@ if(process.argv.includes('--api')){
          console.log('PASS recovery unknown email',locale,width,scheme);
         }
        }
+       if(path==='/premium'||path==='/dashboard/upgrade'){
+        const comparison=page.locator('[data-plan-comparison]');
+        await comparison.waitFor();
+        assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
+        assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
+        assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
+        assert(await comparison.locator('li').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Plan feature overflow');
+        if(path==='/dashboard/upgrade'){
+          await comparison.locator('[data-plan-tier="premium"][data-current-plan="true"]').waitFor({timeout:15000});
+          assert.equal(await comparison.locator('a[href="/'+locale+'/dashboard/analytics"]').count(),1);
+        }else assert.equal(await comparison.locator('[data-current-plan="true"]').count(),0);
+       }
        if(path==='/contact'){
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
@@ -395,7 +407,10 @@ if(process.argv.includes('--api')){
         assert.equal(await collection.locator('article').count(),1);
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
         const response=page.waitForResponse(r=>r.url().endsWith('/api/users/favorite/toggle')&&r.request().method()==='POST');
-        await collection.locator('button').first().click();
+        const remove=collection.locator('article [data-remove-favorite]');
+        await remove.waitFor({state:'visible'});
+        assert((await remove.innerText()).trim().length>0,'Favorite removal must have a visible label inside the card');
+        await remove.click();
         assert.equal((await response).status(),200);
         await collection.locator('article').first().waitFor({state:'hidden',timeout:15000});
         assert.equal(favoriteRequests.length,1);

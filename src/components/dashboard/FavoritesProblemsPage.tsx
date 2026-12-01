@@ -9,10 +9,10 @@ import { useGetUserProblemPageQuery, useGetLearningStageQuery, useToggleFavorite
 import { Pagination } from '@/components/ui/Pagination';
 import { ProblemCard } from '@/components/problems/ProblemCard';
 import { Button } from '@/components/ui/Button';
-import { AlertCircle, Heart, X } from 'lucide-react';
+import { AlertCircle, Heart } from 'lucide-react';
 import { DirectionalArrow } from '@/components/ui/DirectionalNavigation';
 import { AnimatedCounter } from '@/components/home/AnimatedCounter';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export function FavoritesProblemsPage() {
   const t = useTranslations();
@@ -31,6 +31,9 @@ export function FavoritesProblemsPage() {
     skip:stageId<=0,refetchOnMountOrArgChange:45,
   });
   const [toggleFavorite] = useToggleFavoriteMutation();
+  const removing = useRef(false);
+  const [removePending,setRemovePending] = useState(false);
+  const [removeError,setRemoveError] = useState(false);
 
   // Favorites remain stored across stage changes; the student only browses
   // items belonging to the currently selected stage.
@@ -39,13 +42,17 @@ export function FavoritesProblemsPage() {
   useEffect(()=>{if(favorites&&page>Math.max(1,Math.ceil(favorites.Total/5)))setPage(Math.max(1,Math.ceil(favorites.Total/5)));},[favorites,page]);
 
   const handleRemoveFavorite = async (problemId: number) => {
+    if(removing.current)return;
+    removing.current=true;setRemovePending(true);setRemoveError(false);
     try {
       await toggleFavorite({
         ProblemId: problemId,
         IsFavorite: false,
       }).unwrap();
-    } catch (err) {
-      console.error('Failed to remove favorite:', err);
+    } catch {
+      setRemoveError(true);
+    } finally {
+      removing.current=false;setRemovePending(false);
     }
   };
 
@@ -67,6 +74,7 @@ export function FavoritesProblemsPage() {
     <div data-practice-collection="favorites" className={design.workspace} style={{'--collection-accent':'#c51678'} as import('react').CSSProperties}>
       <PracticeCollectionHeader title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={locale==='ar'?'مسألة محفوظة':'Saved problems'}/>
 
+      {removeError && <p role="alert" className="mb-3 border border-destructive/30 bg-card p-3 text-sm text-destructive">{locale==='ar'?'تعذّرت إزالة المسألة من المفضلة. حاول مرة أخرى.':'Could not remove the saved problem. Please try again.'}</p>}
       {/* Problems List */}
       {stageLoading || isLoading || (isFetching&&!favorites) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
@@ -74,22 +82,7 @@ export function FavoritesProblemsPage() {
         <div className={design.list}>
           {stageFavorites.map((problem) => (
             <div key={problem.Id} className={design.entry}>
-              <ProblemCard problem={problem} />
-              
-              {/* Remove Button */}
-              <div className={design.entryFooter}><Button
-                variant="ghost"
-                size="sm"
-                className="mt-1 ms-auto flex text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  handleRemoveFavorite(problem.Id);
-                }}
-              >
-                <X className="h-4 w-4" />
-                <span className="sr-only">{t('favorites.remove')}</span>
-              </Button></div>
+              <ProblemCard problem={problem} onRemoveFavorite={()=>void handleRemoveFavorite(problem.Id)} removeFavoriteDisabled={removePending}/>
             </div>
           ))}
           {totalCount>5&&<Pagination page={page} pageSize={5} total={totalCount} onPageChange={setPage} disabled={isFetching}/>}
