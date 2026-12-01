@@ -18,3 +18,8 @@
 @media(max-width:720px){.optionList{grid-template-columns:minmax(0,1fr)}.option{min-height:64px;padding:12px}.questionBody{padding:16px}}
 @media(max-width:380px){.submitBar>button{width:100%;min-width:0}.context{gap:6px}.option{gap:7px}.optionIndex{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){.option{transition:none}}
+
+.option[data-option-state=selected]{border-color:var(--color-primary)}
+.option[data-option-state=correct]{border-color:#16834f}
+.option[data-option-state=wrong]{border-color:#dc2626}
+.option[data-option-state=idle]:hover{border-color:var(--color-primary)}
