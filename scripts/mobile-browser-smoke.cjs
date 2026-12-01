@@ -500,6 +500,22 @@ if(process.argv.includes('--api')){
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');
       await progress.getByText('30%',{exact:true}).waitFor();
       assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
+      // A document overflow check alone misses local text/CTA collisions.
+      const actions=atlas.locator('[data-atlas-action]');
+      await actions.nth(1).waitFor({timeout:15000});
+      assert.equal(await actions.count(),2);
+      for(const row of await actions.all()){
+       const boxes=await row.evaluate(el=>{
+        const copy=el.firstElementChild,cta=el.querySelector('[data-atlas-action-label]');
+        const bounds=node=>{const r=node.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+        return {row:bounds(el),copy:bounds(copy),cta:bounds(cta),textFits:copy.scrollWidth<=copy.clientWidth+1};
+       });
+       const {row:outer,copy,cta,textFits}=boxes;
+       const overlap=Math.min(copy.right,cta.right)>Math.max(copy.left,cta.left)+1 && Math.min(copy.bottom,cta.bottom)>Math.max(copy.top,cta.top)+1;
+       assert(!overlap && textFits,'Action text or CTA collision: '+JSON.stringify(boxes));
+       assert(cta.height>=44 && cta.left>=outer.left-1 && cta.right<=outer.right+1,'CTA target or bounds: '+JSON.stringify(boxes));
+       if(width<640)assert(cta.top>=copy.bottom-1,'Narrow action must stack: '+JSON.stringify(boxes));
+      }
       const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
       assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
       assert.equal(pageErrors.length,0,pageErrors.join('; '));
