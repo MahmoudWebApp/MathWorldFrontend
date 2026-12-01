@@ -78,3 +78,6 @@ VA/M11-B: prior B01-D browser 367 PASS, all 12 auth-focused visits passed, one c
 VA/M11-D: visually verified repaired hero word and square learning CTA in real fixture captures (24/24 public and 24/24 learner matrix cases passed). Latest motion checks passed in both preferences. Corrected ambiguous contact test selector; intermittent hydration now also observed on privacy, remains unresolved. Latest CI and physical Android acceptance pending. No new design scope or release.
 
 VA/M11-E: prior browser 372 PASS, focused hydration 18/18, both motion checks passed; sole failure recovery submission showed accepted instead of unknown-email alert in actual screenshot. Mounted form readiness and submitted-field read hardened; exact POST and response regression added. Latest CI pending; no definitive root-cause or full hydration closure claim. Continue acceptance, not redesign.
+
+
+VA/M11-G: Web recovery regression passed on 3bc2a1e5 (browser run 46681355459, 374 PASS records, 18/18 focused visits, report errors=[]); artifact 15506001277 opened and representative screenshots reviewed. No dedicated recovery PNG; intermittent hydration cause remains open. Flutter c011ad5c all five CI workflows passed; signed job skipped. Continue remaining visual/physical acceptance and report scope parity, then M12 approval only. No new design scope or release.
