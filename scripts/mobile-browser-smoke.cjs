@@ -480,8 +480,8 @@ if(process.argv.includes('--api')){
     }
    }
    // Test the student atlas against nonzero isolated API fixtures.
-   for(const [locale,scheme] of [['ar','light'],['en','dark']]){
-    for(const width of [1440,390,320]){
+   for(const [locale,scheme] of [['ar','light'],['ar','dark'],['en','light'],['en','dark']]){
+    for(const width of [1440,1280,768,390,360,320]){
      const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce',deviceScaleFactor:1});
      const tag=['learning-atlas',locale,scheme,width].join('-');
      try{
@@ -503,6 +503,12 @@ if(process.argv.includes('--api')){
       await progress.waitFor();
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');
       await progress.getByText('30%',{exact:true}).waitFor();
+      const metricBand=atlas.locator('[data-atlas-metrics]');
+      await metricBand.getByText(locale==='ar'?'6 من 20':'6 of 20',{exact:true}).waitFor();
+      await metricBand.getByText('60',{exact:true}).waitFor();
+      await metricBand.getByText('8',{exact:true}).waitFor();
+      assert.equal(await metricBand.locator(':scope > div').count(),3);
+      assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
       // A document overflow check alone misses local text/CTA collisions.
       const actions=atlas.locator('[data-atlas-action]');
