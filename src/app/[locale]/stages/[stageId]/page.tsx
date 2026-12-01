@@ -57,12 +57,13 @@ export default async function StagePage({ params }: Props) {
   };
 
   return (
-    <div className="relative bg-background">
-      <header className="container mx-auto px-4 pb-5 pt-12 sm:px-6 sm:pt-16 lg:px-12">
-        <div className="max-w-4xl">
+    <div className="relative">
+      <header className="mx-auto w-full max-w-[1480px] px-4 pb-5 pt-8 sm:px-6 lg:px-12">
+        <div className="border-t-2 border-b border-b-border pb-5 pt-5" style={{borderTopColor:getStageAccent(stage || { Id: stageId })}}>
+          <p className="mb-2 text-xs font-bold text-muted-foreground">{ar ? "دليل المراحل التعليمية" : "LEARNING STAGE ATLAS"}</p>
           <h1
             className="brand-display-title text-3xl font-black tracking-tight sm:text-5xl"
-            style={{ color: getStageAccent(stage || { Id: stageId }) }}
+            style={{ color: `color-mix(in srgb, ${getStageAccent(stage || { Id: stageId })} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }}
           >
             {name}
           </h1>

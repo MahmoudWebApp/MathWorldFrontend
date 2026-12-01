@@ -48,13 +48,14 @@ function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  if(!data)return null;
  const accent=getStageAccent({Id:data.Track.StageId});
  return <motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.22}} className="space-y-5">
- <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[...data.Categories].sort((a,b)=>Number(b.IsFree)-Number(a.IsFree)).map(c=><article key={c.Id} className="relative flex min-w-0 flex-col gap-2 overflow-hidden atlas-surface atlas-topic-card border mw-topic-surface p-3 sm:p-4" style={{"--stage-accent":accent} as CSSProperties}>
+ <div className={design.topicGrid} data-public-topic-grid>{[...data.Categories].sort((a,b)=>Number(b.IsFree)-Number(a.IsFree)).map((c,index)=><article key={c.Id} data-public-topic-card className={design.topicCard} style={{"--stage-accent":accent} as CSSProperties}>
+ <div className={design.cardIndex} aria-hidden="true"><span dir="ltr">{String(index+1).padStart(2,"0")}</span><span className={design.indexRule}/></div>
  
  <TopicHeading categoryId={c.Id} name={ar?c.NameAr:c.NameEn} icon={c.Icon} count={c.ProblemsCount} accent={accent} ar={ar}/>
  <p className="text-sm leading-6 text-muted-foreground">{ar?c.DescriptionAr:c.DescriptionEn}</p>
- <div className="mt-auto border-t border-border/60 pt-3"><SkillsPopover title={ar?c.NameAr:c.NameEn} trigger={<button className="inline-flex min-h-10 items-center gap-2 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold"><ListChecks size={16} style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/>{ar?'عرض المهارات':'View skills'}</button>}><ul className="max-h-[55vh] space-y-3 overflow-y-auto ps-4">{data.Skills.filter(s=>s.CategoryId===c.Id).map(s=><li key={s.Id}><strong>{ar?s.NameAr:s.NameEn}</strong><p className="text-sm text-muted-foreground">{ar?s.DescriptionAr:s.DescriptionEn}</p></li>)}</ul></SkillsPopover></div>
+ <div className={`${design.topicActions} mt-auto`}><SkillsPopover title={ar?c.NameAr:c.NameEn} trigger={<button className="inline-flex min-h-10 items-center gap-2 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold"><ListChecks size={16} style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}/>{ar?'عرض المهارات':'View skills'}</button>}><ul className="max-h-[55vh] space-y-3 overflow-y-auto ps-4">{data.Skills.filter(s=>s.CategoryId===c.Id).map(s=><li key={s.Id}><strong>{ar?s.NameAr:s.NameEn}</strong><p className="text-sm text-muted-foreground">{ar?s.DescriptionAr:s.DescriptionEn}</p></li>)}</ul></SkillsPopover></div>
  </article>)}</div>
- {data.Examples.length>0&&<section className="rounded-2xl border bg-card/80 p-5"><h3 className="mb-3 font-bold">{ar?'أمثلة من عناوين المسائل':'Example problem titles'}</h3><ul className="list-disc space-y-2 ps-5 text-sm leading-7">{data.Examples.map(p=><li key={p.Id}><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></li>)}</ul></section>}
+ {data.Examples.length>0&&<section className={design.publicExamples}><h3 className="mb-3 font-bold">{ar?'أمثلة من عناوين المسائل':'Example problem titles'}</h3><ul className="list-disc space-y-2 ps-5 text-sm leading-7">{data.Examples.map(p=><li key={p.Id}><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></li>)}</ul></section>}
  </motion.div>;
 }
 export function PublicTrackCatalog({stageId}:{stageId:number}){
@@ -65,7 +66,7 @@ export function PublicTrackCatalog({stageId}:{stageId:number}){
  const effective=data.Items.find(x=>x.Id===selected)?.Id??data.Items[0].Id;
  return <section className="mb-8 space-y-5 mw-topic-tabs" style={{"--stage-accent":getStageAccent({Id:stageId})} as CSSProperties}><h2 className="text-xl font-bold">{stageId===4?(ar?'المستويات الجامعية':'University levels'):(ar?'الصفوف الدراسية':'School grades')}</h2>
  <Tabs dir={ar?'rtl':'ltr'} value={String(effective)} onValueChange={v=>setSelected(Number(v))}>
- <TabsList className="grid h-auto grid-cols-2 gap-1.5 p-2 sm:grid-cols-3 lg:grid-cols-6">{data.Items.map(t=><TabsTrigger key={t.Id} value={String(t.Id)} className="min-h-11 w-full whitespace-normal px-3 py-3 text-center font-bold">{ar?t.NameAr:t.NameEn}</TabsTrigger>)}</TabsList>
+ <TabsList className="grid h-auto grid-cols-2 gap-1 p-1 sm:grid-cols-3 lg:grid-cols-6">{data.Items.map(t=><TabsTrigger key={t.Id} value={String(t.Id)} className="min-h-11 w-full whitespace-normal px-3 py-3 text-center font-bold">{ar?t.NameAr:t.NameEn}</TabsTrigger>)}</TabsList>
  {data.Items.filter(t=>t.Id===effective).map(t=><div key={t.Id} className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border mw-topic-surface px-4 py-3 text-sm text-muted-foreground"><span className="flex items-center gap-2"><GraduationCap size={17} style={{color:getStageAccent({Id:stageId})}}/><GradeAge code={t.Code} ar={ar}/></span><span className="flex items-center gap-1.5"><Calculator size={16} style={{color:getStageAccent({Id:stageId})}}/>{t.ProblemsCount} {ar?'مسألة':'problems'}</span><span className="flex items-center gap-1.5"><ListChecks size={16} style={{color:getStageAccent({Id:stageId})}}/>{t.SkillsCount} {ar?'مهارة':'skills'}</span></div>)}
  <TabsContent value={String(effective)} className="mt-6"><PublicTrackDetails key={effective} id={effective} ar={ar}/></TabsContent></Tabs>
  </section>;

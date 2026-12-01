@@ -397,7 +397,12 @@ if(process.argv.includes('--api')){
           assert.equal(await comparison.locator('a[href="/'+locale+'/dashboard/analytics"]').count(),1);
         }else assert.equal(await comparison.locator('[data-current-plan="true"]').count(),0);
        }
+       if(['/login','/register','/forgot-password'].includes(path)){
+        assert.equal(await page.locator('.mw-auth-shell .mw-auth-panel').count(),1,'Account pages must use the shared auth surface');
+        assert.equal(await page.locator('.mw-auth-panel h1.text-gradient-math').count(),1,'Preserve animated brand title');
+       }
        if(path==='/contact'){
+        assert.equal(await page.locator('.mw-contact-panel').count(),2,'Contact panels must use the shared surface');
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
        }

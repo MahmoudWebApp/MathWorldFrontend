@@ -95,10 +95,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mt-8 flex min-h-screen items-center justify-center brand-hero-bg relative overflow-hidden px-4 py-12">
+    <div className="mw-auth-shell">
       <div className="w-full max-w-md">
-        <div className="brand-surface math-card rounded-3xl p-8">
-          <div className="mb-8 text-center">
+        <div className="mw-auth-panel">
+          <div className="mb-6 text-center border-b border-border pb-5">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
               <UserIcon className="h-6 w-6 text-primary" />
             </div>

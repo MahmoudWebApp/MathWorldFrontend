@@ -47,10 +47,10 @@ export function ForgotPasswordForm() {
     } catch { setError(ar ? 'تعذّر الاتصال بالخادم.' : 'Could not reach the server.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
-    <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
+  return <div className="mw-auth-shell" data-password-recovery>
+    <section className="mw-auth-panel max-w-md space-y-5">
       <Mail className="h-8 w-8 text-primary" aria-hidden />
-      <h1 className="text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
+      <h1 className="brand-display-title text-gradient-math text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
       {accepted ? <div className="space-y-3"><p role="status" className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{ar
         ? 'تم استلام الطلب فقط. هذا لا يعني أن البريد مسجل أو أن رسالة أُرسلت. إذا كان البريد مرتبطاً بحساب مؤهل، ستصلك رسالة الاستعادة. تأكد من كتابة البريد الصحيح وافحص البريد غير المرغوب. إذا كنت تستخدم Google فجرّب تسجيل الدخول به.'
         : 'Request received only. This does not confirm that the email is registered or that a message was sent. If the email belongs to an eligible account, you will receive a recovery message. Check the address and spam folder. If you use Google, try signing in with Google.'}</p><button type="button" className="w-full rounded-xl border p-3 font-semibold text-primary" onClick={()=>{setAccepted(false);setError('');captcha.reset();}}>{ar?'تعديل البريد وإعادة المحاولة':'Edit email and try again'}</button></div> :
@@ -110,10 +110,10 @@ export function ResetPasswordForm() {
     } catch { setError(ar?'تعذّر الاتصال. إذا انتهت صلاحية الرابط فاطلب رابطاً جديداً.':'Connection failed. Request a new link if this one has expired.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
-    <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
+  return <div className="mw-auth-shell" data-password-recovery>
+    <section className="mw-auth-panel max-w-md space-y-5">
       <LockKeyhole className="h-8 w-8 text-primary" aria-hidden />
-      <h1 className="text-2xl font-bold">{ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password'}</h1>
+      <h1 className="brand-display-title text-gradient-math text-2xl font-bold">{ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password'}</h1>
       {!ready ? <p role="status">{ar?'جارٍ التحقق…':'Checking…'}</p> : success ?
         <><p role="status" className="text-sm text-primary">{ar?'تم تغيير كلمة المرور وإبطال الجلسات السابقة.':'Password reset. Previous sessions have been revoked.'}</p>
         <a href={ar?'/ar/login':'/en/login'} className="block text-center font-semibold text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</a></>
