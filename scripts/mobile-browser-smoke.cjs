@@ -374,12 +374,18 @@ if(process.argv.includes('--api')){
         // A second direct load exercises the previously intermittent hydration path.
         await page.reload({waitUntil:'domcontentloaded'});
         await recovery.waitFor({timeout:10000});
-        const email=page.locator('input[type=email]');
+        const email=recovery.locator('input[type=email]');
+        const submit=recovery.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
+        await recovery.locator('input[type=email]:enabled').waitFor({timeout:10000});
         await email.fill('not-registered@example.invalid');
-        const submit=page.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
         assert(await submit.isEnabled(),'Local recovery fixture must be ready without external CAPTCHA');
         {
-         await submit.click();
+         const [reply]=await Promise.all([
+          page.waitForResponse(response=>new URL(response.url()).pathname==='/api/auth/forgot-password'&&response.request().method()==='POST',{timeout:10000}),
+          submit.click()
+         ]);
+         assert.equal(reply.request().postDataJSON().Email,'not-registered@example.invalid','Recovery must submit the actual entered address');
+         assert.equal(reply.status(),404,'Unknown email fixture must return the expected response');
          await page.getByRole('alert').filter({hasText:locale==='ar'?'البريد الإلكتروني غير مستخدم في المنصة.':'This email is not registered on the platform.'}).waitFor({timeout:10000});
          assert.equal(await email.inputValue(),'not-registered@example.invalid');
          console.log('PASS recovery unknown email',locale,width,scheme);
