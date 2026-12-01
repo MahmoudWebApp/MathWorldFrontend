@@ -882,7 +882,9 @@ if(process.argv.includes('--api')){
       await metricBand.getByText('60',{exact:true}).waitFor();
       await metricBand.getByText('8',{exact:true}).waitFor();
       assert.equal(await metricBand.locator(':scope > div').count(),3);
-      assert((await metricBand.evaluate(el=>getComputedStyle(el).backgroundImage)).includes('rgb(73, 49, 122)'),'Muted violet metric band');
+      assert.equal(await metricBand.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(33, 24, 50)','Quiet solid violet metric band');
+      assert.equal(await metricBand.evaluate(el=>getComputedStyle(el).borderTopWidth),'2px','Thin architectural accent');
+      assert((await metricBand.evaluate(el=>getComputedStyle(el).borderImageSource)).includes('linear-gradient'),'Brand gradient confined to the accent rule');
       assert.equal(await metricBand.locator('strong').nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(255, 228, 154)','Gold reward accent retained');
       if(width<=420){
         const cells=await metricBand.locator(':scope > div').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};}));
