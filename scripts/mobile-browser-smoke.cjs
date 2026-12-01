@@ -28,6 +28,8 @@ function fixture(req){
  const codeBase={CreatedByAdminId:1,CreatedAtUtc:stamp,ExpiresAtUtc:'2026-12-29T12:00:00Z',RedeemedByUserId:null,RedeemedAtUtc:null,RevokedAtUtc:null,IsTestCode:false};
  const adminRoutes={
   '/admin/stages':publicStages,
+  '/admin/analytics/overview':{GeneratedAtUtc:stamp,WindowDays:30,TotalStudents:12,ActiveStudentsInWindow:6,TotalProblems:20,TotalUniqueSolved:8,AttemptsInWindow:10,CorrectAttemptsInWindow:8,CorrectRatePercent:80,Stages:[],DailyActivity:[{DayUtc:stamp,Attempts:10,CorrectAttempts:8,UniqueStudents:6}],MostMissedCategories:[],MostMissedProblems:[]},
+  '/admin/engagement/students':{Total:1,Page:1,PageSize:20,Students:[{Id:101,FullName:'Fixture monitored learner',CreatedAt:stamp,LastLoginAt:stamp,CurrentStageId:1,CurrentTrackId:1,IsActive:true,LastPracticeAt:stamp,LastExplicitSignOutAtUtc:null,LastHeartbeatAtUtc:stamp,IsOnline:true,Attempts:3}],Note:''},
   '/admin/learning-tracks':{Enabled:true,Items:[{Track:{...track,SortOrder:1,IsPublished:true,Revision:1},CategoryCount:1,SkillCount:1,ProblemCount:20}]},
   '/admin/learning-tracks/1':{Track:{...track,SortOrder:1,IsPublished:true,Revision:1},CategoryIds:[1],SkillIds:[],ProblemIds:[],FreeCategoryIds:[1],Coverage:{Categories:1,Skills:0,Problems:20,FreeProblems:20}},
   '/admin/categories':[{...topic,StageId:1}],
@@ -122,7 +124,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -231,6 +233,18 @@ if(process.argv.includes('--api')){
         await editor.getByText(locale==='ar'?'مسألة اختبارية':'Fixture editorial problem',{exact:true}).waitFor({timeout:15000});
         assert.equal(await editor.getByRole('button',{name:locale==='ar'?'إضافة مسألة':'Add problem',exact:true}).count(),1);
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-editorial.png',fullPage:true,animations:'disabled'});
+       }
+       if(path==='/admin/analytics'){
+        const report=page.locator('[data-admin-report="analytics"]');
+        const metrics=report.locator('[data-admin-report-metrics]');
+        await metrics.getByText('80%',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await metrics.locator(':scope > div').count(),6);
+        assert(await metrics.locator(':scope > div').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Admin report metrics overflow');
+       }
+       if(path==='/admin/engagement/students'){
+        const report=page.locator('[data-admin-report="students"]');
+        await report.getByRole('button',{name:'Fixture monitored learner',exact:true}).filter({hasText:'Fixture monitored learner'}).first().waitFor({timeout:15000});
+        assert.equal(await report.getByRole('tab').count(),2);
        }
        if(path==='/admin/users'){
         const directory=page.locator('[data-admin-directory="learners"]');
