@@ -177,3 +177,6 @@ Status: initial redesign implemented in branch code, not visually accepted or re
 
 ## V2 planning checkpoint — 2026-12-01
 Owner supplied actual Arabic/light Android screenshots and rejected mobile visual parity as insufficient. Updated roadmap M01–M12 and skill; this is documentation only, no implementation or visual acceptance. Baselines: production web 76ad3a0c1f893aacdee8ebd80b0fb12431004120, mobile bb927c7f9715987ede54289ea50e11ebb4bed1bc, web review a5d8c600e2f25eb14517a75dcfab9f9e605754bf. Next mobile M04 and M01 on review branch, then M02/M03. Web continues its existing acceptance backlog. No main merge, production deploy, database or bank changes.
+
+## B01 planning checkpoint — 2026-12-01
+Owner requested refined mathematical hovers throughout Web, restoring the earlier wave feeling while removing perceived blue/red/blue cycling. Reviewed DEV Webdeasy article (Awwwards URL retrieval timed out), current Button.tsx and components.css cascade, representative raw actions. Added references/button-motion.md and mandatory B01 gate. No UI code edited; full route inventory, actual computed styles, live demos and visual tests pending. Resume B01 before VA08; mobile M08/M09 can continue separately. No production, Aiven, bank or backend change.
