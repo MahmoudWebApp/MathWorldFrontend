@@ -61,11 +61,24 @@ export interface SendAdminNotificationRequest {
   TargetPath?: string | null;
 }
 
+export type MobilePlatform = 'android'|'ios';
+export interface MobileReleasePolicy {
+  Enabled:boolean; LatestVersion:string; LatestBuild:number; MinimumBuild:number;
+  StoreUrl:string; StoreConfirmed:boolean; NotesAr:string; NotesEn:string;
+  Maintenance:boolean; MaintenanceAr:string; MaintenanceEn:string;
+}
+export interface MobileReleaseView {
+  Revision:number; Policy:MobileReleasePolicy;
+  History:{Revision:number; ActorUserId:number; CreatedAtUtc:string; Policy:MobileReleasePolicy}[];
+}
+
 export const notificationsApi = createApi({
   reducerPath: 'notificationsApi',
   baseQuery,
-  tagTypes: ['Inbox'],
+  tagTypes: ['Inbox','MobileRelease'],
   endpoints: (builder) => ({
+    getMobileRelease:builder.query<MobileReleaseView,MobilePlatform>({query:platform=>'/admin/mobile/releases/'+platform,providesTags:(_r,_e,p)=>[{type:'MobileRelease',id:p}]}),
+    saveMobileRelease:builder.mutation<{Revision:number;Policy:MobileReleasePolicy},{platform:MobilePlatform;Revision:number;Policy:MobileReleasePolicy}>({query:({platform,...body})=>({url:'/admin/mobile/releases/'+platform,method:'PUT',body}),invalidatesTags:(_r,e,a)=>e?[]:[{type:'MobileRelease',id:a.platform}]}),
     getManagedInbox: builder.query<ManagedInbox, InboxCursor>({
       query: (params) => ({url:'/notifications/v2/managed',params}),
       keepUnusedDataFor: 0,
@@ -162,6 +175,8 @@ export const notificationsApi = createApi({
 });
 
 export const {
+  useGetMobileReleaseQuery,
+  useSaveMobileReleaseMutation,
   useGetInboxQuery,
   useLazyGetManagedInboxQuery,
   useDeleteNoticeSelectionMutation,

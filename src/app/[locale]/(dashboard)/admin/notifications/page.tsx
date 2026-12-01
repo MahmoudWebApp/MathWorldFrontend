@@ -1,4 +1,5 @@
 'use client';
+import {MobileReleaseSettings} from '@/components/dashboard/MobileReleaseSettings';
 import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { useState, type FormEvent } from 'react';
@@ -171,6 +172,7 @@ export default function AdminNotificationsPage() {
               : (ar ? 'مراجعة وإرسال الإشعار' : 'Review and send notification')}
         </button>
       </form>
+      <MobileReleaseSettings/>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader className="pe-8">
