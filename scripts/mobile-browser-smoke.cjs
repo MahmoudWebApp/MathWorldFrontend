@@ -129,7 +129,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -197,6 +197,18 @@ if(process.argv.includes('--api')){
          assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
          assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
         }
+       }
+       if(path==='/about'){
+        const metrics=page.locator('[data-architecture-metrics]');
+        await metrics.getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
+        assert.equal(await page.locator('#curriculum-references-title').count(),1);
+       }
+       if(path==='/privacy'){
+        const ledger=page.locator('[data-privacy-ledger]');
+        assert.equal(await ledger.locator('article').count(),8);
+        assert.equal(await ledger.locator('article h2').count(),8);
+        assert.equal(await ledger.locator('a[href="/'+locale+'/contact"]').count(),1);
+        assert(await ledger.locator('article').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Privacy text overflow');
        }
        if(path==='/admin'){
         const atlas=page.locator('[data-admin-atlas]');

@@ -39,8 +39,8 @@ export default function AboutPage() {
       <AboutHero />
       <MissionSection />
       <ValuesSection />
-      <CurriculumSourcesSection />
-      <StatsSection />
+      <CurriculumSourcesSection architecture />
+      <StatsSection architecture />
       <FeaturesSection />
       <CTASection />
     </div>
