@@ -1,8 +1,8 @@
 'use client';
 import {motion,useReducedMotion} from 'framer-motion';
 
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
-import { LayoutDashboard } from 'lucide-react';
+import styles from './LearningAtlas.module.css';
+import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
@@ -24,6 +24,7 @@ export default function UserDashboardPage() {
   const locale = useLocale();
   const ar = locale === 'ar';
   const reduced=useReducedMotion();
+  const Arrow=ar?ArrowUpLeft:ArrowUpRight;
   const router = useRouter();
   const user=useSelector((state:RootState)=>state.auth.user);
   const { currentData: dashboardData, isLoading, isFetching, isError, refetch } = useGetDashboardQuery(locale, {
@@ -114,60 +115,66 @@ export default function UserDashboardPage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:px-6">
-      <div>
-        <WorkspacePageHeader title={ar?'الرئيسية':'Dashboard'} icon={LayoutDashboard}/>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}
-        </p>
-      </div>
-
-      <section className="rounded-3xl border border-primary/20 bg-card p-5 sm:p-7" aria-label={ar ? 'ملخص التقدم' : 'Progress summary'}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-muted-foreground">{ar ? 'تقدّمك في المرحلة' : 'Your stage progress'}</p>
-            <h2 className="mt-1 text-xl font-extrabold" style={{ color: accent }}>
-              {(ar ? journey?.NameAr : journey?.NameEn) || '—'}
-            </h2>
+    <main className={styles.workspace} data-learning-atlas>
+      <header className={styles.heading}>
+        <div><p className={styles.eyebrow}>{ar?'مساحة التعلّم':'LEARNING WORKSPACE'}</p>
+          <h1>{ar?'الرئيسية':'Dashboard'}</h1>
+          <p>{ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}</p>
+        </div>
+        <span aria-hidden="true" dir="ltr" className={styles.headerMark}>01 / ∞</span>
+      </header>
+      <section className={styles.atlas} aria-label={ar?'ملخص التقدم':'Progress summary'}>
+        <div className={styles.map}>
+          <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{ar?'تقدّمك في المرحلة':'Your stage progress'}</span><span aria-hidden="true" dir="ltr">01—100</span></div>
+          <div className={styles.mapBody}>
+            <div className={styles.orbit} role={journey?'progressbar':undefined}
+              aria-label={ar?'إنجاز المرحلة':'Stage completion'} aria-valuemin={journey?0:undefined}
+              aria-valuemax={journey?100:undefined} aria-valuenow={journey?completion:undefined}>
+              <svg viewBox="0 0 300 300" aria-hidden="true">
+                <g stroke="#c6b7e7" strokeOpacity=".22" fill="none">
+                  <circle cx="150" cy="150" r="141" strokeDasharray="1 7"/>
+                  <circle cx="150" cy="150" r="100"/>
+                  <path d="M150 0V300M0 150H300"/>
+                  {Array.from({length:40},(_,i)=><line key={i} x1="150" y1="13" x2="150" y2={i%5===0?25:19} transform={`rotate(${i*9} 150 150)`}/>)}
+                </g>
+                <circle cx="150" cy="150" r="119" stroke="#ffffff26" strokeWidth="13" fill="none"/>
+                <motion.circle cx="150" cy="150" r="119" pathLength={1} stroke={completion===100?'#38d9a0':'#f6c958'}
+                  strokeWidth="13" strokeLinecap="butt" fill="none" transform="rotate(-90 150 150)"
+                  strokeDasharray="1 1" initial={false}
+                  animate={{strokeDashoffset:1-completion/100}} transition={{duration:reduced?0:.65}}/>
+              </svg>
+              <strong dir="ltr">{journey?`${completion}%`:'—'}</strong>
+            </div>
+            <h2>{(ar?journey?.NameAr:journey?.NameEn)||'—'}</h2>
           </div>
-          <strong className="text-3xl font-black tabular-nums" style={{ color: accent }}>{journey ? `${completion}%` : '—'}</strong>
+          {progressError&&<button type="button" onClick={()=>void reloadProgress()} className={styles.reload}>{ar?'إعادة تحميل التقدم':'Reload progress'}</button>}
         </div>
-        <div role="progressbar" aria-label={ar ? 'إنجاز المرحلة' : 'Stage completion'}
-          aria-valuemin={0} aria-valuemax={100} aria-valuenow={completion}
-          className="mt-4 h-3 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-emerald-600" style={{ width: `${completion}%` }} />
+        <div className={styles.atlasRight}>
+          <div className={styles.metrics}>
+            {stats.map((item,index)=><motion.div key={item.label} className={styles.metric}
+              initial={false} animate={{opacity:1}} transition={{duration:reduced?0:.2,delay:reduced?0:index*.05}}>
+              <span className={styles.metricLabel}><item.icon className={item.icon===Trophy?'mw-reward-icon':''} aria-hidden="true"/>{item.label}</span>
+              <strong className={item.icon===Trophy?'mw-reward':''}>{item.value}</strong>
+            </motion.div>)}
+          </div>
+          <Link href={nextProblemId
+            ? `/dashboard/problems/${nextProblemId}${trackId?'?trackId='+trackId:''}`
+            : stageId > 0 ? '/dashboard/categories' : '/learning-stage'}
+            className={styles.continue} data-atlas-continue>
+            <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
+              <strong>{nextProblemId?(ar?'تابع التعلم':'Continue learning'):stageId>0?(ar?'ابدأ التعلم':'Start learning'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
+            <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>
+          </Link>
         </div>
-        {progressError && <button type="button" onClick={() => void reloadProgress()} className="mt-3 text-sm font-semibold text-primary">
-          {ar ? 'إعادة تحميل التقدم' : 'Reload progress'}
-        </button>}
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-          {stats.map((item,index) => (
-            <motion.div key={item.label} initial={reduced?false:{opacity:.82,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.2,delay:reduced?0:index*.06}} className="min-w-0 rounded-2xl bg-muted/40 p-3 sm:p-4">
-              <div className={item.icon===Trophy?'mw-points-chip mb-1':''}><item.icon className={`mb-2 h-7 w-7 sm:h-8 sm:w-8 ${item.icon===Trophy?'mw-reward-icon':'text-primary'}`} aria-hidden="true" />
-              <p className={`text-lg font-extrabold tabular-nums sm:text-2xl ${item.icon===Trophy?'mw-reward':''}`}>{item.value}</p></div>
-              <p className="mt-1 text-xs text-muted-foreground">{item.label}</p>
-            </motion.div>
-          ))}
-        </div>
-        <Link href={nextProblemId
-          ? `/dashboard/problems/${nextProblemId}${trackId?'?trackId='+trackId:''}`
-          : stageId > 0 ? '/dashboard/categories' : '/learning-stage'}
-          className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl mw-solid-action px-6 py-3 font-extrabold">
-          <BookOpen className="h-5 w-5" aria-hidden="true" />
-          {nextProblemId
-            ? (ar ? 'تابع التعلم' : 'Continue learning')
-            : stageId > 0 ? (ar ? 'ابدأ التعلم' : 'Start learning')
-            : (ar ? 'اختيار المرحلة' : 'Choose stage')}
-        </Link>
       </section>
 
       {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5"><div className="flex min-w-0 flex-1 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'ابدأ تحدي اليوم أو تابع إنجازك':'Start or continue today’s challenge'}</p></div></div><span className="rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white">{ar?'فتح التحدي':'Open challenge'}</span></Link>}
       {journey?.LearningSessionsEnabled === true && stageId > 0 && <LearningSessionCards stageId={stageId} trackId={trackId} premium={isPremium}/>}
       {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-card p-4 sm:p-5"><div className="flex min-w-0 flex-1 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'امتحن نفسك واحصل على شهادة اجتياز':'Test yourself and earn an exam certificate'}</p></div></div><span className="rounded-xl mw-solid-action px-4 py-2 text-sm font-bold">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}</span></Link>}
       {journey?.CertificatesEnabled===true&&<Link href="/dashboard/certificates" className="flex items-center justify-between rounded-2xl border bg-card p-4 font-semibold"><span>{ar?'شهاداتي التعليمية':'My learning certificates'}</span><span className="text-primary">{ar?'عرض':'View'}</span></Link>}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className={styles.activityGrid}>
         <div className="space-y-4"><StudentAchievementsPanel compact />{journey?.LearningSessionsEnabled === true && <SessionBadges/>}</div>
-        <section className="rounded-3xl border bg-card p-5 sm:p-6">
+        <section className={styles.recent}>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">{ar ? 'آخر المسائل المحلولة' : 'Recently solved'}</h2>
             <Link href="/dashboard/solved" className="text-sm font-bold text-primary hover:underline">{ar ? 'عرض الكل' : 'View all'}</Link>
@@ -182,21 +189,21 @@ export default function UserDashboardPage() {
         </section>
       </div>
 
-      <section aria-label={ar ? 'اختصارات' : 'Quick links'} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section aria-label={ar ? 'اختصارات' : 'Quick links'} className={styles.shortcuts}>
         {[
           { href: '/dashboard/favorites', label: ar ? 'المفضلة' : 'Favorites', icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:ar?'مسائلك المحفوظة':'Saved problems' },
           { href: '/dashboard/error-notebook', label: ar ? 'دفتر الأخطاء' : 'Error notebook', icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:ar?'راجع أخطاءك':'Review your mistakes' },
           { href: '/dashboard/leaderboard', label: ar ? 'المتفوقون' : 'Leaderboard', icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:ar?'تقدّمك بين الطلاب':'Your standing among students' },
           { href: '/dashboard/analytics', label: ar ? 'التقارير والإحصائيات' : 'Reports & analytics', icon: ChartNoAxesCombined, premium: true, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
         ].map(item => {
-          const cardClass = "flex min-h-24 w-full flex-col justify-center gap-2 rounded-2xl border bg-card p-4 text-start transition-[transform,box-shadow,border-color] motion-safe:hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40";
+          const cardClass = styles.shortcut;
           const content = <>
-            <span className={"grid h-11 w-11 place-items-center rounded-xl "+item.tint}><item.icon className="h-6 w-6" aria-hidden="true" /></span>
+            <span className={styles.shortcutIcon+" "+item.tint}><item.icon className="h-6 w-6" aria-hidden="true" /></span>
             <span className="flex items-center gap-2 text-sm font-bold">
               {item.label}
               {item.premium && !isPremium && <LockKeyhole className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
             </span>
-            <span className="text-xs text-muted-foreground">{item.description}</span>
+            <span className="text-xs text-muted-foreground">{item.description}</span><Arrow className={styles.shortcutArrow} aria-hidden="true"/>
           </>;
           return item.premium && !isPremium
             ? <LockedPremiumDialog key={item.href} featureName={item.label}>
