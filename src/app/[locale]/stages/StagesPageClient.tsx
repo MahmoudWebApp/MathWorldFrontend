@@ -14,6 +14,7 @@ import { useGetStagesQuery } from '@/store/api/stagesApi';
 import { sortStagesByOrder } from '@/lib/stageVisuals';
 import { StagePremiumCard } from '@/components/stages/StagePremiumCard';
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
+import styles from '@/components/home/MathematicalArchitecture.module.css';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
 export default function StagesPageClient() {
@@ -55,32 +56,19 @@ export default function StagesPageClient() {
   }
 
   return (
-    <section className="math-section-bg relative min-h-screen overflow-hidden py-12 lg:py-20">
-      <div className="math-grid-bg absolute inset-0 opacity-35" />
-      <div className="pointer-events-none absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-brand-primary/10 blur-[150px]" />
-      <div className="pointer-events-none absolute bottom-1/4 left-0 h-[400px] w-[400px] rounded-full bg-brand-secondary/10 blur-[120px]" />
-
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-12">
+    <section data-public-stage-atlas className={styles.stageSection}>
+      <div className="relative">
         <motion.div
           initial={false}
           animate={animate ? { opacity: [.82, 1], y: [8, 0] } : { opacity: 1, y: 0 }}
           transition={{ duration: animate ? .32 : 0 }}
-          className="mb-16 text-center"
+          className={styles.stageIntro}
         >
-          <div className="math-equation-chip mb-6 inline-flex items-center justify-center gap-3 rounded-full px-4 py-2">
-            <span className="flex h-2 w-2 rounded-full bg-brand-primary motion-safe:animate-pulse" />
-            <span className="text-sm font-bold uppercase tracking-widest text-primary">
-              {t('stages.title')}
-            </span>
-            <span className="flex h-2 w-2 rounded-full bg-brand-secondary motion-safe:animate-pulse" />
+          <div>
+            <p className={styles.stageKicker}>{t('stages.title')}</p>
+            <h1 className={styles.stageHeading}><AccentHeadingText text={t('stages.heading')} /></h1>
           </div>
-          <h1 className="brand-display-title text-foreground mb-6 text-4xl font-extrabold tracking-tight md:text-5xl lg:text-6xl">
-            <AccentHeadingText text={locale === 'ar' ? 'المراحل' : 'Stages'} />
-          </h1>
-          <div className="math-divider mx-auto mb-6 w-56" />
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-            {t('stages.subtitle')}
-          </p>
+          <p>{t('stages.subtitle')}</p>
         </motion.div>
 
         {!hydrated || isUninitialized || isLoading || authLoading ? (
@@ -101,7 +89,7 @@ export default function StagesPageClient() {
           </div>
         ) : (
           <div>
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 pb-20 sm:grid-cols-2 sm:gap-5 lg:gap-8 xl:grid-cols-4">
+          <div className="grid grid-cols-1 divide-y divide-border min-[541px]:grid-cols-2 min-[541px]:divide-y-0 min-[1101px]:grid-cols-4">
             {sortStagesByOrder(stages ?? []).map((stage, index) => {
               return (
                 <StagePremiumCard

@@ -24,8 +24,8 @@ export function AuthGuard({children}:{children:React.ReactNode}){
  const target=privateRoute&&!allowed?(!isAuthenticated?'/login':home):requiresSetup&&onboarding.data?'/learning-stage':null;
  useEffect(()=>{if(!isLoading&&!sessionUnavailable&&target)router.replace(target);},[isLoading,sessionUnavailable,target,router]);
  if(!privateRoute)return <>{children}</>;
- if(sessionUnavailable)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من الجلسة.':'Unable to verify session.'}</p><button className="sr-wave-button mt-4 rounded-xl px-4 py-2 text-white" onClick={()=>window.dispatchEvent(new Event('mathworld:retry-auth'))}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
- if(requiresSetup&&onboarding.isError&&!onboarding.data)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من إعداد الحساب.':'Could not check account setup.'}</p><button className="sr-wave-button mt-4 rounded-xl px-4 py-2 text-white" onClick={()=>void onboarding.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
+ if(sessionUnavailable)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من الجلسة.':'Unable to verify session.'}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>window.dispatchEvent(new Event('mathworld:retry-auth'))}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
+ if(requiresSetup&&onboarding.isError&&!onboarding.data)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من إعداد الحساب.':'Could not check account setup.'}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>void onboarding.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
  if(isLoading||!allowed||requiresSetup)return path==='/dashboard/categories'?<StudentCategoryLoading ar={ar}/>:<div className="p-8"><MathWorldLoading compact/></div>;
  return <>{children}</>;
 }

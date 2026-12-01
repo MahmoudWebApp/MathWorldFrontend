@@ -11,6 +11,7 @@ import { useGetPublishedTracksQuery } from '@/store/api/stagesApi';
 import { useGetStageCategoryAccessQuery } from '@/store/api/categoriesApi';
 import { getStageAccent } from '@/lib/stageVisuals';
 import { PublicTrackCatalog } from '@/components/curriculum/TrackViews';
+import design from '@/components/curriculum/TopicAtlas.module.css';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { CategorySkillsPopover } from '@/components/curriculum/CategorySkillsDialog';
 
@@ -38,7 +39,7 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
     .sort((a,b)=>Number(data?.FreeCategoryIds.includes(b.Id)??false)-Number(data?.FreeCategoryIds.includes(a.Id)??false)||(a.Order??0)-(b.Order??0)||a.Id-b.Id);
 
   return (
-    <section className="container mx-auto px-4 pb-16 pt-2 sm:px-6 lg:px-12">
+    <section className="mx-auto w-full max-w-[1480px] px-4 pb-16 pt-2 sm:px-6 lg:px-12">
       {!validStage?<p role="alert">{ar?'المرحلة غير متاحة.':'Stage unavailable.'}</p>:hasTracks?<PublicTrackCatalog stageId={stageId}/>:tracks.isLoading||(!tracks.currentData&&tracks.isFetching)?<MathWorldLoading compact mode="tab"/>:tracks.isError?<p role="alert">{ar?"تعذّر تحميل الصفوف والمساقات.":"Could not load grades and courses."} <button onClick={()=>void tracks.refetch()} className="underline">{ar?"إعادة المحاولة":"Retry"}</button></p>:<>
       <div className="mb-5">
         <h2 className="text-xl font-extrabold text-foreground sm:text-2xl">
@@ -61,20 +62,20 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
           {ar ? 'لا توجد فئات منشورة لهذه المرحلة حالياً.' : 'No topics are currently published for this stage.'}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map(category => {
+        <div className={design.topicGrid} data-public-topic-grid>
+          {categories.map((category,index) => {
             const name = ar ? category.NameAr : category.NameEn;
             const description = ar ? category.DescriptionAr : category.DescriptionEn;
             const iconUrl = category.Icon?.trim() ?? '';
             return (
               <article
                 key={category.Id}
-                className="relative flex min-h-52 flex-col overflow-hidden rounded-2xl border mw-topic-surface p-5 shadow-sm"
+                className={design.topicCard} data-public-topic-card
                 style={{ "--stage-accent": stageAccent } as import("react").CSSProperties}
               >
-                <span className="absolute inset-x-0 top-0 h-1" style={{ background: stageAccent }} aria-hidden="true" />
+                <div className={design.cardIndex} aria-hidden="true"><span dir="ltr">{String(index+1).padStart(2,"0")}</span><span className={design.indexRule}/></div>
                 <div
-                  className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border"
+                  className="flex h-12 w-12 items-center justify-center atlas-topic-glyph border"
                   style={{ backgroundColor: `${stageAccent}20`, borderColor: `${stageAccent}55` }}
                 >
                   {iconUrl.startsWith('https://') || iconUrl.startsWith('/') ? (
@@ -89,7 +90,7 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
                 {description?.trim() && (
                   <p className="mt-2 text-sm leading-7 text-muted-foreground">{description}</p>
                 )}
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
+                <div className={`${design.topicActions} mt-auto justify-between`}>
                   <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold"
                     style={{ color: stageAccent, backgroundColor: stageAccent + '14' }}>
                     <Calculator className="h-4 w-4" aria-hidden="true" />

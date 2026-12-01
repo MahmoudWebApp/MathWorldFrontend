@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { Calculator, Star, CheckCircle2, AlertCircle, Sparkles, RotateCcw } from "lucide-react";
+import { Calculator, Star, CheckCircle2, AlertCircle, Sparkles, RotateCcw, HeartOff } from "lucide-react";
 import { DirectionalArrow } from "@/components/ui/DirectionalNavigation";
 
 import { Link } from "@/i18n/routing";
@@ -21,10 +21,12 @@ interface ProblemCardProps {
   showContext?: boolean;
   onReset?: () => void;
   resetDisabled?: boolean;
+  onRemoveFavorite?: () => void;
+  removeFavoriteDisabled?: boolean;
 }
 
 /** A readable, accessible preview. A green check is never used for unsolved work. */
-export function ProblemCard({ problem, compact=false, href, showContext=true, onReset, resetDisabled=false }: ProblemCardProps) {
+export function ProblemCard({ problem, compact=false, href, showContext=true, onReset, resetDisabled=false, onRemoveFavorite, removeFavoriteDisabled=false }: ProblemCardProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const inStudentWorkspace = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
@@ -69,7 +71,7 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
               </div>
             </div>
       </Link>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 pt-1.5 sm:w-auto sm:shrink-0 sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-border/60 pt-1.5 sm:w-auto sm:max-w-[55%] sm:shrink-0 sm:justify-end sm:border-t-0 sm:border-s sm:ps-4 sm:pt-0">
             {typeof problem.Points === "number" ? (
               <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward mw-points-chip"
                 aria-label={(locale === "ar" ? "النقاط: " : "Points: ") + problem.Points}>
@@ -78,15 +80,19 @@ export function ProblemCard({ problem, compact=false, href, showContext=true, on
               </span>
             ) : <span aria-hidden="true" />}
       {onReset && problem.IsSolved && <button type="button" disabled={resetDisabled} onClick={onReset}
-        className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
+        className="mw-button-standard mw-button-semantic inline-flex min-h-11 items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
         <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{locale === "ar" ? "إعادة التدريب" : "Restart practice"}
       </button>}
-            <Link href={destination} className={`inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold transition-colors hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
+            <Link href={destination} className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-bold transition-colors hover:underline ${!problem.IsSolved && problem.HasAttempted ? "text-rose-700 dark:text-rose-300" : ""}`}
               style={problem.IsSolved || !problem.HasAttempted ? { color: stageAccent } : undefined}>
               {problem.IsSolved ? (locale === "ar" ? "عرض المسألة" : "View question") :
                 problem.HasAttempted ? (locale === "ar" ? "راجع الخطأ" : "Review mistake") : t("common.solveNow")}
               <DirectionalArrow direction="forward" className="h-4 w-4" />
             </Link>
+      {onRemoveFavorite && <button type="button" data-remove-favorite disabled={removeFavoriteDisabled} onClick={onRemoveFavorite}
+        className="mw-button-standard mw-button-semantic inline-flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-bold text-red-700 hover:bg-red-500/10 dark:text-red-300 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+        <HeartOff className="h-4 w-4 shrink-0" aria-hidden="true"/>{t('favorites.remove')}
+      </button>}
       </div>
     </article>
   );

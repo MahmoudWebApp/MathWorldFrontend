@@ -129,7 +129,7 @@ export default function AdminPremiumGiftCodesPage() {
           <label className="flex items-center gap-2 rounded-xl border bg-background p-3 text-sm sm:col-span-3"><input type="checkbox" checked={isTestCode} onChange={e=>setIsTestCode(e.target.checked)}/>{ar?'كود تجريبي (للاختبارات فقط)':'Test code (for testing only)'}</label>
           <div className="flex items-end">
             <button disabled={creating} type="button" onClick={() => void issue()}
-              className="w-full rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-50">
+              className="w-full mw-button-standard mw-button-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-50">
               {creating ? (ar ? 'جارٍ الإنشاء…' : 'Creating…') : (ar ? 'إنشاء الكود' : 'Generate code')}
             </button>
           </div>
@@ -144,7 +144,7 @@ export default function AdminPremiumGiftCodesPage() {
             <div className="flex flex-wrap items-center gap-2">
               <code dir="ltr" className="max-w-full break-all rounded-lg border bg-background p-3 text-sm font-bold">{revealed.Code}</code>
               <button type="button" onClick={() => void navigator.clipboard.writeText(revealed.Code)}
-                className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold">
+                className="inline-flex items-center gap-2 mw-button-standard mw-button-secondary border px-3 py-2 text-sm font-semibold">
                 <Copy className="h-4 w-4"/>{ar ? 'نسخ' : 'Copy'}
               </button>
             </div>
@@ -161,9 +161,9 @@ export default function AdminPremiumGiftCodesPage() {
         <h2 className="text-lg font-bold">{ar ? 'سجل الأكواد (بدون إظهار النص السري)' : 'Code history (no plaintext codes)'}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label={ar?'حالة الكود':'Code status'} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);setSelected([]);}} className="rounded-xl border bg-background p-2 text-sm">{Object.entries(statusLabels).map(([key,label])=><option value={key} key={key}>{label}</option>)}</select>
-          <button type="button" disabled={!selected.length||deleting} onClick={()=>setDeleteRequest({ids:selected,cleanup:false})} className="rounded-xl border border-destructive/30 px-3 py-2 text-sm font-bold text-destructive disabled:opacity-50">{ar?'حذف المحدد':'Delete selected'} ({selected.length})</button>
-          {status==='Test'&&<button type="button" disabled={deleting} onClick={()=>setDeleteRequest({ids:[],cleanup:false,test:true})} className="rounded-xl border px-3 py-2 text-sm font-bold text-destructive">{ar?'تنظيف الأكواد التجريبية':'Clean test codes'}</button>}
-          <button type="button" disabled={deleting} onClick={()=>setDeleteRequest({ids:[],cleanup:true})} className="rounded-xl border px-3 py-2 text-sm font-bold text-destructive">{ar?'تنظيف الأكواد المنتهية':'Clean expired codes'}</button>
+          <button type="button" disabled={!selected.length||deleting} onClick={()=>setDeleteRequest({ids:selected,cleanup:false})} className="mw-button-standard mw-button-semantic border border-destructive/30 px-3 py-2 text-sm font-bold text-destructive disabled:opacity-50">{ar?'حذف المحدد':'Delete selected'} ({selected.length})</button>
+          {status==='Test'&&<button type="button" disabled={deleting} onClick={()=>setDeleteRequest({ids:[],cleanup:false,test:true})} className="mw-button-standard mw-button-semantic border px-3 py-2 text-sm font-bold text-destructive">{ar?'تنظيف الأكواد التجريبية':'Clean test codes'}</button>}
+          <button type="button" disabled={deleting} onClick={()=>setDeleteRequest({ids:[],cleanup:true})} className="mw-button-standard mw-button-semantic border px-3 py-2 text-sm font-bold text-destructive">{ar?'تنظيف الأكواد المنتهية':'Clean expired codes'}</button>
         </div>
         {isLoading ? <p className="text-sm text-muted-foreground">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p>
           : isError ? <p role="alert" className="text-sm text-destructive">{ar ? 'تعذر تحميل الأكواد' : 'Could not load codes'}</p>
@@ -197,7 +197,7 @@ export default function AdminPremiumGiftCodesPage() {
         <DialogContent className="max-w-sm">
           <DialogTitle>{ar?'تأكيد حذف الأكواد':'Confirm code deletion'}</DialogTitle>
           <DialogDescription>{deleteRequest?.test?(ar?'ستُحذف الأكواد التجريبية المؤهلة فقط، دون الأكواد العادية أو الاشتراكات النشطة.':'Only eligible test codes will be deleted. Normal codes and active subscriptions are protected.'):deleteRequest?.cleanup?(ar?'ستُحذف الأكواد المنتهية المؤهلة والمرتبطة بحسابات محذوفة. لن يُلغى اشتراك نشط.':'Eligible expired and orphaned codes will be deleted. Active subscriptions are preserved.'):(ar?'سيُحذف المحدد نهائياً إذا بقي مؤهلاً للحذف.':'Selected codes will be permanently deleted if still eligible.')}</DialogDescription>
-          <DialogFooter><button disabled={deleting} className="rounded-lg border px-3 py-2" onClick={()=>setDeleteRequest(null)}>{ar?'إلغاء':'Cancel'}</button><button disabled={deleting} className="rounded-lg bg-destructive px-3 py-2 text-destructive-foreground" onClick={()=>void confirmDelete()}>{deleting?(ar?'جارٍ الحذف…':'Deleting…'):(ar?'تأكيد الحذف':'Confirm deletion')}</button></DialogFooter>
+          <DialogFooter><button disabled={deleting} className="mw-button-standard mw-button-secondary border px-3 py-2" onClick={()=>setDeleteRequest(null)}>{ar?'إلغاء':'Cancel'}</button><button disabled={deleting} className="mw-button-standard mw-button-semantic bg-destructive px-3 py-2 text-destructive-foreground" onClick={()=>void confirmDelete()}>{deleting?(ar?'جارٍ الحذف…':'Deleting…'):(ar?'تأكيد الحذف':'Confirm deletion')}</button></DialogFooter>
         </DialogContent>
       </Dialog>
       <Dialog open={revokeId !== null} onOpenChange={open => { if (!open && !revoking) setRevokeId(null); }}>
@@ -205,8 +205,8 @@ export default function AdminPremiumGiftCodesPage() {
           <DialogTitle>{ar ? 'تأكيد إلغاء الكود' : 'Revoke this code?'}</DialogTitle>
           <DialogDescription>{ar ? 'الكود غير المستخدم لن يعود قابلاً للتفعيل.' : 'This unused code will no longer be redeemable.'}</DialogDescription>
           <DialogFooter>
-            <button disabled={revoking} className="rounded-lg border px-3 py-2" onClick={()=>setRevokeId(null)}>{ar ? 'إلغاء' : 'Cancel'}</button>
-            <button disabled={revoking} className="rounded-lg bg-destructive px-3 py-2 text-destructive-foreground"
+            <button disabled={revoking} className="mw-button-standard mw-button-secondary border px-3 py-2" onClick={()=>setRevokeId(null)}>{ar ? 'إلغاء' : 'Cancel'}</button>
+            <button disabled={revoking} className="mw-button-standard mw-button-semantic bg-destructive px-3 py-2 text-destructive-foreground"
               onClick={() => void confirmRevoke()}>{ar ? 'تأكيد التعطيل' : 'Confirm revoke'}</button>
           </DialogFooter>
         </DialogContent>

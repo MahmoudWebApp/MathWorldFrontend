@@ -166,7 +166,7 @@ export default function UserDashboardPage() {
           <Link href={nextProblemId
             ? `/dashboard/problems/${nextProblemId}${trackId?'?trackId='+trackId:''}`
             : stageId > 0 ? '/dashboard/categories' : '/learning-stage'}
-            className={styles.continue} data-atlas-continue>
+            className={`${styles.continue} mw-button-standard mw-button-primary`} data-atlas-continue>
             <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
               <strong>{nextProblemId?(ar?'تابع التعلم':'Continue learning'):stageId>0?(ar?'ابدأ التعلم':'Start learning'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
             <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>

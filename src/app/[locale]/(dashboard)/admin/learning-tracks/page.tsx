@@ -17,7 +17,7 @@ import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLo
 import {useGetAdminTracksQuery,useGetAdminTrackQuery,useGetAdminStagesQuery,
   useUpdateTrackMetadataMutation,type TrackDetail,type LearningTrack} from '@/store/api/stagesApi';
 
-const btn='rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const btn='mw-button-standard mw-button-semantic min-h-10 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const field='w-full rounded-xl border bg-background p-2.5 text-sm';
 function message(e:unknown,ar:boolean){
   const code=(e as {data?:{Message?:string}})?.data?.Message;
@@ -36,7 +36,7 @@ function MetadataEditor({track,ar,disabled}:{track:LearningTrack;ar:boolean;disa
       <label className="text-sm">{ar?'الوصف بالعربية':'Arabic description'}<textarea maxLength={1500} className={field} value={form.DescriptionAr} onChange={e=>setForm(f=>({...f,DescriptionAr:e.target.value}))}/></label>
       <label className="text-sm">{ar?'الوصف بالإنجليزية':'English description'}<textarea maxLength={1500} className={field} value={form.DescriptionEn} onChange={e=>setForm(f=>({...f,DescriptionEn:e.target.value}))}/></label>
       <label className="text-sm">{ar?'الترتيب':'Order'}<input type="number" min={0} max={10000} className={field} value={form.SortOrder} onChange={e=>setForm(f=>({...f,SortOrder:Number(e.target.value)}))}/></label>
-      <button type="submit" className={btn} disabled={disabled||isLoading}>{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ البيانات':'Save metadata')}</button>
+      <button type="submit" className={btn+' mw-button-primary text-white'} disabled={disabled||isLoading}>{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ البيانات':'Save metadata')}</button>
       {disabled&&<p className="text-xs text-muted-foreground">{ar?'احفظ تغييرات الروابط أولاً.':'Save pending mapping changes first.'}</p>}
       {error&&<p role="alert" className="text-destructive text-sm">{error}</p>}
     </form></details>;

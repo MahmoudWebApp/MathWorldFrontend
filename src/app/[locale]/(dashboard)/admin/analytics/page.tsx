@@ -113,7 +113,7 @@ export default function AdminAnalyticsPage() {
           <button
             type="button" key={option} aria-pressed={days === option}
             onClick={() => {setDays(option);resetPages();}}
-            className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+            className={`mw-button-standard mw-button-semantic border px-4 py-2 text-sm font-medium transition-colors ${
               days === option ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border text-foreground hover:border-primary/50'
             }`}
@@ -128,7 +128,7 @@ export default function AdminAnalyticsPage() {
       ) : isError || !overview ? (
         <div role="alert" className="math-card mw-workspace-panel rounded-2xl border border-destructive/30 p-8">
           <p>{labels.error}</p>
-          <button type="button" onClick={() => refetch()} className="mt-3 rounded-xl bg-primary px-4 py-2 text-primary-foreground">
+          <button type="button" onClick={() => refetch()} className="mw-button-standard mw-button-primary mt-3 px-4 py-2 text-white">
             {labels.retry}
           </button>
         </div>

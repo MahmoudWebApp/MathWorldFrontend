@@ -9,7 +9,7 @@ import { clearAuthSession } from '@/lib/authSession';
 import { AuthCaptcha, useAuthCaptcha } from './AuthCaptcha';
 
 const inputClass = 'block w-full rounded-xl border border-brand-primary/20 bg-background p-3';
-const buttonClass = 'w-full rounded-xl bg-primary p-3 font-semibold text-primary-foreground disabled:opacity-60';
+const buttonClass = 'mw-button-primary mw-button-standard w-full p-3 font-semibold disabled:opacity-60';
 async function requestRecovery(path: string, body: object, locale: string, captchaToken: string) {
   // Passwords and bearer recovery secrets never enter Redux, analytics,
   // browser storage or query-string URLs.
@@ -25,6 +25,8 @@ async function requestRecovery(path: string, body: object, locale: string, captc
 export function ForgotPasswordForm() {
   const ar = useLocale() === 'ar';
   const [email, setEmail] = useState('');
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState('');
@@ -32,10 +34,13 @@ export function ForgotPasswordForm() {
   const captcha = useAuthCaptcha();
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending.current || !captcha.ready) return;
+    if (!mounted || pending.current || !captcha.ready) return;
+    // Read the submitted field, not a potentially stale render snapshot.
+    const submittedEmail = String(new FormData(event.currentTarget).get('email') ?? '').trim();
+    if (!submittedEmail) return;
     pending.current = true; setBusy(true); setError('');
     try {
-      const result = await requestRecovery('forgot-password', { Email: email.trim() }, ar ? 'ar' : 'en', captcha.token);
+      const result = await requestRecovery('forgot-password', { Email: submittedEmail }, ar ? 'ar' : 'en', captcha.token);
       if (result.ok && result.data?.Accepted === true) { setAccepted(true); }
       else if (result.emailNotRegistered) setError(ar ? 'البريد الإلكتروني غير مستخدم في المنصة.' : 'This email is not registered on the platform.');
       else if (result.invalidEmail) setError(ar ? 'أدخل بريداً إلكترونياً صالحاً.' : 'Enter a valid email address.');
@@ -47,19 +52,19 @@ export function ForgotPasswordForm() {
     } catch { setError(ar ? 'تعذّر الاتصال بالخادم.' : 'Could not reach the server.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
-    <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
+  return <div className="mw-auth-shell" data-password-recovery>
+    <section className="mw-auth-panel max-w-md space-y-5">
       <Mail className="h-8 w-8 text-primary" aria-hidden />
-      <h1 className="text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
+      <h1 className="brand-display-title text-gradient-math text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
       {accepted ? <div className="space-y-3"><p role="status" className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{ar
         ? 'تم استلام الطلب فقط. هذا لا يعني أن البريد مسجل أو أن رسالة أُرسلت. إذا كان البريد مرتبطاً بحساب مؤهل، ستصلك رسالة الاستعادة. تأكد من كتابة البريد الصحيح وافحص البريد غير المرغوب. إذا كنت تستخدم Google فجرّب تسجيل الدخول به.'
-        : 'Request received only. This does not confirm that the email is registered or that a message was sent. If the email belongs to an eligible account, you will receive a recovery message. Check the address and spam folder. If you use Google, try signing in with Google.'}</p><button type="button" className="w-full rounded-xl border p-3 font-semibold text-primary" onClick={()=>{setAccepted(false);setError('');captcha.reset();}}>{ar?'تعديل البريد وإعادة المحاولة':'Edit email and try again'}</button></div> :
+        : 'Request received only. This does not confirm that the email is registered or that a message was sent. If the email belongs to an eligible account, you will receive a recovery message. Check the address and spam folder. If you use Google, try signing in with Google.'}</p><button type="button" className="mw-button-secondary mw-button-standard w-full border p-3 font-semibold text-primary" onClick={()=>{setAccepted(false);setError('');captcha.reset();}}>{ar?'تعديل البريد وإعادة المحاولة':'Edit email and try again'}</button></div> :
         <form onSubmit={submit} className="space-y-4">
           <p className="text-sm text-muted-foreground">{ar ? 'أدخل البريد المرتبط بحسابك المحلي.' : 'Enter the email associated with your local account.'}</p>
-          <label className="block space-y-1 text-sm font-medium">{ar ? 'البريد الإلكتروني' : 'Email'}<input className={inputClass} type="email" autoComplete="email" maxLength={254} required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy}/></label>
+          <label className="block space-y-1 text-sm font-medium">{ar ? 'البريد الإلكتروني' : 'Email'}<input className={inputClass} type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={e=>setEmail(e.target.value)} disabled={!mounted || busy}/></label>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <AuthCaptcha action="forgot-password" locale={ar?'ar':'en'} onToken={captcha.setToken} revision={captcha.revision}/>
-          <button type="submit" disabled={busy || !captcha.ready} className={buttonClass}>{busy ? (ar?'جارٍ الإرسال…':'Submitting…') : (ar?'طلب رابط الاستعادة':'Request recovery link')}</button>
+          <button type="submit" disabled={!mounted || busy || !captcha.ready} className={buttonClass}>{busy ? (ar?'جارٍ الإرسال…':'Submitting…') : (ar?'طلب رابط الاستعادة':'Request recovery link')}</button>
         </form>}
       <Link href="/login" className="block text-center text-sm font-semibold text-primary hover:underline">{ar ? 'العودة إلى تسجيل الدخول' : 'Back to sign in'}</Link>
     </section>
@@ -110,10 +115,10 @@ export function ResetPasswordForm() {
     } catch { setError(ar?'تعذّر الاتصال. إذا انتهت صلاحية الرابط فاطلب رابطاً جديداً.':'Connection failed. Request a new link if this one has expired.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
-    <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
+  return <div className="mw-auth-shell" data-password-recovery>
+    <section className="mw-auth-panel max-w-md space-y-5">
       <LockKeyhole className="h-8 w-8 text-primary" aria-hidden />
-      <h1 className="text-2xl font-bold">{ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password'}</h1>
+      <h1 className="brand-display-title text-gradient-math text-2xl font-bold">{ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password'}</h1>
       {!ready ? <p role="status">{ar?'جارٍ التحقق…':'Checking…'}</p> : success ?
         <><p role="status" className="text-sm text-primary">{ar?'تم تغيير كلمة المرور وإبطال الجلسات السابقة.':'Password reset. Previous sessions have been revoked.'}</p>
         <a href={ar?'/ar/login':'/en/login'} className="block text-center font-semibold text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</a></>

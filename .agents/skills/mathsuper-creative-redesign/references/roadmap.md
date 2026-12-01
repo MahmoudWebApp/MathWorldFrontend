@@ -19,3 +19,71 @@ Study architecture/creative portfolio templates (Bauhaus, Cassio, Monolit, Asli,
 | D09 | Owner-approved release | Coordinated main merge, one production web URL, signed APK, no bank publish |
 
 QA matrix: 1440/1280 desktop, 768 tablet, 390/360/320 web mobile, Android small/large, 1.3x text scaling, AR/EN x light/dark, loading/empty/error/locked, keyboard/focus, touch and reduced motion. Target WCAG AA. Proposed web targets LCP <=2.5s, INP <=200ms, CLS <=0.1 in stated test conditions; do not report targets as measured outcomes. Compare before/after under same conditions. No unnecessary continuous animation or GPU load on problem/report screens. Do not regress prior report and notebook fixes.
+
+## D08 — Final visual acceptance backlog (owner screenshots, 2026-12-01)
+Keep the deployed Mathematical Architecture direction; refine it, never revert to a generic template. Preserve original animated purple/pink title accents (selected words or full titles), Möbius lab and meaningful mathematical geometry, stage colors, official logo, RTL/LTR, dark/light and reduced-motion behavior.
+
+| Work package | Scope | Acceptance |
+|---|---|---|
+| VA01 shared design | Background density, heading scale, buttons, cards, icons, sidebar, navbar, breadcrumbs, pagination, skeletons and loaders | Consistent spacing, focus, touch targets, responsive layouts; no loss of navigation or controls |
+| VA02 public | Home, stages and grade details, public plans, About, contact, privacy, login/register/recovery | Preserve signature title wave, interactive hero and localized content; unify plan comparison with student upgrade without prices or entitlement changes; preserve auth and CAPTCHA |
+| VA03 student | Home, categories, category questions, solved, favorites, notebook, leaderboard, badges, challenge, exams, reports, settings, upgrade | Fix incomplete grid gaps; integrate favorite removal with row actions; compact exam form; preserve pink new, gold rewards, red challenge and semantic stage colors; retain five-item problem pagination |
+| VA04 solve flow | Answer options, math wrapping, selected/incorrect/correct states, hints, retry, next, exports | Calm reading surface, accessible keyboard and touch, no changes to scoring or Premium gating |
+| VA05 data integrity | Investigate 6/142 solved and 60 points on home versus zero report screenshot | Compare account, track, time and API contract using offline source and fixtures; no Aiven connection, fabricated values or backend changes without confirmed scope |
+| VA06 admin/supervisor | Review actual screens, role-aware navigation, content review, tables/forms and release management | Maintain supervisor workflow, all permissions and optional/mandatory app updates; visual acceptance pending evidence |
+| VA07 Flutter | Apply relevant shared refinements natively, verify physical Android device | Preserve Google login, accessibility, native animation and signed release workflow |
+| VA08 acceptance/release | AR/EN × light/dark × 1440/1280/768/390/360/320; local fixtures, actual screenshots, CI and physical device | Record exact evidence; resolve blocking regressions; owner approval before coordinated main merge, production publish and signed APK; no bank release or preview environment |
+
+Implementation evidence: batches 33–35 are staged in PR #168, not released or visually accepted. Continue VA02 public plans/upgrade and VA03 favorite action next, then remaining scoped items. No invented percentages or endless cosmetic iteration: close each item only with evidence. Read handoff for current commit/check status before edits.
+
+## V2.0 — Mobile-first visual parity and device acceptance (2026-12-01)
+The owner reviewed the actual Android 1.3.0 signed release in Arabic/light and considers web substantially more distinctive. This is a reopened mobile design gate, not an approved visual release. Keep the current web Mathematical Architecture direction as the reference, but design native mobile compositions rather than shrink desktop or repeat numbered panels with colored top rules. The prior roadmap remains valid for web; this section supersedes the superficial mobile refinement approach.
+
+| ID | Deliverable | Acceptance |
+|---|---|---|
+| M01 | Native shared design system: typography, geometry, density, cards, icons, surfaces, inputs, states, navigation, loaders | One shared implementation per recurring component; consistent brand gradient, stage colors, semantic reward/status colors, dark/light contrast; readable Arabic and English; purposeful motion |
+| M02 | Student home and achievement preview | Distinct architectural composition and meaningful progress visualization, compact useful hierarchy, aligned badge previews; preserve live stats, resume learning, certificates and activity |
+| M03 | Stage/grade selection and category atlas | Remove oversized blank card space and duplicate headings/copy; stage geometry, clear selected state, accessible adaptive grid, existing navigation and entitlement unchanged |
+| M04 | Solution studio and result dialog (P0) | Opaque readable options, visible selection/feedback, safe system insets; result header, scrollable content and footer must not overlap; PDF/Word and next/back reachable; loading/retry states; correct math rendering and existing gates |
+| M05 | Problem lists, favorites, solved, error notebook | Shared cards and status/point/action hierarchy; explicit favorite removal with error/pending states; consistent review actions, five-item pagination; no accidental mutation |
+| M06 | Achievements, leaderboard, daily challenge | Distinguishable earned/unearned, real ranking and privacy preference, red challenge progression, consistent segmented controls |
+| M07 | Exams, certificates, analytics | Compact form, consistent tabs and action rows, meaningful chart/metric hierarchy; retain history, confirmation and downloads; shared math rendering in recent attempts; no raw delimiters such as $$ |
+| M08 | Free/Premium parity | Match verified web benefit definitions and eligibility, conditional exam availability, correct actual export formats, current plan and activation behavior; do not invent features or prices |
+| M09 | Settings, bottom navigation, auth and onboarding | Native distinctive navigation without changing destinations; consistent icon sizes and sections; no clipped system-bar content; preserve Google, recovery, verification and release policy |
+| M10 | Native mathematical motion | CustomPainter/geometry, bounded entrance and state transitions, reduce-motion fallback, no permanent background animation in study/report flows; measure actual frame performance |
+| M11 | Device acceptance | Actual before/after Android captures of every changed journey, AR/EN, light/dark, 320/360/390 logical px, tablet, 1.3x text, system gesture and 3-button nav, keyboard, scroll, modal/download/next; Flutter analyze/tests and signed build. No claims based only on code or fixture |
+| M12 | Release | Owner approval, coordinated merge to main, existing signed APK pipeline and single web production URL. No mandatory update, bank release or Aiven access |
+
+Evidence and priorities: user screenshots show bottom content visually crossing the Android navigation bar on solve and notebook/upgrade, cropped PDF/Word in the result dialog, weak answer labels, identical-looking badge tiles, uneven density, default-looking bottom navigation and over-visible plot background. Raw $$ appears in recent report attempts; inspect shared renderer before any content correction. Report on mobile shows 7/142, 70 points, 11 attempts, 72.7% accuracy; leaderboard 7 solved and 70 points. Earlier web screenshots 6/142 and 60 points on home but zero in report are not simultaneous evidence; compare same account/track/time and API contracts offline, without Aiven. Free/Premium text differs (CSV vs Excel, document/challenge benefits); verify contracts and preserve feature flags. No user email or other personal screenshot details copied into docs. Prioritize M04 safety/legibility and M01 foundation, then M02/M03, remaining M05–M10, M11/M12. All M packages are pending implementation as of this plan update. Web batches 33–39 are staged in PR #168, not released or visually approved; web acceptance continues alongside mobile without expanding scope.
+
+## B01 — Web-wide mathematical button motion (owner correction, 2026-12-01)
+Required before VA08/D09. [Detailed specification](button-motion.md). B01.1 inventory and computed-style audit; B01.2 real local motion specimens and canonical tokens; B01.3 migrate all public/student/admin/supervisor action families; B01.4 keyboard/touch/RTL/theme/reduced-motion and visual regression acceptance. Current source audit confirms conflicting wave overrides. Documentation only; implementation pending. No new preview or deployment.
+
+B01 owner refinement: geometric fill first, square-corner standard buttons, restrained wave-edge signature variant; compare actual specimens before migrating every action role.
+
+B01 copy acceptance (revised): header/mobile menu «تسجيل الدخول» / “Sign in”; marketing CTAs «انضم لنا» / “Join us”; distinct registration access retained. Preserve actual authentication labels and both auth routes. Verify guest/authenticated variants AR/EN.
+
+B01-A: shared Button and home hero candidate geometric fill implemented, header sign-in retained, old broad color drift stopped, browser assertions authored. Pending actual CI and visual QA, wave-edge variant and remaining route-specific actions. No release.
+
+B01-B: signature wave CTA and representative public/student controls migrated; shared admin action geometry aligned. Previous B01-A typecheck/build passed, browser smoke failed on two auth pages with React #418 (root cause open). New wave test/captures authored. Remaining exhaustive admin/supervisor and route-specific action inventory, hydration diagnosis, all-state visual QA and latest CI. Flutter M10 analyze/geometry/navigation passed, Android builds pending at observation. Next acceptance and remediation only; no release.
+
+B01-C: staff/editorial/admin account controls migrated; focused production hydration regression gate added. Prior dev-mode diagnostics did not reproduce #418, root cause still open. Flutter M10 all five CI workflows passed; Web B01-B build/typecheck passed, browser result pending at observation. Remaining staff route-specific controls, actual hydration remediation if reproduced, latest CI and comprehensive visual/functional acceptance before release.
+
+B01-D: remaining identified administration reporting/curriculum and authentication retry actions migrated, geometric/semantic cascade corrected and computed-style regression assertions added. Latest browser and CI results pending; hydration issue remains unconfirmed at component level. Next M11/VA acceptance and verified fixes only, not additional redesign scope. No release.
+
+VA/M11-A: B01-B browser CI succeeded (356 PASS records, 24 architecture cases); actual artifact 15501492740 inspected, 184 PNGs and zero report errors. Visual review found and addressed English heading word split and legacy rounded continuation CTA, with new regression checks. New CI/visual evidence and physical Android acceptance pending. Hydration did not recur in B01-B; focused runs still required. No release.
+
+VA/M11-B: prior B01-D browser 367 PASS, all 12 auth-focused visits passed, one confirmed reduced-motion CSS specificity failure addressed in b2695555; existing strict test remains. Visual-fix build/typecheck passed, newest browser and motion regression result pending. Intermittent hydration remains tracked; no root cause claim. Continue evidence-based acceptance only.
+
+VA/M11-D: visually verified repaired hero word and square learning CTA in real fixture captures (24/24 public and 24/24 learner matrix cases passed). Latest motion checks passed in both preferences. Corrected ambiguous contact test selector; intermittent hydration now also observed on privacy, remains unresolved. Latest CI and physical Android acceptance pending. No new design scope or release.
+
+VA/M11-E: prior browser 372 PASS, focused hydration 18/18, both motion checks passed; sole failure recovery submission showed accepted instead of unknown-email alert in actual screenshot. Mounted form readiness and submitted-field read hardened; exact POST and response regression added. Latest CI pending; no definitive root-cause or full hydration closure claim. Continue acceptance, not redesign.
+
+
+VA/M11-G: Web recovery regression passed on 3bc2a1e5 (browser run 46681355459, 374 PASS records, 18/18 focused visits, report errors=[]); artifact 15506001277 opened and representative screenshots reviewed. No dedicated recovery PNG; intermittent hydration cause remains open. Flutter c011ad5c all five CI workflows passed; signed job skipped. Continue remaining visual/physical acceptance and report scope parity, then M12 approval only. No new design scope or release.
+
+
+VA/M11-I: candidate Web canonical current-grade report view uses same existing backend contract as Flutter, with advanced analytics and legacy route retained. Fixture regression authored, CI and actual screenshot review pending. No live data or Backend changes. M12 remains gated.
+
+
+VA/M11-J: wide report checks now cover both report views without removing existing assertions; focused hydration matrix extended to Premium after independent #418 recurrence. Flutter CI 5/5, fixture visual review 28 images complete; physical Android and Web CI remain open. No release.

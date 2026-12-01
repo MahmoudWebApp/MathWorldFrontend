@@ -935,9 +935,9 @@ button.bg-primary:disabled {opacity:.5;}
 }
 .sr-wave-button, .sr-cta-ring, .mw-admin-action-primary,
 button.bg-primary:not([role="tab"]), a.bg-primary {
-  background: linear-gradient(105deg,#5c24ff 0%,#a627db 35%,#ff2399 65%,#a627db 85%,#5c24ff 100%) 0 0 / 220% 100%;
+  background: linear-gradient(105deg,var(--sr-primary),#a41286);
   color: #fff;
-  animation: sr-gradient-drift 9s ease-in-out infinite;
+  animation: none;
 }
 button, [role="button"], a.sr-wave-button, a.sr-cta-ring, a.bg-primary,
 .mw-admin-action, .sr-wave-button:hover, .sr-cta-ring:hover,
@@ -1069,3 +1069,126 @@ a.atlas-action.bg-primary,
 .atlas-dialog[dir="rtl"] { border-radius: 16px 6px 16px 6px; }
 .atlas-loader-grid { border-radius: 6px 16px 6px 16px; background-image: linear-gradient(to right, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px); background-size: 12px 12px; }
 [dir="rtl"] .atlas-loader-grid { border-radius: 16px 6px 16px 6px; }
+
+/* Student workspace: retain mathematical identity, reduce competing curves in study views. */
+body:has([data-student-workspace="study"]) .math-global-background > svg { opacity: .23; }
+body:has([data-student-workspace="study"]) .math-global-background::before { opacity: .10; }
+body:has([data-student-workspace="study"]) .math-global-grid { opacity: .18; }
+[data-student-sidebar] { scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--color-primary) 32%,var(--color-border)) transparent; }
+[data-student-sidebar]::-webkit-scrollbar { width: 5px; }
+[data-student-sidebar]::-webkit-scrollbar-thumb { background: color-mix(in srgb,var(--color-primary) 32%,var(--color-border)); border-radius: 6px; }
+
+/* Canonical public account and contact surfaces. Keep the signature title wave,
+   but do not place animated curves behind form controls. */
+.mw-auth-shell{position:relative;display:flex;align-items:center;justify-content:center;min-height:calc(100svh - 4rem);padding:clamp(20px,4vw,48px) 16px}
+.mw-auth-panel{width:100%;min-width:0;border:1px solid var(--color-border);border-block-start:3px solid var(--color-primary);background:var(--color-card);padding:clamp(16px,3vw,30px)}
+.mw-auth-panel input:not([type=checkbox]):not([type=radio]):not([type=hidden]){min-height:44px}
+body:has(.mw-auth-shell,.mw-contact-page) .math-global-background>svg{opacity:.23}
+body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacity:.10}
+.mw-contact-panel{min-width:0;border:1px solid var(--color-border);border-block-start:2px solid var(--color-primary);background:var(--color-card);padding:clamp(16px,2.4vw,28px)}
+.mw-contact-panel header{padding-block-end:14px;border-block-end:1px solid var(--color-border)}
+.mw-contact-rail{display:flex;min-width:0;align-items:flex-start;gap:12px;padding-block:14px;border-block-end:1px solid var(--color-border)}
+.mw-contact-panel input,.mw-contact-panel select{min-height:44px}
+.mw-contact-panel textarea{resize:vertical;min-height:112px}
+
+
+/* B01: finite geometric fill. Background layers stay behind the content,
+   preserving native form behavior, intrinsic sizing and readable labels.
+   The deeper magenta is a contrast-preserving shade of the brand pink. */
+:root {
+  --mw-action-fill-base: #5c24ff;
+  --mw-action-fill-hover: #a41286;
+  --mw-action-fill-duration: 420ms;
+  --mw-action-fill-ease: cubic-bezier(.2,.8,.2,1);
+}
+.atlas-action.mw-button-standard,
+[dir="rtl"] .atlas-action.mw-button-standard,
+.mw-button-standard,
+.mw-admin-action,
+.mw-topic-action,
+.mw-topic-action-solid {
+  border-radius: 0;
+}
+.atlas-action.mw-button-primary.sr-wave-button,
+.mw-button-primary.mw-button-standard {
+  --mw-fill-angle: 110deg;
+  --mw-fill-origin: 0% 50%;
+  --mw-fill-target: 100% 50%;
+  background: linear-gradient(var(--mw-fill-angle),
+    var(--mw-action-fill-base) 0 48%,
+    var(--mw-action-fill-seam,#c41982) 48% 49%,
+    var(--mw-action-fill-hover) 49% 100%) var(--mw-fill-origin) / 260% 100%;
+  color: #fff;
+  animation: none;
+  transition: background-position var(--mw-action-fill-duration) var(--mw-action-fill-ease),
+    transform 150ms ease, border-color 180ms ease;
+}
+[dir="rtl"] :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard) {
+  --mw-fill-angle: 250deg;
+  --mw-fill-origin: 100% 50%;
+  --mw-fill-target: 0% 50%;
+}
+.atlas-action.mw-button-primary.sr-wave-button::before { display:none; }
+.atlas-action.mw-button-secondary,
+.mw-button-secondary.mw-button-standard {
+  background-image: linear-gradient(color-mix(in srgb,var(--sr-primary) 10%,transparent),color-mix(in srgb,var(--sr-primary) 10%,transparent));
+  background-size: 0% 100%;
+  background-position: left center;
+  background-repeat: no-repeat;
+  transition: background-size 240ms var(--mw-action-fill-ease),color 180ms ease,border-color 180ms ease;
+}
+[dir="rtl"] :is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) { background-position: right center; }
+@media (hover:hover) and (pointer:fine) {
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-position:var(--mw-fill-target); }
+  :is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-size:100% 100%; }
+}
+:is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-position:var(--mw-fill-target); }
+:is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-size:100% 100%; }
+.mw-button-standard:focus-visible,.mw-admin-action:focus-visible,.mw-topic-action:focus-visible,.mw-topic-action-solid:focus-visible {
+  outline:2px solid var(--sr-primary); outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard,.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) { transition:none; animation:none; }
+}
+
+
+/* Signature CTA: the single curved boundary moves across two stable brand
+   shades. One local vector, no timers, no external requests or text overlay. */
+.mw-button-primary.mw-button-standard.mw-button-wave {
+  background-color:var(--mw-action-fill-base);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C555 24 445 76 500 100H1000V0Z'/%3E%3Cpath fill='none' stroke='%23c41982' stroke-width='2' d='M500 0C555 24 445 76 500 100'/%3E%3C/svg%3E");
+  background-size: 260% 100%;
+  background-repeat:no-repeat;
+}
+[dir="rtl"] .mw-button-primary.mw-button-standard.mw-button-wave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C445 24 555 76 500 100H0V0Z'/%3E%3Cpath fill='none' stroke='%23c41982' stroke-width='2' d='M500 0C445 24 555 76 500 100'/%3E%3C/svg%3E");
+}
+/* Semantic controls keep their own background, text and role. */
+.mw-button-semantic:not(.mw-button-primary,.mw-button-secondary),.mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
+  transition: background-color 180ms ease,border-color 180ms ease,color 180ms ease;
+}
+.mw-button-standard[aria-busy="true"],.mw-button-standard[aria-disabled="true"] { cursor:default; }
+@media (hover:hover) and (pointer:fine) {
+  .mw-button-semantic:not(.mw-button-primary,.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+    filter:brightness(.96);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  /* Match the specificity of the normal semantic selector. A bare
+     .mw-button-semantic loses to its earlier :not(...) rule. */
+  .mw-button-standard,
+  .mw-button-semantic:not(.mw-button-primary,.mw-button-secondary),
+  .mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
+    transition:none;
+    animation:none;
+  }
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard,.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) {
+    transition:none;
+    animation:none;
+  }
+}
+@media (forced-colors:active) {
+  .mw-button-primary.mw-button-standard,.mw-button-secondary.mw-button-standard {
+    background-image:none; background-color:ButtonFace; color:ButtonText; border:1px solid ButtonText;
+  }
+}

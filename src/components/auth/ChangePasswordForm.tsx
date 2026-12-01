@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
     <p className="text-sm text-muted-foreground">{ar?'لحسابات كلمة المرور المحلية. يتم تسجيل خروج الأجهزة بعد النجاح. حسابات Google فقط تدير كلمة المرور عبر Google.':'For local passwords. Your devices sign out after success. Google-only accounts manage passwords through Google.'}</p>
     <form onSubmit={submit} className="space-y-3">{fields.map(field=><label key={field.label} className="block space-y-1 text-sm font-medium">{field.label}<input required maxLength={128} type="password" autoComplete={field.auto} value={field.value} disabled={busy} onChange={e=>field.set(e.target.value)} className="block w-full rounded-xl border bg-background p-2.5"/></label>)}
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-      <button disabled={busy} type="submit" className="rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-60">{busy?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'تغيير كلمة المرور':'Change password')}</button>
+      <button disabled={busy} type="submit" className="mw-button-standard mw-button-primary px-4 py-2.5 font-semibold text-white disabled:opacity-60">{busy?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'تغيير كلمة المرور':'Change password')}</button>
     </form>
   </section>;
 }

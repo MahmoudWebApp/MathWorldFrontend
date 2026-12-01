@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {useLocale} from 'next-intl';
 import {useGetSupervisorStudentsQuery,useGetSupervisorStudentActivityQuery,useGetSupervisorReportsQuery} from '@/store/api/platformBrandApi';
 import {MathWorldLoading} from '@/components/ui/MathWorldLoading';
-const btn='rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const btn='mw-button-standard mw-button-semantic min-h-10 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 function Pager({page,total,onChange,ar}:{page:number;total:number;onChange:(n:number)=>void;ar:boolean}){
  if(total<=30)return null;
  return <div className="flex items-center gap-3"><button className={btn} disabled={page<=1} onClick={()=>onChange(page-1)}>{ar?'السابق':'Previous'}</button><span>{page} / {Math.ceil(total/30)}</span><button className={btn} disabled={page*30>=total} onClick={()=>onChange(page+1)}>{ar?'التالي':'Next'}</button></div>;

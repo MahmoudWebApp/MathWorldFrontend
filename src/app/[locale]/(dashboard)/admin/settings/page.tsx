@@ -59,9 +59,9 @@ function BrandEditor({initial,ar}:{initial:BrandView;ar:boolean}) {
         </tr>;
       })}</tbody>
     </table></div>
-    <button type="button" disabled={profile.SocialLinks.length>=20} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm" onClick={()=>setProfile(p=>({...p,SocialLinks:[...p.SocialLinks,{Platform:'',LabelAr:'',LabelEn:'',Url:'',IsEnabled:false,DisplayOrder:p.SocialLinks.length}]}))}><Plus size={16}/>{ar?'إضافة رابط':'Add link'}</button>
+    <button type="button" disabled={profile.SocialLinks.length>=20} className="inline-flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-2 text-sm" onClick={()=>setProfile(p=>({...p,SocialLinks:[...p.SocialLinks,{Platform:'',LabelAr:'',LabelEn:'',Url:'',IsEnabled:false,DisplayOrder:p.SocialLinks.length}]}))}><Plus size={16}/>{ar?'إضافة رابط':'Add link'}</button>
     {status&&<p role="status" className="text-primary">{status}</p>}{error&&<p role="alert" className="text-destructive">{error}</p>}
-    <button disabled={isLoading} className="block rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-60" type="submit">{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ الإعدادات':'Save settings')}</button>
+    <button disabled={isLoading} className="block mw-button-standard mw-button-primary px-4 py-2.5 text-primary-foreground disabled:opacity-60" type="submit">{isLoading?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'حفظ الإعدادات':'Save settings')}</button>
   </form>;
 }
 function EmailPreview({ar}:{ar:boolean}){
@@ -74,7 +74,7 @@ function EmailPreview({ar}:{ar:boolean}){
     <div className="flex flex-wrap gap-2">
       <select aria-label={ar?'القالب':'Template'} value={template} onChange={e=>setTemplate(e.target.value)} className="rounded-xl border bg-background p-2">{Object.entries(emailTemplateLabels).map(([key,labels])=><option key={key} value={key}>{labels[ar?0:1]}</option>)}</select>
       <select aria-label={ar?'اللغة':'Language'} value={language} onChange={e=>setLanguage(e.target.value)} className="rounded-xl border bg-background p-2"><option value="ar">العربية</option><option value="en">English</option></select>
-      <button type="button" disabled={isFetching} className="rounded-xl bg-primary px-4 py-2 text-primary-foreground" onClick={()=>void load({language,template})}>{ar?'معاينة':'Preview'}</button>
+      <button type="button" disabled={isFetching} className="mw-button-standard mw-button-primary px-4 py-2 text-primary-foreground" onClick={()=>void load({language,template})}>{ar?'معاينة':'Preview'}</button>
     </div>
     {isError&&<p role="alert">{ar?'تعذّرت المعاينة':'Preview failed'}</p>}
     {data&&!isFetching&&!isError&&<><p className="font-semibold">{data.Subject}</p><iframe title={ar?'معاينة البريد':'Email preview'} sandbox="" srcDoc={data.Html} className="h-[460px] w-full rounded-xl border bg-white"/><details><summary>{ar?'النص البديل':'Plain text'}</summary><pre className="whitespace-pre-wrap break-words text-sm">{data.PlainText}</pre></details></>}

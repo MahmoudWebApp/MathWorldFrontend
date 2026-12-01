@@ -92,7 +92,7 @@ export default function AdminStagesPage() {
       <div className="space-y-4 rounded-2xl border border-destructive/25 bg-card p-6">
         <h1 className="text-xl font-bold">{ar ? "تعذّر تحميل المراحل" : "Could not load stages"}</h1>
         <button type="button" onClick={() => void refetch()}
-          className="rounded-xl bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
+          className="mw-button-standard mw-button-primary px-5 py-2.5 font-semibold text-white">
           {ar ? "إعادة المحاولة" : "Retry"}
         </button>
       </div>

@@ -129,7 +129,7 @@ export function SocialAuthButtons({ mode = 'login' }: { mode?: Mode }) {
     </p>}
     {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
     <p className="text-center text-xs text-muted-foreground">
-      {ar ? 'كلمة مرور Google لا تُخزّن في MathWorld.' : 'MathWorld never stores your Google password.'}
+      {ar ? 'كلمة مرور Google لا تُخزّن في MathSuper.' : 'MathSuper never stores your Google password.'}
     </p>
   </div>;
 }

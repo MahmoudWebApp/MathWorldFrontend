@@ -167,9 +167,9 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1920px] items-start">
-      <aside data-student-sidebar className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border bg-card py-4 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
-        <div className={`mb-3 flex items-center gap-3 border-t-[3px] border-primary pt-4 ${collapsed ? 'justify-center' : 'px-2'}`}>
+    <div data-student-workspace={pathname==='/dashboard'?'home':'study'} className="mx-auto flex w-full max-w-[1920px] items-start">
+      <aside data-student-sidebar className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-border bg-card py-3 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
+        <div className={`mb-2 flex items-center gap-3 border-t-[3px] border-primary pt-2 ${collapsed ? 'justify-center' : 'px-2'}`}>
           <svg aria-hidden="true" viewBox="0 0 40 40" className="h-9 w-9 shrink-0 text-primary" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="8" ry="15" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="15" transform="rotate(-45 20 20)"/><path d="M5 20h30M20 5v30" opacity=".45"/></svg>
           {!collapsed && <div className="min-w-0"><span className="block text-xs font-bold text-muted-foreground">MathSuper</span><span className="block text-sm font-black">{locale==='ar'?'فهرس التعلّم':'Learning index'}</span></div>}
         </div>
@@ -179,7 +179,7 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
           aria-expanded={!collapsed}
           aria-label={locale === 'ar' ? (collapsed ? 'فتح القائمة الجانبية' : 'طي القائمة الجانبية') : (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
           title={locale === 'ar' ? (collapsed ? 'فتح القائمة' : 'طي القائمة') : (collapsed ? 'Expand menu' : 'Collapse menu')}
-          className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
+          className="mb-2 flex min-h-11 w-full items-center justify-center gap-2 border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
         >
           {collapsed ? <PanelRightOpen className="h-5 w-5 ltr:rotate-180" /> : <PanelRightClose className="h-5 w-5 ltr:rotate-180" />}
           {!collapsed && <span className="text-xs font-bold">{locale === 'ar' ? 'طي القائمة' : 'Collapse'}</span>}

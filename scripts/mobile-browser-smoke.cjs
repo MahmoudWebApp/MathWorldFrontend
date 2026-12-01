@@ -68,6 +68,7 @@ function fixture(req){
   '/users/learning-tracks/1/categories/1/next':new URL(req.url,'http://localhost').searchParams.get('afterProblemId')==='1'?{TrackId:1,CategoryId:1,HasNext:true,Problem:{Id:2,CategoryId:1,TitleAr:'طرح',TitleEn:'Subtraction',RequiresRetry:false}}:{TrackId:1,CategoryId:1,HasNext:false},
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
+  '/users/current-grade-report':{TrackId:1,StageId:1,Track:{Id:1,NameAr:track.NameAr,NameEn:track.NameEn},ProblemsCount:142,Solved:7,CompletionPercent:4.9,Attempts:11,AccuracyPercent:72.7,Points:70,Categories:[{CategoryId:1,NameAr:topic.NameAr,NameEn:topic.NameEn,ProblemsCount:142,Solved:7,Mastered:5,MasteryPercent:3.5,Attempts:11,AccuracyPercent:72.7,Correct:8,Points:70}],RecentAttempts:[],MetricsScope:'CurrentTrack',HistoryScope:'SharedPracticeAndRecordedTrackAttempts',ProgressScope:'SharedStagePracticeCycle',TrackPracticeIsolationEnabled:false},
   '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false,CertificatesEnabled:true},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
@@ -129,7 +130,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -197,6 +198,24 @@ if(process.argv.includes('--api')){
          assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
          assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
         }
+       }
+       if(path==='/'||path==='/about'){
+        const metrics=page.locator('[data-architecture-metrics]');
+        await metrics.getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
+        assert.equal(await metrics.count(),1);
+        assert.equal(await metrics.locator('strong').count(),4);
+        const references=page.locator('[data-architecture-references]');
+        assert.equal(await references.count(),1);
+        assert.equal(await references.locator('a').count(),4);
+        assert.equal(await references.locator('#curriculum-references-title').count(),1);
+        assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
+       }
+       if(path==='/privacy'){
+        const ledger=page.locator('[data-privacy-ledger]');
+        assert.equal(await ledger.locator('article').count(),8);
+        assert.equal(await ledger.locator('article h2').count(),8);
+        assert.equal(await ledger.locator('a[href="/'+locale+'/contact"]').count(),1);
+        assert(await ledger.locator('article').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Privacy text overflow');
        }
        if(path==='/admin'){
         const atlas=page.locator('[data-admin-atlas]');
@@ -322,8 +341,18 @@ if(process.argv.includes('--api')){
         assert.equal(await gallery.locator('[data-badge-state="pending"]').count(),2);
         assert.equal(await gallery.locator('[data-badge-state="earned"] [role="progressbar"]').getAttribute('aria-valuenow'),'5');
         assert(await gallery.locator('[data-badge-state]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Badge card overflow');
+        assert.equal(await gallery.locator('[data-badge-state]').first().evaluate(el=>getComputedStyle(el.parentElement.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete achievement grid must remain transparent');
        }
        if(path==='/dashboard/analytics'){
+        const grade=page.locator('[data-current-grade-report]');
+        await grade.waitFor({timeout:15000});
+        const gradeMetrics=grade.locator('[data-grade-metrics]');
+        assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+        assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
+        await grade.locator('summary').click();
+        assert(await grade.getByText(locale==='ar'?'الإنجاز والإتقان من التدريب المشترك للمرحلة':'Completion and mastery use shared stage practice',{exact:false}).isVisible(),'Shared practice scope explanation missing');
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
+        await page.locator('[data-report-view="advanced"]').click();
         const metrics=page.locator('[data-analytics-metrics]');
         await metrics.waitFor({timeout:15000});
         assert.equal(await metrics.locator(':scope > section').count(),5);
@@ -355,18 +384,41 @@ if(process.argv.includes('--api')){
         // A second direct load exercises the previously intermittent hydration path.
         await page.reload({waitUntil:'domcontentloaded'});
         await recovery.waitFor({timeout:10000});
-        const email=page.locator('input[type=email]');
+        const email=recovery.locator('input[type=email]');
+        const submit=recovery.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
+        await recovery.locator('input[type=email]:enabled').waitFor({timeout:10000});
         await email.fill('not-registered@example.invalid');
-        const submit=page.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
         assert(await submit.isEnabled(),'Local recovery fixture must be ready without external CAPTCHA');
         {
-         await submit.click();
+         const [reply]=await Promise.all([
+          page.waitForResponse(response=>new URL(response.url()).pathname==='/api/auth/forgot-password'&&response.request().method()==='POST',{timeout:10000}),
+          submit.click()
+         ]);
+         assert.equal(reply.request().postDataJSON().Email,'not-registered@example.invalid','Recovery must submit the actual entered address');
+         assert.equal(reply.status(),404,'Unknown email fixture must return the expected response');
          await page.getByRole('alert').filter({hasText:locale==='ar'?'البريد الإلكتروني غير مستخدم في المنصة.':'This email is not registered on the platform.'}).waitFor({timeout:10000});
          assert.equal(await email.inputValue(),'not-registered@example.invalid');
          console.log('PASS recovery unknown email',locale,width,scheme);
         }
        }
+       if(path==='/premium'||path==='/dashboard/upgrade'){
+        const comparison=page.locator('[data-plan-comparison]');
+        await comparison.waitFor();
+        assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
+        assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
+        assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
+        assert(await comparison.locator('li').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Plan feature overflow');
+        if(path==='/dashboard/upgrade'){
+          await comparison.locator('[data-plan-tier="premium"][data-current-plan="true"]').waitFor({timeout:15000});
+          assert.equal(await comparison.locator('a[href="/'+locale+'/dashboard/analytics"]').count(),1);
+        }else assert.equal(await comparison.locator('[data-current-plan="true"]').count(),0);
+       }
+       if(['/login','/register','/forgot-password'].includes(path)){
+        assert.equal(await page.locator('.mw-auth-shell .mw-auth-panel').count(),1,'Account pages must use the shared auth surface');
+        assert.equal(await page.locator('.mw-auth-panel h1.text-gradient-math').count(),1,'Preserve animated brand title');
+       }
        if(path==='/contact'){
+        assert.equal(await page.locator('.mw-contact-panel').count(),2,'Contact panels must use the shared surface');
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
        }
@@ -376,7 +428,10 @@ if(process.argv.includes('--api')){
         assert.equal(await collection.locator('article').count(),1);
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
         const response=page.waitForResponse(r=>r.url().endsWith('/api/users/favorite/toggle')&&r.request().method()==='POST');
-        await collection.locator('button').first().click();
+        const remove=collection.locator('article [data-remove-favorite]');
+        await remove.waitFor({state:'visible'});
+        assert((await remove.innerText()).trim().length>0,'Favorite removal must have a visible label inside the card');
+        await remove.click();
         assert.equal((await response).status(),200);
         await collection.locator('article').first().waitFor({state:'hidden',timeout:15000});
         assert.equal(favoriteRequests.length,1);
@@ -491,6 +546,9 @@ if(process.argv.includes('--api')){
         assert.equal(await topicSummary.locator('progress').getAttribute('value'),'0');
         await topicSummary.getByText('0 / 20',{exact:true}).waitFor();
         assert(await topicAtlas.locator('[data-topic-atlas-card]').evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),'Topic atlas card overflow');
+        assert.equal(await topicAtlas.locator('[data-topic-atlas-card]').first().evaluate(el=>getComputedStyle(el.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete topic grid must remain transparent');
+        assert.equal(await page.locator('[data-student-workspace]').getAttribute('data-student-workspace'),'study');
+        assert.equal(await page.locator('.math-global-background > svg').evaluate(el=>getComputedStyle(el).opacity),'0.23','Study backdrop must be subdued');
         const glyph=page.locator('[data-topic-geometry="arithmetic"]');
         await glyph.first().waitFor({state:'visible',timeout:10000});
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
@@ -501,6 +559,8 @@ if(process.argv.includes('--api')){
         const setup=page.locator('[data-exam-setup]');
         await setup.waitFor({timeout:15000});
         assert.equal(await setup.locator('select').count(),3);
+        assert(await setup.locator('label').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Exam configuration label overflow');
+        assert(await setup.locator('select').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
         assert.equal(await setup.locator('select').last().inputValue(),'10');
         assert(await setup.getByText(locale==='ar'?'حد النجاح: 70%':'Pass threshold: 70%',{exact:true}).isVisible());
         await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
@@ -535,6 +595,8 @@ if(process.argv.includes('--api')){
         assert.equal(await options.locator('[data-option-state="correct"]').count(),0,'State belongs to option label, not a nested control');
         assert.equal(await studio.locator('[data-option-state="correct"]').count(),1);
         assert(await options.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Problem option overflow');
+        assert(await options.evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Answer touch target must remain at least 44px');
+        assert.equal(await studio.locator('[data-problem-options]').getAttribute('role'),'group','Completed answers must not expose editable radiogroup');
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-problem-studio.png',fullPage:true,animations:'disabled'});
         const dialog=page.getByRole('dialog');
         const next=dialog.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true});
@@ -639,6 +701,15 @@ if(process.argv.includes('--api')){
            else if(path==='/admin/supervisors')await page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true}).waitFor({timeout:15000});
            else await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true}).waitFor({timeout:15000});
           }else{
+           const grade=page.locator('[data-current-grade-report]');
+           await grade.waitFor({timeout:15000});
+           const gradeMetrics=grade.locator('[data-grade-metrics]');
+           assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+           assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
+           const gradeSize=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+           assert(gradeSize.scroll<=gradeSize.width+2,'Grade report horizontal overflow');
+           await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
+           await page.locator('[data-report-view="advanced"]').click();
            const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
            await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
            assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
@@ -682,6 +753,56 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
       await hero.locator('h1').waitFor();
+      const join=hero.locator('a.mw-button-secondary');
+      const fill=hero.locator('a.mw-button-primary');
+      assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');
+      assert((await join.getAttribute('href')).endsWith('/login'),'Guest auth route must remain unchanged');
+      for(const action of [join,fill]){
+        assert.equal(await action.evaluate(el=>getComputedStyle(el).borderRadius),'0px','Standard actions use architectural square edges');
+        assert.equal(await action.evaluate(el=>getComputedStyle(el).animationName),'none','No perpetual button color cycling');
+      }
+      if(width===1440){
+        const idle=await fill.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        await fill.hover();
+        const active=await fill.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        assert.notEqual(active,idle,'Directional fill changes on hover even with reduced motion (static state)');
+        await page.mouse.move(0,0);
+        const wave=page.locator('header a.mw-button-wave:visible').first();
+        await wave.waitFor();
+        assert.equal(await wave.innerText(),locale==='ar'?'انضم لنا':'Join us','Header registration copy');
+        assert((await wave.getAttribute('href')).endsWith('/register'),'Registration route retained');
+        const signIn=page.locator('header a[href$="/login"]:visible').first();
+        assert.match((await signIn.innerText()).trim(),locale==='ar'?/تسجيل\s+(?:ال)?دخول/:/sign\s*in|log\s*in/i,'Explicit sign-in in navigation');
+        assert.equal(await wave.evaluate(el=>getComputedStyle(el).borderRadius),'0px','Square wave CTA');
+        assert.match(await wave.evaluate(el=>getComputedStyle(el).backgroundImage),/image\/svg\+xml/,'Signature wave uses a local vector');
+        const waveIdle=await wave.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        await wave.hover();
+        assert.notEqual(await wave.evaluate(el=>getComputedStyle(el).backgroundPosition),waveIdle,'Wave moves on hover with no perpetual animation');
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-wave-hover.png',animations:'disabled'});
+        await page.mouse.move(0,0);
+      }
+      const accent=hero.locator('h1 .sr-title-accent');
+      await accent.waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      if(locale==='en'){
+        const word=await accent.evaluate(el=>{
+          const range=document.createRange();range.selectNodeContents(el);
+          const rects=Array.from(range.getClientRects()).filter(r=>r.width>0&&r.height>0);
+          const heading=el.closest('h1').getBoundingClientRect();
+          return {lines:rects.length,fits:rects.every(r=>r.left>=heading.left-1&&r.right<=heading.right+1),text:el.textContent};
+        });
+        assert.equal(word.text,'Mathematics');
+        assert.equal(word.lines,1,'English highlighted word must not split across lines');
+        assert(word.fits,'English highlighted word must fit its text column');
+      }
+
+      assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion must disable the title wave');
+      assert.equal(await accent.evaluate(el=>getComputedStyle(el).backgroundClip),'text','Reduced motion must retain the gradient');
+      if(width===1440){
+        await page.emulateMedia({reducedMotion:'no-preference'});
+        assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'mw-title-wave','Original brand title wave must remain active');
+        await page.emulateMedia({reducedMotion:'reduce'});
+      }
       const range=hero.locator('[data-architecture-rotation]');
       await range.waitFor();
       const mesh=hero.locator('[data-math-architecture-field] polygon');
@@ -755,6 +876,8 @@ if(process.argv.includes('--api')){
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
+      assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
+
       // A document overflow check alone misses local text/CTA collisions.
       const actions=atlas.locator('[data-atlas-action]');
       await actions.nth(1).waitFor({timeout:15000});
@@ -805,6 +928,53 @@ if(process.argv.includes('--api')){
      finally{await context.close();}
     }
    }
+   // Production-only targeted hydration gate. Reproduce the failing viewport
+   // using both fresh and reused documents. No retries may erase a failure.
+   for(const scheme of ['dark','light']){
+    const context=await browser.newContext({viewport:{width:430,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,colorScheme:scheme});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     for(let round=0;round<3;round++){
+      const page=await context.newPage();
+      const incidents=[];
+      page.on('pageerror',e=>incidents.push(e.stack||e.message));
+      page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+      for(const path of ['/login','/forgot-password','/contact','/premium']){
+       const tag='auth-hydration-en-430-'+scheme+'-'+round+path.replaceAll('/','-');
+       try{
+        const response=await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded',timeout:25000});
+        assert(response?.ok(),'HTTP '+response?.status());
+        if(path==='/contact'){
+          await page.locator('form.mw-contact-panel').getByRole('heading',{name:'Send a message',exact:true}).waitFor();
+          await page.locator('section.mw-contact-panel').getByRole('heading',{name:'Contact information',exact:true}).waitFor();
+        }else if(path==='/premium'){
+          await page.locator('[data-plan-comparison] [data-plan-tier="premium"]').waitFor();
+        }else{
+          await page.locator('.mw-auth-panel h1').waitFor();
+        }
+        await page.waitForTimeout(900);
+        if(path==='/contact'){
+          assert.equal(await page.locator('form.mw-contact-panel').count(),1);
+        }else if(path==='/premium'){
+          assert.equal(await page.locator('[data-plan-comparison] [data-plan-tier]').count(),2);
+          assert.equal(await page.locator('[data-plan-comparison] [data-current-plan="true"]').count(),0);
+        }else{
+          assert.equal(await page.locator('.mw-auth-panel').count(),1);
+          assert.equal(await page.locator('.mw-auth-panel form').count(),1);
+        }
+        assert.equal(incidents.length,0,incidents.join('; '));
+        console.log('PASS',tag);
+       }catch(e){
+        errors.push(tag+': '+e.message);
+        console.error('FAIL',tag,e.message);
+        fs.writeFileSync('mobile-browser-results/'+tag+'.json',JSON.stringify({incidents,url:page.url()},null,2));
+        await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'}).catch(()=>{});
+       }finally{incidents.length=0;}
+      }
+      await page.close();
+     }
+    }finally{await context.close();}
+   }
    // Validate actual geometric background in both motion preferences.
    for(const reducedMotion of ['reduce','no-preference']){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
@@ -827,6 +997,25 @@ if(process.argv.includes('--api')){
        });
      });
      assert.deepEqual(actionAnimations,['none','none','none']);
+     // Real production CSS cascade: semantic utility classes must not
+     // override the geometric fill on combined primary actions.
+     const actionStates=await page.evaluate(()=>{
+       const host=document.createElement('div');
+       host.style.cssText='position:fixed;top:80px;left:20px;z-index:10000;background:var(--color-card);padding:8px';
+       const classes=['mw-button-standard mw-button-primary mw-button-semantic','mw-button-standard mw-button-secondary mw-button-semantic','mw-button-standard mw-button-semantic'];
+       const nodes=classes.map(c=>{const el=document.createElement('button');el.className=c;el.textContent='Fixture action';el.style.padding='12px';host.appendChild(el);return el;});
+       document.body.appendChild(host);
+       const result=nodes.map(el=>{const st=getComputedStyle(el);return {radius:st.borderRadius,animation:st.animationName,transition:st.transitionProperty,duration:st.transitionDuration};});
+       host.remove();return result;
+     });
+     assert(actionStates.every(s=>s.radius==='0px'&&s.animation==='none'),'Standard actions remain square and finite');
+     if(reducedMotion==='no-preference'){
+       assert(actionStates[0].transition.includes('background-position'),'Primary fill retains its transition on combined semantic class');
+       assert(actionStates[1].transition.includes('background-size'),'Secondary fill retains its transition on combined semantic class');
+     }else{
+       assert(actionStates.every(s=>s.transition==='none'||s.duration.split(',').every(d=>parseFloat(d)===0)),'Reduced motion disables action transitions');
+     }
+
      assert.equal(await bg.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
      await page.waitForTimeout(1600);
      assert.equal(errorsOnPage.length,0,errorsOnPage.join('; '));

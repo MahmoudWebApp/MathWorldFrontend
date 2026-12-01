@@ -19,9 +19,9 @@ export async function generateMetadata({
 
 export default function ContactPage() {
   return (
-    <div className="flex flex-col">
+    <div className="mw-contact-page flex flex-col">
       <ContactHero />
-      <div className="mx-auto grid w-full max-w-6xl items-start gap-6 px-4 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-6xl items-start gap-6 px-4 pt-6 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <ContactForm />
         <ContactLinks />
       </div>

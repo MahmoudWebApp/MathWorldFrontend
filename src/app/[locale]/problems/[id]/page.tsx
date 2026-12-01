@@ -854,7 +854,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       </div>
                     )}
                   </div>
-                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined}>
+                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined} role={canAnswer ? "radiogroup" : "group"} aria-label={isArabic ? "خيارات الإجابة" : "Answer options"}>
                     {studentProblem.Options.map((option,index) => {
                       const optionState = getOptionState(option);
                       const isOptionDisabled = !canAnswer || isSubmitting;
@@ -897,10 +897,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
                           )}
 
-                          <div className="min-w-0 flex-1">
+                          <div className={learnerWorkspace ? studio.optionContent : "min-w-0 flex-1"}>
                             <LatexPreview
                               latex={option.LatexCode}
-                              className="mt-1"
+                              className={learnerWorkspace ? "" : "mt-1"}
                             />
                           </div>
                         </label>
@@ -916,6 +916,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
+                      {learnerWorkspace && <p className={studio.answerHint}>{isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking."}</p>}
                       <Button
                         onClick={handleSubmit}
                         disabled={
@@ -944,10 +945,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
                   {showResult && !resultDialog && !celebrate && <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button variant="outline" onClick={()=>setResultDialog(true)}>{isCorrect?(isArabic?'عرض الحل والنتيجة':'View result and solution'):(isArabic?'التلميحات وإعادة المحاولة':'Hints and retry')}</Button>
-                    {!isCorrect&&canRetry&&<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-100 px-3 font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200" onClick={handleStartRetry}><RotateCcw className="h-4 w-4"/>{t("problem.tryAgain")}</button>}
-                    {!inDailyChallenge&&scopedPractice&&nextPracticeUrl&&<Link href={nextPracticeUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link>}
+                    {!isCorrect&&canRetry&&<button type="button" className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic bg-amber-100 px-3 font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200" onClick={handleStartRetry}><RotateCcw className="h-4 w-4"/>{t("problem.tryAgain")}</button>}
+                    {!inDailyChallenge&&scopedPractice&&nextPracticeUrl&&<Link href={nextPracticeUrl} className="inline-flex min-h-11 items-center gap-2 mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link>}
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
-                    {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
+                    {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
                   {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
@@ -1002,7 +1003,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         {youtubeUrl && <YoutubeEmbed url={youtubeUrl}/>}
                         {entitlement?.IsPremium && <div className="space-y-2 border-t pt-4">
                           <p className="text-sm font-bold">{isArabic?'تحميل السؤال والحل':'Download question and solution'}</p>
-                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
+                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
                           {exporting&&<p role="status" className="text-sm text-muted-foreground">{isArabic?'جاري تجهيز الملف…':'Preparing document…'}</p>}
                           {exportError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.':'Could not prepare the document. Check your access and connection, then retry.'}</p>}
                         </div>}
@@ -1010,10 +1011,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       {studentProblem && !isCorrect && !studentProblem.IsSolved && entitlement && (
         <section className="mb-5 space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
           <h2 className="font-semibold">{isArabic ? 'تلميحات تساعدك على الحل' : 'Hints to help you solve'}</h2>
-          {!entitlement.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{isArabic?'تلميحات Premium':'Premium hints'}</button></LockedPremiumDialog> : <>
+          {!entitlement.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{isArabic?'تلميحات Premium':'Premium hints'}</button></LockedPremiumDialog> : <>
             {hints?.Available===false&&<p className="text-sm text-muted-foreground">{isArabic?'لا توجد تلميحات لهذه المسألة بعد.':'Hints are not yet available for this problem.'}</p>}
             {hints?.Hints.map(h=><div key={h.Level} className="rounded-xl border bg-background p-3"><p className="mb-1 text-sm font-semibold">{isArabic?'التلميح':'Hint'} {h.Level}</p><RichText text={h.Text} isArabic={isArabic} className="text-sm leading-relaxed"/></div>)}
-            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?(isArabic?'جارٍ التحميل…':'Loading…'):(isArabic?'عرض التلميح':'Reveal hint')+' '+((hints?.RevealedCount??0)+1)}</button>}
+            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?(isArabic?'جارٍ التحميل…':'Loading…'):(isArabic?'عرض التلميح':'Reveal hint')+' '+((hints?.RevealedCount??0)+1)}</button>}
             {hintError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر عرض التلميح. حاول مجدداً.':'Could not reveal hint. Please retry.'}</p>}
           </>}
           <p className="text-xs text-muted-foreground">{isArabic?'الإجابة وطريقة الحل تظهران بعد الحل الصحيح لجميع الطلاب.':'The answer and solution appear after a correct solve for all learners.'}</p>
@@ -1042,7 +1043,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                               {isArabic ? 'أحتاج وقتاً للحل' : 'Give me time to review'}
                             </button>}
                           {isCorrect && <Link href={nextChallengeUrl}
-                            className="inline-flex min-h-10 items-center gap-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+                            className="inline-flex min-h-10 items-center gap-1 mw-button-primary mw-button-standard px-4 py-2 text-sm font-bold text-primary-foreground">
                             {nextChallengeProblem
                               ? (isArabic ? 'السؤال التالي' : 'Next question')
                               : (isArabic ? 'إنهاء التحدي' : 'Finish challenge')}
@@ -1051,7 +1052,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         </div>
                       )}
                       {!inDailyChallenge && scopedPractice && !retryMode && <div className="mt-4">
-                        {nextQuery.isFetching ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'جارٍ تجهيز المسألة التالية…':'Preparing the next problem…'}</p> : nextQuery.isError ? <Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button> : nextPracticeUrl ? <Link href={nextPracticeUrl} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link> : nextQuery.currentData?.HasNext===false ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p> : null}
+                        {nextQuery.isFetching ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'جارٍ تجهيز المسألة التالية…':'Preparing the next problem…'}</p> : nextQuery.isError ? <Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button> : nextPracticeUrl ? <Link href={nextPracticeUrl} className="flex min-h-12 w-full items-center justify-center gap-2 mw-button-primary mw-button-standard px-4 py-3 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link> : nextQuery.currentData?.HasNext===false ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p> : null}
                       </div>}
                       {!learnerWorkspace && (<Link
                         href={inDailyChallenge ? '/dashboard/daily-challenge' : fromTrack ? trackBackUrl : categoryId != null
@@ -1059,7 +1060,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           : stageId != null
                             ? `${learnerWorkspace ? "/dashboard" : ""}/problems?stageId=${stageId}`
                             : learnerWorkspace ? "/dashboard/problems" : "/problems"}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
+                        className="mt-5 inline-flex items-center gap-2 mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
                       >
                         <DirectionalArrow direction="back" />
                         {inDailyChallenge ? (isArabic ? 'العودة للتحدي' : 'Back to challenge') :

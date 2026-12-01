@@ -23,3 +23,26 @@
 .option[data-option-state=correct]{border-color:#16834f}
 .option[data-option-state=wrong]{border-color:#dc2626}
 .option[data-option-state=idle]:hover{border-color:var(--color-primary)}
+
+/* Reading-first workspace: compact answer rails with generous touch targets. */
+.context{padding-block:10px;margin-block-end:14px}
+.context .kicker{margin-block-end:5px}
+.questionBody{padding:clamp(16px,2.4vw,28px)}
+.statement{line-height:1.85;margin-block-end:18px}
+.statementRail{margin-block-end:12px;padding-block-end:8px}
+.statementRail .kicker{margin:0}
+.optionList{gap:8px;margin-block:12px 18px}
+.option{align-items:center;min-height:64px;padding:12px;gap:10px}
+.optionIndex{width:26px;height:26px;border-radius:4px}
+.option input[type=radio]{flex:none;width:18px;height:18px;margin:0}
+.option[data-option-state=selected] .optionIndex{background:var(--color-primary);color:var(--color-primary-foreground)}
+.option[data-option-state=correct] .optionIndex{border-color:#16834f;color:#15803d}
+.option[data-option-state=wrong] .optionIndex{border-color:#dc2626;color:#b91c1c}
+:global(.dark) .option[data-option-state=correct] .optionIndex{color:#86efac}
+:global(.dark) .option[data-option-state=wrong] .optionIndex{color:#fca5a5}
+.optionContent{min-width:0;flex:1;overflow-x:auto;overflow-wrap:anywhere;padding-block:2px}
+.optionContent:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.submitBar{flex-wrap:wrap;justify-content:space-between;padding-block-start:12px}
+.answerHint{min-width:0;flex:1;font-size:12px;color:var(--color-muted-foreground);line-height:1.65}
+@media(max-width:720px){.questionBody{padding:16px}.option{min-height:60px;padding:10px}.submitBar>button{margin-inline-start:auto}}
+@media(max-width:380px){.option{gap:7px}.optionIndex{width:24px;height:24px}.submitBar{align-items:stretch}.answerHint{flex-basis:100%}}

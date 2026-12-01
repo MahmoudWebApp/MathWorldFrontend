@@ -12,6 +12,7 @@ import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/Button";
 import { MathWorldLoading } from "@/components/ui/MathWorldLoading";
 import styles from "./MathematicalArchitecture.module.css";
+import { AccentHeadingText } from "@/components/ui/AccentHeadingText";
 
 export function StagesSection() {
   const t = useTranslations();
@@ -28,7 +29,7 @@ export function StagesSection() {
   return (
     <section className={styles.stageSection} data-architecture-stages>
       <header className={styles.stageIntro}>
-        <div><p className={styles.stageKicker}>{t("stages.title")}</p><h2 className={styles.stageHeading}>{t("stages.heading")}</h2></div>
+        <div><p className={styles.stageKicker}>{t("stages.title")}</p><h2 className={styles.stageHeading}><AccentHeadingText text={t("stages.heading")} /></h2></div>
         <p>{t("stages.subtitle")}</p>
       </header>
       <div className={styles.stageList}>

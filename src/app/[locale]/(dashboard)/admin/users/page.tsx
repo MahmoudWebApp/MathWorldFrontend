@@ -194,7 +194,7 @@ export default function AdminUsersPage() {
       {deleteNotice&&<p role="status" className="text-sm text-primary">{deleteNotice}</p>}
       <section aria-label={label.search} className={atlas.directoryFilters}>
         {stagesError && (
-          <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 p-3 text-sm text-destructive">
+          <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 mw-button-standard mw-button-semantic border border-destructive/30 p-3 text-sm text-destructive">
             <span>{ar ? 'تعذر تحميل قائمة المراحل؛ بقية الفلاتر لا تزال متاحة.' : 'Could not load stages; the other filters remain available.'}</span>
             <button type="button" onClick={() => void retryStages()} className="rounded-lg border border-current px-3 py-1.5 font-semibold">
               {label.retry}
@@ -252,7 +252,7 @@ export default function AdminUsersPage() {
             </label>
             <button type="button" disabled={!selectedVisible.length || granting}
               onClick={() => openGrant(selectedVisible)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-3 py-2 font-semibold text-primary-foreground disabled:opacity-50">
+              className="inline-flex min-h-10 items-center gap-2 mw-button-standard mw-button-primary px-3 py-2 font-semibold text-white disabled:opacity-50">
               <Crown className="h-4 w-4" aria-hidden />
               {granting ? label.loading : label.annual}
             </button>
@@ -318,14 +318,14 @@ export default function AdminUsersPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                   <button type="button" disabled={!u.IsActive || granting || searching || isFetching} onClick={() => openGrant([u.Id])}
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-primary/30 px-3 py-2 text-sm font-semibold text-primary disabled:opacity-40">
+                    className="inline-flex min-h-10 items-center gap-2 mw-button-standard mw-button-secondary border border-primary/30 px-3 py-2 text-sm font-semibold text-primary disabled:opacity-40">
                     <Crown className="h-4 w-4" aria-hidden />
                     {u.SubscriptionType === 'Premium' ? label.renew : label.annual}
                   </button>
-                  <Link href={`/admin/users/${u.Id}`} className="inline-flex items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5">
+                  <Link href={`/admin/users/${u.Id}`} className="inline-flex items-center gap-2 mw-button-standard mw-button-secondary border border-primary/20 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/5">
                     {label.detail}<DirectionalArrow direction="forward" className="h-4 w-4" />
                   </Link>
-                  <button type="button" disabled={deleting||granting||searching||isFetching} onClick={()=>openDelete(u)} className="inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-sm font-semibold text-destructive disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden/>{ar?'حذف الطالب':'Delete learner'}</button>
+                  <button type="button" disabled={deleting||granting||searching||isFetching} onClick={()=>openDelete(u)} className="inline-flex items-center gap-2 mw-button-standard mw-button-semantic border border-destructive/30 px-3 py-2 text-sm font-semibold text-destructive disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden/>{ar?'حذف الطالب':'Delete learner'}</button>
                   </div>
                 </article>
               ))}
@@ -379,7 +379,7 @@ export default function AdminUsersPage() {
         <DialogContent><DialogHeader><DialogTitle>{ar?'حذف حساب الطالب نهائياً':'Permanently delete learner account'}</DialogTitle><DialogDescription>{ar?'سيحذف الحساب وتقدمه ومحاولاته وإشعاراته ومنحه اليدوية. لا يمكن التراجع. الحسابات المرتبطة بسجل مالي محمي لا تُحذف.':'This deletes the account, progress, attempts, notifications and manual grants. This cannot be undone. Protected billing records prevent deletion.'}</DialogDescription></DialogHeader>
         <p className="font-bold break-words">{deleteTarget?.FullName} · #{deleteTarget?.Id}</p><p dir="ltr" className="text-sm break-all">{deleteTarget?.Email}</p>
         {deleteError&&<p role="alert" className="text-destructive text-sm">{deleteError}</p>}
-        <DialogFooter><button type="button" disabled={deleting} className="rounded-lg border px-3 py-2" onClick={()=>setDeleteTarget(null)}>{label.cancel}</button><button type="button" disabled={deleting} onClick={()=>void confirmDelete()} className="rounded-lg border border-destructive bg-destructive/10 text-destructive px-3 py-2 font-bold">{deleting?label.loading:(ar?'تأكيد الحذف النهائي':'Confirm permanent deletion')}</button></DialogFooter></DialogContent>
+        <DialogFooter><button type="button" disabled={deleting} className="mw-button-standard mw-button-semantic border px-3 py-2" onClick={()=>setDeleteTarget(null)}>{label.cancel}</button><button type="button" disabled={deleting} onClick={()=>void confirmDelete()} className="mw-button-standard mw-button-semantic border border-destructive bg-destructive/10 text-destructive px-3 py-2 font-bold">{deleting?label.loading:(ar?'تأكيد الحذف النهائي':'Confirm permanent deletion')}</button></DialogFooter></DialogContent>
       </Dialog>
       <Dialog open={pendingLearners.length > 0} onOpenChange={open => { if (!open && !granting) setPendingLearners([]); }}>
         <DialogContent>
@@ -402,9 +402,9 @@ export default function AdminUsersPage() {
           {grantError && <p role="alert" className="text-sm text-destructive">{grantError}</p>}
           <DialogFooter>
             <button type="button" disabled={granting} onClick={() => setPendingLearners([])}
-              className="min-h-11 rounded-xl border px-5 py-2.5 font-semibold disabled:opacity-40">{label.cancel}</button>
+              className="mw-button-standard mw-button-secondary min-h-11 border px-5 py-2.5 font-semibold disabled:opacity-40">{label.cancel}</button>
             <button type="button" disabled={granting} onClick={() => void confirmGrant()}
-              className="min-h-11 rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground disabled:opacity-40">
+              className="min-h-11 mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-white disabled:opacity-40">
               {granting ? label.loading : label.confirm}
             </button>
           </DialogFooter>

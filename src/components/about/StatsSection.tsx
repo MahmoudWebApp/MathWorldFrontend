@@ -80,7 +80,7 @@ function StatCard({ stat, index, locale }: { stat: StatItem; index: number; loca
   );
 }
 
-export function StatsSection({ architecture=false }: { architecture?: boolean }) {
+export function StatsSection({ architecture=true }: { architecture?: boolean }) {
   const t = useTranslations('about');
   const locale = useLocale();
   const { data, isFetching, isLoading, isError, refetch } = useGetStatsQuery(undefined, {
@@ -124,7 +124,7 @@ export function StatsSection({ architecture=false }: { architecture?: boolean })
       <div className={architectureStyles.metricGrid}>
         <div className={architectureStyles.metricCopy}>
           <p className={architectureStyles.stageKicker}>{t('stats.live')}</p>
-          <h2 className={architectureStyles.referenceTitle}>{t('stats.title')}</h2>
+          <h2 className={`${architectureStyles.referenceTitle} text-gradient-math`}>{t('stats.title')}</h2>
           <p className={architectureStyles.referenceDescription}>{t('stats.subtitle')}</p>
         </div>
         <div className={architectureStyles.metricValues} aria-live="polite">

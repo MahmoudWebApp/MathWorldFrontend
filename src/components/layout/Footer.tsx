@@ -42,11 +42,11 @@ export function Footer() {
   return (
     <footer data-architecture-footer className="relative z-10 border-t border-border bg-background">
       <div className="mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-[5vw]">
-        <div className="flex items-center justify-between gap-4 border-b border-border py-5">
+        <div className="flex items-center justify-between gap-4 border-b border-border py-3">
           <span className="text-xs font-extrabold text-muted-foreground" dir="ltr">MATHSUPER / ∞</span>
           <span className="text-xs font-bold text-muted-foreground">{ar?'استمر في الاكتشاف':'KEEP EXPLORING'}</span>
         </div>
-        <div className="grid gap-8 py-9 lg:grid-cols-[1.15fr_1fr_.55fr] lg:gap-10 lg:py-12">
+        <div className="grid gap-6 py-6 lg:grid-cols-[1.15fr_1fr_.55fr] lg:gap-8 lg:py-8">
           <div className="min-w-0">
             <Link href="/" className="inline-flex items-center" aria-label="MathSuper"><BrandLogo className="w-[190px]"/></Link>
             <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">{(ar?profile?.DescriptionAr:profile?.DescriptionEn)||t('footer.description')}</p>
@@ -68,7 +68,7 @@ export function Footer() {
               <h3 className="mb-3 text-sm font-extrabold">{column.title}</h3>
               <ul>{column.links.map(link=><li key={link.href} className="border-b border-border">
                 <Link href={link.href} className="group flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-muted-foreground hover:text-primary">
-                  <span>{link.label}</span><ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-hover:-translate-y-0.5" aria-hidden="true"/>
+                  <span>{link.label}</span>
                 </Link></li>)}</ul>
             </div>)}
           </div>
@@ -80,7 +80,7 @@ export function Footer() {
             </svg>
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3 text-xs text-muted-foreground">
           <p suppressHydrationWarning>{t('footer.copyright',{year:new Date().getFullYear()})}</p><span dir="ltr" aria-hidden="true" className="font-bold">π / e / φ</span>
         </div>
       </div>

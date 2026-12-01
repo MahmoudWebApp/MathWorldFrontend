@@ -389,6 +389,19 @@ export interface PremiumCategoryStatistics {
 
 export interface AnalyticsFilter {stageId?:number;categoryId?:number;trackId?:number;days?:number}
 export type AnalyticsExportRequest = 'ar'|'en'|({lang:'ar'|'en'} & AnalyticsFilter);
+export interface GradeReportScope {userId:number;stageId:number;trackId:number}
+export interface CurrentGradeReport {
+  TrackId:number; StageId:number; Track:{Id:number;NameAr:string;NameEn:string};
+  ProblemsCount:number; Solved:number; CompletionPercent:number|null;
+  Attempts:number; AccuracyPercent:number|null; Points:number;
+  Categories:{CategoryId:number;NameAr:string;NameEn:string;ProblemsCount:number;Solved:number;Mastered:number;MasteryPercent:number|null;Attempts:number;AccuracyPercent:number|null;Correct:number;Points:number}[];
+  RecentAttempts:{ProblemId:number;CategoryId:number;TitleAr:string;TitleEn:string;IsCorrect:boolean;PointsEarned:number;SubmittedAtUtc:string;Source:string}[];
+  MetricsScope:'CurrentTrack';
+  ProgressScope:'CurrentPracticeCycle'|'SharedStagePracticeCycle';
+  HistoryScope:'RecordedTrackAttempts'|'SharedPracticeAndRecordedTrackAttempts';
+  TrackPracticeIsolationEnabled:boolean;
+}
+export interface GradeReportExport {stageId:number;trackId:number;lang:'ar'|'en'}
 export interface StudentPremiumAnalyticsReport {
   TotalProblems?: number;
   RecentAttempts?: { ProblemId: number; TitleAr: string; TitleEn: string; IsCorrect: boolean; SubmittedAtUtc: string }[];
@@ -962,6 +975,29 @@ export const usersApi = createApi({
       }),
     }),
 
+    // Cache by account and selected grade; the server derives the authorized scope.
+    getCurrentGradeReport: builder.query<CurrentGradeReport, GradeReportScope>({
+      async queryFn(scope,_api,_extra,fetchWithBQ) {
+        const result=await fetchWithBQ({url:'/users/current-grade-report',params:{allowSharedPractice:true}});
+        if(result.error)return {error:result.error};
+        const report=result.data as CurrentGradeReport|null;
+        const isolated=report?.ProgressScope==='CurrentPracticeCycle'&&report?.HistoryScope==='RecordedTrackAttempts';
+        const shared=report?.ProgressScope==='SharedStagePracticeCycle'&&report?.HistoryScope==='SharedPracticeAndRecordedTrackAttempts';
+        if(!report||report.TrackId!==scope.trackId||report.StageId!==scope.stageId||
+          report.MetricsScope!=='CurrentTrack'||(!isolated&&!shared)||
+          report.TrackPracticeIsolationEnabled!==isolated||report.Track?.Id!==scope.trackId||
+          !Array.isArray(report.Categories)||!Array.isArray(report.RecentAttempts)){
+          return {error:{status:'CUSTOM_ERROR',error:'Report scope changed',data:{message:'ReportScopeChanged'}}};
+        }
+        return {data:report};
+      },
+      providesTags:['PremiumAnalytics','LearningJourney','User'],
+      keepUnusedDataFor:30,
+    }),
+    exportCurrentGradeReport: builder.mutation<Blob,GradeReportExport & {format:'pdf'|'xlsx'}>({
+      query:({format,...params})=>({url:'/users/current-grade-report/export.'+format,method:'GET',
+        params:{...params,allowSharedPractice:true},responseHandler:(r:Response)=>r.blob()}),
+    }),
     getPremiumAnalytics: builder.query<StudentPremiumAnalyticsReport, AnalyticsFilter | void>({
       query: (filter) => ({url:'/users/premium-analytics',params:filter||{}}),
       providesTags: ['PremiumAnalytics'],
@@ -1251,6 +1287,8 @@ export const {
   useGetAchievementsQuery,
   useGetDailyQuotaQuery,
   useGetStudentEntitlementQuery,
+  useGetCurrentGradeReportQuery,
+  useExportCurrentGradeReportMutation,
   useGetPremiumAnalyticsQuery,
   useExportPremiumAnalyticsXlsxMutation,
   useExportPremiumAnalyticsPdfMutation,

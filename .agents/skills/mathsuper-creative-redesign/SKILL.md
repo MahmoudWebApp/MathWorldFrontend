@@ -28,3 +28,19 @@ Owner direction: "ستايل مابدي ياه تقليدي بدي ياه مست
 
 ## Completion gates
 Code implemented is not visually approved. No fabricated render, metrics, or status. Owner delegated all visual direction and component decisions until the full redesign is ready (2026-12-01). Do not pause for intermediate choices. Document decisions; final visual acceptance and production release remain separate. Preserve signed APK workflow. See detailed roadmap.
+
+## Owner clarification — public title motion (2026-12-01)
+Preserve the original animated purple/pink gradient on selected words or the entire title in public headings, using existing sr-title-accent / text-gradient-math and mw-title-wave. The owner explicitly likes this signature effect; do not remove it when simplifying backgrounds or button decoration. Keep the static gradient for reduced-motion preferences and maintain contrast on dark surfaces. Do not spread the effect to all text or override semantic stage colors.
+
+## Owner clarification — shared section parity (2026-12-01)
+Repeated sections with the same purpose and content must use the same canonical component, default variant, CSS tokens, responsive behavior and motion across routes. Home and About impact statistics and curriculum references must be visually identical in the same locale, theme and viewport; public plans and student upgrade must share their comparison component, with only necessary context/auth actions differing. Never copy a section into a separate page-specific implementation. Include shared-section parity checks in visual acceptance. Preserve legitimate context-specific functionality.
+
+## Owner clarification — mobile v2 and visual parity (2026-12-01)
+Actual Android screenshots supersede visual approval based on fixture renders. Mobile must reach the web's design quality with a native composition, not repeated top-color rules or default Material layouts. Preserve the original web title wave; use meaningful native motion with reduced-motion support. Repeated surfaces use one canonical component per platform, matched tokens, semantic colors, labels, states and verified feature contracts. Prioritize SafeArea and dialog action visibility, correct math rendering, actual device evidence. Never mark an item closed without its acceptance evidence. See M01–M12 in roadmap.
+
+## Owner clarification — button motion (2026-12-01)
+Web-wide B01 is required before visual acceptance. Restore a refined wave on signature CTAs, keep fixed purple/pink identity (no blue/red/blue cycling), and give utility and semantic actions distinct restrained hover/focus/press states. Read [button motion specification](references/button-motion.md) before touching buttons. Preserve existing title motion, semantics, reduced motion and role behavior.
+
+B01 priority: geometric fill-on-hover with square corners (border-radius: 0) for standard Web action buttons; retain a restrained wave-edge variant for signature CTAs. See button-motion.md for exceptions and tests.
+
+Public account CTA copy (latest owner decision): desktop/mobile header «تسجيل الدخول» / “Sign in” for returning users; marketing entry CTAs «انضم لنا» / “Join us”. Preserve distinct registration access and actual auth labels. See B01 spec; do not globally rename login translations.

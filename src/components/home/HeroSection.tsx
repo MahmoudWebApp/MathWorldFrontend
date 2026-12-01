@@ -122,15 +122,15 @@ export function HeroSection() {
           <motion.div className={styles.editorial} initial={{ opacity: .94, y: 12 }}
             animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .46, ease: [0.2, 0.8, 0.2, 1] }}>
             <p className={styles.kicker}><span aria-hidden="true">+</span>{t("hero.tagline")}</p>
-            <h1 className={styles.title}>{words.join(" ")}{" "}<span>{emphasis}</span></h1>
+            <h1 className={styles.title}>{words.join(" ")}{" "}<span className="sr-title-accent">{emphasis}</span></h1>
             <p className={styles.subtitle}>{t("hero.subtitle")}</p>
             <div className={styles.actions}>
-              <Link className={styles.primaryAction} href="/stages">
+              <Link className={`${styles.primaryAction} mw-button-primary mw-button-standard mw-hero-action`} href="/stages">
                 <span>{t("hero.browseStages")}</span>
                 <motion.span className={styles.actionIcon} whileTap={reduced?undefined:{scale:.88}}><Arrow aria-hidden="true" /></motion.span>
               </Link>
-              <Link className={styles.secondaryAction} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
-                {isAuthenticated ? t("nav.dashboard") : t("nav.login")}
+              <Link className={`${styles.secondaryAction} mw-button-secondary mw-button-standard mw-hero-action`} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
+                {isAuthenticated ? t("nav.dashboard") : (ar ? "انضم لنا" : "Join us")}
                 <Arrow size={19} aria-hidden="true"/>
               </Link>
             </div>

@@ -1,12 +1,13 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
-import { LockKeyhole } from "lucide-react";
+import { LockKeyhole, ArrowUpLeft, ArrowUpRight } from "lucide-react";
 
 import { Link } from "@/i18n/routing";
 import type { Stage } from "@/store/api/stagesApi";
-import { getStageVisual } from "@/lib/stageVisuals";
-import { StageIconBadge } from "@/components/stages/StageIconBadge";
+import { getStageAccent, getStageVisual } from "@/lib/stageVisuals";
+import styles from "@/components/home/MathematicalArchitecture.module.css";
 import { StageGeometry } from "@/components/math/StageGeometry";
 
 interface StagePremiumCardProps {
@@ -20,38 +21,31 @@ interface StagePremiumCardProps {
 export function StagePremiumCard({ stage, locale, locked = false }: StagePremiumCardProps) {
   const t = useTranslations();
   const visual = getStageVisual(stage);
-  const variants = [
-    { edge: "border-cyan-500/30 hover:border-cyan-500/55", bg: "from-cyan-500/12 via-card to-card", text: "text-cyan-700 dark:text-cyan-300", bar: "bg-cyan-500" },
-    { edge: "border-orange-500/30 hover:border-orange-500/55", bg: "from-orange-500/12 via-card to-card", text: "text-orange-700 dark:text-orange-300", bar: "bg-orange-500" },
-    { edge: "border-emerald-500/30 hover:border-emerald-500/55", bg: "from-emerald-500/12 via-card to-card", text: "text-emerald-700 dark:text-emerald-300", bar: "bg-emerald-500" },
-    { edge: "border-violet-500/30 hover:border-violet-500/55", bg: "from-violet-500/12 via-card to-card", text: "text-violet-700 dark:text-violet-300", bar: "bg-violet-500" },
-  ] as const;
-  const tone = variants[visual.index % variants.length];
+  const tones = ["text-cyan-700 dark:text-cyan-300", "text-orange-700 dark:text-orange-300", "text-emerald-700 dark:text-emerald-300", "text-violet-700 dark:text-violet-300"] as const;
+  const tone = tones[visual.index % tones.length];
+  const Arrow = locale === "ar" ? ArrowUpLeft : ArrowUpRight;
 
   return (
     <Link
       href={locked ? "/learning-stage" : `/stages/${stage.Id}`}
-      className={`group relative flex h-full min-h-[235px] flex-col overflow-hidden rounded-2xl border bg-gradient-to-br p-3 sm:min-h-[245px] sm:rounded-3xl sm:p-6 shadow-sm outline-none transition-[border-color,box-shadow,transform] hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${tone.edge} ${tone.bg}`}
+      className="group relative grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(82px,.42fr)] items-center gap-3 border-b border-border px-2 py-5 transition-colors hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-[-3px] min-[541px]:flex min-[541px]:flex-col min-[541px]:items-stretch min-[541px]:gap-4 min-[541px]:border-e min-[541px]:px-4 min-[541px]:py-6"
+      style={{ "--stage-color": getStageAccent(stage) } as CSSProperties}
     >
-      <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${tone.bar}`} />
-      {locked && <LockKeyhole aria-hidden="true" className="absolute end-5 top-5 h-5 w-5 text-muted-foreground" />}
-      <StageGeometry variant={visual.index} className={`pointer-events-none absolute -end-8 top-10 h-40 w-40 opacity-[0.12] transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110 ${tone.text}`} />
-      <span aria-hidden="true" dir="ltr" className="absolute end-3 top-4 text-xs sm:end-6 sm:top-6 font-bold tracking-wider text-muted-foreground/70">
-        {String(stage.Order > 0 ? stage.Order : visual.ordinal).padStart(2, "0")}
-      </span>
-      <div className="relative mb-3 flex h-12 w-12 sm:mb-5 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-card/70">
-        <StageIconBadge stage={stage} size="lg" className="border-0 bg-transparent shadow-none" />
+      <div className="min-w-0 min-[541px]:order-2">
+        <span className={styles.stageNumber} aria-hidden="true"><i/><span dir="ltr">{String(stage.Order > 0 ? stage.Order : visual.ordinal).padStart(2, "0")}</span></span>
+        <h3 className={`mt-3 break-words text-lg font-extrabold leading-snug min-[541px]:text-xl ${tone}`}>
+          {locale === "ar" ? stage.NameAr : stage.NameEn}
+        </h3>
+        <p className="mt-3 break-words text-sm leading-6 text-muted-foreground">
+          {(locale === "ar" ? stage.DescriptionAr : stage.DescriptionEn)?.trim()
+            || (locale === "ar" ? "استكشف هذه المرحلة وفئاتها ومسائلها التعليمية." : "Explore the learning stage, topics and practice questions.")}
+        </p>
+        <div data-stage-explore className={`mt-4 flex min-h-11 items-center gap-2 text-sm font-bold ${tone}`}>
+          <span>{t("common.explore")}</span><Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/>
+          {locked && <LockKeyhole className="h-4 w-4 shrink-0" aria-hidden="true"/>}
+        </div>
       </div>
-      <h3 className={`relative mb-2 text-base font-extrabold sm:mb-3 sm:text-xl leading-snug group-hover:underline ${tone.text}`}>
-        {locale === "ar" ? stage.NameAr : stage.NameEn}
-      </h3>
-      <p className="mb-4 line-clamp-3 text-xs leading-5 text-muted-foreground sm:mb-6 sm:line-clamp-none sm:text-sm sm:leading-7">
-        {(locale === 'ar' ? stage.DescriptionAr : stage.DescriptionEn)?.trim()
-          || (locale === 'ar' ? 'استكشف هذه المرحلة وفئاتها ومسائلها التعليمية.' : 'Explore the learning stage, topics and practice questions.')}
-      </p>
-      <div data-stage-explore className={`mt-auto flex items-center gap-3 border-t border-border/70 pt-3 text-xs font-bold sm:pt-4 sm:text-sm ${tone.text}`}>
-        <span>{t("common.explore")}</span>
-      </div>
+      <div className={styles.stageFigure} aria-hidden="true"><StageGeometry variant={visual.index}/></div>
     </Link>
   );
 }

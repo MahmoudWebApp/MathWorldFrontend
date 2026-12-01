@@ -35,9 +35,9 @@ export function StudentWorkspaceNavigation({ onNavigate, isPremium = false, coll
   const pathname = usePathname();
   const ar = locale === 'ar';
   return (
-    <nav aria-label={ar ? 'قائمة الطالب' : 'Student navigation'} className="space-y-4" data-student-navigation>
+    <nav aria-label={ar ? 'قائمة الطالب' : 'Student navigation'} className="space-y-2" data-student-navigation>
       {NAV_GROUPS.map((group, index) => (
-        <section key={group.start} aria-label={ar ? group.ar : group.en} className="min-w-0 border-t border-border pt-2">
+        <section key={group.start} aria-label={ar ? group.ar : group.en} className="min-w-0 border-t border-border pt-1">
           {!collapsed && <div className="mb-1 flex items-center justify-between gap-2 px-2 py-1 text-[11px] font-bold text-muted-foreground">
             <span>{ar ? group.ar : group.en}</span><span aria-hidden="true" dir="ltr" className="font-mono tabular-nums text-primary">0{index + 1}</span>
           </div>}
