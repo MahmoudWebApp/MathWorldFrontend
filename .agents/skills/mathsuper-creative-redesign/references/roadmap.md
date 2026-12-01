@@ -62,3 +62,5 @@ Required before VA08/D09. [Detailed specification](button-motion.md). B01.1 inve
 B01 owner refinement: geometric fill first, square-corner standard buttons, restrained wave-edge signature variant; compare actual specimens before migrating every action role.
 
 B01 copy acceptance (revised): header/mobile menu «تسجيل الدخول» / “Sign in”; marketing CTAs «انضم لنا» / “Join us”; distinct registration access retained. Preserve actual authentication labels and both auth routes. Verify guest/authenticated variants AR/EN.
+
+B01-A: shared Button and home hero candidate geometric fill implemented, header sign-in retained, old broad color drift stopped, browser assertions authored. Pending actual CI and visual QA, wave-edge variant and remaining route-specific actions. No release.
