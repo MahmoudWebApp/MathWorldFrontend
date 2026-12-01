@@ -4,7 +4,7 @@ import {DirectionalArrow} from './DirectionalNavigation';
 export function Pagination({page,pageSize,total,onPageChange,disabled=false}:{page:number;pageSize:number;total:number;onPageChange:(p:number)=>void;disabled?:boolean}){
   const ar=useLocale()==='ar';const last=Math.max(1,Math.ceil(total/pageSize));
   const pages=Array.from(new Set([1,...[page-1,page,page+1].filter(p=>p>1&&p<last),last])).sort((a,b)=>a-b);
-  const base='inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-lg border px-2 text-sm font-semibold hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed';
+  const base='mw-button-standard mw-button-semantic inline-flex min-h-9 min-w-9 items-center justify-center gap-1 border px-2 text-sm font-semibold hover:bg-primary/10 disabled:opacity-40 disabled:cursor-not-allowed';
   return <nav aria-label={ar?'ترقيم الصفحات':'Pagination'} className="mw-pagination flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/80 p-3">
     <span className="text-xs tabular-nums text-muted-foreground">{ar?'عرض':'Showing'} {total===0?0:Math.min((page-1)*pageSize+1,total)}–{Math.min(page*pageSize,total)} {ar?'من أصل':'of'} {total}</span>
     <div className="flex flex-wrap items-center gap-1">
