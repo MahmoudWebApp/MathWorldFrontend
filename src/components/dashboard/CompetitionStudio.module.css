@@ -24,3 +24,15 @@
 .examForm select{width:100%;max-width:100%}
 .examForm>button{justify-self:start;min-height:44px}
 @media(max-width:639px){.rankRow{grid-template-columns:1fr;gap:12px;padding:14px}.examForm{grid-template-columns:1fr}.steps{gap:3px}.step{min-height:54px}.header{padding-bottom:18px}}
+
+/* Exam configuration occupies only the space needed by the actual controls. */
+.examForm{display:flex;flex-direction:column;align-items:stretch;gap:16px;container-type:inline-size}
+.examSetupHeading{padding-block-end:12px;border-block-end:1px solid var(--color-border)}
+.examControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.examControls>label{min-width:0;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700}
+.examControls select{margin:0;font-weight:400}
+.examActionRail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block-start:16px;border-block-start:1px solid var(--color-border)}
+.examActionRail>p:first-child{margin-inline-end:auto;padding-block:8px}
+.examActionRail>button{min-height:44px}
+.examActionRail>[role=alert]{flex-basis:100%}
+@container(max-width:640px){.examControls{grid-template-columns:1fr}.examActionRail>p:first-child{flex-basis:100%;margin-inline-end:0}}

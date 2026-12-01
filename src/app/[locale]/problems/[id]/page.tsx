@@ -854,7 +854,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       </div>
                     )}
                   </div>
-                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined}>
+                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined} role={canAnswer ? "radiogroup" : "group"} aria-label={isArabic ? "خيارات الإجابة" : "Answer options"}>
                     {studentProblem.Options.map((option,index) => {
                       const optionState = getOptionState(option);
                       const isOptionDisabled = !canAnswer || isSubmitting;
@@ -897,10 +897,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
                           )}
 
-                          <div className="min-w-0 flex-1">
+                          <div className={learnerWorkspace ? studio.optionContent : "min-w-0 flex-1"}>
                             <LatexPreview
                               latex={option.LatexCode}
-                              className="mt-1"
+                              className={learnerWorkspace ? "" : "mt-1"}
                             />
                           </div>
                         </label>
@@ -916,6 +916,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
+                      {learnerWorkspace && <p className={studio.answerHint}>{isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking."}</p>}
                       <Button
                         onClick={handleSubmit}
                         disabled={

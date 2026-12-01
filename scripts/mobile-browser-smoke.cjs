@@ -538,6 +538,8 @@ if(process.argv.includes('--api')){
         const setup=page.locator('[data-exam-setup]');
         await setup.waitFor({timeout:15000});
         assert.equal(await setup.locator('select').count(),3);
+        assert(await setup.locator('label').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Exam configuration label overflow');
+        assert(await setup.locator('select').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
         assert.equal(await setup.locator('select').last().inputValue(),'10');
         assert(await setup.getByText(locale==='ar'?'حد النجاح: 70%':'Pass threshold: 70%',{exact:true}).isVisible());
         await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
@@ -572,6 +574,8 @@ if(process.argv.includes('--api')){
         assert.equal(await options.locator('[data-option-state="correct"]').count(),0,'State belongs to option label, not a nested control');
         assert.equal(await studio.locator('[data-option-state="correct"]').count(),1);
         assert(await options.evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Problem option overflow');
+        assert(await options.evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Answer touch target must remain at least 44px');
+        assert.equal(await studio.locator('[data-problem-options]').getAttribute('role'),'group','Completed answers must not expose editable radiogroup');
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-problem-studio.png',fullPage:true,animations:'disabled'});
         const dialog=page.getByRole('dialog');
         const next=dialog.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true});
