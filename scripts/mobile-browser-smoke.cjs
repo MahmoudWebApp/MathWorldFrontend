@@ -914,16 +914,20 @@ if(process.argv.includes('--api')){
       const incidents=[];
       page.on('pageerror',e=>incidents.push(e.stack||e.message));
       page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
-      for(const path of ['/login','/forgot-password']){
+      for(const path of ['/login','/forgot-password','/contact']){
        const tag='auth-hydration-en-430-'+scheme+'-'+round+path.replaceAll('/','-');
        try{
         const response=await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded',timeout:25000});
         assert(response?.ok(),'HTTP '+response?.status());
-        await page.locator('.mw-auth-panel h1').waitFor();
+        await page.locator(path==='/contact'?'.mw-contact-panel h2':'.mw-auth-panel h1').waitFor();
         await page.locator('header a[href$="/register"]:visible').count();
         await page.waitForTimeout(900);
-        assert.equal(await page.locator('.mw-auth-panel').count(),1);
-        assert.equal(await page.locator('.mw-auth-panel form').count(),1);
+        if(path==='/contact'){
+          assert.equal(await page.locator('form.mw-contact-panel').count(),1);
+        }else{
+          assert.equal(await page.locator('.mw-auth-panel').count(),1);
+          assert.equal(await page.locator('.mw-auth-panel form').count(),1);
+        }
         assert.equal(incidents.length,0,incidents.join('; '));
         console.log('PASS',tag);
        }catch(e){
