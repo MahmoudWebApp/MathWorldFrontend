@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from 'next-intl';
 import { useDispatch, useSelector } from 'react-redux';
 import { CheckCircle2, Crown, Ticket } from 'lucide-react';
@@ -23,8 +23,13 @@ export default function PremiumBenefitsPage() {
   const ar = useLocale() === 'ar';
   const inStudentWorkspace = usePathname() === '/dashboard/upgrade';
   const dispatch = useDispatch<AppDispatch>();
-  const user = useSelector((state: RootState) => state.auth.user);
+  const sessionUser = useSelector((state: RootState) => state.auth.user);
   const token = useSelector((state: RootState) => state.auth.token);
+  // Public plan content must render identically during SSR and hydration.
+  // Show account-specific actions only once this boundary has mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  const user = mounted ? sessionUser : null;
   const premium = user?.SubscriptionType?.toLowerCase() === 'premium';
   const student = user?.Role === 'Student';
   const {currentData:exams}=useGetCustomExamAvailabilityQuery(undefined,{skip:!student,refetchOnMountOrArgChange:true});
