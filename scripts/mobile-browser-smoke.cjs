@@ -992,6 +992,71 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push('report scope '+label+': '+e.message);console.error('FAIL report scope',label,e.message);}
     finally{await context.close();}
    }
+   // Exercise the actual stage loader, shared skills popover and register CTA.
+   // Delay the isolated local catalog response until loader assertions finish.
+   for(const [locale,width,scheme,reducedMotion] of [
+    ['ar',320,'light','reduce'],['en',360,'dark','no-preference'],
+    ['ar',768,'dark','no-preference'],['en',1440,'light','reduce']
+   ]){
+    const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion});
+    const tag=['stage-interactions',locale,width,scheme,reducedMotion].join('-');
+    let releaseCatalog;
+    const catalogGate=new Promise(resolve=>{releaseCatalog=resolve;});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+     await page.route(url=>url.pathname==='/api/stages/1/tracks',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      await catalogGate;
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{Enabled:false,Items:[]}}});
+     });
+     await page.route(url=>url.pathname==='/api/stages/1/free-categories',route=>route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,FreeCategoryIds:[1],FreeCategoryCount:1,Categories:[topic]}}}));
+     await page.route(url=>url.pathname==='/api/curriculum/stages/1/skills',route=>route.fulfill({status:200,headers,json:{Success:true,Data:[{StableKey:'fixture-skill',CategoryId:1,DomainKey:'number',NameAr:'مهارة حسابية تجريبية',NameEn:'Fixture arithmetic skill',DescriptionAr:'وصف تجريبي',DescriptionEn:'Fixture description'}]}}));
+     await page.goto(base+'/'+locale+'/stages/1',{waitUntil:'domcontentloaded'});
+     const loader=page.locator('[data-geometric-loader]');
+     await loader.waitFor({timeout:15000});
+     const loadingStatus=page.locator('[role="status"]').filter({has:loader});
+     assert.equal(await loadingStatus.getAttribute('aria-busy'),'true');
+     assert.equal(await loadingStatus.locator('img').count(),0,'Loader must not use a brand image');
+     assert.equal(await loader.getAttribute('aria-hidden'),'true');
+     const motion=await loader.locator('.mw-loader-orbit').evaluate(el=>getComputedStyle(el).animationName);
+     assert.equal(motion,reducedMotion==='reduce'?'none':'mw-geometric-orbit');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-loader.png',animations:'disabled'});
+     releaseCatalog();
+     await page.locator('[data-public-topic-card]').waitFor({timeout:15000});
+     await loader.waitFor({state:'hidden'});
+     const join=page.locator('[data-stage-join]');
+     assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us');
+     assert.equal(await join.getAttribute('href'),'/'+locale+'/register');
+     assert.equal(await join.evaluate(el=>getComputedStyle(el).borderRadius),'0px');
+     await join.scrollIntoViewIfNeeded();
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-cta.png',animations:'disabled'});
+     const trigger=page.getByRole('button',{name:locale==='ar'?'عرض المهارات':'View skills',exact:true});
+     await trigger.focus();
+     await page.keyboard.press('Enter');
+     const pop=page.locator('[data-skills-popover]');
+     await pop.waitFor({timeout:10000});
+     await pop.getByText(locale==='ar'?'مهارة حسابية تجريبية':'Fixture arithmetic skill',{exact:true}).waitFor();
+     assert.equal(await pop.getAttribute('dir'),locale==='ar'?'rtl':'ltr');
+     const style=await pop.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {radius:s.borderRadius,shadow:s.boxShadow,animation:s.animationName,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight};});
+     assert.equal(style.radius,'0px');
+     assert.equal(style.shadow,'none');
+     if(reducedMotion==='reduce')assert.equal(style.animation,'none');
+     assert(style.left>=-1&&style.right<=style.width+1&&style.top>=-1&&style.bottom<=style.height+1,'Skills popover must stay within viewport');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-skills.png',animations:'disabled'});
+     await page.keyboard.press('Escape');
+     await pop.waitFor({state:'hidden'});
+     assert(await trigger.evaluate(el=>document.activeElement===el),'Escape must restore focus to the skills trigger');
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+     assert.deepEqual(incidents,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{releaseCatalog();await context.close();}
+   }
    // Production-only targeted hydration gate. Reproduce the failing viewport
    // using both fresh and reused documents. No retries may erase a failure.
    for(const scheme of ['dark','light']){
