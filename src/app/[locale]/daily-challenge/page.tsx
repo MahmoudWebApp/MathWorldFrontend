@@ -69,7 +69,7 @@ export default function DailyChallengePage() {
 
       {student && !checking && membershipError && <div role="alert" className="space-y-3 rounded-2xl border border-destructive/30 p-5">
         <p>{ar ? 'تعذّر التحقق من اشتراكك.' : 'Could not verify your subscription.'}</p>
-        <button type="button" onClick={() => void retryMembership()} className="rounded-xl border px-4 py-2 font-bold text-primary">
+        <button type="button" onClick={() => void retryMembership()} className="mw-button-standard mw-button-secondary border px-4 py-2 font-bold text-primary">
           {ar ? 'إعادة المحاولة' : 'Retry'}
         </button>
       </div>}
@@ -81,7 +81,7 @@ export default function DailyChallengePage() {
           ? 'التدريب في فئات Free المفتوحة بيضل متاح، والتحدي المتسلسل ميزة للحساب المدفوع.'
           : 'You can still practise freely in your unlocked topics. The guided daily challenge is a Premium feature.'}</p>
         <LockedPremiumDialog featureName={ar ? 'تحدي اليوم' : 'Daily challenge'}>
-          <button type="button" className="min-h-11 rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">
+          <button type="button" className="min-h-11 mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
             {ar ? 'عرض مميزات Premium' : 'Explore Premium benefits'}
           </button>
         </LockedPremiumDialog>
@@ -94,13 +94,13 @@ export default function DailyChallengePage() {
         </button>
       </div>}
       {isPremium && !stageLoading && !stageError && stageId <= 0 &&
-        <Link href="/learning-stage" className="inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">
+        <Link href="/learning-stage" className="inline-flex mw-button-standard mw-button-primary px-5 py-3 font-bold text-primary-foreground">
           {ar ? 'اختيار مرحلتي' : 'Choose my stage'}
         </Link>}
 
       {isPremium && stageId > 0 && isError && !loading && <div role="alert" className="rounded-2xl border border-destructive/30 p-5">
         <p>{ar ? 'تعذر تحميل تحدي اليوم.' : 'Daily challenge could not load.'}</p>
-        <button type="button" onClick={() => void refetch()} className="mt-3 rounded-xl border px-4 py-2 font-bold text-primary">
+        <button type="button" onClick={() => void refetch()} className="mt-3 mw-button-standard mw-button-secondary border px-4 py-2 font-bold text-primary">
           {ar ? 'إعادة المحاولة' : 'Retry'}
         </button>
       </div>}
@@ -143,7 +143,7 @@ export default function DailyChallengePage() {
           <p className="text-sm text-muted-foreground">{ar
             ? 'جرب فئات مرحلتك أو ابدأ دورة تدريب جديدة من إحدى الفئات.'
             : 'Explore your stage topics or restart a topic practice cycle.'}</p>
-          <Link href="/dashboard/categories" className="inline-flex rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">
+          <Link href="/dashboard/categories" className="inline-flex mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
             {ar ? 'الذهاب للفئات' : 'Explore topics'}
           </Link>
         </section> : next ? <section className={`${studio.field} space-y-4`}>
@@ -177,7 +177,7 @@ export default function DailyChallengePage() {
             <Link href="/dashboard/error-notebook" className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 font-bold">
               {ar ? 'دفتر الأخطاء' : 'Error notebook'}
             </Link>
-            <Link href="/dashboard/categories" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 py-2 font-bold text-primary-foreground">
+            <Link href="/dashboard/categories" className="inline-flex min-h-11 items-center mw-button-standard mw-button-primary px-4 py-2 font-bold text-primary-foreground">
               {ar ? 'تابع التدريب' : 'Keep practising'}
             </Link>
           </div>
