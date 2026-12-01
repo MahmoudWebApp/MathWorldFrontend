@@ -67,7 +67,7 @@ function fixture(req){
   '/users/custom-exams':{Items:[],Total:0,PageSize:10,HasUnfinished:false},
   '/users/certificates':{IssuanceEnabled:true,Total:1,Page:1,PageSize:5,Items:[{Id:'fixture-certificate',StageId:1,TrackId:1,CategoryId:1,Kind:'category',StudentName:'Fixture Student',TitleAr:'شهادة تدريب تجريبية',TitleEn:'Fixture training certificate',VerificationCode:'TEST-CERT-01',PolicyVersion:1,TotalProblems:20,RequiredSkills:2,IssuedAtUtc:'2026-11-30T12:00:00Z'}]},
   '/users/certificates/eligibility':{Kind:'grade',TitleAr:'الصف الحالي',TitleEn:'Current grade',TotalProblems:20,SolvedProblems:6,RequiredSkills:2,IndependentSkills:1,CatalogReady:true,Eligible:false},
-  '/admin/engagement/overview':{TotalStudents:0,NewStudents:0,ActiveSolvers:0,OnlineLearners:0,DailyActivity:[],Stages:[]},
+  '/admin/engagement/overview':{GeneratedAtUtc:stamp,WindowDays:30,PresenceWindowMinutes:5,TotalStudents:12,NewStudents:4,ActiveSolvers:6,OnlineLearners:2,SuccessfulSolves:18,DailyActivity:[{DayUtc:'2026-11-29T00:00:00Z',ActiveSolvers:3,Signups:2},{DayUtc:'2026-11-30T00:00:00Z',ActiveSolvers:6,Signups:2}],Stages:[{StageId:1,NameAr:'الابتدائية',NameEn:'Primary',ActiveSolvers:6,OnlineLearners:2,SuccessfulSolves:18,Signups:4}]},
   '/stages':publicStages, '/categories':[],
   // Synthetic public numbers for local visual and data-binding verification only.
   '/stats':{TotalUsers:128,TotalProblems:1600,TotalCategories:88,TotalSkills:312,TotalSolved:0,TotalViews:0},
@@ -186,6 +186,29 @@ if(process.argv.includes('--api')){
          assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
          assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
         }
+       }
+       if(path==='/admin'){
+        const atlas=page.locator('[data-admin-atlas]');
+        const metrics=atlas.locator('[data-admin-metrics]');
+        await metrics.waitFor({timeout:15000});
+        assert.equal(await metrics.locator('section').count(),4);
+        const values=await metrics.locator('section strong').allTextContents();
+        assert.deepEqual(values.map(v=>v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))),['12','4','6','2']);
+        assert(await metrics.locator('section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Admin metric overflow');
+        assert.equal(await atlas.locator('a[href*="/admin/engagement?stageId=1"]').count(),1);
+        if(width>=1024){
+          const sidebar=page.locator('[data-admin-sidebar]');
+          const nav=sidebar.locator('[data-admin-navigation]');
+          assert.equal(await nav.locator('section').count(),3);
+          assert.equal(await nav.locator('a').count(),9);
+          assert.equal(await nav.locator('[aria-current="page"]').count(),1);
+          const toggle=sidebar.locator('button[aria-expanded]').first();
+          await toggle.click();
+          assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+          assert.equal(await nav.locator('a').count(),9);
+          await toggle.click();
+        }
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-admin-atlas.png',fullPage:true,animations:'disabled'});
        }
        if(path==='/admin/users'){
         await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
