@@ -935,9 +935,9 @@ button.bg-primary:disabled {opacity:.5;}
 }
 .sr-wave-button, .sr-cta-ring, .mw-admin-action-primary,
 button.bg-primary:not([role="tab"]), a.bg-primary {
-  background: linear-gradient(105deg,#5c24ff 0%,#a627db 35%,#ff2399 65%,#a627db 85%,#5c24ff 100%) 0 0 / 220% 100%;
+  background: linear-gradient(105deg,var(--sr-primary),#a41286);
   color: #fff;
-  animation: sr-gradient-drift 9s ease-in-out infinite;
+  animation: none;
 }
 button, [role="button"], a.sr-wave-button, a.sr-cta-ring, a.bg-primary,
 .mw-admin-action, .sr-wave-button:hover, .sr-cta-ring:hover,
@@ -1090,3 +1090,58 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 .mw-contact-rail{display:flex;min-width:0;align-items:flex-start;gap:12px;padding-block:14px;border-block-end:1px solid var(--color-border)}
 .mw-contact-panel input,.mw-contact-panel select{min-height:44px}
 .mw-contact-panel textarea{resize:vertical;min-height:112px}
+
+
+/* B01: finite geometric fill. Background layers stay behind the content,
+   preserving native form behavior, intrinsic sizing and readable labels.
+   The deeper magenta is a contrast-preserving shade of the brand pink. */
+:root {
+  --mw-action-fill-base: #5c24ff;
+  --mw-action-fill-hover: #a41286;
+  --mw-action-fill-duration: 420ms;
+  --mw-action-fill-ease: cubic-bezier(.2,.8,.2,1);
+}
+.atlas-action.mw-button-standard,
+[dir="rtl"] .atlas-action.mw-button-standard,
+.mw-hero-action.mw-button-standard {
+  border-radius: 0;
+}
+.atlas-action.mw-button-primary.sr-wave-button,
+.mw-hero-action.mw-button-primary {
+  --mw-fill-angle: 110deg;
+  --mw-fill-origin: 0% 50%;
+  --mw-fill-target: 100% 50%;
+  background: linear-gradient(var(--mw-fill-angle),
+    var(--mw-action-fill-base) 0 48%,
+    var(--sr-secondary,#ff2399) 48% 49%,
+    var(--mw-action-fill-hover) 49% 100%) var(--mw-fill-origin) / 260% 100%;
+  color: #fff;
+  animation: none;
+  transition: background-position var(--mw-action-fill-duration) var(--mw-action-fill-ease),
+    transform 150ms ease, border-color 180ms ease;
+}
+[dir="rtl"] :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary) {
+  --mw-fill-angle: 250deg;
+  --mw-fill-origin: 100% 50%;
+  --mw-fill-target: 0% 50%;
+}
+.atlas-action.mw-button-primary.sr-wave-button::before { display:none; }
+.atlas-action.mw-button-secondary,
+.mw-hero-action.mw-button-secondary {
+  background-image: linear-gradient(color-mix(in srgb,var(--sr-primary) 10%,transparent),color-mix(in srgb,var(--sr-primary) 10%,transparent));
+  background-size: 0% 100%;
+  background-position: left center;
+  background-repeat: no-repeat;
+  transition: background-size 240ms var(--mw-action-fill-ease),color 180ms ease,border-color 180ms ease;
+}
+[dir="rtl"] :is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary) { background-position: right center; }
+@media (hover:hover) and (pointer:fine) {
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-position:var(--mw-fill-target); }
+  :is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-size:100% 100%; }
+}
+:is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-position:var(--mw-fill-target); }
+:is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-size:100% 100%; }
+.mw-hero-action:focus-visible { outline:2px solid var(--sr-primary); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) {
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary,.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary) { transition:none; animation:none; }
+}
