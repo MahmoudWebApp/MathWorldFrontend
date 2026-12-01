@@ -26,6 +26,6 @@ export function ContactForm(){
  <label className="block space-y-2 text-sm font-semibold">{ar?'نص الرسالة':'Message'}<textarea className={field} required minLength={10} maxLength={500} rows={5} value={message} onChange={e=>setMessage(e.target.value)}/><span className="block text-end text-xs text-muted-foreground">{message.length}/500</span></label>
  {status==='sent'&&<p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-emerald-700 dark:text-emerald-300">{ar?'وصلت رسالتك إلى صندوق الإدارة. شكراً لتواصلك.':'Your message reached the administration inbox. Thank you.'}</p>}
  {status==='error'&&<p role="alert" className="rounded-xl bg-destructive/10 p-3 text-destructive">{ar?'لم تُرسل الرسالة. تحقق من الحقول وحاول مجدداً لاحقاً.':'Message not sent. Check the fields and try again later.'}</p>}
- <button type="submit" disabled={isLoading} className="sr-wave-button inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-3 font-bold text-white disabled:opacity-50"><Send size={17}/>{isLoading?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال الرسالة':'Send message')}</button>
+ <button type="submit" disabled={isLoading} className="mw-button-primary mw-button-standard inline-flex min-h-11 items-center gap-2 px-5 py-3 font-bold text-white disabled:opacity-50"><Send size={17}/>{isLoading?(ar?'جارٍ الإرسال…':'Sending…'):(ar?'إرسال الرسالة':'Send message')}</button>
  </form></section>;
 }
