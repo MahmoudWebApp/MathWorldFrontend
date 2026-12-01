@@ -86,3 +86,6 @@
 @media(max-width:700px){.atlas{grid-template-columns:1fr}.map{border-inline-end:0;border-bottom:1px solid var(--color-border)}.orbit{width:min(100%,230px)}.destination{min-height:132px}.destinationGeometry{inset-inline-start:35%;width:65%}.atlasRight{gap:6px}.metric,.metric:first-child,.metric:nth-child(2){padding:12px 10px;min-height:0;gap:7px}.metricLabel{flex-wrap:wrap;font-size:11px}.metric strong{font-size:clamp(18px,5vw,30px);line-height:1.35}.metricIndex{font-size:9px}}
 @media(max-width:639px){.actionRow{grid-template-columns:minmax(0,1fr);gap:12px}.actionRow [data-atlas-action-label]{justify-self:stretch}}
 @media(prefers-reduced-motion:reduce){.actionRow{transition:none}.continue:hover .continueArrow{transform:none}}
+
+.orbit{--atlas-progress-gold:#946000;--atlas-progress-green:#087953}
+:global(.dark) .orbit{--atlas-progress-gold:#f6c958;--atlas-progress-green:#38d9a0}
