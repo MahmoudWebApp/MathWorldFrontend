@@ -20,6 +20,10 @@ const customizations=new Map();
 function fixture(req){
  const path=new URL(req.url,'http://localhost').pathname.replace(/^\/api/,'');
  const role=roleOf(req);
+ if(role==='Admin'&&/^\/admin\/mobile\/releases\/(android|ios)$/.test(path)){
+  const android=path.endsWith('/android');
+  return {Revision:1,Policy:{Enabled:true,LatestVersion:android?'1.4.2':'1.4.3',LatestBuild:android?42:43,MinimumBuild:0,StoreUrl:android?'https://play.google.com/store/apps/details?id=example.invalid':'https://apps.apple.com/app/id123456789',StoreConfirmed:true,NotesAr:'إصدار اختبار محلي',NotesEn:'Local fixture release',Maintenance:false,MaintenanceAr:'',MaintenanceEn:''},History:[]};
+ }
  let tier='Premium';try{tier=JSON.parse(Buffer.from((req.headers.authorization||'').split('.')[1],'base64url')).tier||'Premium'}catch{}
  const free=tier==='Free';
  const user={Id:1,FullName:'Responsive Fixture Student',Email:'responsive-fixture@example.invalid',Role:role,SubscriptionType:tier,CurrentStageId:1};
@@ -285,6 +289,16 @@ if(process.argv.includes('--api')){
         await all.check();
         assert(await studio.getByRole('radio',{name:locale==='ar'?/إشعار مع بريد إلكتروني/:/Notice with email/}).isDisabled(),'Bulk email must remain unavailable');
         assert(await studio.getByRole('radio',{name:locale==='ar'?'إشعار داخل التطبيق':'In-app notice',exact:true}).isChecked());
+        const version=studio.getByRole('textbox',{name:locale==='ar'?'رقم الإصدار المعروض':'Version label',exact:true});
+        await version.waitFor({timeout:15000});
+        assert.equal(await version.inputValue(),'1.4.2');
+        await studio.getByRole('button',{name:'App Store',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('input[placeholder="1.4.0"]')?.value==='1.4.3');
+        await version.fill('1.4.4');
+        const enabled=studio.getByRole('checkbox',{name:locale==='ar'?'تفعيل تنبيهات التحديث':'Enable update prompts',exact:true});
+        assert(await enabled.isDisabled(),'Version edits require store confirmation again');
+        assert.equal(await enabled.isChecked(),false);
+        // No release policy is saved and no notification is sent.
        }
        if(path==='/admin/premium-codes'){
         await page.locator('[data-admin-operations="codes"]').waitFor();
@@ -335,6 +349,12 @@ if(process.argv.includes('--api')){
        assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
        assert.equal(pageErrors.length,0,pageErrors.join('; '));
        if(path==='/forgot-password'){
+        const recovery=page.locator('[data-password-recovery]');
+        await recovery.waitFor({timeout:10000});
+        assert.equal(await page.locator('main main').count(),0,'Recovery must use the shared main landmark');
+        // A second direct load exercises the previously intermittent hydration path.
+        await page.reload({waitUntil:'domcontentloaded'});
+        await recovery.waitFor({timeout:10000});
         const email=page.locator('input[type=email]');
         await email.fill('not-registered@example.invalid');
         const submit=page.getByRole('button',{name:locale==='ar'?'طلب رابط الاستعادة':'Request recovery link',exact:true});
