@@ -1,0 +1,58 @@
+.workspace{width:100%;max-width:1480px;min-width:0;margin-inline:auto;display:flex;flex-direction:column;gap:clamp(20px,3vw,36px);padding:clamp(16px,3vw,40px)}
+.heading{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:18px;border-block-start:3px solid var(--color-primary);border-block-end:1px solid var(--color-border);padding:20px 0;background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,var(--color-primary) 7%,transparent),transparent 65%)}
+.heading h1{font-size:clamp(34px,4.6vw,60px);font-weight:900;line-height:1.2}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.metric{position:relative;min-width:0;overflow:hidden;padding:clamp(14px,2.1vw,28px);background:var(--color-card);border-block-start:3px solid var(--color-border)}
+.metric strong{font-size:clamp(25px,3.8vw,48px);line-height:1.2;overflow-wrap:anywhere}
+.metricIndex{font:700 11px monospace;color:var(--color-muted-foreground);display:block;margin-bottom:10px}
+.chartGrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.sheet{min-width:0;background:var(--color-card);padding:clamp(16px,2.4vw,28px)}
+.sheet h2{font-size:clamp(18px,2vw,24px)}
+.stageRow{display:block;min-width:0;padding:14px 0;border-block-end:1px solid var(--color-border);transition:background .18s}
+.stageRow:focus-visible,.managementLink:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.management{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.managementLink{display:flex;align-items:flex-start;gap:12px;min-width:0;background:var(--color-card);padding:clamp(16px,2vw,24px);transition:background .18s}
+.managementLink:hover,.stageRow:hover{background:color-mix(in srgb,var(--color-primary) 5%,var(--color-card))}
+@media(max-width:1279px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.chartGrid{grid-template-columns:1fr}}
+@media(max-width:767px){.management{grid-template-columns:1fr}.metric strong{font-size:clamp(23px,6vw,38px)}}
+@media(prefers-reduced-motion:reduce){.stageRow,.managementLink{transition:none}}
+
+.directoryFilters{min-width:0;padding:clamp(16px,2vw,24px);background:var(--color-card);border-block:1px solid var(--color-border)}
+.directory{min-width:0;background:var(--color-card);border-block:1px solid var(--color-border)}
+.directoryToolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-block-end:1px solid var(--color-border);background:linear-gradient(115deg,color-mix(in srgb,var(--color-primary) 5%,var(--color-card)),var(--color-card))}
+.learnerCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--color-border)}
+.learnerCard{min-width:0;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--color-card);border-block-start:2px solid var(--color-border)}
+.learnerCard[data-plan=Premium]{border-block-start-color:var(--color-reward-gold)}
+.learnerCard button,.learnerCard a{min-height:44px}
+.directory table tbody tr:nth-child(even){background:color-mix(in srgb,var(--color-muted) 24%,transparent)}
+.directory table td{overflow-wrap:anywhere}
+.staffTabs{display:flex;flex-wrap:wrap;gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.staffTabs a{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-height:48px;padding:12px 16px;background:var(--color-card);font-weight:700;font-size:14px}
+.staffTabs a[aria-current=page]{box-shadow:inset 0 -3px var(--color-primary);color:var(--color-primary)}
+.staffList{border-block:1px solid var(--color-border);background:var(--color-border);display:flex;flex-direction:column;gap:1px}
+.staffRow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;padding:clamp(16px,2vw,24px);background:var(--color-card);border-inline-start:3px solid var(--color-border)}
+.staffRow[data-active=true]{border-inline-start-color:#16834f}
+.staffPermissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--color-border)}
+.staffPermissions label{min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;background:var(--color-card);overflow-wrap:anywhere}
+.staffPermissions input{flex:none;accent-color:var(--color-primary)}
+.staffActions{display:flex;flex-wrap:wrap;gap:8px}
+.staffActions button{min-width:44px;min-height:44px}
+@media(min-width:1280px){.staffRow{grid-template-columns:minmax(160px,1fr) minmax(0,1.8fr) minmax(0,auto)}.learnerCards{display:none}}
+@media(max-width:639px){.learnerCards,.staffPermissions{grid-template-columns:minmax(0,1fr)}}
+
+.contentIndex{min-width:0;display:flex;flex-direction:column;gap:18px}
+.contentHeader{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 0 20px;border-block-start:2px solid var(--color-primary);border-block-end:1px solid var(--color-border)}
+.contentHeader h1{font-size:clamp(28px,3.8vw,48px);font-weight:900;line-height:1.3}
+.contentTable{max-width:100%;min-width:0;overflow-x:auto;border-block:1px solid var(--color-border);background:var(--color-card)}
+.contentTable table{width:100%;min-width:620px}
+.contentTable thead{background:var(--color-muted)}
+.contentTable tbody tr:nth-child(even){background:color-mix(in srgb,var(--color-muted) 24%,transparent)}
+.contentTable tbody td{overflow-wrap:anywhere}
+.editor{min-width:0;padding:clamp(16px,2.4vw,28px);border-block:1px solid var(--color-border);background:var(--color-card)}
+.editorSteps{padding:16px 0;border-block:1px solid var(--color-border)}
+.editorSteps ol{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--color-border)}
+.editorSteps li{min-width:0;background:var(--color-card)}
+.editorSteps button{min-height:64px;overflow-wrap:anywhere;border-radius:0}
+.editorSteps button[aria-current=step]{box-shadow:inset 0 -3px var(--color-primary)}
+@media(max-width:1023px){.editorSteps ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:639px){.editorSteps ol{grid-template-columns:repeat(3,minmax(0,1fr))}.editorSteps button{min-height:58px}}

@@ -97,8 +97,8 @@ export function AdminWorkspaceShell({ children }: { children: React.ReactNode })
 
   return (
     <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 items-start">
-      <aside className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border/70 bg-card/55 py-4 transition-[width,padding] duration-200 lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
-        <div className={`mb-3 flex items-center gap-2 px-2 ${collapsed ? 'justify-center' : ''}`}>
+      <aside data-admin-sidebar className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border bg-card py-4 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
+        <div className={`mb-3 flex items-center gap-2 border-t-[3px] border-primary px-2 pt-4 ${collapsed ? 'justify-center' : ''}`}>
           <ShieldCheck className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
           <strong className={collapsed ? 'sr-only' : 'text-sm'}>
             {ar ? 'إدارة MathSuper' : 'MathSuper Admin'}
@@ -111,7 +111,7 @@ export function AdminWorkspaceShell({ children }: { children: React.ReactNode })
             ? (ar ? 'فتح القائمة الجانبية' : 'Expand sidebar')
             : (ar ? 'طي القائمة الجانبية' : 'Collapse sidebar')}
           title={collapsed ? (ar ? 'فتح القائمة' : 'Expand menu') : (ar ? 'طي القائمة' : 'Collapse menu')}
-          className="mb-4 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+          className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none">
           {collapsed
             ? <PanelRightOpen className="h-5 w-5 ltr:rotate-180" aria-hidden="true" />
             : <PanelRightClose className="h-5 w-5 ltr:rotate-180" aria-hidden="true" />}
@@ -121,14 +121,14 @@ export function AdminWorkspaceShell({ children }: { children: React.ReactNode })
         <div className="mt-auto space-y-1 border-t border-border/70 pt-3">
           <Link href="/" title={ar ? 'الموقع العام' : 'Public website'}
             aria-label={ar ? 'الموقع العام' : 'Public website'}
-            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted ${collapsed ? 'justify-center px-2' : ''}`}>
+            className={`flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 text-sm font-semibold text-muted-foreground hover:border-s-primary hover:bg-muted ${collapsed ? 'justify-center px-2' : ''}`}>
             <Globe className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className={collapsed ? 'sr-only' : ''}>{ar ? 'الموقع العام' : 'Public website'}</span>
           </Link>
           <button type="button" onClick={() => void signOut()}
             title={ar ? 'تسجيل الخروج' : 'Sign out'}
             aria-label={ar ? 'تسجيل الخروج' : 'Sign out'}
-            className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold text-destructive hover:bg-destructive/10 ${collapsed ? 'justify-center px-2' : ''}`}>
+            className={`flex min-h-11 w-full items-center gap-3 border-s-2 border-transparent px-3 text-start text-sm font-semibold text-destructive hover:border-s-destructive hover:bg-destructive/10 ${collapsed ? 'justify-center px-2' : ''}`}>
             <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className={collapsed ? 'sr-only' : ''}>{ar ? 'تسجيل الخروج' : 'Sign out'}</span>
           </button>

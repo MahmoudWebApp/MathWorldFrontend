@@ -1,6 +1,6 @@
 'use client';
 import {Pagination} from '@/components/ui/Pagination';
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 
 import { useEffect, useState } from 'react';
@@ -189,10 +189,10 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <main className="container mx-auto max-w-7xl px-4 py-8 md:px-10">
-      <WorkspacePageHeader title={label.title} icon={Users}/>
+    <main data-admin-directory="learners" className={atlas.workspace}>
+      <header className={atlas.heading}><div className="min-w-0"><p className="text-xs font-bold text-primary">{ar?"إدارة الحسابات":"ACCOUNT DIRECTORY"}</p><h1 className="text-gradient-math">{label.title}</h1><p className="mt-2 text-sm text-muted-foreground">{label.sub}</p></div><Users className="h-9 w-9 shrink-0 text-primary" aria-hidden="true"/></header>
       {deleteNotice&&<p role="status" className="text-sm text-primary">{deleteNotice}</p>}
-      <section aria-label={label.search} className="math-card mb-6 rounded-2xl border border-border p-4 md:p-5">
+      <section aria-label={label.search} className={atlas.directoryFilters}>
         {stagesError && (
           <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 p-3 text-sm text-destructive">
             <span>{ar ? 'تعذر تحميل قائمة المراحل؛ بقية الفلاتر لا تزال متاحة.' : 'Could not load stages; the other filters remain available.'}</span>
@@ -240,8 +240,8 @@ export default function AdminUsersPage() {
         </div>
       </section>
 
-      <section className="math-card overflow-hidden rounded-2xl border border-border">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 text-sm">
+      <section className={atlas.directory}>
+        <div className={`${atlas.directoryToolbar} text-sm`}>
           <div className="flex flex-wrap items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2">
               <input type="checkbox" checked={allVisibleSelected}
@@ -287,9 +287,9 @@ export default function AdminUsersPage() {
           <div className="p-12 text-center text-muted-foreground">{label.empty}</div>
         ) : (
           <>
-            <div data-learner-card-list className="grid min-w-0 gap-3 p-3 sm:grid-cols-2 xl:hidden">
+            <div data-learner-card-list className={atlas.learnerCards}>
               {data.Learners.map(u => (
-                <article key={u.Id} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4">
+                <article key={u.Id} data-plan={u.SubscriptionType} className={atlas.learnerCard}>
                   <div className="flex items-start gap-2">
                     <input type="checkbox" checked={selectedVisible.includes(u.Id)}
                       disabled={!u.IsActive || granting || searching || isFetching} onChange={() => toggleId(u.Id)}

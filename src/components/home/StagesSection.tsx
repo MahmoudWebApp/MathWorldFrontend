@@ -1,65 +1,49 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { GraduationCap } from "lucide-react";
+import { ArrowUpRight, ArrowUpLeft } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "@/store";
-
 import { useGetStagesQuery } from "@/store/api/stagesApi";
-import { sortStagesByOrder } from "@/lib/stageVisuals";
-import { StagePremiumCard } from "@/components/stages/StagePremiumCard";
-import { AccentHeadingText } from "@/components/ui/AccentHeadingText";
+import { sortStagesByOrder, getStageAccent, getStageVisual } from "@/lib/stageVisuals";
+import { StageGeometry } from "@/components/math/StageGeometry";
+import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/Button";
 import { MathWorldLoading } from "@/components/ui/MathWorldLoading";
+import styles from "./MathematicalArchitecture.module.css";
 
-/** Stage cards are readable, keyboard accessible, and motion-light. */
 export function StagesSection() {
   const t = useTranslations();
   const locale = useLocale();
+  const ar = locale === "ar";
+  const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
   const authLoading = useSelector((state: RootState) => state.auth.isLoading);
   const { data: stages, isLoading, isError, refetch } = useGetStagesQuery(locale, {
     refetchOnMountOrArgChange: 120,
   });
-
-  if (isLoading || authLoading) {
-    return (
-      <section className="flex min-h-72 items-center justify-center py-16" aria-busy="true">
-        <MathWorldLoading compact/>
-      </section>
-    );
-  }
-
-  if (isError) {
-    return (
-      <section className="py-16 text-center">
-        <p className="mb-4 text-muted-foreground">{t("common.errorLoadingData")}</p>
-        <Button variant="outline" onClick={() => void refetch()}>{t("common.retry")}</Button>
-      </section>
-    );
-  }
-
+  if (isLoading || authLoading) return <section className="flex min-h-72 items-center justify-center py-16" aria-busy="true"><MathWorldLoading compact/></section>;
+  if (isError) return <section className="py-16 text-center"><p className="mb-4 text-muted-foreground">{t("common.errorLoadingData")}</p><Button variant="outline" onClick={()=>void refetch()}>{t("common.retry")}</Button></section>;
   if (!stages?.length) return null;
-
   return (
-    <section className="bg-background py-16 sm:py-20 lg:py-24">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12">
-        <div className="mx-auto mb-11 max-w-3xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-primary/5 px-4 py-2 text-sm font-bold text-brand-primary-strong dark:text-brand-primary-light">
-            <GraduationCap aria-hidden="true" className="h-4 w-4" />
-            {t("stages.title")}
-          </div>
-          <h2 className="brand-display-title mb-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-            <AccentHeadingText text={t("stages.heading")} />
-          </h2>
-          <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-            {t("stages.subtitle")}
-          </p>
-        </div>
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          {sortStagesByOrder(stages).map((stage, index) => (
-            <StagePremiumCard key={stage.Id} stage={stage} index={index} locale={locale} locked={false} />
-          ))}
-        </div>
+    <section className={styles.stageSection} data-architecture-stages>
+      <header className={styles.stageIntro}>
+        <div><p className={styles.stageKicker}>{t("stages.title")}</p><h2 className={styles.stageHeading}>{t("stages.heading")}</h2></div>
+        <p>{t("stages.subtitle")}</p>
+      </header>
+      <div className={styles.stageList}>
+        {sortStagesByOrder(stages).map((stage,index)=>(
+          <Link key={stage.Id} href={`/stages/${stage.Id}`} className={styles.stageEntry}
+            style={{"--stage-color":getStageAccent(stage)} as CSSProperties}>
+            <div>
+              <span className={styles.stageNumber} aria-hidden="true"><i/><span dir="ltr">{String(index+1).padStart(2,"0")}</span></span>
+              <h3>{ar?stage.NameAr:stage.NameEn}</h3>
+              <p>{(ar?stage.DescriptionAr:stage.DescriptionEn)?.trim()||(ar?"استكشف هذه المرحلة وفئاتها ومسائلها التعليمية.":"Explore the learning stage, topics and practice questions.")}</p>
+              <span className={styles.stageLink} data-stage-explore>{t("common.explore")}<Arrow aria-hidden="true"/></span>
+            </div>
+            <div className={styles.stageFigure} aria-hidden="true"><StageGeometry variant={getStageVisual(stage).index}/></div>
+          </Link>
+        ))}
       </div>
     </section>
   );

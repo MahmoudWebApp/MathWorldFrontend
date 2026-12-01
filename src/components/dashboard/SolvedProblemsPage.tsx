@@ -1,13 +1,13 @@
 'use client';
 
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import { PracticeCollectionHeader } from '@/components/dashboard/PracticeCollectionHeader';
+import design from '@/components/dashboard/PracticeCollection.module.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { useGetUserProblemPageQuery, useGetLearningStageQuery, useResetPracticeMutation } from '@/store/api/usersApi';
 import { Pagination } from '@/components/ui/Pagination';
 import { ProblemCard } from '@/components/problems/ProblemCard';
-import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { AlertCircle, Target, RotateCcw } from 'lucide-react';
 import { DirectionalArrow } from '@/components/ui/DirectionalNavigation';
@@ -51,7 +51,7 @@ export function SolvedProblemsPage() {
   }
   if ((error || stageError) && !result) {
     return (
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className={design.workspace}>
         <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
           <AlertCircle className="h-12 w-12" />
           <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
@@ -64,16 +64,16 @@ export function SolvedProblemsPage() {
   }
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <WorkspacePageHeader title={t('solved.title')} icon={Target}  />
+    <div data-practice-collection="solved" className={design.workspace} style={{'--collection-accent':'#15803d'} as import('react').CSSProperties}>
+      <PracticeCollectionHeader title={t('solved.title')} icon={Target} ar={ar}/>
 
       {confirm.dialog}
       {notice&&<p role={notice.error?"alert":"status"} className={notice.error?"mb-3 text-sm text-destructive":"mb-3 text-sm text-foreground"}>{notice.text}</p>}
-      {result && <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
+      {result && <div className={design.toolbar}><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
       {stageLoading || isLoading || (isFetching&&!result) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : solvedProblems && solvedProblems.length > 0 ? (
-        <div className="space-y-2.5">
+        <div className={design.list}>
           {solvedProblems.map((problem) => (
             <ProblemCard key={problem.Id}
               problem={{ ...problem, IsSolved: true, HasAttempted: true }} onReset={()=>void restart(problem.Id)} resetDisabled={!scopeReady||busy||isFetching} />
@@ -81,8 +81,7 @@ export function SolvedProblemsPage() {
           {totalCount>5&&<Pagination page={page} pageSize={5} total={totalCount} onPageChange={setPage} disabled={isFetching}/>}
         </div>
       ) : (
-        <Card className="border-dashed">
-          <CardContent className="p-12 text-center">
+        <section className={design.empty}>
             <Target className="h-16 w-16 mx-auto mb-4 text-muted-foreground/50" />
             <h3 className="text-xl font-semibold mb-2">{t('solved.empty.title')}</h3>
             <p className="text-muted-foreground mb-6">{t('solved.empty.description')}</p>
@@ -92,8 +91,7 @@ export function SolvedProblemsPage() {
                 <DirectionalArrow direction="forward" className="h-4 w-4 ms-2" />
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+        </section>
       )}
     </div>
   );

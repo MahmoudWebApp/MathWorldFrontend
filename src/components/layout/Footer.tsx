@@ -6,12 +6,13 @@ import { useTranslations, useLocale } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import { useGetPublicBrandQuery, publishedSocialLinks, defaultSocialLinks } from '@/store/api/platformBrandApi';
 import { socialLinks } from './socialLinks';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const t = useTranslations();
   const ar = useLocale() === 'ar';
+  const reduced=useReducedMotion();
   const [hydrated,setHydrated]=useState(false);
   useEffect(()=>setHydrated(true),[]);
   const { data: fetchedBrand } = useGetPublicBrandQuery(undefined, { skip:!hydrated, refetchOnMountOrArgChange: 60 });
@@ -39,107 +40,48 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-brand-primary/10 bg-background/95 dark:border-brand-primary/20">
-      {/* Top Gradient Border */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-brand-primary/55 to-brand-secondary/40" />
-      
-      {/* Background Math Grid with Mask */}
-      <div className="absolute inset-0 math-grid-bg opacity-30" style={{ maskImage: 'linear-gradient(to bottom, transparent, black)', WebkitMaskImage: 'linear-gradient(to bottom, transparent, black)' }} />
-      
-      {/* Glow Orbs */}
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-primary/[0.05] rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute top-0 right-0 w-64 h-64 bg-brand-secondary/[0.05] rounded-full blur-[80px] pointer-events-none" />
-
-      <div className="relative z-10 container mx-auto px-6 lg:px-12 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
-          
-          {/* Brand & Description (Takes more space) */}
-          <div className="lg:col-span-5">
-            <Link
-              href="/"
-              className="group mb-6 inline-flex items-center rounded-[2rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="MathSuper"
-            >
-              <BrandLogo className="w-[190px] transition-transform duration-300 group-hover:scale-[1.025]" />
-            </Link>
-            <p className="text-base text-muted-foreground leading-relaxed mb-8 max-w-sm">
-              {(ar ? profile?.DescriptionAr : profile?.DescriptionEn) || t('footer.description')}
-            </p>
-            
-            {/* Magnetic Social Icons */}
-            {profile?.SupportEmail && <p className="mb-3 break-all text-sm"><a href={`mailto:${profile.SupportEmail}`}>{profile.SupportEmail}</a></p>}
-            {profile?.Phone && <p className="mb-3 text-sm" dir="ltr">{profile.Phone}</p>}
-            {(ar ? profile?.ContactAddressAr : profile?.ContactAddressEn) && <p className="mb-3 text-sm">{ar ? profile?.ContactAddressAr : profile?.ContactAddressEn}</p>}
-            {published.length > 0 && <div className="flex flex-wrap gap-2">
-              {published.map((social) => (
-                <motion.a 
-                  key={social.Platform} 
-                  href={social.Url} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.06, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="group grid h-12 w-12 shrink-0 place-items-center rounded-xl mw-social-brand transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                  aria-label={ar ? social.LabelAr : social.LabelEn}
-                >
-                  {socialLinks.find(item => item.name.toLowerCase() === social.Platform.toLowerCase())?.icon ?? <ExternalLink className="h-4 w-4" />}
-                </motion.a>
-              ))}
+    <footer data-architecture-footer className="relative z-10 border-t border-border bg-background">
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-[5vw]">
+        <div className="flex items-center justify-between gap-4 border-b border-border py-5">
+          <span className="text-xs font-extrabold text-muted-foreground" dir="ltr">MATHSUPER / ∞</span>
+          <span className="text-xs font-bold text-muted-foreground">{ar?'استمر في الاكتشاف':'KEEP EXPLORING'}</span>
+        </div>
+        <div className="grid gap-8 py-9 lg:grid-cols-[1.15fr_1fr_.55fr] lg:gap-10 lg:py-12">
+          <div className="min-w-0">
+            <Link href="/" className="inline-flex items-center" aria-label="MathSuper"><BrandLogo className="w-[190px]"/></Link>
+            <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">{(ar?profile?.DescriptionAr:profile?.DescriptionEn)||t('footer.description')}</p>
+            <div className="mt-4 space-y-2 text-sm">
+              {profile?.SupportEmail&&<p className="break-all"><a href={`mailto:${profile.SupportEmail}`}>{profile.SupportEmail}</a></p>}
+              {profile?.Phone&&<p dir="ltr">{profile.Phone}</p>}
+              {(ar?profile?.ContactAddressAr:profile?.ContactAddressEn)&&<p>{ar?profile?.ContactAddressAr:profile?.ContactAddressEn}</p>}
+            </div>
+            {published.length>0&&<div className="mt-5 flex flex-wrap gap-2">
+              {published.map(social=><motion.a key={social.Platform} href={social.Url} target="_blank" rel="noopener noreferrer"
+                whileTap={reduced?undefined:{scale:.94}} className="mw-social-brand grid h-11 w-11 shrink-0 place-items-center rounded-none border focus-visible:outline-2"
+                aria-label={ar?social.LabelAr:social.LabelEn}>
+                {socialLinks.find(item=>item.name.toLowerCase()===social.Platform.toLowerCase())?.icon??<ExternalLink className="h-4 w-4"/>}
+              </motion.a>)}
             </div>}
           </div>
-
-          {/* Link Columns */}
-          <div className="lg:col-span-4 grid grid-cols-2 gap-8">
-            {footerLinks.map((column, index) => (
-              <div key={index}>
-                <h3 className="font-bold mb-6 text-sm uppercase tracking-widest text-foreground">{column.title}</h3>
-                <ul className="space-y-4">
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-2 group transition-colors">
-                        <span className="h-px w-0 bg-primary group-hover:w-4 transition-all duration-300" />
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="grid min-w-0 grid-cols-2 gap-5">
+            {footerLinks.map(column=><div key={column.title} className="min-w-0">
+              <h3 className="mb-3 text-sm font-extrabold">{column.title}</h3>
+              <ul>{column.links.map(link=><li key={link.href} className="border-b border-border">
+                <Link href={link.href} className="group flex min-h-11 items-center justify-between gap-2 py-2 text-sm text-muted-foreground hover:text-primary">
+                  <span>{link.label}</span><ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-hover:-translate-y-0.5" aria-hidden="true"/>
+                </Link></li>)}</ul>
+            </div>)}
           </div>
-
-          {/* Interactive Math Decoration */}
-          <div className="lg:col-span-3 hidden lg:flex flex-col justify-center items-end text-right">
-            <div className="font-serif select-none" dir="ltr">
-              <motion.div 
-                whileHover={{ scale: 1.05, textShadow: "0px 0px 15px var(--color-primary)" }}
-                className="text-4xl text-foreground/20 hover:text-primary transition-colors cursor-crosshair mb-4"
-              >
-                e<sup>iπ</sup> + 1 = <motion.span initial={{ opacity: 0.2 }} whileHover={{ opacity: 1, scale: 1.2, display: "inline-block" }}>0</motion.span>
-              </motion.div>
-              
-              <motion.div 
-                whileHover={{ scale: 1.05, textShadow: "0px 0px 15px var(--color-primary)" }}
-                className="text-2xl text-foreground/10 hover:text-primary/70 transition-colors cursor-crosshair"
-              >
-                ∫<sub>0</sub><sup>∞</sup> e<sup>-x²</sup>dx = √π/2
-              </motion.div>
-            </div>
+          <div className="hidden items-center justify-center lg:flex" aria-hidden="true">
+            <svg viewBox="0 0 160 160" className="w-full max-w-44 text-primary" fill="none" stroke="currentColor">
+              <circle cx="80" cy="80" r="72" strokeOpacity=".22"/>
+              {Array.from({length:12},(_,i)=><ellipse key={i} cx="80" cy="80" rx="68" ry="25" transform={`rotate(${i*15} 80 80)`} strokeOpacity={.2+i*.035}/>)}
+              <circle cx="80" cy="80" r="4" fill="currentColor"/>
+            </svg>
           </div>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="mt-16 pt-8 border-t border-border/50 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm font-medium text-muted-foreground" suppressHydrationWarning>
-            {t('footer.copyright', { year: new Date().getFullYear() })}
-          </p>
-          
-          <div className="flex items-center gap-3 text-xs text-muted-foreground/40 font-mono tracking-widest cursor-default">
-            <motion.span whileHover={{ color: "var(--color-primary)" }} dir="ltr">π ≈ 3.14159</motion.span>
-            <span>•</span>
-            <motion.span whileHover={{ color: "var(--color-primary)" }} dir="ltr">e ≈ 2.71828</motion.span>
-            <span>•</span>
-            <motion.span whileHover={{ color: "var(--color-primary)" }} dir="ltr">φ ≈ 1.61803</motion.span>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground">
+          <p suppressHydrationWarning>{t('footer.copyright',{year:new Date().getFullYear()})}</p><span dir="ltr" aria-hidden="true" className="font-bold">π / e / φ</span>
         </div>
       </div>
     </footer>

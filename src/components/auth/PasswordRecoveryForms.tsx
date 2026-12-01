@@ -47,7 +47,7 @@ export function ForgotPasswordForm() {
     } catch { setError(ar ? 'تعذّر الاتصال بالخادم.' : 'Could not reach the server.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <main className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12">
+  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
     <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
       <Mail className="h-8 w-8 text-primary" aria-hidden />
       <h1 className="text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
@@ -63,7 +63,7 @@ export function ForgotPasswordForm() {
         </form>}
       <Link href="/login" className="block text-center text-sm font-semibold text-primary hover:underline">{ar ? 'العودة إلى تسجيل الدخول' : 'Back to sign in'}</Link>
     </section>
-  </main>;
+  </div>;
 }
 
 export function ResetPasswordForm() {
@@ -110,7 +110,7 @@ export function ResetPasswordForm() {
     } catch { setError(ar?'تعذّر الاتصال. إذا انتهت صلاحية الرابط فاطلب رابطاً جديداً.':'Connection failed. Request a new link if this one has expired.'); }
     finally { pending.current = false; setBusy(false); captcha.reset(); }
   }
-  return <main className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12">
+  return <div className="brand-hero-bg flex min-h-[70vh] items-center justify-center px-4 py-12" data-password-recovery>
     <section className="brand-surface math-card w-full max-w-md space-y-5 rounded-3xl p-6 sm:p-8">
       <LockKeyhole className="h-8 w-8 text-primary" aria-hidden />
       <h1 className="text-2xl font-bold">{ar ? 'تعيين كلمة مرور جديدة' : 'Set a new password'}</h1>
@@ -126,5 +126,5 @@ export function ResetPasswordForm() {
           <button type="submit" disabled={busy || !captcha.ready} className={buttonClass}>{busy?(ar?'جارٍ الحفظ…':'Saving…'):(ar?'تعيين كلمة المرور':'Reset password')}</button>
         </form>}
     </section>
-  </main>;
+  </div>;
 }

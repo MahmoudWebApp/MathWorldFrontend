@@ -1,6 +1,6 @@
 'use client';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { useState } from 'react';
@@ -107,8 +107,8 @@ export default function AdminAnalyticsPage() {
   })) ?? [];
 
   return (
-    <main className="container mx-auto max-w-7xl px-4 py-8 md:px-10">
-      <WorkspacePageHeader title={labels.title} icon={Activity} actions={<div className="flex flex-wrap gap-2" role="group" aria-label={labels.activity}>
+    <main data-admin-report="analytics" className={atlas.workspace}>
+      <header className={atlas.heading}><div><p className="text-xs font-bold text-primary">{isArabic?"مرصد التعلّم":"LEARNING OBSERVATORY"}</p><h1 className="text-gradient-math">{labels.title}</h1></div><div className="flex flex-wrap gap-2" role="group" aria-label={labels.activity}>
         {periods.map((option) => (
           <button
             type="button" key={option} aria-pressed={days === option}
@@ -121,7 +121,7 @@ export default function AdminAnalyticsPage() {
             {labels.days.replace('{days}', String(option))}
           </button>
         ))}
-      </div>}/>
+      </div></header>
 
       {isLoading && !overview ? (
         <MathWorldSkeleton kind="report" count={6}/>
@@ -136,9 +136,9 @@ export default function AdminAnalyticsPage() {
         <>
           <Tabs value={tab} onValueChange={setTab} dir={isArabic?'rtl':'ltr'}>
             <TabsList className="w-fit max-w-full"><TabsTrigger value="overview">{isArabic?'نظرة عامة':'Overview'}</TabsTrigger><TabsTrigger value="stages">{labels.stages}</TabsTrigger><TabsTrigger value="mistakes">{isArabic?'الأخطاء':'Mistakes'}</TabsTrigger></TabsList>
-            <TabsContent value="overview">          <section aria-label={labels.total} className="mb-8 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+            <TabsContent value="overview">          <section data-admin-report-metrics aria-label={labels.total} className={`${atlas.metrics} mb-6`}>
             {cards.map(({ label, value, icon: Icon }) => (
-              <div key={label} className="math-card mw-workspace-panel min-w-0 rounded-2xl border border-border p-4">
+              <div key={label} className={atlas.metric}>
                 <Icon className="mb-3 h-6 w-6 text-primary" aria-hidden />
                 <p className="break-words text-2xl font-bold tabular-nums">{value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{label}</p>
@@ -147,12 +147,12 @@ export default function AdminAnalyticsPage() {
           </section>
 
           <div className="mb-8 grid gap-5">
-            <section className="math-card mw-workspace-panel min-w-0 rounded-2xl border border-border p-5">
+            <section className={atlas.sheet}>
               <h2 className="mb-4 text-lg font-bold">{labels.globalTrend}</h2>
               <AdminActivityChart data={overview.DailyActivity ?? []} arabic={isArabic} height={280} />
             </section>
           </div>
-          <section className="math-card mw-workspace-panel mb-8 rounded-2xl border border-border p-5 md:p-6" aria-label={isArabic ? 'مقارنة نشاط المراحل' : 'Stage engagement comparison'}>
+          <section className={`${atlas.sheet} mb-6`} aria-label={isArabic ? 'مقارنة نشاط المراحل' : 'Stage engagement comparison'}>
             <h2 className="mb-1 text-lg font-bold">{isArabic ? 'مقارنة نشاط الطلاب عبر المراحل' : 'Student engagement across stages'}</h2>
             <p className="mb-5 text-xs text-muted-foreground">{isArabic ? 'مقارنة المحاولات والإجابات الصحيحة خلال الفترة المختارة، بدل مقارنة عدد محتويات الموقع' : 'Actual student attempts and correct answers, not content inventory'}</p>
             {overview.AttemptsInWindow === 0 ? (
@@ -177,12 +177,12 @@ export default function AdminAnalyticsPage() {
           </section>
 
 </TabsContent>
-            <TabsContent value="mistakes" className="space-y-4">            <section className="math-card mw-workspace-panel min-w-0 rounded-2xl border border-border p-5">
+            <TabsContent value="mistakes" className="space-y-4">            <section className={atlas.sheet}>
               <h2 className="mb-4 text-lg font-bold">{labels.highestErrors}</h2>
               <AdminCategoryMistakesChart categories={overview.MostMissedCategories ?? []} arabic={isArabic} height={280} />
             </section>
 
-          <section className="math-card mw-workspace-panel mb-8 rounded-2xl border border-border p-5">
+          <section className={`${atlas.sheet} mb-6`}>
             <h2 className="mb-4 text-lg font-bold">{labels.missedQuestions}</h2>
             {(overview.MostMissedProblems ?? []).length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">{labels.noMistakes}</p>
@@ -256,7 +256,7 @@ export default function AdminAnalyticsPage() {
               <div className="grid gap-3 grid-cols-2 md:grid-cols-4 xl:col-span-2">
                 {[[labels.problems,n(detail.Summary.Problems)],[labels.active,n(detail.Summary.ActiveStudentsInWindow)],[labels.attempts,n(detail.Summary.AttemptsInWindow)],[labels.accuracy,detail.Summary.CorrectRatePercent+'%']].map(([label,value])=><div key={label} className="rounded-xl border bg-card p-4"><strong className="block text-xl tabular-nums">{value}</strong><span className="text-xs text-muted-foreground">{label}</span></div>)}
               </div>
-              <section className="math-card mw-workspace-panel rounded-2xl border border-border p-5">
+              <section className={atlas.sheet}>
                 <h2 className="mb-4 text-lg font-bold">{labels.activity} — {displayStage(detail.Summary)}</h2>
                 {detail.Summary.AttemptsInWindow === 0 ? (
                   <div className="py-20 text-center text-muted-foreground">{labels.noActivity}</div>
@@ -276,7 +276,7 @@ export default function AdminAnalyticsPage() {
                 )}
               </section>
 
-              <section className="math-card mw-workspace-panel rounded-2xl border border-border p-5">
+              <section className={atlas.sheet}>
                 <h2 className="mb-2 text-lg font-bold">{isArabic ? 'التصنيفات الأعلى بالأخطاء' : 'Categories with the most errors'}</h2>
                 <p className="mb-4 text-xs text-muted-foreground">{isArabic ? 'تساعدك تحدد وين يحتاج الطلاب دعم ومراجعة' : 'Identify where learners need extra support'}</p>
                 {!weakCategories.length ? (
@@ -296,9 +296,9 @@ export default function AdminAnalyticsPage() {
                 )}
               </section>
 
-              <section className="math-card mw-workspace-panel rounded-2xl border border-border p-5 xl:col-span-2">
+              <section className={`${atlas.sheet} xl:col-span-2`}>
                 <h2 className="mb-4 text-lg font-bold">{labels.categories}</h2>
-                <div className="overflow-x-auto">
+                <div className={atlas.contentTable}>
                   <table className="mw-workspace-table w-full min-w-[420px] text-sm">
                     <thead><tr className="border-b border-border text-muted-foreground">
                       <th className="px-2 py-3 text-start">{labels.categories}</th>
@@ -319,12 +319,12 @@ export default function AdminAnalyticsPage() {
                 <Pagination page={categoryPage} pageSize={10} total={detail.Categories.length} onPageChange={setCategoryPage}/>
               </section>
 
-              <section className="math-card mw-workspace-panel rounded-2xl border border-border p-5 xl:col-span-2">
+              <section className={`${atlas.sheet} xl:col-span-2`}>
                 <h2 className="mb-4 text-lg font-bold">{categoryId?(isArabic?'المتفوقون في الفئة':'Top learners in category'):trackId?(isArabic?'المتفوقون في الصف':'Top learners in grade'):labels.leaders}</h2>
                 {!detail.TopLearners.length ? (
                   <p className="py-8 text-center text-muted-foreground">{labels.empty}</p>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className={atlas.contentTable}>
                     <table className="mw-workspace-table w-full min-w-[600px] text-sm">
                       <thead><tr className="border-b border-border text-muted-foreground">
                         <th className="px-3 py-3 text-start">#</th>

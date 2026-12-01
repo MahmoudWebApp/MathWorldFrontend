@@ -16,8 +16,8 @@ export const ADMIN_NAV_ITEMS = [
     icon: LayoutDashboard,
     labelAr: 'الرئيسية',
     labelEn: 'Overview',
-    descriptionAr: 'ملخص إدارة MathWorld',
-    descriptionEn: 'MathWorld administration overview',
+    descriptionAr: 'ملخص إدارة MathSuper',
+    descriptionEn: 'MathSuper administration overview',
     group: 'overview',
   },
   {
@@ -112,8 +112,8 @@ function AdminMenuLink({
       onClick={close}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'group flex items-center gap-3 rounded-xl px-3 py-3 transition-colors',
-        active ? 'bg-primary/10 text-primary' : 'hover:bg-muted'
+        'group flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none',
+        active ? 'border-s-primary bg-primary/10 text-primary' : 'hover:bg-muted'
       )}
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -167,13 +167,13 @@ export function AdminWorkspaceNavigation({ collapsed = false }: { collapsed?: bo
   ] as const;
 
   return (
-    <nav aria-label={ar ? 'قائمة إدارة المنصة' : 'Administration navigation'} className="space-y-5">
-      {groups.map(group => (
-        <div key={group.key} className="space-y-1">
+    <nav aria-label={ar ? 'قائمة إدارة المنصة' : 'Administration navigation'} data-admin-navigation className="space-y-4">
+      {groups.map((group,index) => (
+        <section key={group.key} aria-label={ar?group.ar:group.en} className="space-y-1 border-t border-border pt-2">
           <p className={cn(
-            'px-3 pb-1 text-xs font-bold text-muted-foreground',
+            'flex justify-between gap-2 px-2 pb-1 text-[11px] font-bold text-muted-foreground',
             collapsed && 'sr-only',
-          )}>{ar ? group.ar : group.en}</p>
+          )}><span>{ar ? group.ar : group.en}</span><span aria-hidden="true" dir="ltr" className="font-mono text-primary">0{index+1}</span></p>
           {ADMIN_NAV_ITEMS.filter(item => item.group === group.key).map(item => {
             const title = ar ? item.labelAr : item.labelEn;
             const active = selectedHref === item.href;
@@ -181,9 +181,9 @@ export function AdminWorkspaceNavigation({ collapsed = false }: { collapsed?: bo
               <Link key={item.href} href={item.href}
                 title={title} aria-label={title} aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-semibold transition-colors',
+                  'flex min-h-11 w-full min-w-0 items-center gap-3 border-s-2 border-transparent px-3 py-2.5 text-start text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none',
                   collapsed && 'justify-center px-2',
-                  active ? 'bg-primary/10 text-primary' :
+                  active ? 'border-s-primary bg-primary/10 text-primary' :
                     'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}>
                 <item.icon className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -193,7 +193,7 @@ export function AdminWorkspaceNavigation({ collapsed = false }: { collapsed?: bo
               </Link>
             );
           })}
-        </div>
+        </section>
       ))}
     </nav>
   );

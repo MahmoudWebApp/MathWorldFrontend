@@ -1,4 +1,5 @@
 'use client';
+import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import { ProblemTitle } from '@/components/problems/ProblemTitle';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
@@ -182,7 +183,7 @@ export default function PremiumAnalyticsPage() {
     ? Math.round(report.CorrectAttempts / report.Attempts * 100) : null;
 
   return (
-    <main dir={reportAr ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8 print:max-w-none print:p-0">{fileProgress.modal}
+    <main dir={reportAr ? 'rtl' : 'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
       <style jsx global>{`
         @media print {
           @page { size: A4 landscape; margin: 12mm; }
@@ -281,7 +282,7 @@ export default function PremiumAnalyticsPage() {
         </div>
       ) : (
         <>
-          <header className="premium-report-letterhead flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-card to-pink-500/10 p-4 sm:p-5">
+          <header className={`premium-report-letterhead ${studio.letterhead}`}>
             <div className="flex flex-wrap items-center gap-3">
               <BrandLogo compact className="shrink-0" />
               <span className="text-xs text-muted-foreground">
@@ -295,15 +296,16 @@ export default function PremiumAnalyticsPage() {
               </time>
             </div>
           </header>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {tiles.map(tile => (
-              <section className="premium-report-card atlas-surface min-w-0 border bg-card p-3 sm:p-4" key={tile.label}>
+          <div data-analytics-metrics className={studio.metrics}>
+            {tiles.map((tile,index) => (
+              <section className={`premium-report-card ${studio.metric}`} key={tile.label}>
+                <span aria-hidden="true" dir="ltr" className={studio.metricIndex}>{String(index+1).padStart(2,"0")}</span>
                 <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
                 <strong className={`mt-2 block break-words text-xl font-extrabold tabular-nums sm:text-3xl ${tile.gold?"text-amber-600 dark:text-yellow-300":"text-primary"}`}><bdi dir="ltr">{tile.value}</bdi></strong>
               </section>
             ))}
           </div>
-          <div className="premium-report-card atlas-surface flex flex-wrap items-center justify-between gap-3 border bg-card p-4">
+          <div className={`premium-report-card ${studio.accuracy}`}>
             <div>
               <h2 className="font-bold">{reportAr ? 'دقة جميع المحاولات' : 'Overall attempt accuracy'}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -320,7 +322,7 @@ export default function PremiumAnalyticsPage() {
             </div>
           </div>
           {categoriesForChart.length > 0 && (
-            <section className="premium-report-card atlas-surface space-y-4 border bg-card p-4 sm:p-6">
+            <section className={`premium-report-card space-y-4 ${studio.sheet}`}>
               <h2 className="text-xl font-bold">{reportAr ? 'مخطط المسائل المحلولة حسب الفئة' : 'Solved questions by topic'}</h2>
               <div className="space-y-3" aria-label={reportAr ? 'مخطط عدد المسائل المحلولة في الفئات' : 'Bar chart of solved questions by topic'}>
                 <div dir="ltr" className="flex justify-between text-xs tabular-nums text-muted-foreground" aria-hidden="true">
@@ -346,7 +348,7 @@ export default function PremiumAnalyticsPage() {
               </p>}
             </section>
           )}
-          <section className="premium-report-card atlas-surface space-y-4 border bg-card p-4 sm:p-6">
+          <section className={`premium-report-card space-y-4 ${studio.sheet}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-xl font-bold">
                 <FileText className="h-5 w-5 text-primary" />

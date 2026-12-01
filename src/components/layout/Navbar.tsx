@@ -181,7 +181,7 @@ function NavbarContent() {
         style={{ scaleX, transformOrigin: locale === 'ar' ? 'right' : 'left' }} 
       />
 
-      <header className="sticky top-0 z-50 w-full border-b border-brand-primary/10 bg-background dark:border-brand-primary/20">
+      <header data-architecture-nav={!portalArea?true:undefined} className={cn("sticky top-0 z-50 w-full border-b bg-background",portalArea?"border-brand-primary/10 dark:border-brand-primary/20":"border-border")}>
         <nav className="mx-auto flex h-16 w-full max-w-[1920px] min-w-0 items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
           
           <Link
@@ -196,9 +196,10 @@ function NavbarContent() {
           <div className={cn("hidden min-w-0 flex-1 items-center justify-center gap-1 lg:flex", learnerArea && "lg:hidden")}>
             {navItems.map((item) => (
               <Link key={item.href} href={item.href}
-                className={cn('whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors',
+                aria-current={pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'))?'page':undefined}
+                className={cn('relative whitespace-nowrap px-4 py-3 text-sm font-bold transition-colors after:absolute after:inset-x-4 after:bottom-1 after:h-px after:origin-left after:bg-primary after:transition-transform',
                   pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href + '/'))
-                    ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground')}>
+                    ? 'text-primary after:scale-x-100' : 'text-muted-foreground hover:text-foreground after:scale-x-0 hover:after:scale-x-100')}>
                 {locale === 'ar' ? item.ar : item.en}
               </Link>
             ))}
@@ -328,7 +329,7 @@ function NavbarContent() {
             ) : (
               <div className="hidden sm:flex items-center gap-2">
                 <Button variant="ghost" className="rounded-full font-semibold" asChild><Link href="/login">{t('nav.login')}</Link></Button>
-                <Button className="sr-cta-ring rounded-full px-5 font-semibold" asChild><Link href="/register">{t('nav.register')}</Link></Button>
+                <Button className={cn("px-5 font-bold",portalArea?"sr-cta-ring rounded-full":"rounded-none border border-transparent bg-[#5c24ff] text-white hover:bg-[#4613ce]")} asChild><Link href="/register">{t('nav.register')}</Link></Button>
               </div>
             )}
 

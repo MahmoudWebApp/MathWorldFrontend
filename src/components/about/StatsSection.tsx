@@ -7,6 +7,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useSpring } from 'framer
 
 import { useGetStatsQuery } from '@/store/api/statsApi';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+import architectureStyles from '@/components/home/MathematicalArchitecture.module.css';
 
 function PhysicsCounter({ value, locale }: { value: number; locale: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -79,7 +80,7 @@ function StatCard({ stat, index, locale }: { stat: StatItem; index: number; loca
   );
 }
 
-export function StatsSection() {
+export function StatsSection({ architecture=false }: { architecture?: boolean }) {
   const t = useTranslations('about');
   const locale = useLocale();
   const { data, isFetching, isLoading, isError, refetch } = useGetStatsQuery(undefined, {
@@ -117,6 +118,27 @@ export function StatsSection() {
       tone: 'pink',
     },
   ];
+
+  if(architecture) return (
+    <section className={architectureStyles.metricSection} data-architecture-metrics aria-busy={isFetching}>
+      <div className={architectureStyles.metricGrid}>
+        <div className={architectureStyles.metricCopy}>
+          <p className={architectureStyles.stageKicker}>{t('stats.live')}</p>
+          <h2 className={architectureStyles.referenceTitle}>{t('stats.title')}</h2>
+          <p className={architectureStyles.referenceDescription}>{t('stats.subtitle')}</p>
+        </div>
+        <div className={architectureStyles.metricValues} aria-live="polite">
+          {isError ? <div role="alert" className={architectureStyles.metricFallback}>
+            <p>{locale==='ar'?'تعذّر تحميل إحصائيات المنصة حالياً. جرّب مرة ثانية.':'Platform statistics are temporarily unavailable. Please retry.'}</p>
+            <button type="button" onClick={()=>void refetch()}>{locale==='ar'?'إعادة المحاولة':'Try again'}</button>
+          </div> : stats.map(stat=><div key={stat.labelKey} className={architectureStyles.metricCell}>
+            <span>{t(stat.labelKey)}</span>
+            <strong dir="ltr">{!isLoading&&typeof stat.value==='number'?new Intl.NumberFormat(locale).format(stat.value):'—'}</strong>
+          </div>)}
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <section className="home-impact-section relative overflow-hidden py-20 lg:py-28">

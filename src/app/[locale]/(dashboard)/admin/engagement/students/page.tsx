@@ -3,7 +3,7 @@ import {useFileProgress} from '@/components/ui/useFileProgress';
 import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/Tabs';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -140,10 +140,10 @@ export default function AdminLearnerActivityPage() {
   const names = new Map(stages.data?.Stages.map(stage => [
     stage.StageId, ar ? stage.NameAr : stage.NameEn,
   ]) ?? []);
-  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-6 px-4 py-8">{fileProgress.modal}
-    <header className="space-y-2">
+  return <main dir={ar ? 'rtl' : 'ltr'} data-admin-report="students" className={atlas.workspace}>{fileProgress.modal}
+    <header className={atlas.heading}>
       
-      <WorkspacePageHeader title={ar?'متابعة الطلاب':'Student monitoring'} icon={UserRoundSearch}/>
+      <div><p className="text-xs font-bold text-primary">{ar?'سجل النشاط':'ACTIVITY LEDGER'}</p><h1 className="text-gradient-math">{ar?'متابعة الطلاب':'Student monitoring'}</h1></div><UserRoundSearch className="h-9 w-9 text-primary" aria-hidden="true"/>
       
     </header>
     <Tabs dir={ar?"rtl":"ltr"} value={tab} onValueChange={setTab}><TabsList><TabsTrigger value="students">{ar?"الطلاب":"Students"}</TabsTrigger><TabsTrigger value="activity">{ar?"سجل النشاط":"Activity log"}</TabsTrigger></TabsList><TabsContent value="students" className="space-y-4">
@@ -178,7 +178,7 @@ export default function AdminLearnerActivityPage() {
       </label>
       
     </section>
-    <section className="overflow-hidden rounded-2xl border bg-card">
+    <section className={atlas.directory}>
       <div className="flex flex-wrap justify-between gap-2 border-b p-4 text-sm">
         <strong>{ar ? 'الطلاب' : 'Students'}: {result.currentData ? n(result.currentData.Total) : '—'}</strong>
         <span className="text-muted-foreground">{ar ? 'الترتيب حسب تاريخ التسجيل' : 'Newest registrations first'}</span>
@@ -191,7 +191,7 @@ export default function AdminLearnerActivityPage() {
         </p> : <>
           <div className="space-y-3 p-3 md:hidden">
             {result.currentData.Students.map(student => (
-              <article key={student.Id} className="space-y-3 rounded-xl border bg-background/70 p-4 text-sm">
+              <article key={student.Id} className={`${atlas.learnerCard} text-sm`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <button type="button" onClick={() => chooseStudent(student.Id)}
@@ -269,7 +269,7 @@ export default function AdminLearnerActivityPage() {
       <Pagination page={page} pageSize={20} total={result.currentData?.Total??0} onPageChange={setPage} disabled={searching||result.isFetching||!result.currentData}/>
     </section>
 
-    </TabsContent><TabsContent value="activity"><section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6" aria-label={ar ? 'سجل عمليات الطلاب' : 'Learner event log'}>
+    </TabsContent><TabsContent value="activity"><section className={`${atlas.sheet} space-y-4`} aria-label={ar ? 'سجل عمليات الطلاب' : 'Learner event log'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold"><History className="h-5 w-5 text-primary" />

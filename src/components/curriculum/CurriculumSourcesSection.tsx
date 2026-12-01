@@ -2,6 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { BookOpenCheck, ExternalLink } from 'lucide-react';
+import styles from '@/components/home/MathematicalArchitecture.module.css';
 
 /**
  * Reference framework names are identification labels, not institutional logos.
@@ -39,8 +40,26 @@ const references = [
   },
 ] as const;
 
-export function CurriculumSourcesSection() {
+export function CurriculumSourcesSection({ architecture=false }: { architecture?: boolean }) {
   const ar = useLocale() === 'ar';
+  if(architecture) return (
+    <section className={styles.referenceSection} aria-labelledby="curriculum-references-title">
+      <div className={styles.referenceGrid}>
+        <div>
+          <p className={styles.stageKicker}>{ar?'الأسس العلمية':'THE FOUNDATIONS'}</p>
+          <h2 id="curriculum-references-title" className={styles.referenceTitle}>{ar?'مراجع تعليم الرياضيات العالمية':'Global mathematics references'}</h2>
+          <p className={styles.referenceDescription}>{ar?'ننظّم الفئات والمهارات بتدرّج واضح مسترشدين بأطر تعليمية ورياضية دولية، وننوّع المسائل حسب ما يحتاجه كل موضوع.':'We organize topics and skills into a clear progression informed by international mathematical and educational frameworks, with varied practice for each topic.'}</p>
+        </div>
+        <div className={styles.referenceList}>{references.map(reference=>(
+          <a key={reference.label} href={reference.href} target="_blank" rel="noopener noreferrer" aria-label={reference.fullName} className={styles.referenceRow}>
+            <span className={styles.referenceMark} dir="ltr" aria-hidden="true">{reference.shortMark}</span>
+            <span><strong>{reference.label}</strong><small>{reference.fullName}</small></span>
+            <ExternalLink aria-hidden="true"/>
+          </a>
+        ))}</div>
+      </div>
+    </section>
+  );
 
   return (
     <section className="relative border-y border-border/60 bg-card/35 py-14 sm:py-20" aria-labelledby="curriculum-references-title">

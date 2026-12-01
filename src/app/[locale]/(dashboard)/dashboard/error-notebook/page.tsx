@@ -2,7 +2,8 @@
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import { PracticeCollectionHeader } from '@/components/dashboard/PracticeCollectionHeader';
+import design from '@/components/dashboard/PracticeCollection.module.css';
 import { useEffect, useState } from 'react';
 import { useGetTrackSelectionQuery } from '@/store/api/stagesApi';
 import { Pagination } from '@/components/ui/Pagination';
@@ -72,10 +73,10 @@ export default function ErrorNotebookPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:px-16 lg:px-24">
-      <WorkspacePageHeader title={t('errorNotebook.title')} icon={NotebookTabs} />
+    <div data-practice-collection="errors" className={design.workspace} style={{'--collection-accent':'#b45309'} as import('react').CSSProperties}>
+      <PracticeCollectionHeader title={t('errorNotebook.title')} icon={NotebookTabs} ar={isArabic}/>
 
-      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+      <div className={design.toolbar}>
         <span className="flex items-center gap-2 font-semibold"><CircleAlert className="h-5 w-5"/>{t('errorNotebook.active')} <Badge variant="secondary">{activeCount??'—'}</Badge></span>
         <button type="button" aria-pressed={dueOnly} onClick={() => {setDueOnly(value => !value);setPage(1);}}
           className={`min-h-10 rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${dueOnly ? 'border-primary bg-primary/10 text-primary' : 'bg-background hover:bg-muted/50'}`}>
@@ -101,8 +102,7 @@ export default function ErrorNotebookPage() {
           </CardContent>
         </Card>
       ) : visibleProblems.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="p-12 text-center">
+        <section className={design.empty}>
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-500" />
             <h2 className="mb-2 text-xl font-semibold">
               {filtersActive ? (isArabic ? 'لا توجد مسائل مطابقة للتصفية' : 'No matching problems') : t('errorNotebook.emptyActiveTitle')}
@@ -119,13 +119,11 @@ export default function ErrorNotebookPage() {
                 <Link href="/dashboard/categories">{locale === 'ar' ? 'استكشف الفئات' : 'Explore categories'}</Link>
               </Button>
             )}
-          </CardContent>
-        </Card>
+        </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={design.reviewGrid}>
           {visibleProblems.map((problem) => (
-            <Card key={problem.Id} className="overflow-hidden">
-              <CardContent className="p-0">
+            <article key={problem.Id} className={design.reviewEntry}>
                 <div className="p-5">
                   <div className="mb-3 flex flex-wrap items-center gap-2">
                     <Badge variant="secondary" className="gap-1.5">
@@ -155,14 +153,14 @@ export default function ErrorNotebookPage() {
                     <ProblemTitle text={problem.Title}/>
                   </Link>
 
-                  <div className="mt-5 grid grid-cols-3 gap-2 text-center text-sm">
-                    <div className="rounded-lg bg-muted/50 p-3">
+                  <div className={design.reviewMetrics}>
+                    <div className="text-sm">
                       <p className="text-xl font-bold">{problem.AttemptCount}</p>
                       <p className="text-xs text-muted-foreground">
                         {t('errorNotebook.attempts')}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-red-50 p-3 dark:bg-red-900/10">
+                    <div className="text-sm">
                       <p className="text-xl font-bold text-red-600">
                         {problem.IncorrectAttempts}
                       </p>
@@ -170,7 +168,7 @@ export default function ErrorNotebookPage() {
                         {t('errorNotebook.incorrect')}
                       </p>
                     </div>
-                    <div className="rounded-lg bg-green-50 p-3 dark:bg-green-900/10">
+                    <div className="text-sm">
                       <p className="text-xl font-bold text-green-600">
                         {problem.CorrectAttempts}
                       </p>
@@ -191,7 +189,7 @@ export default function ErrorNotebookPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/20 p-4">
+                <div className={design.reviewFooter}>
                   <Button variant="outline" size="sm" className="border-rose-500/30 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300" asChild>
                     <Link href={`/dashboard/problems/${problem.Id}?review=1`}>
                       <BookOpen className="me-2 h-4 w-4" />
@@ -200,8 +198,7 @@ export default function ErrorNotebookPage() {
                   </Button>
 
                 </div>
-              </CardContent>
-            </Card>
+            </article>
           ))}
           {total>5&&<div className="md:col-span-2"><Pagination page={page} pageSize={5} total={total} onPageChange={setPage} disabled={selected.isFetching}/></div>}
         </div>

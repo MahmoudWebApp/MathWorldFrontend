@@ -1,5 +1,6 @@
 'use client';
 
+import design from '@/components/curriculum/TopicAtlas.module.css';
 import { StudentTrackWorkspace } from '@/components/curriculum/TrackViews';
 import { StudentCategoryLoading, StudentCategorySkeleton } from '@/components/dashboard/StudentCategoryLoading';
 import { useGetTrackSelectionQuery,useGetPublishedTracksQuery } from '@/store/api/stagesApi';
@@ -77,10 +78,11 @@ export default function StudentCategoriesPage() {
   if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(!trackSelection.data?.TrackId||trackSelection.data.StageId!==stageId))
     return <main className="mx-auto max-w-xl p-6"><h1 className="text-xl font-bold">{ar?'اختر صفك أو مساقك':'Choose your grade or course'}</h1><Link className="mt-4 inline-block rounded-xl bg-primary px-4 py-3 text-primary-foreground" href="/learning-stage">{ar?'اختيار المسار':'Choose learning track'}</Link></main>;
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <main data-legacy-topic-atlas className={design.workspace} style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+      <header className={`${design.heading} flex-wrap`}>
         <div>
-          <h1 className="text-gradient-math text-3xl font-extrabold">{ar ? 'الفئات' : 'Topics'}</h1>
+          <p className={design.kicker}>{ar ? 'خريطة التعلّم' : 'LEARNING MAP'}</p>
+          <h1 className="text-gradient-math">{ar ? 'الفئات' : 'Topics'}</h1>
           {stageName && <p className="mt-2 text-sm text-muted-foreground">{ar ? 'المرحلة التعليمية:' : 'Learning stage:'} {stageName}</p>}
         </div>
         {canRestart() && (
@@ -166,8 +168,8 @@ export default function StudentCategoriesPage() {
               ? (ar ? 'جميع فئات مرحلتك متاحة.' : 'All topics in your stage are available.')
               : (ar ? 'الفئات المفتوحة جاهزة للتعلّم. اضغط القفل لمعرفة مميزات Premium.' : 'Practice unlocked topics; tap a lock to explore Premium benefits.')}
           </p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {[...access.Categories].sort((a,b)=>(subscription.IsPremium?0:Number(unlocked.has(b.Id))-Number(unlocked.has(a.Id)))||a.Order-b.Order||a.Id-b.Id).map(category => {
+          <div className={design.topicGrid}>
+            {[...access.Categories].sort((a,b)=>(subscription.IsPremium?0:Number(unlocked.has(b.Id))-Number(unlocked.has(a.Id)))||a.Order-b.Order||a.Id-b.Id).map((category,index) => {
               const name = ar ? category.NameAr : category.NameEn;
               const description = ar ? category.DescriptionAr : category.DescriptionEn;
               const locked = !subscription.IsPremium && !unlocked.has(category.Id);
@@ -178,7 +180,8 @@ export default function StudentCategoriesPage() {
               const totalCount = progress?.TotalProblems ?? category.ProblemsCount ?? 0;
               const completion = totalCount > 0 ? Math.min(100, Math.round(100 * solvedCount / totalCount)) : 0;
               const card = (
-                <div className="flex h-full min-w-0 flex-col atlas-surface atlas-topic-card border mw-topic-surface p-3 sm:p-4" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+                <div data-topic-atlas-card className={`${design.topicCard} flex-1`} style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+                  <div className={design.cardIndex} aria-hidden="true"><span dir="ltr">{String(index+1).padStart(2,"0")}</span><span className={design.indexRule}/></div>
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center atlas-topic-glyph border"
                       style={{ backgroundColor: `${accent}18`, borderColor: `${accent}40` }}>
@@ -248,12 +251,12 @@ export default function StudentCategoriesPage() {
                 </button>}/>
               );
               if (locked) return (
-                <article key={category.Id} className="relative isolate flex h-full min-h-52 flex-col overflow-hidden rounded-2xl">
+                <article key={category.Id} className="relative isolate flex h-full min-h-52 flex-col overflow-hidden bg-card">
                   <div inert className="flex flex-1 flex-col gap-2">{card}{skillsButton}</div>
                   <LockedCategoryOverlay name={name} accent={accent}/>
                 </article>
               );
-              return <div key={category.Id} className={empty ? 'flex h-full flex-col gap-2 opacity-75' : 'flex h-full flex-col gap-2'}>{card}{skillsButton}</div>;
+              return <div key={category.Id} className={empty ? 'flex h-full min-w-0 flex-col bg-card opacity-75' : 'flex h-full min-w-0 flex-col bg-card'}>{card}{skillsButton}</div>;
             })}
           </div>
         </>
