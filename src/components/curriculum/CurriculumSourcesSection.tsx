@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale } from 'next-intl';
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 import { BookOpenCheck, ExternalLink } from 'lucide-react';
 import styles from '@/components/home/MathematicalArchitecture.module.css';
 
@@ -47,7 +48,7 @@ export function CurriculumSourcesSection({ architecture=true }: { architecture?:
       <div className={styles.referenceGrid}>
         <div>
           <p className={styles.stageKicker}>{ar?'الأسس العلمية':'THE FOUNDATIONS'}</p>
-          <h2 id="curriculum-references-title" className={`${styles.referenceTitle} text-gradient-math`}>{ar?'مراجع تعليم الرياضيات العالمية':'Global mathematics references'}</h2>
+          <h2 id="curriculum-references-title" className={styles.referenceTitle}><AccentHeadingText text={ar?'مراجع تعليم الرياضيات العالمية':'Global mathematics references'}/></h2>
           <p className={styles.referenceDescription}>{ar?'ننظّم الفئات والمهارات بتدرّج واضح مسترشدين بأطر تعليمية ورياضية دولية، وننوّع المسائل حسب ما يحتاجه كل موضوع.':'We organize topics and skills into a clear progression informed by international mathematical and educational frameworks, with varied practice for each topic.'}</p>
         </div>
         <div className={styles.referenceList}>{references.map(reference=>(
@@ -66,8 +67,8 @@ export function CurriculumSourcesSection({ architecture=true }: { architecture?:
       <div className="container mx-auto px-4 sm:px-6 lg:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <BookOpenCheck aria-hidden="true" className="mx-auto mb-4 h-7 w-7 text-primary" />
-          <h2 id="curriculum-references-title" className="brand-display-title text-gradient-math text-2xl font-black tracking-tight sm:text-4xl">
-            {ar ? 'مراجع تعليم الرياضيات العالمية' : 'Global mathematics references'}
+          <h2 id="curriculum-references-title" className="brand-display-title text-2xl font-black tracking-tight sm:text-4xl">
+            <AccentHeadingText text={ar ? 'مراجع تعليم الرياضيات العالمية' : 'Global mathematics references'}/>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
             {ar

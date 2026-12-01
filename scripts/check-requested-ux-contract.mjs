@@ -168,7 +168,9 @@ console.log('PASS: scoped admin content, explicit brand headings, original guide
 
 const skillsPopover=read('src/components/curriculum/CategorySkillsDialog.tsx');
 assert.match(skillsPopover,/Popover\.Root modal=\{false\}/);
-assert.match(skillsPopover,/Popover\.Arrow/);
+assert.match(skillsPopover,/Popover\.Trigger asChild/);
+assert.match(skillsPopover,/Popover\.Content[^\n]*data-skills-popover[^\n]*rounded-none/);
+assert.doesNotMatch(skillsPopover,/shadow-xl|rounded-2xl/);
 
 // Cross-slice student progress must be refreshed only after successful writes.
 const userApi=read('src/store/api/usersApi.ts');

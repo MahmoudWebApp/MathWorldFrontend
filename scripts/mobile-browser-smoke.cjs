@@ -208,6 +208,11 @@ if(process.argv.includes('--api')){
         assert.equal(await references.count(),1);
         assert.equal(await references.locator('a').count(),4);
         assert.equal(await references.locator('#curriculum-references-title').count(),1);
+        const referenceAccent=references.locator('h2 .mw-title-static');
+        assert.equal(await referenceAccent.textContent(),locale==='ar'?'العالمية':'references');
+        assert.equal(await referenceAccent.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await metrics.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+        assert.equal(await metrics.locator('h2 .sr-title-accent,h2.text-gradient-math').count(),0,'No wave on the dark statistics block');
         assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
        }
        if(path==='/privacy'){

@@ -92,3 +92,7 @@ VA/M11-J: wide report checks now cover both report views without removing existi
 Post-release owner corrections: grade report omitted nullable fields, Premium parity, logo-free geometric loader, skills popover, stage CTA. Candidate only; verify local fixture CI and visuals before owner release approval.
 
 Post-release B: owner-approved calmer metric ribbon, loader contract updated and browser fixture repaired; candidate CI pending. Preserve dashboard CTA and layout.
+
+
+## Owner clarification — heading hierarchy and statistics (2026-12-01)
+Preserve the home hero's original final-word animated gradient, and preserve the layout of the approved dashboard. Other public multiword headings: use shared AccentHeadingText with a static brand gradient and restrained underline on the final word; single-word headings stay normal. Dark public statistics panels: white heading with a restrained light-lilac last-word underline, no animated gradient; preserve white data values. Student dashboard metric ribbon retains subdued violet gradient, white counts and gold reward values, unchanged layout, CTA and actual data. Gold is reserved for Premium/reward semantics; daily challenge stays red and stage titles retain stage colors. Do not recolor every heading, numbers, labels or individual question titles. Keep AR/EN, light/dark, reduced motion and public Home/About shared sections identical. Audit remaining public section headers and representative visual captures; CI and owner approval before deployment. No backend, database, bank or Flutter change.
