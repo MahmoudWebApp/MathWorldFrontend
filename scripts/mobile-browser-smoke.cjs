@@ -41,6 +41,10 @@ function fixture(req){
   '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[]}},
   '/users/onboarding':{NextStep:'Complete'},
   '/users/subscription':{IsPremium:!free,SubscriptionType:tier},
+  '/users/achievements':{UniqueSolved:6,EarnedCount:1,TotalBadges:3,NextMilestone:10,Badges:[
+    {Key:'fixture-first',TitleAr:'البداية',TitleEn:'First steps',DescriptionAr:'حل خمس مسائل',DescriptionEn:'Solve five problems',Icon:'medal',Unit:'problems',RequiredSolved:5,Earned:true,IsAvailable:true,CurrentProgress:6},
+    {Key:'fixture-ten',TitleAr:'المثابرة',TitleEn:'Persistence',Icon:'target',RequiredSolved:10,Earned:false,IsAvailable:true,CurrentProgress:6},
+    {Key:'fixture-premium',TitleAr:'التميّز',TitleEn:'Excellence',Icon:'crown',RequiredSolved:20,Earned:false,IsAvailable:!free,CurrentProgress:6}]},
   '/users/learning-stage':{StageId:1,NameAr:'الابتدائية',NameEn:'Primary'},
   '/users/learning-track':{Enabled:true,StageId:1,TrackId:1,Track:track},
   '/stages/1/tracks':{Enabled:true,Items:[{...track,ProblemsCount:20,CategoriesCount:1,SkillsCount:1,FreeProblemsCount:20}]},
@@ -112,7 +116,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -209,7 +213,19 @@ if(process.argv.includes('--api')){
         await dialog.waitFor({state:'hidden'});
         await expired.uncheck();
        }
+       if(path==='/dashboard/achievements'){
+        const gallery=page.locator('[data-achievement-gallery="full"]');
+        await gallery.locator('[data-badge-state="earned"]').waitFor({timeout:15000});
+        assert.equal(await gallery.locator('[data-badge-state]').count(),3);
+        assert.equal(await gallery.locator('[data-badge-state="pending"]').count(),2);
+        assert.equal(await gallery.locator('[data-badge-state="earned"] [role="progressbar"]').getAttribute('aria-valuenow'),'5');
+        assert(await gallery.locator('[data-badge-state]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Badge card overflow');
+       }
        if(path==='/dashboard/analytics'){
+        const metrics=page.locator('[data-analytics-metrics]');
+        await metrics.waitFor({timeout:15000});
+        assert.equal(await metrics.locator(':scope > section').count(),5);
+        assert(await metrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Analytics metric overflow');
         await page.getByRole('heading',{name:locale==='ar'?'مخطط المسائل المحلولة حسب الفئة':'Solved questions by topic',exact:true}).waitFor({timeout:10000});
         const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
         assert(await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).isVisible(),'Report topic label missing');
