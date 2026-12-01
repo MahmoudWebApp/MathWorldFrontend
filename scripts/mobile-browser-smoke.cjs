@@ -701,6 +701,15 @@ if(process.argv.includes('--api')){
            else if(path==='/admin/supervisors')await page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true}).waitFor({timeout:15000});
            else await page.getByRole('checkbox',{name:(locale==='ar'?'تحديد ':'Select ')+'Fixture expired code',exact:true}).waitFor({timeout:15000});
           }else{
+           const grade=page.locator('[data-current-grade-report]');
+           await grade.waitFor({timeout:15000});
+           const gradeMetrics=grade.locator('[data-grade-metrics]');
+           assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+           assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
+           const gradeSize=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+           assert(gradeSize.scroll<=gradeSize.width+2,'Grade report horizontal overflow');
+           await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
+           await page.locator('[data-report-view="advanced"]').click();
            const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
            await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
            assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
@@ -930,7 +939,7 @@ if(process.argv.includes('--api')){
       const incidents=[];
       page.on('pageerror',e=>incidents.push(e.stack||e.message));
       page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
-      for(const path of ['/login','/forgot-password','/contact']){
+      for(const path of ['/login','/forgot-password','/contact','/premium']){
        const tag='auth-hydration-en-430-'+scheme+'-'+round+path.replaceAll('/','-');
        try{
         const response=await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded',timeout:25000});
@@ -938,12 +947,17 @@ if(process.argv.includes('--api')){
         if(path==='/contact'){
           await page.locator('form.mw-contact-panel').getByRole('heading',{name:'Send a message',exact:true}).waitFor();
           await page.locator('section.mw-contact-panel').getByRole('heading',{name:'Contact information',exact:true}).waitFor();
+        }else if(path==='/premium'){
+          await page.locator('[data-plan-comparison] [data-plan-tier="premium"]').waitFor();
         }else{
           await page.locator('.mw-auth-panel h1').waitFor();
         }
         await page.waitForTimeout(900);
         if(path==='/contact'){
           assert.equal(await page.locator('form.mw-contact-panel').count(),1);
+        }else if(path==='/premium'){
+          assert.equal(await page.locator('[data-plan-comparison] [data-plan-tier]').count(),2);
+          assert.equal(await page.locator('[data-plan-comparison] [data-current-plan="true"]').count(),0);
         }else{
           assert.equal(await page.locator('.mw-auth-panel').count(),1);
           assert.equal(await page.locator('.mw-auth-panel form').count(),1);

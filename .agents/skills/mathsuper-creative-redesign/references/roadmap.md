@@ -84,3 +84,6 @@ VA/M11-G: Web recovery regression passed on 3bc2a1e5 (browser run 46681355459, 3
 
 
 VA/M11-I: candidate Web canonical current-grade report view uses same existing backend contract as Flutter, with advanced analytics and legacy route retained. Fixture regression authored, CI and actual screenshot review pending. No live data or Backend changes. M12 remains gated.
+
+
+VA/M11-J: wide report checks now cover both report views without removing existing assertions; focused hydration matrix extended to Premium after independent #418 recurrence. Flutter CI 5/5, fixture visual review 28 images complete; physical Android and Web CI remain open. No release.
