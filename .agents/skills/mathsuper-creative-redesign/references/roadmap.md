@@ -81,3 +81,6 @@ VA/M11-E: prior browser 372 PASS, focused hydration 18/18, both motion checks pa
 
 
 VA/M11-G: Web recovery regression passed on 3bc2a1e5 (browser run 46681355459, 374 PASS records, 18/18 focused visits, report errors=[]); artifact 15506001277 opened and representative screenshots reviewed. No dedicated recovery PNG; intermittent hydration cause remains open. Flutter c011ad5c all five CI workflows passed; signed job skipped. Continue remaining visual/physical acceptance and report scope parity, then M12 approval only. No new design scope or release.
+
+
+VA/M11-I: candidate Web canonical current-grade report view uses same existing backend contract as Flutter, with advanced analytics and legacy route retained. Fixture regression authored, CI and actual screenshot review pending. No live data or Backend changes. M12 remains gated.

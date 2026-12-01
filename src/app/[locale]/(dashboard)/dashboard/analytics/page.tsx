@@ -6,8 +6,10 @@ import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
 import { useLocale } from 'next-intl';
 import { BrandLogo } from '@/components/layout/BrandLogo';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import type { RootState } from '@/store';
+import { skipToken } from '@reduxjs/toolkit/query';
 import { BarChart3, FileDown, FileSpreadsheet, FileText, LockKeyhole, Printer, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
@@ -16,6 +18,9 @@ import {
   useGetStudentEntitlementQuery,
   useGetLearningJourneyQuery,
   type AnalyticsFilter,
+  type CurrentGradeReport,
+  useGetCurrentGradeReportQuery,
+  useExportCurrentGradeReportMutation,
   useGetPremiumAnalyticsQuery,
   useExportPremiumAnalyticsXlsxMutation,
   useExportPremiumAnalyticsPdfMutation,
@@ -39,12 +44,23 @@ export default function PremiumAnalyticsPage() {
     (state: { auth: { isAuthenticated: boolean; user: { Role?: string } | null } }) =>
       state.auth.isAuthenticated && state.auth.user?.Role === 'Student',
   );
+  const actor=useSelector((state:RootState)=>state.auth.user);
   const { data: entitlement, isLoading: loadingEntitlement, isFetching: fetchingEntitlement, isError: entitlementError,
     refetch: refetchEntitlement } = useGetStudentEntitlementQuery(undefined, { skip: !isStudent });
   const premium = entitlement?.IsPremium === true;
   const journey=useGetLearningJourneyQuery(undefined,{skip:!isStudent||!premium,refetchOnMountOrArgChange:true});
   const j=journey.currentData;
   const canFilter=j?.LearningSessionsEnabled===true;
+  const [reportView,setReportView]=useState<'grade'|'advanced'>('grade');
+  const selectedGrade=actor&&j&&!journey.isError&&j.TrackId&&j.TrackId>0&&j.StageId===actor.CurrentStageId
+    ?{userId:actor.Id,stageId:j.StageId,trackId:j.TrackId}:null;
+  const showGrade=Boolean(selectedGrade)&&reportView==='grade';
+  const grade=useGetCurrentGradeReportQuery(isStudent&&premium&&showGrade&&selectedGrade?selectedGrade:skipToken,{refetchOnMountOrArgChange:30});
+  const [exportGrade,{isLoading:exportingGrade}]=useExportCurrentGradeReportMutation();
+  const scopeKey=isStudent&&premium&&actor&&selectedGrade&&showGrade&&!grade.isError
+    ?[actor.Id,selectedGrade.stageId,selectedGrade.trackId].join(':'):null;
+  const activeExportScope=useRef<string|null>(null);
+  useEffect(()=>{activeExportScope.current=scopeKey;return()=>{activeExportScope.current=null;};},[scopeKey]);
   const [scope,setScope]=useState('track');
   const [days,setDays]=useState(0);
   const validCategory=scope.startsWith('category:')&&j?.Categories.some(c=>String(c.CategoryId)===scope.slice(9));
@@ -72,7 +88,9 @@ export default function PremiumAnalyticsPage() {
   };
 
   const getExcelBlob = async (language: 'ar' | 'en'): Promise<Blob> => {
-    const blob = await exportXlsx({lang:language,...filters}).unwrap();
+    const blob = showGrade&&selectedGrade
+      ?await exportGrade({lang:language,stageId:selectedGrade.stageId,trackId:selectedGrade.trackId,format:'xlsx'}).unwrap()
+      :await exportXlsx({lang:language,...filters}).unwrap();
     if (!(blob instanceof Blob) || blob.size < 100 || blob.size > 20_000_000 ||
       !blob.type.toLowerCase().includes('spreadsheetml.sheet')) {
       throw new Error('Invalid XLSX response');
@@ -86,7 +104,9 @@ export default function PremiumAnalyticsPage() {
   };
 
   const getPdfBlob = async (language: 'ar' | 'en'): Promise<Blob> => {
-    const blob = await exportPdf({lang:language,...filters}).unwrap();
+    const blob = showGrade&&selectedGrade
+      ?await exportGrade({lang:language,stageId:selectedGrade.stageId,trackId:selectedGrade.trackId,format:'pdf'}).unwrap()
+      :await exportPdf({lang:language,...filters}).unwrap();
     if (!(blob instanceof Blob) || blob.size < 100 || blob.size > 20_000_000 ||
       !blob.type.toLowerCase().includes('application/pdf')) {
       throw new Error('Invalid PDF response');
@@ -138,7 +158,8 @@ export default function PremiumAnalyticsPage() {
   });
 
   const openReportAction = async (action: 'excel' | 'pdf' | 'print') => {
-    if (exportLock.current) return;
+    if (exportLock.current || (showGrade&&(!scopeKey||!grade.currentData||grade.isError))) return;
+    const requestedScope=showGrade?scopeKey:null;
     exportLock.current = true;
     const language = ar ? 'ar' : 'en';
     setPreparingExport(true);
@@ -146,11 +167,13 @@ export default function PremiumAnalyticsPage() {
     await fileProgress.run(async () => {
       if (action === 'excel') {
         const blob = await getExcelBlob(language);
-        saveReportFile(blob, `mathsuper-premium-analytics-${language}.xlsx`);
+        if(showGrade&&activeExportScope.current!==requestedScope)throw new Error('Report scope changed');
+        saveReportFile(blob, showGrade?`mathsuper-grade-${selectedGrade?.trackId}-${language}.xlsx`:`mathsuper-premium-analytics-${language}.xlsx`);
       } else {
         const blob = await getPdfBlob(language);
+        if(showGrade&&activeExportScope.current!==requestedScope)throw new Error('Report scope changed');
         if (action === 'print') await printPdfBlob(blob);
-        else saveReportFile(blob, `mathsuper-premium-analytics-${language}.pdf`);
+        else saveReportFile(blob, showGrade?`mathsuper-grade-${selectedGrade?.trackId}-${language}.pdf`:`mathsuper-premium-analytics-${language}.pdf`);
       }
     }, action === 'print');
     {
@@ -160,7 +183,7 @@ export default function PremiumAnalyticsPage() {
   };
 
   const { currentData: report, isLoading, isFetching, isError, refetch } = useGetPremiumAnalyticsQuery(canFilter?filters:undefined, {
-    skip: !isStudent || !premium || (!j&&!journey.isError),
+    skip: !isStudent || !premium || showGrade || (!j&&!journey.isError),
     refetchOnMountOrArgChange: 30,
   });
 
@@ -182,6 +205,15 @@ export default function PremiumAnalyticsPage() {
   const correctness = report && report.Attempts > 0
     ? Math.round(report.CorrectAttempts / report.Attempts * 100) : null;
 
+  const reportSwitch=selectedGrade&&premium&&isStudent?(
+    <div className="premium-report-actions flex flex-wrap gap-2" role="group" aria-label={ar?'نوع التقرير':'Report type'}>
+      <button type="button" data-report-view="grade" aria-pressed={showGrade} disabled={preparingExport} onClick={()=>setReportView('grade')}
+        className={`mw-button-standard ${showGrade?'mw-button-primary':'mw-button-secondary'} min-h-11 border px-4 py-2 font-semibold`}>{ar?'تقرير الصف الحالي':'Current grade report'}</button>
+      <button type="button" data-report-view="advanced" aria-pressed={!showGrade} disabled={preparingExport} onClick={()=>setReportView('advanced')}
+        className={`mw-button-standard ${!showGrade?'mw-button-primary':'mw-button-secondary'} min-h-11 border px-4 py-2 font-semibold`}>{ar?'التحليلات المتقدمة':'Advanced analytics'}</button>
+    </div>
+  ):null;
+  const activeGrade=showGrade&&!grade.isError?grade.currentData:undefined;
   return (
     <main dir={reportAr ? 'rtl' : 'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
       <style jsx global>{`
@@ -202,21 +234,21 @@ export default function PremiumAnalyticsPage() {
           <WorkspacePageHeader title={reportAr?'التقارير والإحصائيات':'Reports and analytics'} icon={BarChart3}/>
           
         </div>
-        {report && (
+        {(showGrade?activeGrade:report) && (
           <div className="premium-report-actions flex min-w-0 flex-wrap items-center gap-2 xl:shrink-0" data-report-export-actions>
-            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf || exportingGrade}
               onClick={() => openReportAction('excel')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#217346] hover:bg-[#195b38] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <FileSpreadsheet className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingXlsx ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل Excel' : 'Download Excel')}
             </button>
-            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf || exportingGrade}
               onClick={() => openReportAction('pdf')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#b91c1c] hover:bg-[#991b1b] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <FileDown className="h-[18px] w-[18px]" aria-hidden="true" />
               {exportingPdf ? (ar ? 'جارٍ التحميل…' : 'Downloading…') : (ar ? 'تحميل PDF' : 'Download PDF')}
             </button>
-            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf}
+            <button type="button" disabled={preparingExport || exportingXlsx || exportingPdf || exportingGrade}
               onClick={() => openReportAction('print')}
               className="inline-flex min-h-11 min-w-32 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#475569] hover:bg-[#334155] px-4 py-2.5 text-sm font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50">
               <Printer className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -226,7 +258,8 @@ export default function PremiumAnalyticsPage() {
         )}
       </div>
 
-      {canFilter&&premium&&j&&<section className="premium-report-actions atlas-surface grid min-w-0 gap-3 border bg-card p-4 sm:grid-cols-2">
+      {reportSwitch}
+      {!showGrade&&canFilter&&premium&&j&&<section className="premium-report-actions atlas-surface grid min-w-0 gap-3 border bg-card p-4 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-2 text-sm font-semibold">{ar?'النطاق':'Scope'}<select disabled={preparingExport} className="mw-filter-field" value={validCategory?scope:"track"} onChange={e=>setScope(e.target.value)}>
           <option value="track">{ar?'الصف أو المساق الحالي':'Current grade or course'}</option>
           
@@ -271,6 +304,12 @@ export default function PremiumAnalyticsPage() {
             </button>
           </LockedPremiumDialog>
         </div>
+      ) : showGrade ? (
+        activeGrade?<CurrentGradeBody report={activeGrade} ar={ar} locale={locale}/>:
+        grade.isError?<div role="alert" className="space-y-3 border p-6">
+          <p>{ar?'تعذّر تحميل تقرير الصف الحالي. لم يتغير تقدمك.':'Could not load the current grade report. Your progress has not changed.'}</p>
+          <button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2" onClick={()=>{void journey.refetch();void grade.refetch();}}>{ar?'إعادة المحاولة':'Retry'}</button>
+        </div>:<MathWorldSkeleton kind="report" count={4}/>
       ) : isLoading || (isFetching&&!report) || (!j&&!journey.isError) ? (
         <MathWorldSkeleton kind="report" count={4}/>
       ) : isError || !report ? (
@@ -409,4 +448,50 @@ export default function PremiumAnalyticsPage() {
       {preparingExport && <div role="status" className="premium-report-actions"><MathWorldLoading inline message={ar?'جاري تجهيز الملف…':'Preparing your file…'}/></div>}
     </main>
   );
+}
+
+function CurrentGradeBody({report,ar,locale}:{report:CurrentGradeReport;ar:boolean;locale:string}){
+  const percent=(value:number|null)=>value===null?'—':value.toFixed(1)+'%';
+  const metrics=[
+    {label:ar?'المسائل المحلولة':'Solved',value:`${report.Solved} / ${report.ProblemsCount}`},
+    {label:ar?'نسبة الإنجاز':'Completion',value:percent(report.CompletionPercent)},
+    {label:ar?'المحاولات المسجلة':'Recorded attempts',value:report.Attempts},
+    {label:ar?'دقة المحاولات المسجلة':'Recorded accuracy',value:percent(report.AccuracyPercent)},
+    {label:ar?'النقاط المكتسبة':'Earned points',value:report.Points,gold:true},
+  ];
+  return <div className="flex min-w-0 flex-col gap-6" data-current-grade-report>
+    <header className={studio.letterhead}><BrandLogo compact/><div>
+      <h2 className="font-bold">{ar?'تقرير الصف الحالي':'Current grade report'}</h2>
+      <p className="text-sm text-muted-foreground">{ar?report.Track.NameAr:report.Track.NameEn}</p>
+    </div></header>
+    <div data-grade-metrics className={studio.metrics}>{metrics.map((metric,index)=><section key={metric.label} className={studio.metric}>
+      <span className={studio.metricIndex} dir="ltr" aria-hidden="true">{String(index+1).padStart(2,'0')}</span>
+      <p className="text-xs text-muted-foreground sm:text-sm">{metric.label}</p>
+      <strong className={metric.gold?'text-amber-600 dark:text-yellow-300':'text-primary'}><bdi dir="ltr">{metric.value}</bdi></strong>
+    </section>)}</div>
+    <details className={studio.sheet}><summary className="cursor-pointer font-semibold">{ar?'كيف تُحسب النتائج؟':'How are results calculated?'}</summary>
+      <p className="mt-3 text-sm text-muted-foreground">{report.ProgressScope==='SharedStagePracticeCycle'?
+        (ar?'الإنجاز والإتقان من التدريب المشترك للمرحلة، مفلتران على مسائل الصف الحالي. الدقة والنقاط والمحاولات تشمل التدريب المشترك والجلسات المسجلة لهذا الصف، ولا تُنسب حصراً إلى الصف.':'Completion and mastery use shared stage practice filtered to current-grade problems. Accuracy, points and attempts include shared practice and recorded grade sessions, not exclusively grade-attributed history.'):
+        (ar?'الإنجاز والإتقان للدورة الحالية؛ الدقة والنقاط والمحاولات للتاريخ المسجل في هذا الصف.':'Completion and mastery reflect the current cycle; accuracy, points and attempts reflect recorded history in this grade.')}</p>
+    </details>
+    <section className={studio.sheet}><h2 className="mb-3 font-bold">{ar?'الأداء حسب الفئة':'Performance by category'}</h2>
+      {report.Categories.length===0?<p className="text-sm text-muted-foreground">{ar?'لا توجد فئات بعد.':'No categories yet.'}</p>:
+      <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm"><thead><tr>
+        {[ar?'الفئة':'Category',ar?'المحلولة':'Solved',ar?'المحاولات':'Attempts',ar?'الإتقان':'Mastery',ar?'الدقة':'Accuracy',ar?'النقاط':'Points'].map(x=><th key={x} className="p-3 text-start">{x}</th>)}
+      </tr></thead><tbody>{report.Categories.map(c=><tr className="border-t" key={c.CategoryId}>
+        <td className="p-3">{ar?c.NameAr:c.NameEn}</td><td className="p-3"><bdi dir="ltr">{c.Solved} / {c.ProblemsCount}</bdi></td>
+        <td className="p-3">{c.Attempts}</td><td className="p-3"><bdi dir="ltr">{percent(c.MasteryPercent)}</bdi></td>
+        <td className="p-3"><bdi dir="ltr">{percent(c.AccuracyPercent)}</bdi></td><td className="p-3 font-bold text-amber-600 dark:text-yellow-300">{c.Points}</td>
+      </tr>)}</tbody></table></div>}
+    </section>
+    <section className={studio.sheet}><h2 className="mb-3 font-bold">{ar?'المحاولات الأخيرة':'Recent attempts'}</h2>
+      {report.RecentAttempts.length===0?<p className="text-sm text-muted-foreground">{ar?'لا توجد محاولات مسجلة لهذا الصف.':'No recorded attempts for this grade.'}</p>:
+      report.RecentAttempts.map((a,index)=><div key={`${a.ProblemId}-${index}`} className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b py-3">
+        <span className="min-w-0 break-words"><ProblemTitle text={ar?a.TitleAr:a.TitleEn}/></span>
+        <span className={a.IsCorrect?'text-green-600 dark:text-green-400':'text-red-600 dark:text-red-400'}>{a.IsCorrect?(ar?'صحيحة':'Correct'):(ar?'خاطئة':'Incorrect')}</span>
+        <bdi className="text-amber-600 dark:text-yellow-300" dir="ltr">+{a.PointsEarned}</bdi>
+        <time dateTime={a.SubmittedAtUtc} className="text-xs text-muted-foreground">{formatReportDate(a.SubmittedAtUtc,locale)}</time>
+      </div>)}
+    </section>
+  </div>;
 }
