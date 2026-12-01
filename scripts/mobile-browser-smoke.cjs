@@ -62,6 +62,7 @@ function fixture(req){
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
   '/users/custom-exams/availability':{Enabled:true},
+  '/users/daily-challenge':{DateUtc:'2026-12-01',StageId:1,TrackId:1,Total:5,Completed:2,Correct:1,Problems:Array.from({length:5},(_,i)=>({Id:201+i,CategoryId:1,TitleAr:'مسألة تدريب '+(i+1),TitleEn:'Challenge fixture '+(i+1),Points:10,IsAnswered:i<2,IsSolved:i===0}))},
   '/users/custom-exams/setup':{Track:track,Categories:[{...topic,Count:20,DifficultyCounts:[{Level:1,Count:20}]}],Counts:[5,10,15,20],PassPercent:70},
   '/users/custom-exams':{Items:[],Total:0,PageSize:10,HasUnfinished:false},
   '/users/certificates':{IssuanceEnabled:false,Items:[]},
@@ -324,7 +325,17 @@ if(process.argv.includes('--api')){
         assert.equal(await individual.count(),0);
         console.log('PASS solved reset cancel, single and bulk',locale,width,scheme);
        }
+       if(path==='/dashboard/daily-challenge'){
+        const studio=page.locator('[data-competition-studio="challenge"]');
+        const progress=studio.locator('[data-challenge-progress]');
+        await progress.getByText('2 / 5',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await progress.locator('[data-current="true"]').count(),1);
+        assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
+       }
        if(path==='/dashboard/leaderboard'){
+        const studio=page.locator('[data-competition-studio="leaderboard"]');
+        await studio.locator('[data-rank="1"][data-current="true"]').waitFor({timeout:15000});
+        assert.equal(await studio.locator('[data-rank="2"]').count(),1);
         const defaultRow=page.locator('li').filter({hasText:'Fixture Default'}).last();
         const piRow=page.locator('li').filter({hasText:'Fixture Pi'}).last();
         await defaultRow.locator('[data-avatar-key="circle"]').waitFor({timeout:10000});
@@ -366,6 +377,11 @@ if(process.argv.includes('--api')){
         await page.waitForURL('**/dashboard/categories/1/1');
        }
        if(path==='/dashboard/exams'){
+        const setup=page.locator('[data-exam-setup]');
+        await setup.waitFor({timeout:15000});
+        assert.equal(await setup.locator('select').count(),3);
+        assert.equal(await setup.locator('select').last().inputValue(),'10');
+        assert(await setup.getByText(locale==='ar'?'حد النجاح: 70%':'Pass threshold: 70%',{exact:true}).isVisible());
         await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
         await page.getByText(locale==='ar'?'لا توجد امتحانات سابقة.':'No previous exams.',{exact:true}).waitFor({timeout:10000});
        }
@@ -427,7 +443,7 @@ if(process.argv.includes('--api')){
         console.log('PASS continuation',locale,width,scheme);
        }
        // Keep positive evidence for the changed screens, not just failures.
-       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/achievements','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
         await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
        }
        console.log('PASS',tag);
