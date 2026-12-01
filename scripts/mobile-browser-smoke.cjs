@@ -59,13 +59,14 @@ function fixture(req){
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
   '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
-  '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false},
+  '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false,CertificatesEnabled:true},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
   '/users/custom-exams/availability':{Enabled:true},
   '/users/daily-challenge':{DateUtc:'2026-12-01',StageId:1,TrackId:1,Total:5,Completed:2,Correct:1,Problems:Array.from({length:5},(_,i)=>({Id:201+i,CategoryId:1,TitleAr:'مسألة تدريب '+(i+1),TitleEn:'Challenge fixture '+(i+1),Points:10,IsAnswered:i<2,IsSolved:i===0}))},
   '/users/custom-exams/setup':{Track:track,Categories:[{...topic,Count:20,DifficultyCounts:[{Level:1,Count:20}]}],Counts:[5,10,15,20],PassPercent:70},
   '/users/custom-exams':{Items:[],Total:0,PageSize:10,HasUnfinished:false},
-  '/users/certificates':{IssuanceEnabled:false,Items:[]},
+  '/users/certificates':{IssuanceEnabled:true,Total:1,Page:1,PageSize:5,Items:[{Id:'fixture-certificate',StageId:1,TrackId:1,CategoryId:1,Kind:'category',StudentName:'Fixture Student',TitleAr:'شهادة تدريب تجريبية',TitleEn:'Fixture training certificate',VerificationCode:'TEST-CERT-01',PolicyVersion:1,TotalProblems:20,RequiredSkills:2,IssuedAtUtc:'2026-11-30T12:00:00Z'}]},
+  '/users/certificates/eligibility':{Kind:'grade',TitleAr:'الصف الحالي',TitleEn:'Current grade',TotalProblems:20,SolvedProblems:6,RequiredSkills:2,IndependentSkills:1,CatalogReady:true,Eligible:false},
   '/admin/engagement/overview':{TotalStudents:0,NewStudents:0,ActiveSolvers:0,OnlineLearners:0,DailyActivity:[],Stages:[]},
   '/stages':publicStages, '/categories':[],
   // Synthetic public numbers for local visual and data-binding verification only.
@@ -346,7 +347,21 @@ if(process.argv.includes('--api')){
         assert.equal(await points.innerText(),'60');
         assert.equal(await points.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)','Leaderboard points need readable gold in both themes');
        }
+       if(path==='/dashboard/certificates'){
+        const studio=page.locator('[data-account-studio="certificates"]');
+        const issued=studio.locator('[data-issued-certificates]');
+        await issued.getByText('TEST-CERT-01',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await issued.locator('article').count(),1);
+        const eligibility=studio.locator('[data-certificate-eligibility]');
+        await eligibility.locator('select').selectOption('track');
+        const issue=eligibility.getByRole('button',{name:locale==='ar'?'إصدار الشهادة':'Issue certificate',exact:true});
+        await issue.waitFor({timeout:15000});
+        assert(await issue.isDisabled(),'Ineligible learner cannot issue certificate');
+       }
        if(path==='/dashboard/settings'){
+        const studio=page.locator('[data-account-studio="settings"]');
+        await studio.getByRole('tab').first().waitFor({timeout:15000});
+        assert.equal(await studio.getByRole('tab').count(),6);
         const name=page.getByRole('textbox',{name:locale==='ar'?'الاسم المعروض':'Display name'});
         await name.waitFor({timeout:10000});
         const chosen='Math Hero '+locale+' '+width;
@@ -443,7 +458,7 @@ if(process.argv.includes('--api')){
         console.log('PASS continuation',locale,width,scheme);
        }
        // Keep positive evidence for the changed screens, not just failures.
-       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
+       if(width===390&&((role==='Student'&&['/dashboard','/dashboard/settings','/dashboard/exams','/dashboard/analytics','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/certificates','/dashboard/leaderboard'].includes(path))||(role==='public'&&['/stages','/premium','/contact'].includes(path))||(role==='Admin'&&['/admin/users','/admin/supervisors','/admin/premium-codes'].includes(path)))){
         await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
        }
        console.log('PASS',tag);
