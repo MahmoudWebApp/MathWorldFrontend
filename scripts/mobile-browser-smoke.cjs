@@ -758,6 +758,19 @@ if(process.argv.includes('--api')){
       }
       const accent=hero.locator('h1 .sr-title-accent');
       await accent.waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      if(locale==='en'){
+        const word=await accent.evaluate(el=>{
+          const range=document.createRange();range.selectNodeContents(el);
+          const rects=Array.from(range.getClientRects()).filter(r=>r.width>0&&r.height>0);
+          const heading=el.closest('h1').getBoundingClientRect();
+          return {lines:rects.length,fits:rects.every(r=>r.left>=heading.left-1&&r.right<=heading.right+1),text:el.textContent};
+        });
+        assert.equal(word.text,'Mathematics');
+        assert.equal(word.lines,1,'English highlighted word must not split across lines');
+        assert(word.fits,'English highlighted word must fit its text column');
+      }
+
       assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion must disable the title wave');
       assert.equal(await accent.evaluate(el=>getComputedStyle(el).backgroundClip),'text','Reduced motion must retain the gradient');
       if(width===1440){
@@ -838,6 +851,8 @@ if(process.argv.includes('--api')){
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
+      assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
+
       // A document overflow check alone misses local text/CTA collisions.
       const actions=atlas.locator('[data-atlas-action]');
       await actions.nth(1).waitFor({timeout:15000});
