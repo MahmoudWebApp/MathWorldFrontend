@@ -24,3 +24,10 @@ Status: initial redesign implemented in branch code, not visually accepted or re
 - Blockers and unavailable verification:
 - Next exact task:
 - Release authorization: not granted for redesign
+
+## Batch 3 — 2026-12-01 / D05 responsive action architecture
+- Verified previous HEAD 862ac8b0215572c83709ea8d8fd1dd716b8cc127: CI typecheck/build 46616800284, student stage 46616800479, local fixture browser 46616800244 all succeeded.
+- Downloaded actual browser artifact 15469863484; visually inspected architecture-ar-light-1440.png, learning-atlas-ar-light-1440.png, learning-atlas-en-dark-320.png. Landing and atlas render; the narrow English dashboard had action labels overlapping compressed copy. Sidebar, challenge/exam cards and achievement panel still retain old styling. This is partial visual QA only, not acceptance.
+- Implemented responsive architectural action rows for challenge and exam, stacked below 640px with 44px CTA height, logical arrow and visible focus; existing entitlement checks and destinations unchanged. Commit 122880871b267bf4cee32b38b7b355f68335674b, PR #166.
+- Added local fixture regression for action bounds, nonintersection, text overflow and minimum touch target in commit 99ae3b6a0fe271a0d90197e0f837a6105c379d95. New CI and screenshots pending; do not mark as tested until verified.
+- Next: verify current HEAD CI and inspect updated 320px screenshots before continuing student navigation, shared UI and remaining pages. Keep all design decisions delegated; no DB, bank, merge or deployment.
