@@ -16,3 +16,26 @@
 @media(max-width:1279px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.chartGrid{grid-template-columns:1fr}}
 @media(max-width:767px){.management{grid-template-columns:1fr}.metric strong{font-size:clamp(23px,6vw,38px)}}
 @media(prefers-reduced-motion:reduce){.stageRow,.managementLink{transition:none}}
+
+.directoryFilters{min-width:0;padding:clamp(16px,2vw,24px);background:var(--color-card);border-block:1px solid var(--color-border)}
+.directory{min-width:0;background:var(--color-card);border-block:1px solid var(--color-border)}
+.directoryToolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-block-end:1px solid var(--color-border);background:linear-gradient(115deg,color-mix(in srgb,var(--color-primary) 5%,var(--color-card)),var(--color-card))}
+.learnerCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--color-border)}
+.learnerCard{min-width:0;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--color-card);border-block-start:2px solid var(--color-border)}
+.learnerCard[data-plan=Premium]{border-block-start-color:var(--color-reward-gold)}
+.learnerCard button,.learnerCard a{min-height:44px}
+.directory table tbody tr:nth-child(even){background:color-mix(in srgb,var(--color-muted) 24%,transparent)}
+.directory table td{overflow-wrap:anywhere}
+.staffTabs{display:flex;flex-wrap:wrap;gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.staffTabs a{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-height:48px;padding:12px 16px;background:var(--color-card);font-weight:700;font-size:14px}
+.staffTabs a[aria-current=page]{box-shadow:inset 0 -3px var(--color-primary);color:var(--color-primary)}
+.staffList{border-block:1px solid var(--color-border);background:var(--color-border);display:flex;flex-direction:column;gap:1px}
+.staffRow{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0;padding:clamp(16px,2vw,24px);background:var(--color-card);border-inline-start:3px solid var(--color-border)}
+.staffRow[data-active=true]{border-inline-start-color:#16834f}
+.staffPermissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--color-border)}
+.staffPermissions label{min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;background:var(--color-card);overflow-wrap:anywhere}
+.staffPermissions input{flex:none;accent-color:var(--color-primary)}
+.staffActions{display:flex;flex-wrap:wrap;gap:8px}
+.staffActions button{min-width:44px;min-height:44px}
+@media(min-width:1280px){.staffRow{grid-template-columns:minmax(160px,1fr) minmax(0,1.8fr) minmax(0,auto)}.learnerCards{display:none}}
+@media(max-width:639px){.learnerCards,.staffPermissions{grid-template-columns:minmax(0,1fr)}}
