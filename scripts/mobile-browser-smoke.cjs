@@ -888,6 +888,40 @@ if(process.argv.includes('--api')){
      finally{await context.close();}
     }
    }
+   // Production-only targeted hydration gate. Reproduce the failing viewport
+   // using both fresh and reused documents. No retries may erase a failure.
+   for(const scheme of ['dark','light']){
+    const context=await browser.newContext({viewport:{width:430,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,colorScheme:scheme});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     for(let round=0;round<3;round++){
+      const page=await context.newPage();
+      const incidents=[];
+      page.on('pageerror',e=>incidents.push(e.stack||e.message));
+      page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+      for(const path of ['/login','/forgot-password']){
+       const tag='auth-hydration-en-430-'+scheme+'-'+round+path.replaceAll('/','-');
+       try{
+        const response=await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded',timeout:25000});
+        assert(response?.ok(),'HTTP '+response?.status());
+        await page.locator('.mw-auth-panel h1').waitFor();
+        await page.locator('header a[href$="/register"]:visible').count();
+        await page.waitForTimeout(900);
+        assert.equal(await page.locator('.mw-auth-panel').count(),1);
+        assert.equal(await page.locator('.mw-auth-panel form').count(),1);
+        assert.equal(incidents.length,0,incidents.join('; '));
+        console.log('PASS',tag);
+       }catch(e){
+        errors.push(tag+': '+e.message);
+        console.error('FAIL',tag,e.message);
+        fs.writeFileSync('mobile-browser-results/'+tag+'.json',JSON.stringify({incidents,url:page.url()},null,2));
+        await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'}).catch(()=>{});
+       }finally{incidents.length=0;}
+      }
+      await page.close();
+     }
+    }finally{await context.close();}
+   }
    // Validate actual geometric background in both motion preferences.
    for(const reducedMotion of ['reduce','no-preference']){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});
