@@ -168,25 +168,29 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
 
   return (
     <div className="mx-auto flex w-full max-w-[1920px] items-start">
-      <aside className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border/70 bg-card/55 py-4 transition-[width,padding] duration-200 lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
+      <aside data-student-sidebar className={`sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-y-auto border-e border-border bg-card py-4 transition-[width,padding] duration-200 motion-reduce:transition-none lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-64 px-3'}`}>
+        <div className={`mb-3 flex items-center gap-3 border-t-[3px] border-primary pt-4 ${collapsed ? 'justify-center' : 'px-2'}`}>
+          <svg aria-hidden="true" viewBox="0 0 40 40" className="h-9 w-9 shrink-0 text-primary" fill="none" stroke="currentColor"><circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="8" ry="15" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="15" transform="rotate(-45 20 20)"/><path d="M5 20h30M20 5v30" opacity=".45"/></svg>
+          {!collapsed && <div className="min-w-0"><span className="block text-xs font-bold text-muted-foreground">MathSuper</span><span className="block text-sm font-black">{locale==='ar'?'فهرس التعلّم':'Learning index'}</span></div>}
+        </div>
         <button
           type="button"
           onClick={() => setCollapsed(value => !value)}
           aria-expanded={!collapsed}
           aria-label={locale === 'ar' ? (collapsed ? 'فتح القائمة الجانبية' : 'طي القائمة الجانبية') : (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
           title={locale === 'ar' ? (collapsed ? 'فتح القائمة' : 'طي القائمة') : (collapsed ? 'Expand menu' : 'Collapse menu')}
-          className="mb-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-border/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none"
         >
           {collapsed ? <PanelRightOpen className="h-5 w-5 ltr:rotate-180" /> : <PanelRightClose className="h-5 w-5 ltr:rotate-180" />}
           {!collapsed && <span className="text-xs font-bold">{locale === 'ar' ? 'طي القائمة' : 'Collapse'}</span>}
         </button>
         {membershipLoading || (membershipFetching && !subscription) ? (
-          <div className="space-y-2" role="status" aria-label={locale === 'ar' ? 'جارٍ تحميل صلاحيات القائمة' : 'Loading navigation access'}>
+          <div className="space-y-2 border-t border-border pt-3" role="status" aria-label={locale === 'ar' ? 'جارٍ تحميل صلاحيات القائمة' : 'Loading navigation access'}>
             <MathWorldLoading compact />
-            {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-10 animate-pulse rounded-xl bg-muted" />)}
+            {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-11 animate-pulse border-s-2 border-border bg-muted motion-reduce:animate-none" />)}
           </div>
         ) : membershipError || !subscription ? (
-          <div role="alert" className="space-y-3 rounded-xl border border-destructive/20 p-3 text-sm">
+          <div role="alert" className="space-y-3 border border-destructive/30 p-3 text-sm break-words">
             <p>{locale === 'ar' ? 'تعذّر التحقق من صلاحيات حسابك.' : 'Could not verify account permissions.'}</p>
             <button type="button" onClick={() => void reloadMembership()}
               className="font-semibold text-primary underline">
@@ -194,11 +198,11 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
             </button>
           </div>
         ) : <StudentWorkspaceNavigation isPremium={subscription.IsPremium} collapsed={collapsed} />}
-        <div className="mt-auto space-y-1 border-t border-border/70 pt-4">
-          <Link href="/" title={locale === "ar" ? "الموقع العام" : "Public website"} aria-label={locale === "ar" ? "الموقع العام" : "Public website"} className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted ${collapsed ? "justify-center px-2" : ""}`}>
+        <div className="mt-auto space-y-1 border-t border-border pt-4">
+          <Link href="/" title={locale === "ar" ? "الموقع العام" : "Public website"} aria-label={locale === "ar" ? "الموقع العام" : "Public website"} className={`flex min-h-11 items-center gap-3 border-s-2 border-transparent px-3 text-sm font-semibold text-muted-foreground hover:border-s-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${collapsed ? "justify-center px-2" : ""}`}>
             <Globe className="h-5 w-5 shrink-0" /><span className={collapsed ? "sr-only" : ""}>{locale === 'ar' ? 'الموقع العام' : 'Public website'}</span>
           </Link>
-          <button type="button" onClick={() => void signOut()} title={locale === "ar" ? "تسجيل الخروج" : "Sign out"} aria-label={locale === "ar" ? "تسجيل الخروج" : "Sign out"} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm font-semibold text-destructive hover:bg-destructive/10 ${collapsed ? "justify-center px-2" : ""}`}>
+          <button type="button" onClick={() => void signOut()} title={locale === "ar" ? "تسجيل الخروج" : "Sign out"} aria-label={locale === "ar" ? "تسجيل الخروج" : "Sign out"} className={`flex min-h-11 w-full items-center gap-3 border-s-2 border-transparent px-3 text-start text-sm font-semibold text-destructive hover:border-s-destructive hover:bg-destructive/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-destructive ${collapsed ? "justify-center px-2" : ""}`}>
             <LogOut className="h-5 w-5 shrink-0" /><span className={collapsed ? "sr-only" : ""}>{locale === 'ar' ? 'تسجيل الخروج' : 'Sign out'}</span>
           </button>
         </div>
