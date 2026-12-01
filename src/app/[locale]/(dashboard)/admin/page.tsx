@@ -72,7 +72,7 @@ export default function AdminDashboardPage() {
             const Icon = metric.icon;
             const palette = palettes[index];
             return <section key={metric.text} className={`${atlas.metric} ${palette.border}`}>
-              <StageGeometry variant={index} className="pointer-events-none absolute -end-8 -top-9 h-28 w-28 opacity-20" />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"><StageGeometry variant={index} className="absolute end-0 top-0 h-20 w-20 max-w-full opacity-15" /></span>
               <span aria-hidden="true" dir="ltr" className={atlas.metricIndex}>{String(index+1).padStart(2,"0")}</span><Icon className={`mb-2 h-5 w-5 ${palette.text}`} aria-hidden />
               <strong className="block text-2xl font-black tabular-nums sm:text-3xl">{n(metric.value)}</strong>
               <span className="mt-1 block text-xs font-semibold leading-5 sm:text-sm">{metric.text}</span>
