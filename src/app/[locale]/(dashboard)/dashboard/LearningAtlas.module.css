@@ -66,7 +66,7 @@
 .destination h2{font-size:clamp(24px,3vw,42px);line-height:1.28;font-weight:900;max-width:16ch;text-wrap:balance;color:var(--color-foreground)}
 .continue{padding:clamp(16px,2vw,24px)}
 .continue:focus-visible,.shortcut:focus-visible,.actionRow:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
-.metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(110deg,#4719bc,#811495 60%,#a41275);color:white;min-width:0}
+.metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(110deg,#49317a,#674079 60%,#78466e);color:white;min-width:0}
 .metric,.metric:first-child,.metric:nth-child(2){position:relative;grid-column:auto;border:0;border-inline-end:1px solid #ffffff3b;padding:clamp(17px,2.2vw,30px);gap:10px;justify-content:flex-start}
 .metric:last-child{border-inline-end:0}
 .metricLabel{color:#fff;font-size:12px;line-height:1.45}

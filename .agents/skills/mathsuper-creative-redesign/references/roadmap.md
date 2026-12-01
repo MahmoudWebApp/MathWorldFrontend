@@ -90,3 +90,5 @@ VA/M11-J: wide report checks now cover both report views without removing existi
 
 
 Post-release owner corrections: grade report omitted nullable fields, Premium parity, logo-free geometric loader, skills popover, stage CTA. Candidate only; verify local fixture CI and visuals before owner release approval.
+
+Post-release B: owner-approved calmer metric ribbon, loader contract updated and browser fixture repaired; candidate CI pending. Preserve dashboard CTA and layout.

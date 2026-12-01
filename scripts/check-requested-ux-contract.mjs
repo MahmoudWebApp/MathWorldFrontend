@@ -101,8 +101,10 @@ const authState = read('src/store/slices/authSlice.ts');
 const reportPage = read('src/app/[locale]/(dashboard)/dashboard/analytics/page.tsx');
 const homePage = read('src/app/[locale]/(dashboard)/dashboard/page.tsx');
 const studentShell = read('src/components/dashboard/StudentWorkspaceShell.tsx');
-assert.match(brandedLoader, /<BrandMark/, 'Loading animation must use the approved MathWorld mark.');
-assert.match(brandedLoader, /motion-reduce:animate-none/, 'Loader must honor reduced motion.');
+assert.match(brandedLoader, /<svg data-geometric-loader/, 'Loading uses the owner-approved geometric glyph.');
+assert.doesNotMatch(brandedLoader, /<BrandMark|<img\b|brand-wordmark/, 'Loading must not display a brand logo or wordmark.');
+assert.match(brandedLoader, /className="mw-loader-orbit"/, 'Loader uses the shared geometric animation.');
+assert.match(read('src/style/components.css'), /@media \(prefers-reduced-motion:reduce\)\s*\{\s*\.mw-loader-orbit[^}]*animation:none/, 'Loader must honor reduced motion.');
 assert.match(routeLoader, /<MathWorldLoading skeleton/, 'Route loading must reuse the same branded skeleton.');
 assert.match(providers, /<AuthHydrationGate>\{children\}<\/AuthHydrationGate>/,
   'Account pages must wait for verified authentication.');
@@ -128,8 +130,8 @@ assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
 assert.match(reportPage, /preparingExport &&[^\n]*<MathWorldLoading inline message=\{ar/,
   'Export progress must use the shared inline branded loader while preparation is active.');
-assert.match(brandedLoader, /if\(inline\)return[^\n]*<BrandMark/,
-  'The compact inline progress variant must retain the approved brand mark.');
+assert.match(brandedLoader, /if\(inline\)return[^\n]*<GeometricLoader size=\{24\}/,
+  'Inline progress must use the same compact geometric loader.');
 const navbar = read('src/components/layout/Navbar.tsx');
 assert.match(navbar, /!mounted \|\| isLoading \|\| sessionUnavailable/,
   'Navbar must not display temporary Sign in during session verification or API outage.');
