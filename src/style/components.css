@@ -1103,11 +1103,14 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 }
 .atlas-action.mw-button-standard,
 [dir="rtl"] .atlas-action.mw-button-standard,
-.mw-hero-action.mw-button-standard {
+.mw-button-standard,
+.mw-admin-action,
+.mw-topic-action,
+.mw-topic-action-solid {
   border-radius: 0;
 }
 .atlas-action.mw-button-primary.sr-wave-button,
-.mw-hero-action.mw-button-primary {
+.mw-button-primary.mw-button-standard {
   --mw-fill-angle: 110deg;
   --mw-fill-origin: 0% 50%;
   --mw-fill-target: 100% 50%;
@@ -1120,28 +1123,60 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
   transition: background-position var(--mw-action-fill-duration) var(--mw-action-fill-ease),
     transform 150ms ease, border-color 180ms ease;
 }
-[dir="rtl"] :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary) {
+[dir="rtl"] :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard) {
   --mw-fill-angle: 250deg;
   --mw-fill-origin: 100% 50%;
   --mw-fill-target: 0% 50%;
 }
 .atlas-action.mw-button-primary.sr-wave-button::before { display:none; }
 .atlas-action.mw-button-secondary,
-.mw-hero-action.mw-button-secondary {
+.mw-button-secondary.mw-button-standard {
   background-image: linear-gradient(color-mix(in srgb,var(--sr-primary) 10%,transparent),color-mix(in srgb,var(--sr-primary) 10%,transparent));
   background-size: 0% 100%;
   background-position: left center;
   background-repeat: no-repeat;
   transition: background-size 240ms var(--mw-action-fill-ease),color 180ms ease,border-color 180ms ease;
 }
-[dir="rtl"] :is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary) { background-position: right center; }
+[dir="rtl"] :is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) { background-position: right center; }
 @media (hover:hover) and (pointer:fine) {
-  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-position:var(--mw-fill-target); }
-  :is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-size:100% 100%; }
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-position:var(--mw-fill-target); }
+  :is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover { background-size:100% 100%; }
 }
-:is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-position:var(--mw-fill-target); }
-:is(.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-size:100% 100%; }
-.mw-hero-action:focus-visible { outline:2px solid var(--sr-primary); outline-offset:3px; }
+:is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-position:var(--mw-fill-target); }
+:is(.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):is(:focus-visible,:active) { background-size:100% 100%; }
+.mw-button-standard:focus-visible,.mw-admin-action:focus-visible,.mw-topic-action:focus-visible,.mw-topic-action-solid:focus-visible {
+  outline:2px solid var(--sr-primary); outline-offset:3px;
+}
 @media (prefers-reduced-motion:reduce) {
-  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-hero-action.mw-button-primary,.atlas-action.mw-button-secondary,.mw-hero-action.mw-button-secondary) { transition:none; animation:none; }
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard,.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) { transition:none; animation:none; }
+}
+
+
+/* Signature CTA: the single curved boundary moves across two stable brand
+   shades. One local vector, no timers, no external requests or text overlay. */
+.mw-button-primary.mw-button-standard.mw-button-wave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C555 24 445 76 500 100H1000V0Z'/%3E%3Cpath fill='none' stroke='%23ff2399' stroke-width='2' d='M500 0C555 24 445 76 500 100'/%3E%3C/svg%3E");
+  background-size: 260% 100%;
+  background-repeat:no-repeat;
+}
+[dir="rtl"] .mw-button-primary.mw-button-standard.mw-button-wave {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%235c24ff' d='M0 0H1000V100H0Z'/%3E%3Cpath fill='%23a41286' d='M500 0C445 24 555 76 500 100H0V0Z'/%3E%3Cpath fill='none' stroke='%23ff2399' stroke-width='2' d='M500 0C445 24 555 76 500 100'/%3E%3C/svg%3E");
+}
+/* Semantic controls keep their own background, text and role. */
+.mw-button-semantic,.mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
+  transition: background-color 180ms ease,border-color 180ms ease,color 180ms ease;
+}
+.mw-button-standard[aria-busy="true"],.mw-button-standard[aria-disabled="true"] { cursor:default; }
+@media (hover:hover) and (pointer:fine) {
+  .mw-button-semantic:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+    filter:brightness(.96);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mw-button-standard,.mw-button-semantic,.mw-admin-action,.mw-topic-action,.mw-topic-action-solid { transition:none; }
+}
+@media (forced-colors:active) {
+  .mw-button-primary.mw-button-standard,.mw-button-secondary.mw-button-standard {
+    background-image:none; background-color:ButtonFace; color:ButtonText; border:1px solid ButtonText;
+  }
 }
