@@ -89,3 +89,22 @@
 
 .orbit{--atlas-progress-gold:#946000;--atlas-progress-green:#087953}
 :global(.dark) .orbit{--atlas-progress-gold:#f6c958;--atlas-progress-green:#38d9a0}
+
+/* Visual QA: narrow screens use a readable ruled ledger, not squeezed columns. */
+@media(max-width:420px){
+  .metrics{grid-template-columns:minmax(0,1fr)}
+  .metric,.metric:first-child,.metric:nth-child(2){
+    display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,auto);
+    align-items:center;gap:10px;padding:13px 15px;min-height:60px;
+    border-inline-end:0;border-block-end:1px solid #ffffff3b;
+  }
+  .metric:last-child{border-block-end:0}
+  .metricLabel{flex-wrap:nowrap;min-width:0;font-size:12px;overflow-wrap:anywhere}
+  .metric strong{font-size:clamp(20px,6vw,27px);text-align:end;max-width:100%;min-width:0}
+  .orbit{width:min(100%,190px)}
+  .destination{min-height:100px;padding-block:6px 12px}
+  .atlasRight{padding-block:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .continueArrow,.shortcutArrow{transform:none!important}
+}
