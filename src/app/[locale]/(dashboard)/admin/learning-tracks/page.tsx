@@ -7,6 +7,7 @@ import {Breadcrumbs} from '@/components/ui/Breadcrumbs';
 import {DirectionalChevron} from '@/components/ui/DirectionalNavigation';
 import {GraduationCap, Pencil, Shapes} from 'lucide-react';
 import {Tooltip,TooltipTrigger,TooltipContent} from '@/components/ui/Tooltip';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 import {getStageAccent} from '@/lib/stageVisuals';
 import {useLocale} from 'next-intl';
@@ -42,7 +43,7 @@ function MetadataEditor({track,ar,disabled}:{track:LearningTrack;ar:boolean;disa
 }
 function MappingEditor({detail,ar}:{detail:TrackDetail;ar:boolean}){
  const t=detail.Track;
- return <section className="space-y-4 rounded-2xl border bg-card p-4">
+ return <section className={`${atlas.editor} space-y-4`}>
    <MetadataEditor track={t} ar={ar} disabled={false}/>
    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
      {[[ar?'الفئات':'Categories',detail.Coverage.Categories],[ar?'المهارات':'Skills',detail.Coverage.Skills],[ar?'المسائل':'Problems',detail.Coverage.Problems],[ar?'مسائل Free':'Free problems',detail.Coverage.FreeProblems]].map(([label,count])=><div key={label} className="rounded-xl border p-3"><p className="text-sm text-muted-foreground">{label}</p><strong className="text-xl">{count}</strong></div>)}
@@ -55,7 +56,7 @@ function TrackEditor({id,ar}:{id:number;ar:boolean}){
  const {data,isFetching,isError,refetch}=useGetAdminTrackQuery(id,{refetchOnMountOrArgChange:60});
  if(isFetching&&!data)return <MathWorldSkeleton/>;
  if(isError||!data)return <button className={btn} onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>;
- return <section className="space-y-4 rounded-2xl border bg-card p-4">
+ return <section className={`${atlas.editor} space-y-4`}>
  <h2 className="text-lg font-bold">{ar?data.Track.NameAr:data.Track.NameEn}</h2>
  <MappingEditor key={id+'-'+data.Track.Revision} detail={data} ar={ar}/>
  </section>;
@@ -78,12 +79,12 @@ function LearningTracksContent(){
   const stage=stages?.find(s=>s.Id===stageFilter);
   const stageName=stage?(ar?stage.NameAr:stage.NameEn):'';
   const trail=[{label:ar?'لوحة الإدارة':'Administration',href:'/admin'},{label:ar?'المراحل التعليمية':'Educational stages',href:'/admin/stages'},{label:stageName}];
-  if(scopedTrack!==null)return <main className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6"><Breadcrumbs items={[...trail.slice(0,2),{label:stageName,href:'/admin/learning-tracks?stageId='+stageFilter},{label:ar?'الفئات':'Categories',href:'/admin/categories?stageId='+stageFilter+'&trackId='+scopedTrack},{label:stageFilter===4?(ar?'تعديل المستوى':'Edit level'):(ar?'تعديل الصف':'Edit grade')}]}/><WorkspacePageHeader title={stageFilter===4?(ar?'تعديل المستوى':'Edit level'):(ar?'تعديل الصف':'Edit grade')} icon={GraduationCap}/><TrackEditor key={scopedTrack} id={scopedTrack} ar={ar}/></main>;
-  return <main className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
+  if(scopedTrack!==null)return <main data-admin-content-index="tracks" className={atlas.workspace}><Breadcrumbs items={[...trail.slice(0,2),{label:stageName,href:'/admin/learning-tracks?stageId='+stageFilter},{label:ar?'الفئات':'Categories',href:'/admin/categories?stageId='+stageFilter+'&trackId='+scopedTrack},{label:stageFilter===4?(ar?'تعديل المستوى':'Edit level'):(ar?'تعديل الصف':'Edit grade')}]}/><WorkspacePageHeader title={stageFilter===4?(ar?'تعديل المستوى':'Edit level'):(ar?'تعديل الصف':'Edit grade')} icon={GraduationCap}/><TrackEditor key={scopedTrack} id={scopedTrack} ar={ar}/></main>;
+  return <main data-admin-content-index="tracks" className={atlas.workspace}>
     <Breadcrumbs items={trail}/>
-    <WorkspacePageHeader title={stageName} icon={GraduationCap}/>
+    <header className={atlas.contentHeader}><div><p className="text-xs font-bold text-primary">02 / {ar?"الصفوف والمستويات":"GRADES & LEVELS"}</p><h1 className="text-gradient-math">{stageName}</h1></div><GraduationCap className="h-9 w-9 text-primary" aria-hidden="true"/></header>
     {data&&!data.Enabled&&<p role="status" className="text-sm text-muted-foreground">{ar?'عرض المسارات للطلاب معطّل.':'Learner track catalog is disabled.'}</p>}
-    <div className="overflow-x-auto rounded-xl border"><table className="mw-workspace-table min-w-[680px] text-sm"><thead><tr>{['ID',ar?'الاسم بالعربية':'Arabic name',ar?'الاسم بالإنجليزية':'English name',ar?'الترتيب':'Order',ar?'المسائل':'Problems',ar?'الحالة':'Status',ar?'الإجراءات':'Actions'].map(label=><th key={label} className="p-3 text-start">{label}</th>)}</tr></thead><tbody>{visibleTracks.map(x=><tr key={x.Track.Id} className="border-b mw-topic-row" style={{'--stage-accent':getStageAccent({Id:x.Track.StageId})} as import('react').CSSProperties}><td className="p-3">{x.Track.Id}</td><td className="p-3 font-bold mw-topic-ink">{x.Track.NameAr}</td><td className="p-3">{x.Track.NameEn}</td><td className="p-3">{x.Track.SortOrder}</td><td className="p-3">{x.ProblemCount}</td><td className="p-3"><DataBadge tone={x.Track.IsPublished?'green':'neutral'}>{x.Track.IsPublished?(ar?'منشور':'Published'):(ar?'مسودة':'Draft')}</DataBadge></td><td className="p-3"><div className="flex items-center gap-2"><Tooltip><TooltipTrigger asChild><Link className="mw-admin-action mw-action-view p-2" href={'/admin/categories?stageId='+stageFilter+'&trackId='+x.Track.Id} aria-label={ar?'عرض الفئات':'View categories'}><Shapes className="h-4 w-4" aria-hidden="true"/></Link></TooltipTrigger><TooltipContent>{ar?'عرض الفئات':'View categories'}</TooltipContent></Tooltip><Tooltip><TooltipTrigger asChild><Link className="mw-admin-action p-2" href={'/admin/learning-tracks?stageId='+stageFilter+'&trackId='+x.Track.Id+'&edit=1'} aria-label={ar?'تعديل':'Edit'}><Pencil className="h-4 w-4" aria-hidden="true"/></Link></TooltipTrigger><TooltipContent>{ar?'تعديل':'Edit'}</TooltipContent></Tooltip></div></td></tr>)}</tbody></table></div>
+    <div className={atlas.contentTable}><table className="mw-workspace-table min-w-[680px] text-sm"><thead><tr>{['ID',ar?'الاسم بالعربية':'Arabic name',ar?'الاسم بالإنجليزية':'English name',ar?'الترتيب':'Order',ar?'المسائل':'Problems',ar?'الحالة':'Status',ar?'الإجراءات':'Actions'].map(label=><th key={label} className="p-3 text-start">{label}</th>)}</tr></thead><tbody>{visibleTracks.map(x=><tr key={x.Track.Id} className="border-b mw-topic-row" style={{'--stage-accent':getStageAccent({Id:x.Track.StageId})} as import('react').CSSProperties}><td className="p-3">{x.Track.Id}</td><td className="p-3 font-bold mw-topic-ink">{x.Track.NameAr}</td><td className="p-3">{x.Track.NameEn}</td><td className="p-3">{x.Track.SortOrder}</td><td className="p-3">{x.ProblemCount}</td><td className="p-3"><DataBadge tone={x.Track.IsPublished?'green':'neutral'}>{x.Track.IsPublished?(ar?'منشور':'Published'):(ar?'مسودة':'Draft')}</DataBadge></td><td className="p-3"><div className="flex items-center gap-2"><Tooltip><TooltipTrigger asChild><Link className="mw-admin-action mw-action-view p-2" href={'/admin/categories?stageId='+stageFilter+'&trackId='+x.Track.Id} aria-label={ar?'عرض الفئات':'View categories'}><Shapes className="h-4 w-4" aria-hidden="true"/></Link></TooltipTrigger><TooltipContent>{ar?'عرض الفئات':'View categories'}</TooltipContent></Tooltip><Tooltip><TooltipTrigger asChild><Link className="mw-admin-action p-2" href={'/admin/learning-tracks?stageId='+stageFilter+'&trackId='+x.Track.Id+'&edit=1'} aria-label={ar?'تعديل':'Edit'}><Pencil className="h-4 w-4" aria-hidden="true"/></Link></TooltipTrigger><TooltipContent>{ar?'تعديل':'Edit'}</TooltipContent></Tooltip></div></td></tr>)}</tbody></table></div>
 
   </main>;
 }
