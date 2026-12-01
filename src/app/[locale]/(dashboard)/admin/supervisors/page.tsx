@@ -18,7 +18,7 @@ import type { RootState } from '@/store';
 import { useGetSupervisorsQuery, useCreateSupervisorMutation, useDeleteSupervisorMutation, useUpdateSupervisorMutation, useInviteSupervisorMutation, useGetSupervisorActivityQuery, type SupervisorAccount } from '@/store/api/platformBrandApi';
 
 const input='w-full rounded-xl border bg-background p-2.5 text-sm';
-const button='rounded-xl border px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const button='mw-button-standard mw-button-semantic min-h-10 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 function errorText(e:unknown,ar:boolean) {
   const status=(e as {status?:number})?.status;
   if(status===409)return ar?'البيانات تغيرت أو البريد مستخدم. حدّث القائمة.':'The data changed or email is in use. Refresh.';
@@ -132,7 +132,7 @@ function SupervisorAccounts(){
   }
   if(!admin)return null;
   return <section className="space-y-5">
-    <button type="button" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 text-primary-foreground" onClick={()=>{setError('');setCreateOpen(true)}}><UserPlus size={18}/>{ar?'إضافة مشرف':'Add supervisor'}</button>
+    <button type="button" className="inline-flex items-center gap-2 mw-button-standard mw-button-primary px-4 py-3 text-primary-foreground" onClick={()=>{setError('');setCreateOpen(true)}}><UserPlus size={18}/>{ar?'إضافة مشرف':'Add supervisor'}</button>
     {message&&<p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{message}</p>}
     <Dialog open={createOpen} onOpenChange={open=>{if(!isLoading)setCreateOpen(open)}}>
       <DialogContent className="max-w-2xl flex flex-col overflow-hidden">
@@ -143,7 +143,7 @@ function SupervisorAccounts(){
         <label className="text-sm">{ar?'البريد الإلكتروني':'Email'}<input className={input} type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></label>
       </div>
       {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-      <DialogFooter className="shrink-0 border-t pt-3"><button type="button" className={button} disabled={isLoading} onClick={()=>setCreateOpen(false)}>{ar?'إلغاء':'Cancel'}</button><button type="submit" className="rounded-xl bg-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50" disabled={isLoading}>{isLoading?(ar?'جارٍ الإنشاء…':'Creating…'):(ar?'إنشاء حساب':'Create account')}</button></DialogFooter>
+      <DialogFooter className="shrink-0 border-t pt-3"><button type="button" className={button} disabled={isLoading} onClick={()=>setCreateOpen(false)}>{ar?'إلغاء':'Cancel'}</button><button type="submit" className="mw-button-standard mw-button-primary px-4 py-2.5 text-primary-foreground disabled:opacity-50" disabled={isLoading}>{isLoading?(ar?'جارٍ الإنشاء…':'Creating…'):(ar?'إنشاء حساب':'Create account')}</button></DialogFooter>
     </form></DialogContent></Dialog>
     <div className="flex items-center justify-between"><h2 className="text-lg font-bold">{ar?'المشرفون':'Supervisors'} {data?('('+data.Total+')'):''}</h2></div>
     {isFetching&&!data&&<p role="status">{ar?'جارٍ التحميل…':'Loading…'}</p>}{isError&&<p role="alert">{ar?'تعذّر تحميل المشرفين.':'Could not load supervisors.'} <button className="underline" onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></p>}
