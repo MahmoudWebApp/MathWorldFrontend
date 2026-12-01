@@ -112,12 +112,39 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings']:['/admin','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/activity','/admin/settings'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
        pageErrors.length=0;
        let solvedItems=[],restartRequests=[];
+       let savedItems=[],favoriteRequests=[];
+       if(path==='/dashboard/favorites'){
+        savedItems=[{Id:103,Title:'Fixture saved '+(locale==='ar'?'مسألة':'problem'),StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',Points:10,IsSolved:false,HasAttempted:false,IsFavorite:true}];
+        await page.route(url=>url.pathname==='/api/users/favorites'||url.pathname==='/api/users/favorite/toggle',async route=>{
+         const req=route.request();
+         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-expose-headers':'X-Total-Count','x-total-count':String(savedItems.length)};
+         if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+         if(req.method()==='GET')return route.fulfill({status:200,headers,json:{Success:true,Data:savedItems}});
+         if(req.method()==='POST'){
+          const body=req.postDataJSON();favoriteRequests.push(body);
+          if(body.ProblemId!==103||body.IsFavorite!==false)return route.fulfill({status:400,headers});
+          savedItems=[];
+          return route.fulfill({status:200,headers,json:{Success:true,Data:{IsFavorite:false}}});
+         }
+         return route.fulfill({status:405,headers});
+        });
+       }
+       if(path==='/dashboard/error-notebook'){
+        const items=[104,105].map((Id,index)=>({Id,Title:'Fixture review '+Id,StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',AttemptCount:3,IncorrectAttempts:2,CorrectAttempts:1,MasteryStatus:'NeedsReview',IsArchived:false,NextReviewAt:index===0?'2026-01-01T10:00:00Z':'2027-01-01T10:00:00Z',LastAttemptAt:'2026-01-01T09:00:00Z'}));
+        await page.route(url=>url.pathname==='/api/users/error-notebook',async route=>{
+         const dueOnly=new URL(route.request().url()).searchParams.get('dueOnly')==='true';
+         const rows=dueOnly?items.slice(0,1):items;
+         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','access-control-expose-headers':'X-Total-Count,X-Due-Count','x-total-count':String(rows.length),'x-due-count':'1'};
+         if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+         return route.fulfill({status:200,headers,json:{Success:true,Data:rows}});
+        });
+       }
        if(path==='/dashboard/solved'){
         solvedItems=[101,102].map(Id=>({Id,Title:locale==='ar'?'حل المعادلة $2x+7=19$':'Solve $2x+7=19$',StageId:1,StageName:locale==='ar'?'الابتدائية':'Primary',CategoryId:1,CategoryName:locale==='ar'?'الأعداد':'Numbers',Points:10,IsSolved:true,HasAttempted:true}));
         await page.route(url=>url.pathname==='/api/users/solved'||url.pathname==='/api/users/practice/reset-solved',async route=>{
@@ -219,7 +246,32 @@ if(process.argv.includes('--api')){
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
        }
+       if(path==='/dashboard/favorites'){
+        const collection=page.locator('[data-practice-collection="favorites"]');
+        await collection.locator('article').first().waitFor({timeout:15000});
+        assert.equal(await collection.locator('article').count(),1);
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
+        const response=page.waitForResponse(r=>r.url().endsWith('/api/users/favorite/toggle')&&r.request().method()==='POST');
+        await collection.locator('button').first().click();
+        assert.equal((await response).status(),200);
+        await collection.locator('article').first().waitFor({state:'hidden',timeout:15000});
+        assert.equal(favoriteRequests.length,1);
+       }
+       if(path==='/dashboard/error-notebook'){
+        const collection=page.locator('[data-practice-collection="errors"]');
+        await collection.getByText('Fixture review 105',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await collection.locator('article').count(),2);
+        if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
+        const due=collection.locator('button[aria-pressed]').first();
+        await due.click();
+        await collection.getByText('Fixture review 105',{exact:true}).waitFor({state:'hidden',timeout:15000});
+        await collection.getByText('Fixture review 104',{exact:true}).waitFor({timeout:15000});
+        assert.equal(await collection.locator('article').count(),1);
+        await due.click();
+        await collection.getByText('Fixture review 105',{exact:true}).waitFor({timeout:15000});
+       }
        if(path==='/dashboard/solved'){
+        await page.locator('[data-practice-collection="solved"]').waitFor();
         const individual=page.getByRole('button',{name:locale==='ar'?'إعادة التدريب':'Restart practice',exact:true});
         const bulk=page.getByRole('button',{name:locale==='ar'?'إعادة تدريب جميع المحلولة':'Restart all solved',exact:true});
         await individual.first().waitFor({timeout:15000});
