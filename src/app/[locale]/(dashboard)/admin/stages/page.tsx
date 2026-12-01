@@ -15,7 +15,6 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/Dialog";
 import atlas from "@/components/admin/AdminAtlas.module.css";
-import { WorkspacePageHeader } from "@/components/ui/WorkspacePageHeader";
 import { GraduationCap, Layers } from "lucide-react";
 import {Tooltip,TooltipTrigger,TooltipContent} from "@/components/ui/Tooltip";
 import { getStageAccent } from "@/lib/stageVisuals";
