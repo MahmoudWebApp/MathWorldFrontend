@@ -31,3 +31,6 @@ Code implemented is not visually approved. No fabricated render, metrics, or sta
 
 ## Owner clarification — public title motion (2026-12-01)
 Preserve the original animated purple/pink gradient on selected words or the entire title in public headings, using existing sr-title-accent / text-gradient-math and mw-title-wave. The owner explicitly likes this signature effect; do not remove it when simplifying backgrounds or button decoration. Keep the static gradient for reduced-motion preferences and maintain contrast on dark surfaces. Do not spread the effect to all text or override semantic stage colors.
+
+## Owner clarification — shared section parity (2026-12-01)
+Repeated sections with the same purpose and content must use the same canonical component, default variant, CSS tokens, responsive behavior and motion across routes. Home and About impact statistics and curriculum references must be visually identical in the same locale, theme and viewport; public plans and student upgrade must share their comparison component, with only necessary context/auth actions differing. Never copy a section into a separate page-specific implementation. Include shared-section parity checks in visual acceptance. Preserve legitimate context-specific functionality.

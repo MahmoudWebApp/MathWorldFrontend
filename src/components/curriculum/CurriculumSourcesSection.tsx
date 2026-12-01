@@ -40,10 +40,10 @@ const references = [
   },
 ] as const;
 
-export function CurriculumSourcesSection({ architecture=false }: { architecture?: boolean }) {
+export function CurriculumSourcesSection({ architecture=true }: { architecture?: boolean }) {
   const ar = useLocale() === 'ar';
   if(architecture) return (
-    <section className={styles.referenceSection} aria-labelledby="curriculum-references-title">
+    <section data-architecture-references className={styles.referenceSection} aria-labelledby="curriculum-references-title">
       <div className={styles.referenceGrid}>
         <div>
           <p className={styles.stageKicker}>{ar?'الأسس العلمية':'THE FOUNDATIONS'}</p>

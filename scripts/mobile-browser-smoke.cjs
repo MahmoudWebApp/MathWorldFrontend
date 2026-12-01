@@ -198,10 +198,16 @@ if(process.argv.includes('--api')){
          assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
         }
        }
-       if(path==='/about'){
+       if(path==='/'||path==='/about'){
         const metrics=page.locator('[data-architecture-metrics]');
         await metrics.getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
-        assert.equal(await page.locator('#curriculum-references-title').count(),1);
+        assert.equal(await metrics.count(),1);
+        assert.equal(await metrics.locator('strong').count(),4);
+        const references=page.locator('[data-architecture-references]');
+        assert.equal(await references.count(),1);
+        assert.equal(await references.locator('a').count(),4);
+        assert.equal(await references.locator('#curriculum-references-title').count(),1);
+        assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
        }
        if(path==='/privacy'){
         const ledger=page.locator('[data-privacy-ledger]');

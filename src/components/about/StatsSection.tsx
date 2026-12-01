@@ -80,7 +80,7 @@ function StatCard({ stat, index, locale }: { stat: StatItem; index: number; loca
   );
 }
 
-export function StatsSection({ architecture=false }: { architecture?: boolean }) {
+export function StatsSection({ architecture=true }: { architecture?: boolean }) {
   const t = useTranslations('about');
   const locale = useLocale();
   const { data, isFetching, isLoading, isError, refetch } = useGetStatsQuery(undefined, {
