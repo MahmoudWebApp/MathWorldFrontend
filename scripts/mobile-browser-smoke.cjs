@@ -110,6 +110,7 @@ if(process.argv.includes('--api')){
  const {chromium}=load('playwright');
  const fs=require('node:fs');
  const errors=[];
+ const performanceSamples=[];
  async function run(){
   const browser=await chromium.launch({headless:true});
   fs.mkdirSync('mobile-browser-results',{recursive:true});
@@ -670,9 +671,20 @@ if(process.argv.includes('--api')){
       const polygon=mesh.first();
       const old=await polygon.getAttribute('points');
       await range.focus();
+      // Synthetic local fixture latency: starts just before the keyboard action,
+      // includes automation overhead and two animation frames after the DOM change.
+      // This is not field INP or production navigation timing.
+      const started=await page.evaluate(()=>performance.now());
       await range.press('ArrowRight');
       await page.waitForFunction(old=>document.querySelector('[data-math-architecture-field] polygon')?.getAttribute('points')!==old,old);
       assert.equal(await range.inputValue(),'25','Keyboard rotation must update the projection');
+      const sample=await page.evaluate(async(start)=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        const nav=performance.getEntriesByType('navigation')[0];
+        return {keyboardToTwoFramesMs:Math.round((performance.now()-start)*10)/10,domContentLoadedMs:nav?Math.round(nav.domContentLoadedEventEnd*10)/10:null};
+      },started);
+      assert(Number.isFinite(sample.keyboardToTwoFramesMs)&&sample.keyboardToTwoFramesMs>=0,'Invalid local interaction timing');
+      performanceSamples.push({tag,meshFaces:640,reducedMotion:'reduce',...sample});
       await hero.locator('a[href="/'+locale+'/stages"]').waitFor({state:'visible'});
       const stages=page.locator('[data-architecture-stages]');
       await stages.locator('a').first().waitFor({timeout:15000});
@@ -803,7 +815,7 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push('Atlas '+reducedMotion+': '+e.message);}
     finally{await context.close();}
    }
-  }finally{await browser.close();fs.writeFileSync('mobile-browser-results/report.json',JSON.stringify({errors},null,2))}
+  }finally{await browser.close();fs.writeFileSync('mobile-browser-results/report.json',JSON.stringify({errors,performance:{environment:'Chromium CI, local isolated fixtures, unthrottled; includes automation and two animation frames; not Core Web Vitals',samples:performanceSamples}},null,2))}
   assert.equal(errors.length,0,errors.join('\n'));
  }
  run().catch(error=>{console.error(error);process.exitCode=1});
