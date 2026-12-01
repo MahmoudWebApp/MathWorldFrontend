@@ -1,0 +1,25 @@
+.workspace,.practiceWorkspace{width:100%;min-width:0;margin-inline:auto;max-width:1480px;padding:clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:clamp(16px,2.4vw,30px)}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:1px solid var(--color-border);padding-bottom:20px}
+.heading h1{font-size:clamp(32px,4.3vw,58px);font-weight:900;line-height:1.25}
+.kicker{font-size:11px;font-weight:900;color:var(--color-primary);margin-bottom:8px;letter-spacing:.04em}
+.indexMark{font-size:12px;color:var(--color-muted-foreground);font-family:monospace;white-space:nowrap}
+.trackSummary{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:18px;padding:clamp(16px,2.5vw,32px);border-block:1px solid var(--color-border);background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--stage-accent) 9%,transparent),transparent 70%)}
+.summaryCopy{min-width:0}
+.percent{display:block;font-size:clamp(40px,6vw,78px);font-weight:900;line-height:1.1;letter-spacing:-.05em;color:var(--color-foreground)}
+.summaryPlot{min-width:0;color:var(--stage-accent)}
+.summaryPlot svg{display:block;width:100%;height:auto;max-height:100px}
+.trackSummary>button{grid-column:1/-1;justify-self:start}
+.topicGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--color-border);gap:1px;background:var(--color-border)}
+.topicCard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:14px;min-width:0;padding:clamp(16px,2vw,24px);background:var(--color-card);transition:background .2s}
+.topicCard:hover{background:color-mix(in srgb,var(--stage-accent) 4%,var(--color-card))}
+.cardIndex{display:flex;align-items:center;gap:12px;color:var(--color-muted-foreground);font-family:monospace;font-size:11px}
+.indexRule{height:2px;flex:1;background:linear-gradient(90deg,var(--stage-accent),transparent)}
+.topicProgress{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-muted-foreground)}
+.topicActions{position:relative;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--color-border)}
+.topicActions button,.topicActions a{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.practiceWorkspace{max-width:1040px}
+.practiceHeading{padding:clamp(16px,2.5vw,28px);border-block:1px solid var(--color-border);background:linear-gradient(115deg,color-mix(in srgb,var(--stage-accent) 7%,var(--color-card)),var(--color-card))}
+.practiceToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-border)}
+@media(max-width:1279px){.topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.topicGrid{grid-template-columns:1fr}.trackSummary{grid-template-columns:minmax(0,1fr);gap:8px}.summaryPlot svg{max-height:70px}.topicCard{gap:10px}.practiceToolbar>label{width:100%}}
+@media(prefers-reduced-motion:reduce){.topicCard{transition:none}}
