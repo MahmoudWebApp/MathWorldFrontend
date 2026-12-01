@@ -140,3 +140,9 @@
 
 /* Preserve the original title wave on the dark impact ledger in both themes. */
 .metricCopy .referenceTitle { --color-one:#c4b5fd; --color-two:#f9a8d4; --color-three:#e879f9; }
+
+/* Visual acceptance: keep the highlighted English word intact at every
+   actual text-column width, rather than sizing from the whole viewport. */
+.editorial{container-type:inline-size}
+.title:lang(en){font-size:min(clamp(38px,5.25vw,88px),13cqi)}
+.title:lang(en) :global(.sr-title-accent){display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal}
