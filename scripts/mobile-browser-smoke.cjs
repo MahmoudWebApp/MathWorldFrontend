@@ -211,11 +211,23 @@ if(process.argv.includes('--api')){
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-admin-atlas.png',fullPage:true,animations:'disabled'});
        }
        if(path==='/admin/users'){
+        const directory=page.locator('[data-admin-directory="learners"]');
+        await directory.waitFor();
+        const active=directory.getByRole('checkbox',{name:(locale==='ar'?'اختيار الطالب: ':'Select learner: ')+'Fixture Premium Learner',exact:true}).and(directory.locator('input:visible'));
+        const inactive=directory.getByRole('checkbox',{name:(locale==='ar'?'اختيار الطالب: ':'Select learner: ')+'Fixture Free Learner',exact:true}).and(directory.locator('input:visible'));
+        await active.waitFor({timeout:15000});
+        assert(await inactive.isDisabled(),'Inactive learner must not be selectable');
+        await active.check();
+        assert(await active.isChecked());
+        await active.uncheck();
         await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
        }
        if(path==='/admin/supervisors'){
+        await page.locator('[data-admin-directory="supervisors"]').waitFor();
         const staff=page.locator('article').filter({has:page.getByRole('heading',{name:'Fixture Content Supervisor',exact:true})});
         await staff.waitFor({timeout:15000});
+        assert.equal(await staff.locator('[data-supervisor-permissions] input[type="checkbox"]').count(),6);
+        assert(await staff.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Supervisor permission row overflow');
         const edit=staff.getByRole('checkbox',{name:locale==='ar'?'إضافة وتعديل مسائله':'Add/edit own problems',exact:true});
         const submit=staff.getByRole('checkbox',{name:locale==='ar'?'إرسال للمراجعة':'Submit for review',exact:true});
         assert(await edit.isChecked()&&await submit.isChecked(),'Supervisor capabilities must match server');
