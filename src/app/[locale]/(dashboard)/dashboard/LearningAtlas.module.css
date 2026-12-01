@@ -40,3 +40,49 @@
 @media(max-width:1050px){.activityGrid{grid-template-columns:1fr}.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.shortcut:nth-child(2){border-inline-end:0}.shortcut:nth-child(-n+2){border-bottom:1px solid var(--color-border)}}
 @media(max-width:700px){.atlas{grid-template-columns:1fr}.mapBody{padding-block:12px}.orbit{width:min(100%,218px)}.metric{min-height:88px}.metric:first-child{min-height:96px}.continue{min-height:84px}.headerMark{font-size:10px}.workspace{gap:16px}}
 @media(prefers-reduced-motion:reduce){.continue,.continueArrow,.shortcut,.shortcutArrow{transition:none!important}}
+
+/* Integrated learning atelier: progress is the geometry, not an isolated dark card. */
+.workspace{gap:clamp(18px,2.4vw,32px)}
+.heading{padding-block-end:clamp(18px,2.8vw,32px)}
+.heading h1{font-size:clamp(36px,4.6vw,66px)}
+.atlas{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  border:0;border-block:1px solid var(--color-border);
+  background:
+    linear-gradient(90deg,transparent 49.7%,color-mix(in srgb,var(--color-primary) 7%,transparent) 50%,transparent 50.3%) 0 0/48px 48px,
+    linear-gradient(0deg,transparent 49.7%,color-mix(in srgb,var(--color-primary) 7%,transparent) 50%,transparent 50.3%) 0 0/48px 48px,
+    radial-gradient(ellipse at 30% 20%,color-mix(in srgb,#5c24ff 9%,transparent),transparent 65%);
+}
+.map{background:transparent;color:var(--color-foreground);padding:clamp(16px,2.5vw,36px);border-inline-end:1px solid var(--color-border)}
+.mapHead{color:var(--color-muted-foreground);border-bottom-color:var(--color-border);border-block-start-width:2px}
+.mapBody{gap:4px;padding-block:12px}
+.orbit{width:min(100%,290px);color:var(--color-muted-foreground)}
+.orbit strong{color:var(--color-foreground);font-size:clamp(42px,5.6vw,76px)}
+.mapBody h2{color:var(--color-foreground)}
+.reload{color:var(--color-primary)}
+.atlasRight{background:transparent;padding:clamp(16px,2.5vw,36px);justify-content:flex-end;gap:12px}
+.destination{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:180px;padding:12px 0 18px;isolation:isolate;overflow:hidden}
+.destinationGeometry{position:absolute;inset:0;width:100%;height:100%;color:var(--color-primary);opacity:.45;z-index:-1}
+.destinationKicker{font-size:11px;font-weight:900;color:var(--color-primary);margin-block-end:8px}
+.destination h2{font-size:clamp(24px,3vw,42px);line-height:1.28;font-weight:900;max-width:16ch;text-wrap:balance;color:var(--color-foreground)}
+.continue{background:linear-gradient(110deg,#5c24ff,#a41286);border-radius:8px 26px 26px 8px;padding:clamp(16px,2vw,24px)}
+:global([dir=rtl]) .continue{border-radius:26px 8px 8px 26px}
+.continue:hover{background:linear-gradient(110deg,#4613ce,#90106e)}
+.continue:focus-visible,.shortcut:focus-visible,.actionRow:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.metrics{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(110deg,#4719bc,#811495 60%,#a41275);color:white;min-width:0}
+.metric,.metric:first-child,.metric:nth-child(2){position:relative;grid-column:auto;border:0;border-inline-end:1px solid #ffffff3b;padding:clamp(17px,2.2vw,30px);gap:10px;justify-content:flex-start}
+.metric:last-child{border-inline-end:0}
+.metricLabel{color:#fff;font-size:12px;line-height:1.45}
+.metricLabel svg{color:#fff}
+.metric strong{color:white;font-size:clamp(24px,3.8vw,48px)}
+.metric strong:global(.mw-reward),.metricLabel svg:global(.mw-reward-icon){color:#ffe49a}
+.metricIndex{font-size:10px;color:#f4dfff;font-family:monospace}
+.actionRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-width:0;padding:clamp(16px,2.2vw,28px);border:1px solid var(--color-border);border-inline-start:4px solid var(--color-primary);background:var(--color-card);transition:border-color .2s}
+.actionRow:hover{border-color:var(--color-primary)}
+.challengeRow{border-inline-start-color:#b91c1c;background:linear-gradient(115deg,color-mix(in srgb,#b91c1c 7%,var(--color-card)),var(--color-card) 70%)}
+.examRow{background:linear-gradient(115deg,color-mix(in srgb,#5c24ff 8%,var(--color-card)),var(--color-card) 70%)}
+.recent{border:0;border-block:1px solid var(--color-border);background:transparent}
+.shortcutIcon{border-radius:50% 50% 8px 8px}
+@media(max-width:700px){.atlas{grid-template-columns:1fr}.map{border-inline-end:0;border-bottom:1px solid var(--color-border)}.orbit{width:min(100%,230px)}.destination{min-height:132px}.destinationGeometry{inset-inline-start:35%;width:65%}.atlasRight{gap:6px}.metric,.metric:first-child,.metric:nth-child(2){padding:12px 10px;min-height:0;gap:7px}.metricLabel{flex-wrap:wrap;font-size:11px}.metric strong{font-size:clamp(18px,5vw,30px);line-height:1.35}.metricIndex{font-size:9px}}
+@media(max-width:639px){.actionRow{grid-template-columns:minmax(0,1fr);gap:12px}.actionRow [data-atlas-action-label]{justify-self:stretch}}
+@media(prefers-reduced-motion:reduce){.actionRow{transition:none}.continue:hover .continueArrow{transform:none}}
