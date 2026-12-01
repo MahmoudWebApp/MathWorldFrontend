@@ -919,8 +919,12 @@ if(process.argv.includes('--api')){
        try{
         const response=await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded',timeout:25000});
         assert(response?.ok(),'HTTP '+response?.status());
-        await page.locator(path==='/contact'?'.mw-contact-panel h2':'.mw-auth-panel h1').waitFor();
-        await page.locator('header a[href$="/register"]:visible').count();
+        if(path==='/contact'){
+          await page.locator('form.mw-contact-panel').getByRole('heading',{name:'Send a message',exact:true}).waitFor();
+          await page.locator('section.mw-contact-panel').getByRole('heading',{name:'Contact information',exact:true}).waitFor();
+        }else{
+          await page.locator('.mw-auth-panel h1').waitFor();
+        }
         await page.waitForTimeout(900);
         if(path==='/contact'){
           assert.equal(await page.locator('form.mw-contact-panel').count(),1);
