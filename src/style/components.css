@@ -1069,3 +1069,11 @@ a.atlas-action.bg-primary,
 .atlas-dialog[dir="rtl"] { border-radius: 16px 6px 16px 6px; }
 .atlas-loader-grid { border-radius: 6px 16px 6px 16px; background-image: linear-gradient(to right, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--sr-primary-rgb) / .06) 1px, transparent 1px); background-size: 12px 12px; }
 [dir="rtl"] .atlas-loader-grid { border-radius: 16px 6px 16px 6px; }
+
+/* Student workspace: retain mathematical identity, reduce competing curves in study views. */
+body:has([data-student-workspace="study"]) .math-global-background > svg { opacity: .23; }
+body:has([data-student-workspace="study"]) .math-global-background::before { opacity: .10; }
+body:has([data-student-workspace="study"]) .math-global-grid { opacity: .18; }
+[data-student-sidebar] { scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--color-primary) 32%,var(--color-border)) transparent; }
+[data-student-sidebar]::-webkit-scrollbar { width: 5px; }
+[data-student-sidebar]::-webkit-scrollbar-thumb { background: color-mix(in srgb,var(--color-primary) 32%,var(--color-border)); border-radius: 6px; }

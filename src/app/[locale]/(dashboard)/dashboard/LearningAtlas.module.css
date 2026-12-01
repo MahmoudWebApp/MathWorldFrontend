@@ -108,3 +108,13 @@
 @media(prefers-reduced-motion:reduce){
   .continueArrow,.shortcutArrow{transform:none!important}
 }
+
+/* Compact the desktop introduction without touching the 320–420px ledger. */
+@media(min-width:1051px){
+ .heading{padding-block-end:18px}
+ .heading h1{font-size:clamp(36px,4vw,56px)}
+ .map,.atlasRight{padding:clamp(16px,2vw,28px)}
+ .orbit{width:min(100%,240px)}
+ .destination{min-height:132px}
+ .metric,.metric:first-child,.metric:nth-child(2){padding:clamp(16px,1.8vw,25px)}
+}

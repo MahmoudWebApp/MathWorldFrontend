@@ -334,6 +334,7 @@ if(process.argv.includes('--api')){
         assert.equal(await gallery.locator('[data-badge-state="pending"]').count(),2);
         assert.equal(await gallery.locator('[data-badge-state="earned"] [role="progressbar"]').getAttribute('aria-valuenow'),'5');
         assert(await gallery.locator('[data-badge-state]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Badge card overflow');
+        assert.equal(await gallery.locator('[data-badge-state]').first().evaluate(el=>getComputedStyle(el.parentElement.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete achievement grid must remain transparent');
        }
        if(path==='/dashboard/analytics'){
         const metrics=page.locator('[data-analytics-metrics]');
@@ -503,6 +504,9 @@ if(process.argv.includes('--api')){
         assert.equal(await topicSummary.locator('progress').getAttribute('value'),'0');
         await topicSummary.getByText('0 / 20',{exact:true}).waitFor();
         assert(await topicAtlas.locator('[data-topic-atlas-card]').evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),'Topic atlas card overflow');
+        assert.equal(await topicAtlas.locator('[data-topic-atlas-card]').first().evaluate(el=>getComputedStyle(el.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete topic grid must remain transparent');
+        assert.equal(await page.locator('[data-student-workspace]').getAttribute('data-student-workspace'),'study');
+        assert.equal(await page.locator('.math-global-background > svg').evaluate(el=>getComputedStyle(el).opacity),'0.23','Study backdrop must be subdued');
         const glyph=page.locator('[data-topic-geometry="arithmetic"]');
         await glyph.first().waitFor({state:'visible',timeout:10000});
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});

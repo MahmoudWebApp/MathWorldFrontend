@@ -123,7 +123,7 @@ export default function DailyChallengePage() {
                   (item.IsAnswered ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                    : index === nextIndex ? 'border-primary/60 bg-primary/10 text-primary' : 'border-border bg-muted/20 text-muted-foreground')}>
+                    : index === nextIndex ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
                 <span>{index + 1}</span>
                 {item.IsAnswered ? item.IsSolved
                   ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
