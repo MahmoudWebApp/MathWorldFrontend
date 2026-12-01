@@ -1,5 +1,5 @@
 'use client';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -74,21 +74,21 @@ export default function AdminEngagementPage() {
     x.StageId === resolvedId) ?? 0);
   const chartColor = variants[stageVisualIndex % variants.length].chart;
 
-  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
-    <header className="space-y-2">
+  return <main dir={ar ? 'rtl' : 'ltr'} data-admin-report="engagement" className={atlas.workspace}>
+    <header className={atlas.heading}>
       
-      <WorkspacePageHeader title={ar?'نشاط المراحل والفئات':'Stage and topic activity'} icon={Shapes}/>
+      <div><p className="text-xs font-bold text-primary">{ar?'تحليل النشاط':'ENGAGEMENT ATLAS'}</p><h1 className="text-gradient-math">{ar?'نشاط المراحل والفئات':'Stage and topic activity'}</h1></div><Shapes className="h-9 w-9 text-primary" aria-hidden="true"/>
       
     </header>
 
     <div className="grid gap-3 sm:grid-cols-2">
-      <Link href="/admin/engagement/students" className="rounded-2xl border border-primary/20 bg-card/80 p-4 transition-colors hover:bg-primary/5 hover:border-primary/40">
+      <Link href="/admin/engagement/students" className={atlas.managementLink}>
         <strong className="block font-bold">{ar ? 'التسجيل والدخول وسجل الطلاب' : 'Student sign-ins and event log'}</strong>
         <span className="mt-1 block text-xs text-muted-foreground">{ar
           ? 'التسجيل والدخول والخروج الصريح وآخر نشاط وسجل العمليات لكل طالب'
           : 'Registrations, sign-ins, explicit sign-outs and individual student activity; no admin events'}</span>
       </Link>
-      <Link href="/admin/analytics" className="rounded-2xl border border-primary/20 bg-card/80 p-4 transition-colors hover:bg-primary/5 hover:border-primary/40">
+      <Link href="/admin/analytics" className={atlas.managementLink}>
         <strong className="block font-bold">{ar ? 'إحصائيات التعلّم والتفاعل' : 'Learning and engagement analytics'}</strong>
         <span className="mt-1 block text-xs text-muted-foreground">{ar
           ? 'المتفوقون والأكثر حلاً والدقة والأخطاء حسب المرحلة والفئة'
@@ -150,7 +150,7 @@ export default function AdminEngagementPage() {
     </p>}
     {selectedStage && <>
       <section className="rounded-xl border bg-card p-4"><label className="block text-sm font-semibold">{ar?'الفئة':'Category'}<select className="mw-filter-field mt-2 w-full" value={categoryId} onChange={e=>{setCategoryId(Number(e.target.value));setShowAllCategories(false)}}><option value={0}>{ar?'كل الفئات':'All categories'}</option>{rankedCategories.map(c=><option key={c.CategoryId} value={c.CategoryId}>{ar?c.NameAr:c.NameEn}</option>)}</select></label></section>
-      <section className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <section className={atlas.chartGrid}>
         <div className="min-w-0 space-y-3 rounded-3xl border bg-card p-4 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-bold"><Shapes className="h-5 w-5 text-primary" />
             {ar ? 'الطلاب النشطون حسب الفئة' : 'Active learners by category'}
