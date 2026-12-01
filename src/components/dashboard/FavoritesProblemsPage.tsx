@@ -1,13 +1,13 @@
 'use client';
 
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import { PracticeCollectionHeader } from '@/components/dashboard/PracticeCollectionHeader';
+import design from '@/components/dashboard/PracticeCollection.module.css';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { useGetUserProblemPageQuery, useGetLearningStageQuery, useToggleFavoriteMutation } from '@/store/api/usersApi';
 import { Pagination } from '@/components/ui/Pagination';
 import { ProblemCard } from '@/components/problems/ProblemCard';
-import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { AlertCircle, Heart, X } from 'lucide-react';
 import { DirectionalArrow } from '@/components/ui/DirectionalNavigation';
@@ -51,7 +51,7 @@ export function FavoritesProblemsPage() {
 
   if ((error || stageError) && !favorites) {
     return (
-      <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
+      <div className={design.workspace}>
         <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
           <AlertCircle className="h-12 w-12" />
           <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
@@ -64,20 +64,20 @@ export function FavoritesProblemsPage() {
   }
 
   return (
-    <div className="container mx-auto lg:px-24 md:px-16 px-4 py-8">
-      <WorkspacePageHeader title={t('favorites.title')} icon={Heart} iconTone="favorite" count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} />
+    <div data-practice-collection="favorites" className={design.workspace} style={{'--collection-accent':'#c51678'} as import('react').CSSProperties}>
+      <PracticeCollectionHeader title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={locale==='ar'?'مسألة محفوظة':'Saved problems'}/>
 
       {/* Problems List */}
       {stageLoading || isLoading || (isFetching&&!favorites) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : stageFavorites.length > 0 ? (
-        <div className="space-y-4">
+        <div className={design.list}>
           {stageFavorites.map((problem) => (
-            <div key={problem.Id} className="relative group/card">
+            <div key={problem.Id} className={design.entry}>
               <ProblemCard problem={problem} />
               
               {/* Remove Button */}
-              <Button
+              <div className={design.entryFooter}><Button
                 variant="ghost"
                 size="sm"
                 className="mt-1 ms-auto flex text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
@@ -89,14 +89,13 @@ export function FavoritesProblemsPage() {
               >
                 <X className="h-4 w-4" />
                 <span className="sr-only">{t('favorites.remove')}</span>
-              </Button>
+              </Button></div>
             </div>
           ))}
           {totalCount>5&&<Pagination page={page} pageSize={5} total={totalCount} onPageChange={setPage} disabled={isFetching}/>}
         </div>
       ) : (
-        <Card className="border-dashed">
-          <CardContent className="p-12 text-center">
+        <section className={design.empty}>
             <Heart className="h-16 w-16 mx-auto mb-4 text-red-500" />
             <h3 className="text-xl font-semibold mb-2">{t('favorites.empty.title')}</h3>
             <p className="text-muted-foreground mb-6">{t('favorites.empty.description')}</p>
@@ -106,8 +105,7 @@ export function FavoritesProblemsPage() {
                 <DirectionalArrow direction="forward" className="ms-2" />
               </Link>
             </Button>
-          </CardContent>
-        </Card>
+        </section>
       )}
     </div>
   );
