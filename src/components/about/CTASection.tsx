@@ -1,5 +1,7 @@
 'use client';
 
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/Button';
@@ -27,7 +29,7 @@ export function CTASection() {
             </div>
           </div>
 
-          <h2 className="text-3xl lg:text-4xl font-bold mb-4">{t('cta.title')}</h2>
+          <h2 className="text-3xl lg:text-4xl font-bold mb-4"><AccentHeadingText text={t('cta.title')}/></h2>
           <p className="text-muted-foreground text-lg mb-10 max-w-xl mx-auto">
             {t('cta.subtitle')}
           </p>
