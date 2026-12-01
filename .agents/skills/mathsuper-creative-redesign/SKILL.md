@@ -37,3 +37,6 @@ Repeated sections with the same purpose and content must use the same canonical 
 
 ## Owner clarification — mobile v2 and visual parity (2026-12-01)
 Actual Android screenshots supersede visual approval based on fixture renders. Mobile must reach the web's design quality with a native composition, not repeated top-color rules or default Material layouts. Preserve the original web title wave; use meaningful native motion with reduced-motion support. Repeated surfaces use one canonical component per platform, matched tokens, semantic colors, labels, states and verified feature contracts. Prioritize SafeArea and dialog action visibility, correct math rendering, actual device evidence. Never mark an item closed without its acceptance evidence. See M01–M12 in roadmap.
+
+## Owner clarification — button motion (2026-12-01)
+Web-wide B01 is required before visual acceptance. Restore a refined wave on signature CTAs, keep fixed purple/pink identity (no blue/red/blue cycling), and give utility and semantic actions distinct restrained hover/focus/press states. Read [button motion specification](references/button-motion.md) before touching buttons. Preserve existing title motion, semantics, reduced motion and role behavior.
