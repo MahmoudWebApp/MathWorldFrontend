@@ -1,5 +1,6 @@
 'use client';
 
+import gallery from './AchievementGallery.module.css';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, LockKeyhole, Medal, RefreshCw, Sparkles, GraduationCap, Trophy, Crown, Puzzle, Gem, Target, Flame, Zap, Globe } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -33,10 +34,10 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
   const displayed = compact ? ordered.slice(0,4) : ordered;
 
   return (
-    <section className="space-y-4 rounded-3xl border border-primary/15 bg-card p-5 sm:p-6">
-      <header className="flex items-center justify-between gap-3 border-b border-border/60 pb-4">
-        {compact?<h2 className="text-lg font-extrabold">{ar?'الشارات والإنجازات':'Badges & achievements'}</h2>:<h1 className="text-gradient-math text-2xl font-extrabold sm:text-3xl">{ar?'الشارات والإنجازات':'Badges & achievements'}</h1>}
-        <span className="flex shrink-0 items-center gap-2 rounded-xl bg-reward-gold/10 px-3 py-2 mw-reward">
+    <section data-achievement-gallery={compact?"compact":"full"} className={`${gallery.gallery} space-y-4 ${compact?gallery.compact:""}`}>
+      <header className={gallery.header}><div className="min-w-0"><p className={gallery.kicker}>{ar?"معرض الإنجاز":"MILESTONE GALLERY"}</p>
+        {compact?<h2 className={gallery.title}>{ar?'الشارات والإنجازات':'Badges & achievements'}</h2>:<h1 className={`${gallery.title} text-gradient-math`}>{ar?'الشارات والإنجازات':'Badges & achievements'}</h1>}</div>
+        <span className={`${gallery.count} mw-reward`}>
           {data&&<strong dir="ltr" className="tabular-nums" aria-label={ar?'الشارات المكتسبة من المتاحة':'Earned out of available badges'}>{data.EarnedCount} / {available.length}</strong>}
           <Medal className="h-6 w-6 mw-reward-icon" aria-hidden="true"/>
         </span>
@@ -55,27 +56,23 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
         </div>
       ) : (
         <>
-          {!compact && data.NextMilestone !== null && <p className="text-sm text-muted-foreground">
+          {!compact && data.NextMilestone !== null && <p className={gallery.milestone}>
             <Sparkles className="me-2 inline h-4 w-4 text-primary" aria-hidden="true" />
             {ar ? `الشارة القادمة عند حل ${data.NextMilestone} مسألة مختلفة.`
               : `Your next badge unlocks at ${data.NextMilestone} unique solved problems.`}
           </p>}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={gallery.grid}>
             {displayed.map(badge => {
               const name = ar ? badge.TitleAr : badge.TitleEn;
               const locked = !badge.IsAvailable;
               const Emblem = icons[badge.Icon as keyof typeof icons] ?? Medal;
               const description = ar ? badge.DescriptionAr : badge.DescriptionEn;
               const card = (
-                <motion.div whileHover={reduced ? undefined : { y: -3 }} transition={{duration:0.18}} className={`flex h-full min-h-40 flex-col items-center atlas-surface border p-3 text-center ${locked
-                  ? 'border-border bg-muted/20 text-muted-foreground'
-                  : badge.Earned
-                    ? 'border-reward-gold/60 bg-reward-gold/5'
-                    : 'border-border bg-card'}`}>
-                  <AtlasEmblem className="mb-3 h-16 w-16" earned={badge.Earned} locked={locked}>
+                <motion.div whileHover={reduced ? undefined : { y: -3 }} transition={{duration:0.18}} data-badge-state={locked?"locked":badge.Earned?"earned":"pending"} className={gallery.card}>
+                  <div className={gallery.medalFrame}><AtlasEmblem className="h-16 w-16" earned={badge.Earned} locked={locked}>
                     <Emblem className="h-8 w-8" aria-hidden="true" />
                     {locked ? <LockKeyhole className="absolute -bottom-1 -end-1 h-5 w-5 rounded-full border bg-card p-0.5 text-muted-foreground" aria-hidden="true"/> : badge.Earned ? <CheckCircle2 className="absolute -bottom-1 -end-1 h-5 w-5 rounded-full bg-card text-emerald-600 dark:text-emerald-400" aria-hidden="true"/> : null}
-                  </AtlasEmblem>
+                  </AtlasEmblem></div>
                   <strong className="text-sm">{name}</strong>
                   {description && !compact && <span className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</span>}
                   {locked ? (
@@ -88,7 +85,7 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
                       <span className="text-[11px] text-muted-foreground">{unitLabel(badge.Unit,ar)}</span>
                       <div role="progressbar" aria-label={name}
                         aria-valuemin={0} aria-valuemax={badge.RequiredSolved}
-                        aria-valuenow={badge.CurrentProgress}
+                        aria-valuenow={Math.max(0,Math.min(badge.RequiredSolved,badge.CurrentProgress))}
                         className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                         <div className={'h-full rounded-full '+(badge.Earned?'bg-emerald-500':'bg-reward-gold')}
                           style={{ width: `${badge.RequiredSolved > 0 ? Math.min(100, 100 * badge.CurrentProgress / badge.RequiredSolved) : 0}%` }} />
@@ -99,7 +96,7 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
               );
               return locked ? (
                 <LockedPremiumDialog key={badge.Key} featureName={name}>
-                  <button type="button" className="block h-full w-full rounded-2xl text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  <button type="button" className="block h-full w-full min-w-0 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     aria-label={ar ? `${name} — شارة Premium مقفولة` : `${name} — locked Premium badge`}>
                     {card}
                   </button>
