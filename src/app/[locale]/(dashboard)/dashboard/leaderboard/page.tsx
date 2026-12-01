@@ -1,7 +1,7 @@
 'use client';
 import {StudentAvatar} from '@/components/auth/StudentCustomization';
 
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -55,8 +55,8 @@ export default function StudentLeaderboardPage() {
   }, [data, page, pages]);
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10" dir={ar ? 'rtl' : 'ltr'}>
-      <WorkspacePageHeader title={ar?'المتفوقون':'Leaderboard'} icon={Trophy}/>
+    <main data-competition-studio="leaderboard" className={studio.workspace} dir={ar ? 'rtl' : 'ltr'}>
+      <header className={studio.header}><div><p className={studio.kicker}>{ar?'مجتمع التعلّم':'LEARNING COMMUNITY'}</p><h1 className={`${studio.title} text-gradient-math`}>{ar?'المتفوقون':'Leaderboard'}</h1></div><Trophy className="h-9 w-9 mw-reward-icon" aria-hidden="true"/></header>
 
       {!isStudent ? (
         <section className="space-y-3 rounded-2xl border bg-card p-6">
@@ -83,7 +83,7 @@ export default function StudentLeaderboardPage() {
         </section>
       ) : (
         <>
-          <section className="rounded-2xl border bg-card p-4 sm:p-5">
+          <section className={studio.field}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-muted-foreground">{ar ? 'مرحلتك الحالية' : 'Your selected stage'}</p>
@@ -109,8 +109,8 @@ export default function StudentLeaderboardPage() {
               <button onClick={() => void refetch()} className="font-semibold text-primary">{ar ? 'إعادة المحاولة' : 'Retry'}</button>
             </section>
           ) : (
-            <section className="overflow-hidden rounded-2xl border bg-card">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b p-5">
+            <section className="min-w-0 border-block border-border bg-card">
+              <div className={studio.rankSummary}>
                 <div className="flex items-center gap-2">
                   <Medal className="h-5 w-5 mw-reward-icon" aria-hidden="true" />
                   <h2 className="font-bold">{ar ? 'ترتيب الطلاب' : 'Learner rankings'}</h2>
@@ -140,7 +140,7 @@ export default function StudentLeaderboardPage() {
                   </Link>
                 </div>
               ) : (
-                <ol className="space-y-2 p-3 sm:p-4">
+                <ol className={studio.rankList}>
                   {data.Entries.map((entry,index) => {
                     const podium =
                       entry.Rank === 1 ? {
@@ -159,9 +159,7 @@ export default function StudentLeaderboardPage() {
                     return (
                       <motion.li key={entry.Rank} initial={reduced?false:{opacity:.8,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.2,delay:reduced?0:Math.min(index,7)*.035}}
                         aria-label={`${podium.label}، ${entry.IsCurrentUser ? (ar ? 'ترتيبك' : 'Your ranking') : entry.DisplayName}`}
-                        className={`grid grid-cols-1 items-center gap-3 rounded-xl border p-3 transition-colors sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6 sm:px-5 ${entry.IsCurrentUser
-                          ? 'border-violet-400/60 bg-violet-50 dark:border-violet-400/60 dark:bg-violet-400/10'
-                          : 'border-border bg-card'}`}>
+                        data-rank={entry.Rank} data-current={entry.IsCurrentUser} className={studio.rankRow}>
                         <div className="flex min-w-0 items-center gap-3">
                           <div className="relative my-1 me-2 shrink-0">
                             <StudentAvatar avatarKey={entry.AvatarKey} className="h-12 w-12 sm:h-14 sm:w-14"/>
