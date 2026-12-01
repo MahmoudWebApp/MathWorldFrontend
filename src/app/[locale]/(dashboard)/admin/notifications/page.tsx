@@ -165,7 +165,7 @@ export default function AdminNotificationsPage() {
         {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
         {result && <p role="status" className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">{result}</p>}
         <button disabled={sending || (channel === 'email' && !emailReady)} type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
+          className="inline-flex items-center gap-2 mw-button-standard mw-button-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
           <Send className="h-4 w-4" />
           {sending ? (ar ? 'جارٍ الإرسال' : 'Sending')
             : channel === 'email' ? (ar ? 'مراجعة وإرسال البريد' : 'Review and send email')
