@@ -1,5 +1,5 @@
 'use client';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { useState, type FormEvent } from 'react';
 import { useLocale } from 'next-intl';
@@ -91,14 +91,14 @@ export default function AdminNotificationsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+    <main data-admin-operations="notifications" className={atlas.workspace}>
       
       <div className="space-y-2">
-        <WorkspacePageHeader title={ar?'الإشعارات':'Notifications'} icon={BellRing}/>
+        <header className={atlas.heading}><div><p className="text-xs font-bold text-primary">{ar?"التواصل مع الطلاب":"LEARNER COMMUNICATION"}</p><h1 className="text-gradient-math">{ar?"الإشعارات":"Notifications"}</h1></div><BellRing className="h-9 w-9 text-primary" aria-hidden="true"/></header>
         
       </div>
       <form onSubmit={(event) => void onSubmit(event)}
-        className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6">
+        className={`${atlas.editor} space-y-5`}>
         <fieldset className="space-y-2"><legend className="font-semibold">{ar?'نطاق الإرسال':'Recipients'}</legend><div className="flex flex-wrap gap-4"><label className="flex items-center gap-2"><input type="radio" checked={audience==='one'} onChange={()=>setAudience('one')}/>{ar?'طالب محدد':'One student'}</label><label className="flex items-center gap-2"><input type="radio" checked={audience==='all'} onChange={()=>{setAudience('all');setChannel('inapp')}}/>{ar?'جميع الطلاب':'All students'}</label></div></fieldset>
         <fieldset className="space-y-2">
           <legend className="font-semibold">{ar ? 'طريقة الإرسال' : 'Delivery channel'}</legend>
