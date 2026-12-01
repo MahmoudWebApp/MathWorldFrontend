@@ -728,6 +728,21 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
       await hero.locator('h1').waitFor();
+      const join=hero.locator('a.mw-button-secondary');
+      const fill=hero.locator('a.mw-button-primary');
+      assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');
+      assert((await join.getAttribute('href')).endsWith('/login'),'Guest auth route must remain unchanged');
+      for(const action of [join,fill]){
+        assert.equal(await action.evaluate(el=>getComputedStyle(el).borderRadius),'0px','Standard actions use architectural square edges');
+        assert.equal(await action.evaluate(el=>getComputedStyle(el).animationName),'none','No perpetual button color cycling');
+      }
+      if(width===1440){
+        const idle=await fill.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        await fill.hover();
+        const active=await fill.evaluate(el=>getComputedStyle(el).backgroundPosition);
+        assert.notEqual(active,idle,'Directional fill changes on hover even with reduced motion (static state)');
+        await page.mouse.move(0,0);
+      }
       const accent=hero.locator('h1 .sr-title-accent');
       await accent.waitFor();
       assert.equal(await accent.evaluate(el=>getComputedStyle(el).animationName),'none','Reduced motion must disable the title wave');
