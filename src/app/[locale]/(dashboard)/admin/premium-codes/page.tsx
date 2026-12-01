@@ -1,7 +1,7 @@
 'use client';
 import { Pagination } from '@/components/ui/Pagination';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/Dialog';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import atlas from '@/components/admin/AdminAtlas.module.css';
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -87,10 +87,9 @@ export default function AdminPremiumGiftCodesPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main data-admin-operations="codes" className={atlas.workspace}>
       
-      <header className="space-y-3">
-        <WorkspacePageHeader title={ar?'أكواد Premium':'Premium codes'} icon={Gift}/>
+      <header className="space-y-3"><div className={atlas.heading}><div><p className="text-xs font-bold text-primary">{ar?"إدارة الاشتراكات":"SUBSCRIPTION OPERATIONS"}</p><h1 className="text-gradient-math">{ar?"أكواد Premium":"Premium codes"}</h1></div><Gift className="h-9 w-9 text-primary" aria-hidden="true"/></div>
         
         <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
           <ShieldCheck className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
@@ -102,7 +101,7 @@ export default function AdminPremiumGiftCodesPage() {
         </div>
       </header>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5">
+      <section className={`${atlas.editor} space-y-4`}>
         <h2 className="text-lg font-bold">{ar ? 'إنشاء كود Premium ترويجي' : 'Create a promotional Premium code'}</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="space-y-2 sm:col-span-3">
@@ -158,7 +157,7 @@ export default function AdminPremiumGiftCodesPage() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5">
+      <section className={`${atlas.editor} space-y-4`}>
         <h2 className="text-lg font-bold">{ar ? 'سجل الأكواد (بدون إظهار النص السري)' : 'Code history (no plaintext codes)'}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label={ar?'حالة الكود':'Code status'} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);setSelected([]);}} className="rounded-xl border bg-background p-2 text-sm">{Object.entries(statusLabels).map(([key,label])=><option value={key} key={key}>{label}</option>)}</select>
