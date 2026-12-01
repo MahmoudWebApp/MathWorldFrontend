@@ -1174,7 +1174,18 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  .mw-button-standard,.mw-button-semantic,.mw-admin-action,.mw-topic-action,.mw-topic-action-solid { transition:none; }
+  /* Match the specificity of the normal semantic selector. A bare
+     .mw-button-semantic loses to its earlier :not(...) rule. */
+  .mw-button-standard,
+  .mw-button-semantic:not(.mw-button-primary,.mw-button-secondary),
+  .mw-admin-action,.mw-topic-action,.mw-topic-action-solid {
+    transition:none;
+    animation:none;
+  }
+  :is(.atlas-action.mw-button-primary.sr-wave-button,.mw-button-primary.mw-button-standard,.atlas-action.mw-button-secondary,.mw-button-secondary.mw-button-standard) {
+    transition:none;
+    animation:none;
+  }
 }
 @media (forced-colors:active) {
   .mw-button-primary.mw-button-standard,.mw-button-secondary.mw-button-standard {
