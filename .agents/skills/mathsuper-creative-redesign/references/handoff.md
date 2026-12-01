@@ -180,3 +180,5 @@ Owner supplied actual Arabic/light Android screenshots and rejected mobile visua
 
 ## B01 planning checkpoint — 2026-12-01
 Owner requested refined mathematical hovers throughout Web, restoring the earlier wave feeling while removing perceived blue/red/blue cycling. Reviewed DEV Webdeasy article (Awwwards URL retrieval timed out), current Button.tsx and components.css cascade, representative raw actions. Added references/button-motion.md and mandatory B01 gate. No UI code edited; full route inventory, actual computed styles, live demos and visual tests pending. Resume B01 before VA08; mobile M08/M09 can continue separately. No production, Aiven, bank or backend change.
+
+Owner follow-up: prefers fill-on-hover and geometric buttons without rounded corners. Recorded square-edge default and diagonal/wave fill comparison in B01; implementation still pending.
