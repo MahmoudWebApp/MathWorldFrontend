@@ -17,8 +17,8 @@ export function SkillsPopover({trigger,title,children}:{trigger:ReactElement;tit
   const ar=useLocale()==='ar';
   return <Popover.Root modal={false}>
     <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-    <Popover.Portal><Popover.Content dir={ar?'rtl':'ltr'} side="bottom" align="start" sideOffset={9} collisionPadding={12} className="z-[70] w-[min(88vw,430px)] max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-xl outline-none">
-      <Popover.Arrow className="fill-popover stroke-border" width={16} height={8}/>
+    <Popover.Portal><Popover.Content dir={ar?'rtl':'ltr'} side="bottom" align="start" sideOffset={9} collisionPadding={12} data-skills-popover className="mw-skills-popover z-[70] w-[min(88vw,430px)] max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-none border border-border border-t-2 border-t-primary bg-popover p-4 text-popover-foreground outline-none focus-visible:outline-2 focus-visible:outline-primary">
+      
       <div className="mb-3 space-y-1 border-b pb-3"><h3 className="flex items-center gap-2 font-bold text-primary"><BookOpenCheck className="h-5 w-5"/>{ar?'المهارات التعليمية':'Learning skills'}</h3><p className="text-sm text-muted-foreground">{title}</p></div>
       {children}
     </Popover.Content></Popover.Portal>
@@ -39,7 +39,7 @@ function PublishedSkills({stageId,categoryId}:{stageId:number;categoryId:number}
           <div role="alert" className="space-y-3 text-sm">
             <p>{ar ? 'تعذّر تحميل مهارات هذه الفئة من الخادم.' : 'Could not load skills for this topic.'}</p>
             <button type="button" onClick={() => void refetch()}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground">
+              className="inline-flex min-h-10 items-center gap-2 mw-button-standard mw-button-primary px-4 font-bold text-primary-foreground">
               <RefreshCw className="h-4 w-4" />
               {ar ? 'إعادة المحاولة' : 'Retry'}
             </button>
@@ -47,9 +47,9 @@ function PublishedSkills({stageId,categoryId}:{stageId:number;categoryId:number}
         ) : published.length ? (
           <div className="max-h-[55vh] space-y-3 overflow-y-auto">
             {published.map((skill, index) => (
-              <div key={skill.StableKey} className="rounded-xl border border-border/80 bg-muted/25 px-4 py-3">
+              <div key={skill.StableKey} className="border-b border-border/80 px-1 py-3">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center border border-primary/25 bg-primary/10 text-xs font-bold text-primary">
                     {index + 1}
                   </span>
                   <div className="min-w-0">

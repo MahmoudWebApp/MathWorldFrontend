@@ -110,9 +110,9 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
 
       </>}
       {!isAuthenticated && (
-        <div className="mt-8 flex justify-center">
-          <Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:opacity-90">
-            {ar ? 'انضم إلينا' : 'Join us'}
+        <div className="mt-8 flex justify-center border-t border-border pt-6">
+          <Link href="/register" data-stage-join className="inline-flex min-h-11 items-center justify-center mw-button-standard mw-button-primary mw-button-wave px-6 py-3 text-sm font-bold text-primary-foreground">
+            {ar ? 'انضم لنا' : 'Join us'}
           </Link>
         </div>
       )}

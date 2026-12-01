@@ -1192,3 +1192,10 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
     background-image:none; background-color:ButtonFace; color:ButtonText; border:1px solid ButtonText;
   }
 }
+
+/* Mathematical loader and shared skills popover. */
+.mw-loader-orbit { transform-origin:32px 32px; animation:mw-geometric-orbit 1.8s linear infinite; }
+@keyframes mw-geometric-orbit { to { transform:rotate(360deg); } }
+.mw-skills-popover { transform-origin:var(--radix-popover-content-transform-origin); animation:mw-skills-enter 160ms ease-out both; }
+@keyframes mw-skills-enter { from { opacity:0; transform:translateY(4px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .mw-loader-orbit,.mw-skills-popover { animation:none; } }

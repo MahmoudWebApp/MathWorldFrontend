@@ -392,9 +392,9 @@ export type AnalyticsExportRequest = 'ar'|'en'|({lang:'ar'|'en'} & AnalyticsFilt
 export interface GradeReportScope {userId:number;stageId:number;trackId:number}
 export interface CurrentGradeReport {
   TrackId:number; StageId:number; Track:{Id:number;NameAr:string;NameEn:string};
-  ProblemsCount:number; Solved:number; CompletionPercent:number|null;
-  Attempts:number; AccuracyPercent:number|null; Points:number;
-  Categories:{CategoryId:number;NameAr:string;NameEn:string;ProblemsCount:number;Solved:number;Mastered:number;MasteryPercent:number|null;Attempts:number;AccuracyPercent:number|null;Correct:number;Points:number}[];
+  ProblemsCount:number; Solved:number; CompletionPercent?:number|null;
+  Attempts:number; AccuracyPercent?:number|null; Points:number;
+  Categories:{CategoryId:number;NameAr:string;NameEn:string;ProblemsCount:number;Solved:number;Mastered:number;MasteryPercent?:number|null;Attempts:number;AccuracyPercent?:number|null;Correct:number;Points:number}[];
   RecentAttempts:{ProblemId:number;CategoryId:number;TitleAr:string;TitleEn:string;IsCorrect:boolean;PointsEarned:number;SubmittedAtUtc:string;Source:string}[];
   MetricsScope:'CurrentTrack';
   ProgressScope:'CurrentPracticeCycle'|'SharedStagePracticeCycle';

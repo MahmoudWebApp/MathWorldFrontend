@@ -87,3 +87,6 @@ VA/M11-I: candidate Web canonical current-grade report view uses same existing b
 
 
 VA/M11-J: wide report checks now cover both report views without removing existing assertions; focused hydration matrix extended to Premium after independent #418 recurrence. Flutter CI 5/5, fixture visual review 28 images complete; physical Android and Web CI remain open. No release.
+
+
+Post-release owner corrections: grade report omitted nullable fields, Premium parity, logo-free geometric loader, skills popover, stage CTA. Candidate only; verify local fixture CI and visuals before owner release approval.
