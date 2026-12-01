@@ -33,16 +33,25 @@ function MathematicalField({ ar }: { ar: boolean }) {
   const [angle, setAngle] = useState(24);
   const id = useId();
   const scene = useMemo(() => {
-    const faces = Array.from({ length: 64 }, (_, i) => {
-      const u = i * Math.PI * 2 / 64;
-      const next = (i + 1) * Math.PI * 2 / 64;
-      const ps = [point(u, -.72, angle), point(next, -.72, angle), point(next, .72, angle), point(u, .72, angle)];
-      return { i, path: ps.map(xy).join(" "), depth: ps.reduce((a, p) => a + p.z, 0) / 4,
-        hue: 262 + 63 * (1 + Math.cos(u)) / 2 };
-    }).sort((a, b) => a.depth - b.depth);
-    const contours = [-.72, -.36, 0, .36, .72].map(v =>
-      Array.from({ length: 129 }, (_, i) => xy(point(i * Math.PI * 2 / 128, v, angle))).join(" "));
-    return { faces, contours };
+    // Tessellate in both directions. Shade each patch using its projected
+    // normal, then paint far-to-near so the mesh retains its surface depth.
+    const steps=80, strips=8;
+    const faces=Array.from({length:steps*strips},(_,i)=>{
+      const u=(Math.floor(i/strips))*2*Math.PI/steps;
+      const next=u+2*Math.PI/steps;
+      const v=-.72+(i%strips)*1.44/strips;
+      const w=v+1.44/strips;
+      const ps=[point(u,v,angle),point(next,v,angle),point(next,w,angle),point(u,w,angle)];
+      const a={x:ps[1].x-ps[0].x,y:ps[1].y-ps[0].y,z:(ps[1].z-ps[0].z)*116};
+      const b={x:ps[3].x-ps[0].x,y:ps[3].y-ps[0].y,z:(ps[3].z-ps[0].z)*116};
+      const nx=a.y*b.z-a.z*b.y,ny=a.z*b.x-a.x*b.z,nz=a.x*b.y-a.y*b.x;
+      const length=Math.hypot(nx,ny,nz)||1;
+      const diffuse=Math.abs((-.37*nx-.55*ny+.75*nz)/length);
+      const blend=(1+Math.cos(u-.65))/2;
+      return {i,path:ps.map(xy).join(" "),depth:ps.reduce((sum,p)=>sum+p.z,0)/4,
+        hue:258+72*blend,light:35+29*diffuse+5*blend};
+    }).sort((a,b)=>a.depth-b.depth);
+    return {faces};
   }, [angle]);
   return (
     <figure className={styles.field} data-math-architecture-field>
@@ -54,33 +63,34 @@ function MathematicalField({ ar }: { ar: boolean }) {
         aria-label={ar ? "إسقاط ثلاثي الأبعاد لشريط موبيوس، يتغير حسب زاوية الدوران" : "Three-dimensional projection of a Möbius strip, controlled by rotation"}>
         <defs>
           <pattern id={id + "-grid"} width="32" height="32" patternUnits="userSpaceOnUse">
-            <path d="M32 0H0V32" fill="none" stroke="#fff" strokeOpacity=".065" strokeWidth="1"/>
+            <path d="M32 0H0V32" fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1"/>
           </pattern>
           <radialGradient id={id + "-glow"}>
-            <stop stopColor="#5c24ff" stopOpacity=".30"/>
+            <stop stopColor="#5c24ff" stopOpacity=".17"/>
             <stop offset="1" stopColor="#5c24ff" stopOpacity="0"/>
           </radialGradient>
         </defs>
         <rect x="16" y="12" width="608" height="456" fill={"url(#"+id+"-grid)"}/>
         <ellipse cx="320" cy="235" rx="300" ry="214" fill={"url(#"+id+"-glow)"}/>
-        <g fill="none" stroke="#d8c8ff" strokeOpacity=".28" strokeWidth="1">
+        <g fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1">
           <circle cx="320" cy="233" r="205" strokeDasharray="2 7"/>
+          <ellipse cx="320" cy="233" rx="270" ry="92" transform="rotate(-18 320 233)"/>
+          <ellipse cx="320" cy="233" rx="265" ry="95" transform="rotate(32 320 233)" strokeDasharray="1 5"/>
+          {Array.from({length:9},(_,i)=><path key={i} d={`M${35+i*17} 440 V${220-i*9} A${285-i*17} ${190-i*9} 0 0 1 ${605-i*17} ${220-i*9} V440`} strokeOpacity=".12"/>)}
           <path d="M64 233H576M320 25V443" strokeDasharray="4 8"/>
           <path d="M20 46V16H50M590 16H620V46M20 433V463H50M590 463H620V433"/>
         </g>
         {scene.faces.map(f => <polygon key={f.i} points={f.path}
-          fill={"hsl("+f.hue.toFixed(0)+" 87% "+(51+f.depth*8).toFixed(0)+"%)"}
-          stroke="#ede2ff" strokeOpacity=".36" strokeWidth=".7"/>)}
-        {scene.contours.map((line,i)=><polyline key={i} points={line} fill="none"
-          stroke="#f4d8ff" strokeOpacity={i===2?.5:.23} strokeWidth=".8"/>)}
-        <g fill="#e1d7f0" fontSize="12" fontFamily="monospace">
+          fill={"hsl("+f.hue.toFixed(0)+" 87% "+f.light.toFixed(0)+"%)"}
+          stroke="#f3e8ff" strokeOpacity=".42" strokeWidth=".48"/>)}
+        <g fill="currentColor" fontSize="12" fontFamily="monospace">
           <text x="32" y="37">01</text><text x="608" y="449" textAnchor="end">2π</text>
           <text x="330" y="42">y</text><text x="574" y="223">x</text>
         </g>
       </svg>
       <figcaption className={styles.fieldCaption}>
         <div><strong>{ar ? "شريط موبيوس" : "Möbius strip"}</strong>
-          <span dir="ltr">u ∈ [0, 2π]</span></div>
+          <span dir="ltr">u ∈ [0, 2π] · χ = 0</span></div>
         <div className={styles.control}>
           <label htmlFor={id} >{ar ? "زاوية الدوران" : "Rotation"} <output htmlFor={id} dir="ltr">{angle}°</output></label>
           <input id={id} type="range" min="0" max="360" step="1" value={angle}
