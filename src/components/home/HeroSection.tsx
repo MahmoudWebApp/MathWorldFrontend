@@ -106,17 +106,17 @@ export function HeroSection() {
       <div className={styles.plate}>
         <div className={styles.index} aria-hidden="true"><span dir="ltr">01 / ∞</span><span>{ar ? "عالم من الاحتمالات" : "A WORLD OF POSSIBILITIES"}</span></div>
         <div className={styles.heroGrid}>
-          <motion.div className={styles.editorial} initial={false}
-            animate={{ x: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .35 }}>
+          <motion.div className={styles.editorial} initial={reduced ? false : { opacity: .94, y: 12 }}
+            animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .46, ease: [0.2, 0.8, 0.2, 1] }}>
             <p className={styles.kicker}><span aria-hidden="true">+</span>{t("hero.tagline")}</p>
             <h1 className={styles.title}>{words.join(" ")}{" "}<span>{emphasis}</span></h1>
             <p className={styles.subtitle}>{t("hero.subtitle")}</p>
             <div className={styles.actions}>
               <Link className={styles.primaryAction} href="/stages">
                 <span>{t("hero.browseStages")}</span>
-                <span className={styles.actionIcon}><Arrow aria-hidden="true" /></span>
+                <motion.span className={styles.actionIcon} whileTap={reduced?undefined:{scale:.88}}><Arrow aria-hidden="true" /></motion.span>
               </Link>
-              <Link className={styles.secondaryAction} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated && user?.Role === "Supervisor" ? "/supervisor" : isAuthenticated ? "/admin" : "/login"}>
+              <Link className={styles.secondaryAction} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
                 {isAuthenticated ? t("nav.dashboard") : t("nav.login")}
                 <Arrow size={19} aria-hidden="true"/>
               </Link>

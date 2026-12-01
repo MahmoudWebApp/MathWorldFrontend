@@ -58,3 +58,33 @@
 .stageFigure svg{width:84%;height:84%}
 @media(max-width:760px){.stageIntro{grid-template-columns:1fr;gap:10px}.stageList{grid-template-columns:1fr}.stageEntry:nth-child(odd){border-inline-end:0}.stageEntry{padding:19px 0;min-height:180px;grid-template-columns:minmax(0,1fr) minmax(86px,.35fr)}}
 @media(prefers-reduced-motion:reduce){.stageEntry,.stageFigure,.stageLink svg{transition:none!important}}
+
+/* Public reading room: typography and ruled lines, no stacked decorative cards. */
+.referenceSection{padding:clamp(30px,5vw,70px) clamp(16px,5vw,84px);border-block:1px solid var(--color-border);background:var(--color-card)}
+.referenceGrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,6vw,92px);max-width:1312px;margin:auto}
+.referenceTitle{font-size:clamp(26px,3vw,44px);line-height:1.28;font-weight:900;margin-top:12px}
+.referenceDescription{font-size:14px;line-height:1.85;color:var(--color-muted-foreground);margin-top:16px;max-width:48ch}
+.referenceList{border-top:1px solid var(--color-border);min-width:0}
+.referenceRow{display:grid;grid-template-columns:minmax(40px,auto) minmax(0,1fr) 24px;align-items:center;gap:15px;min-height:84px;padding:12px 0;border-bottom:1px solid var(--color-border);color:var(--color-foreground)}
+.referenceMark{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--color-border);font-size:20px;font-weight:900;color:var(--color-primary)}
+.referenceRow strong{display:block;font-size:17px;font-weight:900;line-height:1.3}
+.referenceRow small{display:block;color:var(--color-muted-foreground);font-size:11px;line-height:1.55;margin-top:4px}
+.referenceRow svg{width:18px;height:18px;transition:transform .25s;color:var(--color-primary)}
+.referenceRow:hover svg{transform:translateY(-3px)}
+.metricSection{max-width:1480px;margin:auto;width:100%;padding:clamp(34px,6vw,88px) clamp(16px,5vw,84px)}
+.metricGrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:#160e29;color:#fff;min-height:340px}
+.metricCopy{display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,4vw,60px);min-width:0}
+.metricCopy .stageKicker{color:#f3acdb}
+.metricCopy .referenceTitle{font-size:clamp(28px,3.8vw,52px)}
+.metricCopy .referenceDescription{color:#d8cde4}
+.metricValues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;border-inline-start:1px solid #ffffff25}
+.metricCell{display:flex;flex-direction:column;justify-content:center;min-height:160px;padding:clamp(17px,3vw,38px);border-bottom:1px solid #ffffff25;min-width:0}
+.metricCell:nth-child(odd){border-inline-end:1px solid #ffffff25}
+.metricCell:nth-last-child(-n+2){border-bottom:0}
+.metricCell>span{font-size:12px;color:#d8cde4;font-weight:700}
+.metricCell strong{display:block;font-size:clamp(28px,4.4vw,64px);line-height:1.15;letter-spacing:-.05em;font-weight:900;color:#fff;margin-top:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.metricCell:nth-child(2) strong,.metricCell:nth-child(3) strong{color:#f3acdb}
+.metricFallback{grid-column:1/-1;align-self:center;padding:24px;color:#e3d8f3}
+.metricFallback button{display:inline-block;margin-top:14px;padding:12px;border:1px solid #ffffff60;font-weight:800;color:#fff}
+@media(max-width:760px){.referenceGrid,.metricGrid{grid-template-columns:1fr}.metricValues{border-inline-start:0;border-top:1px solid #ffffff25}.metricCell{min-height:115px}.referenceRow{min-height:76px}}
+@media(prefers-reduced-motion:reduce){.referenceRow svg{transition:none!important}}

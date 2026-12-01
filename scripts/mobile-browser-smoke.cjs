@@ -436,6 +436,42 @@ if(process.argv.includes('--api')){
      }
     }
    }
+   // Public redesign: actual app with isolated fixtures, not a mock screenshot.
+   for(const [locale,scheme] of [['ar','light'],['ar','dark'],['en','light'],['en','dark']]){
+    for(const width of [1440,390,320]){
+     const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce',deviceScaleFactor:1});
+     const tag=['architecture',locale,scheme,width].join('-');
+     try{
+      await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+      const page=await context.newPage();
+      const pageErrors=[];
+      page.on('pageerror',e=>pageErrors.push(e.message));
+      const response=await page.goto(base+'/'+locale,{waitUntil:'domcontentloaded'});
+      assert(response?.ok(),'HTTP '+response?.status());
+      const hero=page.locator('[data-architecture-hero]');
+      await hero.locator('h1').waitFor();
+      const range=hero.locator('[data-architecture-rotation]');
+      await range.waitFor();
+      const polygon=hero.locator('polygon').first();
+      const old=await polygon.getAttribute('points');
+      await range.focus();
+      await range.press('ArrowRight');
+      await page.waitForFunction(old=>document.querySelector('[data-math-architecture-field] polygon')?.getAttribute('points')!==old,old);
+      assert.equal(await range.inputValue(),'25','Keyboard rotation must update the projection');
+      await hero.locator('a[href="/'+locale+'/stages"]').waitFor({state:'visible'});
+      const stages=page.locator('[data-architecture-stages]');
+      await stages.locator('a').first().waitFor({timeout:15000});
+      assert.equal(await stages.locator('a').count(),publicStages.length);
+      const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
+      assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
+      assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark');
+      assert.equal(pageErrors.length,0,pageErrors.join('; '));
+      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
+      console.log('PASS',tag);
+     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
+     finally{await context.close();}
+    }
+   }
    // Validate actual geometric background in both motion preferences.
    for(const reducedMotion of ['reduce','no-preference']){
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion,colorScheme:'light'});

@@ -39,8 +39,8 @@ export default function HomePage() {
     <div className="flex flex-col">
       <HeroSection />
       <StagesSection />
-      <CurriculumSourcesSection />
-      <StatsSection />
+      <CurriculumSourcesSection architecture />
+      <StatsSection architecture />
     </div>
   );
 }
