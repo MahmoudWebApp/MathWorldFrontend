@@ -285,6 +285,12 @@ if(process.argv.includes('--api')){
         assert.equal(await page.getByText(locale==='ar'?'تغيير المرحلة':'Change stage',{exact:true}).count(),0,'Stage switching belongs in settings only');
         const card=page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true});
         await card.waitFor({timeout:10000});
+        const topicAtlas=page.locator('[data-topic-atlas]');
+        await topicAtlas.waitFor();
+        const topicSummary=topicAtlas.locator('[data-topic-summary]');
+        assert.equal(await topicSummary.locator('progress').getAttribute('value'),'0');
+        await topicSummary.getByText('0 / 20',{exact:true}).waitFor();
+        assert(await topicAtlas.locator('[data-topic-atlas-card]').evaluateAll(cards=>cards.every(card=>card.scrollWidth<=card.clientWidth+1)),'Topic atlas card overflow');
         const glyph=page.locator('[data-topic-geometry="arithmetic"]');
         await glyph.first().waitFor({state:'visible',timeout:10000});
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
@@ -297,6 +303,7 @@ if(process.argv.includes('--api')){
        }
        if(path==='/dashboard/categories/1/1'){
         const search=page.getByRole('searchbox',{name:locale==='ar'?'البحث في مسائل الفئة':'Search topic problems'});
+        await page.locator('[data-topic-practice]').waitFor();
         await page.getByRole('link').filter({hasText:locale==='ar'?'جمع الأعداد':'Addition'}).waitFor({timeout:15000});
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
         await search.fill(locale==='ar'?'طرح':'Subtraction');
