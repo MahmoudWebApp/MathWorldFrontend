@@ -9,7 +9,7 @@ import { clearAuthSession } from '@/lib/authSession';
 import { AuthCaptcha, useAuthCaptcha } from './AuthCaptcha';
 
 const inputClass = 'block w-full rounded-xl border border-brand-primary/20 bg-background p-3';
-const buttonClass = 'w-full rounded-xl bg-primary p-3 font-semibold text-primary-foreground disabled:opacity-60';
+const buttonClass = 'mw-button-primary mw-button-standard w-full p-3 font-semibold disabled:opacity-60';
 async function requestRecovery(path: string, body: object, locale: string, captchaToken: string) {
   // Passwords and bearer recovery secrets never enter Redux, analytics,
   // browser storage or query-string URLs.
@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
       <h1 className="brand-display-title text-gradient-math text-2xl font-bold">{ar ? 'استعادة كلمة المرور' : 'Recover your password'}</h1>
       {accepted ? <div className="space-y-3"><p role="status" className="rounded-xl border bg-card p-4 text-sm leading-relaxed">{ar
         ? 'تم استلام الطلب فقط. هذا لا يعني أن البريد مسجل أو أن رسالة أُرسلت. إذا كان البريد مرتبطاً بحساب مؤهل، ستصلك رسالة الاستعادة. تأكد من كتابة البريد الصحيح وافحص البريد غير المرغوب. إذا كنت تستخدم Google فجرّب تسجيل الدخول به.'
-        : 'Request received only. This does not confirm that the email is registered or that a message was sent. If the email belongs to an eligible account, you will receive a recovery message. Check the address and spam folder. If you use Google, try signing in with Google.'}</p><button type="button" className="w-full rounded-xl border p-3 font-semibold text-primary" onClick={()=>{setAccepted(false);setError('');captcha.reset();}}>{ar?'تعديل البريد وإعادة المحاولة':'Edit email and try again'}</button></div> :
+        : 'Request received only. This does not confirm that the email is registered or that a message was sent. If the email belongs to an eligible account, you will receive a recovery message. Check the address and spam folder. If you use Google, try signing in with Google.'}</p><button type="button" className="mw-button-secondary mw-button-standard w-full border p-3 font-semibold text-primary" onClick={()=>{setAccepted(false);setError('');captcha.reset();}}>{ar?'تعديل البريد وإعادة المحاولة':'Edit email and try again'}</button></div> :
         <form onSubmit={submit} className="space-y-4">
           <p className="text-sm text-muted-foreground">{ar ? 'أدخل البريد المرتبط بحسابك المحلي.' : 'Enter the email associated with your local account.'}</p>
           <label className="block space-y-1 text-sm font-medium">{ar ? 'البريد الإلكتروني' : 'Email'}<input className={inputClass} type="email" autoComplete="email" maxLength={254} required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy}/></label>
