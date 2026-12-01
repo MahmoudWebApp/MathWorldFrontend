@@ -36,12 +36,15 @@ function MathematicalField({ ar }: { ar: boolean }) {
     // Tessellate in both directions. Shade each patch using its projected
     // normal, then paint far-to-near so the mesh retains its surface depth.
     const steps=80, strips=8;
+    // Adjacent faces share projected vertices. Compute the lattice once per
+    // input angle, including both ends of the twisted seam.
+    const lattice=Array.from({length:steps+1},(_,row)=>
+      Array.from({length:strips+1},(_,col)=>
+        point(row*2*Math.PI/steps,-.72+col*1.44/strips,angle)));
     const faces=Array.from({length:steps*strips},(_,i)=>{
-      const u=(Math.floor(i/strips))*2*Math.PI/steps;
-      const next=u+2*Math.PI/steps;
-      const v=-.72+(i%strips)*1.44/strips;
-      const w=v+1.44/strips;
-      const ps=[point(u,v,angle),point(next,v,angle),point(next,w,angle),point(u,w,angle)];
+      const row=Math.floor(i/strips),col=i%strips;
+      const u=row*2*Math.PI/steps;
+      const ps=[lattice[row][col],lattice[row+1][col],lattice[row+1][col+1],lattice[row][col+1]];
       const a={x:ps[1].x-ps[0].x,y:ps[1].y-ps[0].y,z:(ps[1].z-ps[0].z)*116};
       const b={x:ps[3].x-ps[0].x,y:ps[3].y-ps[0].y,z:(ps[3].z-ps[0].z)*116};
       const nx=a.y*b.z-a.z*b.y,ny=a.z*b.x-a.x*b.z,nz=a.x*b.y-a.y*b.x;
