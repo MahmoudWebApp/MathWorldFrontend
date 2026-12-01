@@ -1,0 +1,20 @@
+.workspace{max-width:1120px;width:100%;min-width:0;margin-inline:auto;padding:clamp(16px,3vw,40px)}
+.context{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;margin-block-end:20px;border-block:1px solid var(--color-border)}
+.contextCopy{min-width:0;flex:1}
+.kicker{font-size:11px;font-weight:900;color:var(--color-primary);margin-block-end:8px;letter-spacing:.04em}
+.question{position:relative;min-width:0;border:1px solid var(--color-border);border-block-start:3px solid var(--problem-stage-accent,var(--color-primary));background:var(--color-card);scroll-margin-top:80px}
+.questionBody{padding:clamp(16px,3vw,36px);min-width:0}
+.statement{font-size:clamp(17px,2vw,24px);line-height:1.9;overflow-wrap:anywhere;margin-block-end:24px}
+.statementRail{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-block-end:18px;border-bottom:1px solid var(--color-border);padding-block-end:12px}
+.statementRail>span:last-child{font-family:monospace;color:var(--color-muted-foreground);font-size:11px}
+.optionList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-block:24px}
+.option{position:relative;display:flex;min-width:0;align-items:flex-start;gap:10px;min-height:84px;padding:16px;border:1px solid var(--color-border);border-inline-start-width:3px;transition:border-color .18s,background .18s}
+.option:focus-within{outline:2px solid var(--color-primary);outline-offset:2px}
+.optionIndex{display:grid;place-items:center;flex:none;width:28px;height:28px;font-size:12px;font-weight:800;font-family:monospace;border:1px solid var(--color-border);color:var(--color-muted-foreground)}
+.option[data-option-state=selected] .optionIndex{color:var(--color-primary);border-color:var(--color-primary)}
+.submitBar{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding-block-start:18px;border-block-start:1px solid var(--color-border)}
+.submitBar>button{min-height:48px;min-width:160px}
+.resultHeading{border-block-end:1px solid var(--color-border);padding-block-end:12px}
+@media(max-width:720px){.optionList{grid-template-columns:minmax(0,1fr)}.option{min-height:64px;padding:12px}.questionBody{padding:16px}}
+@media(max-width:380px){.submitBar>button{width:100%;min-width:0}.context{gap:6px}.option{gap:7px}.optionIndex{width:24px;height:24px}}
+@media(prefers-reduced-motion:reduce){.option{transition:none}}
