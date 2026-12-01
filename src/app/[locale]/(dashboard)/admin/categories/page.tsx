@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { PopoverConfirm } from "@/components/ui/PopoverConfirm";
 import { Shapes, BookOpenText } from "lucide-react";
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
+import atlas from "@/components/admin/AdminAtlas.module.css";
 import { WorkspacePageHeader } from "@/components/ui/WorkspacePageHeader";
 // Tooltip components are configured globally.
 import {
@@ -294,7 +295,7 @@ function AdminCategoriesPageContent() {
   }
 
   return (
-    <div className="container mx-auto py-8 lg:px-24 md:px-16 px-4">
+    <div data-admin-content-index="topics" className={atlas.workspace}>
       <Breadcrumbs
         items={[
           { label: t("nav.admin"), href: "/admin" },
@@ -305,7 +306,7 @@ function AdminCategoriesPageContent() {
         ]}
         className="mb-6"
       />
-      <WorkspacePageHeader title={t("admin.categories.title")} icon={Shapes} actions={<div className="flex flex-wrap items-center gap-2">
+      <header className={atlas.contentHeader}><div><p className="text-xs font-bold text-primary">03 / {locale==="ar"?"الفئات التعليمية":"TOPIC INDEX"}</p><h1 className="text-gradient-math">{t("admin.categories.title")}</h1></div><div className="flex flex-wrap items-center gap-2">
         <Button
           onClick={openCreateModal}
           className="gap-2"
@@ -314,7 +315,7 @@ function AdminCategoriesPageContent() {
           <Add className="h-4 w-4" />
           {locale==="ar"?"إضافة فئة جديدة":"Add category"}
         </Button>
-        </div>}/>
+        </div></header>
 
 
 
@@ -326,7 +327,7 @@ function AdminCategoriesPageContent() {
 
       <Card>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          <div className={atlas.contentTable}>
             <table className="mw-workspace-table w-full min-w-[620px] text-center">
               <thead className="bg-muted/50 border-b">
                 <tr>
