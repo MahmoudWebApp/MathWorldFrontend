@@ -191,7 +191,7 @@ export default function PremiumAnalyticsPage(){
           <DialogDescription className="text-center">{ar?'احتفظ بتقدمك أو شاركه مع عائلتك ومعلمك.':'Keep your progress or share it with your family and teacher.'}</DialogDescription>
           {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
-      </Dialog;
+      </Dialog>;
   const readyJourney=isStudent&&!!entitlement.currentData&&!entitlement.isError&&!entitlement.isLoading&&(premium?!failure&&!waiting&&!!j&&!!model:!!basicData);
   return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
     {!readyJourney&&<StudentGridHeader tone="journey" data-report-header title={ar?'تقدم رحلتك':'Your journey progress'} icon={BarChart3}/>}
@@ -246,7 +246,7 @@ function JourneyBody({model:m,ar,basic=false,actions}:{model:JourneyModel;ar:boo
             {p!==null&&<circle cx="32" cy="32" r="27" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray={p+' 100'} transform="rotate(-90 32 32)" fill="none"/>}
             {done?<path d="m32 16 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="currentColor"/>:<><path d="M32 13 48 22 48 42 32 51 16 42 16 22Z" stroke="currentColor" fill="none" opacity=".45"/><text x="32" y="39" textAnchor="middle" fontSize="22" fontWeight="bold" fill="currentColor">{['π','ƒ','%','△','∑','±','≤','∞'][i%8]}</text></>}
           </svg></div>
-          <div className={studio.stationText}><h3>{t.name}</h3><span>{t.locked?(ar?'Premium':'Premium'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
+          <div className={studio.stationText}><h3>{t.name}</h3><span>{t.locked?'Premium':done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{basic&&t.mastered!==undefined&&<small>{ar?'متقنة':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}</div>
         </li>
       })}</ul>}
