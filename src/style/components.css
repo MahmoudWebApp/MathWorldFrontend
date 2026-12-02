@@ -1229,3 +1229,7 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 .mw-student-workspace .mw-student-breadcrumbs{width:100%;max-width:var(--mw-student-content-width);margin-inline:auto;padding-inline:var(--mw-student-page-padding);padding-block-start:16px}
 
 .mw-student-page-frame{width:100%;min-width:0;max-width:var(--mw-student-content-width,1480px);margin-inline:auto;padding:var(--mw-student-page-padding,clamp(16px,3vw,40px))}
+
+/* Staff pages use the same home reference dimensions without student shell coupling. */
+.mw-staff-page-frame{width:100%;min-width:0;max-width:1480px;margin-inline:auto;padding:clamp(16px,3vw,40px)}
+.mw-staff-breadcrumbs{width:100%;max-width:1480px;margin-inline:auto;padding-inline:clamp(16px,3vw,40px);padding-block-start:16px}
