@@ -27,7 +27,7 @@ export function PopoverConfirm({onConfirm,onCancel,title,description,confirmText
        <DialogTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 shrink-0 text-destructive"/>{title??(ar?'تأكيد الحذف':'Confirm deletion')}</DialogTitle>
        <DialogDescription>{description??(ar?'هل تريد حذف هذا العنصر؟ لا يمكن التراجع.':'Delete this item? This cannot be undone.')}</DialogDescription>
      </DialogHeader>
-     <DialogFooter><Button variant="outline" disabled={loading} onClick={()=>close(false)}>{cancelText??(ar?'إلغاء':'Cancel')}</Button><Button variant="destructive" disabled={loading} onClick={()=>void confirm()}>{loading?(ar?'جارٍ التنفيذ…':'Working…'):(confirmText??(ar?'حذف':'Delete'))}</Button></DialogFooter>
+     <DialogFooter>{cancelText&&<Button variant="outline" disabled={loading} onClick={()=>close(false)}>{cancelText}</Button>}<Button variant="destructive" disabled={loading} onClick={()=>void confirm()}>{loading?(ar?'جارٍ التنفيذ…':'Working…'):(confirmText??(ar?'حذف':'Delete'))}</Button></DialogFooter>
    </DialogContent>
  </Dialog>;
 }
