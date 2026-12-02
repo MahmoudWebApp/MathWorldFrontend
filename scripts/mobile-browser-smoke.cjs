@@ -116,6 +116,46 @@ if(process.argv.includes('--api')){
  const fs=require('node:fs');
  const errors=[];
  const performanceSamples=[];
+
+ // Capture the actual failing navigation, not a later attempt to reproduce it.
+ // Public, local-fixture pages only. Never read or persist component props,
+ // form values, storage, cookies, or DOM text.
+ async function traceHydration(context,page,tag){
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Debugger.enable');
+  let captured=0;
+  cdp.on('Debugger.paused',async event=>{
+   try{
+    const description=String(event.data?.description||event.data?.value||'');
+    // React may throw a private hydration sentinel (519), then report 418.
+    // Also inspect the observed production throw frame when the sentinel is
+    // an opaque object instead of an Error.
+    if(!/hydration|React error #(418|519)\b/i.test(description)&&!event.callFrames.some(f=>f.functionName==='rD'&&f.url.includes('/_next/static/')))return;
+    if(captured++>=8)return;
+    const ancestry=[];
+    for(const frame of event.callFrames.slice(0,5)){
+     for(const scope of frame.scopeChain.filter(s=>s.type==='local')){
+      if(!scope.object.objectId)continue;
+      const props=await cdp.send('Runtime.getProperties',{objectId:scope.object.objectId,ownProperties:true});
+      for(const entry of props.result.slice(0,35)){
+       if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(entry.name)||entry.value?.type!=='object'||!entry.value.objectId)continue;
+       const expression='(()=>{try{let f='+entry.name+';if(!f||typeof f.tag!=="number"||!("return" in f)||!("pendingProps" in f))return null;const p=[];for(let i=0;f&&i<14;i++,f=f.return){const t=f.elementType||f.type;const n=typeof t==="string"?t:(t&&(t.displayName||t.name))||null;p.push({tag:f.tag,name:typeof n==="string"?n:null,host:f.stateNode?.nodeName||null});}return p;}catch{return null;}})()';
+       const v=await cdp.send('Debugger.evaluateOnCallFrame',{callFrameId:frame.callFrameId,expression,returnByValue:true,silent:true});
+       if(Array.isArray(v.result.value))ancestry.push({frame:frame.functionName,nodes:v.result.value});
+       if(ancestry.length>=3)break;
+      }
+      if(ancestry.length>=3)break;
+     }
+     if(ancestry.length>=3)break;
+    }
+    const record={tag,url:page.url(),ancestry,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
+    fs.appendFileSync('mobile-browser-results/hydration-live.jsonl',JSON.stringify(record)+'\n');
+    console.error('HYDRATION_FIBER_TRACE',JSON.stringify(record));
+   }catch(error){console.error('HYDRATION_TRACE_UNAVAILABLE',String(error.message||error));}
+   finally{await cdp.send('Debugger.resume').catch(()=>{});}
+  });
+  await cdp.send('Debugger.setPauseOnExceptions',{state:'all'});
+ }
  async function run(){
   const browser=await chromium.launch({headless:true});
   fs.mkdirSync('mobile-browser-results',{recursive:true});
@@ -128,6 +168,7 @@ if(process.argv.includes('--api')){
      if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
      const page=await context.newPage();
      const pageErrors=[];
+     if(role==='public'&&locale==='en')await traceHydration(context,page,[locale,width,scheme,role].join('-'));
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
      const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
@@ -1376,6 +1417,7 @@ if(process.argv.includes('--api')){
      for(let round=0;round<3;round++){
       const page=await context.newPage();
       const incidents=[];
+      await traceHydration(context,page,'auth-hydration-'+scheme+'-'+round);
       page.on('pageerror',e=>incidents.push(e.stack||e.message));
       page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
       for(const path of ['/login','/forgot-password','/contact','/premium']){
