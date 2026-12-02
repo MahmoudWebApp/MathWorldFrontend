@@ -70,7 +70,8 @@
   background-image:linear-gradient(transparent 95%,#ffffff15 95%),linear-gradient(90deg,transparent 95%,#ffffff15 95%);
   background-size:28px 28px;
 }
-.heading h1,.contentHeader h1{
+.heading h1,.contentHeader h1,
+.heading h1:global(.text-gradient-math),.contentHeader h1:global(.text-gradient-math){
   color:white;-webkit-text-fill-color:white;background:none;animation:none;
   font-size:clamp(25px,3vw,40px);line-height:1.3;letter-spacing:normal;overflow-wrap:anywhere;
 }
