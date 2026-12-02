@@ -283,6 +283,21 @@ if(process.argv.includes('--api')){
         assert.equal(await ledger.locator('a[href="/'+locale+'/contact"]').count(),1);
         assert(await ledger.locator('article').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Privacy text overflow');
        }
+       if(role==='Admin'&&['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/analytics','/admin/engagement/students','/admin/settings','/admin/notifications','/admin/premium-codes'].includes(path)){
+        const frame=page.locator('[data-admin-atlas],[data-admin-content-index],[data-admin-directory],[data-admin-report],[data-admin-operations]').first();
+        const title=frame.locator('h1').first();
+        await title.waitFor({timeout:15000});
+        const grid=await title.evaluate(el=>{
+          let parent=el.parentElement;
+          while(parent&&!getComputedStyle(parent,'::before').backgroundSize.includes('28px'))parent=parent.parentElement;
+          if(!parent)return null;
+          return {background:getComputedStyle(parent,'::before').backgroundImage,size:getComputedStyle(parent,'::before').backgroundSize,color:getComputedStyle(el).color,overflow:parent.scrollWidth-parent.clientWidth};
+        });
+        assert(grid&&grid.background.includes('linear-gradient')&&grid.size.includes('28px'),'Staff heading uses mathematical grid '+path);
+        assert.equal(grid.color,'rgb(255, 255, 255)','Staff title contrast');
+        assert(grid.overflow<=1,'Staff title and management actions fit '+path);
+        assert.equal(await page.locator('footer').count(),0,'Staff workspace must not display marketing footer');
+       }
        if(path==='/admin'){
         const atlas=page.locator('[data-admin-atlas]');
         const metrics=atlas.locator('[data-admin-metrics]');
