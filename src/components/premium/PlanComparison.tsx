@@ -26,7 +26,7 @@ export function PlanComparison({ ar, freeFeatures, premiumFeatures, currentPlan,
             <div className="flex min-w-0 items-center gap-3">
               <span dir="ltr" className="font-mono text-xs font-bold text-muted-foreground" aria-hidden="true">0{index + 1}</span>
               <h2 className="flex min-w-0 items-center gap-2 text-2xl font-black">
-                {tier.id === 'premium' && <Crown className="h-5 w-5 shrink-0 text-[#806000] dark:text-[#FFD700]" aria-hidden="true"/>}
+                {tier.id === 'premium' && <Crown className="h-5 w-5 shrink-0 mw-reward-icon" aria-hidden="true"/>}
                 {tier.title}
               </h2>
             </div>
@@ -37,7 +37,7 @@ export function PlanComparison({ ar, freeFeatures, premiumFeatures, currentPlan,
           <ul className={`grid min-w-0 gap-px bg-border ${tier.id === 'free' ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
             {tier.features.map(({id, text, Icon}) => (
               <li key={id} className="flex min-w-0 items-start gap-3 bg-card px-4 py-4 text-sm leading-6 sm:px-5">
-                <Icon data-plan-feature-icon={id} className={`mt-1 h-4 w-4 shrink-0 ${id==='challenge'?'text-red-700 dark:text-red-400':tier.id==='premium'?'text-[#806000] dark:text-[#FFD700]':'text-primary'}`} aria-hidden="true"/>
+                <Icon data-plan-feature-icon={id} className={`mt-1 h-4 w-4 shrink-0 ${id==='challenge'?'text-red-700 dark:text-red-400':tier.id==='premium'?'mw-reward-icon':'text-primary'}`} aria-hidden="true"/>
                 <span className="min-w-0 break-words">{text}{id==='exams' && <span className="text-muted-foreground"> {ar ? '(عند إتاحة الميزة)' : '(when available)'}</span>}</span>
               </li>
             ))}
