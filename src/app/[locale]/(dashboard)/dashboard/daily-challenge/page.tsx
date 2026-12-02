@@ -1,4 +1,5 @@
 'use client';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
 
@@ -44,23 +45,19 @@ export default function DailyChallengePage() {
 
   return (
     <main data-competition-studio="challenge" className={`${studio.workspace} ${studio.challenge}`} dir={ar ? 'rtl' : 'ltr'}>
-      <header className={studio.missionHero} data-daily-mission>
-        <div className={studio.missionCopy}>
-          <div className="inline-flex items-center gap-2 text-xs font-bold"><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</div>
-          <h1 className={studio.title}>{ar?'تحدي اليوم':'Daily challenge'}</h1>
-          <h2 className="text-xl font-extrabold">{ar?'مغامرة جديدة كل يوم':'A new adventure every day'}</h2>
-          <p>{ar?'خطوة واحدة في كل مرة. اكتشف الحل بعد كل إجابة.':'One step at a time. Discover the solution after each answer.'}</p>
-          {isPremium&&data&&!loading&&!isError&&<span className={studio.missionDate}>{challengeDate}</span>}
-        </div>
-        <svg viewBox="0 0 180 148" className={studio.missionArt} aria-hidden="true">
+      <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
+        kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
+        subtitle={ar?'مغامرة جديدة كل يوم':'A new adventure every day'}
+        description={ar?'خطوة واحدة في كل مرة. اكتشف الحل بعد كل إجابة.':'One step at a time. Discover the solution after each answer.'}
+        meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
+        art={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
           <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <path d="M90 13 143 44 143 104 90 135 37 104 37 44Z" fill="none" stroke="#fecaca" strokeOpacity=".5"/>
           <path d="M64 96 114 46 M97 46H114V63" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
           <circle cx="90" cy="74" r="6" fill="#fff"/><circle cx="151" cy="31" r="4" fill="#F5C518"/>
-        </svg>
-      </header>
+        </svg>}/>
 
       {!student && <div className="rounded-2xl border bg-card p-6 text-sm">
         {ar ? 'سجّل الدخول بحساب طالب لتبدأ التحدي.' : 'Sign in as a learner to start the challenge.'}
