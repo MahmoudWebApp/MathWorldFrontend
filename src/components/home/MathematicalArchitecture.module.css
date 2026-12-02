@@ -1,4 +1,4 @@
-.hero{background:var(--color-background);padding:clamp(22px,4vw,70px) clamp(16px,5vw,84px) 0}
+.hero{background:var(--color-background);padding:clamp(12px,1.5vw,24px) clamp(16px,5vw,84px) 0}
 .plate{max-width:1480px;margin:auto;border-block:1px solid var(--color-border)}
 .index,.bottomRule{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px;color:var(--color-muted-foreground);font-size:11px;font-weight:800;letter-spacing:.045em}
 .index{border-bottom:1px solid var(--color-border)}

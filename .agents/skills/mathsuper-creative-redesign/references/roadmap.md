@@ -113,3 +113,9 @@ R01 final fixture extension: actual bilingual PDF/XLSX download transport, exact
 R01–R07: 6f2e70f CI 3/3, 392 PASS, artifact 15523627069 reviewed for all new stage/export/account screenshots. Confirmed low contrast on legacy dark stage card; narrow shared-token ink fix plus actual contrast assertions added. New CI/revised captures pending. No expanded design scope; native print and device/signed APK gates remain separate.
 
 2026-12-02: bf97a7f browser 391 PASS/1 fail (ambiguous route versus catalog loader selector; other three contrast cases passed), build/stage passed. Test now targets exact localized section status; same assertions retained. CI and revised visual evidence pending; no new application changes.
+
+
+## Owner correction — original title wave and compact hero (2026-12-02)
+After production release #169 the owner supplied screenshots: reduce the empty gap between header and home hero, and reuse the exact original animated emphasis on Mathematics/الرياضيات instead of static gradient plus underline on other brand editorial headings. This supersedes the static brand-heading rule only. Keep the original hero effect, last-word default, single-word plain heading rule, existing dark statistics on-dark exception, stage semantic colors and functional labels. Use shared AccentHeadingText brand variant with sr-title-accent; no new animation or underline. Home hero top padding clamp(12px,1.5vw,24px), existing horizontal spacing, artwork, layout and actions preserved. AR/EN, reduced motion and responsive regression required. No extra redesign, production release or other repository changes without approval.
+
+R08/R09: implement two owner corrections, test actual header gap and computed wave parity with hero across public references/stages, preserve reduced motion and dark metrics. Await CI/visual review and new owner approval.

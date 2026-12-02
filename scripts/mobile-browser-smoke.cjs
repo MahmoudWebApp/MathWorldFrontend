@@ -208,9 +208,25 @@ if(process.argv.includes('--api')){
         assert.equal(await references.count(),1);
         assert.equal(await references.locator('a').count(),4);
         assert.equal(await references.locator('#curriculum-references-title').count(),1);
-        const referenceAccent=references.locator('h2 .mw-title-static');
+        const referenceAccent=references.locator('h2 .sr-title-accent');
         assert.equal(await referenceAccent.textContent(),locale==='ar'?'العالمية':'references');
-        assert.equal(await referenceAccent.evaluate(el=>getComputedStyle(el).animationName),'none');
+        const waveStyle=el=>{const s=getComputedStyle(el);return {animation:s.animationName,background:s.backgroundImage,size:s.backgroundSize,clip:s.backgroundClip,duration:s.animationDuration,decoration:s.textDecorationLine};};
+        const referenceStyle=await referenceAccent.evaluate(waveStyle);
+        assert.equal(referenceStyle.animation,'mw-title-wave','Editorial title uses the original hero wave');
+        assert.equal(referenceStyle.decoration,'none','No underline on animated brand words');
+        if(path==='/'){
+         const heroWord=page.locator('[data-architecture-hero] h1 .sr-title-accent');
+         assert.deepEqual(referenceStyle,await heroWord.evaluate(waveStyle),'Reference emphasis must match hero');
+         const stageWord=page.locator('[data-architecture-stages] h2 .sr-title-accent');
+         await stageWord.waitFor({timeout:15000});
+         assert.deepEqual(await stageWord.evaluate(waveStyle),referenceStyle,'Stage emphasis must match hero');
+         await page.emulateMedia({reducedMotion:'reduce'});
+         for(const word of [heroWord,referenceAccent,stageWord]){
+          assert.equal(await word.evaluate(el=>getComputedStyle(el).animationName),'none');
+          assert.equal(await word.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+         }
+         await page.emulateMedia({reducedMotion:'no-preference'});
+        }
         assert.equal(await metrics.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         assert.equal(await metrics.locator('h2 .sr-title-accent,h2.text-gradient-math').count(),0,'No wave on the dark statistics block');
         assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
@@ -780,6 +796,12 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
       await hero.locator('h1').waitFor();
+      const nav=page.locator('header[data-architecture-nav]');
+      await nav.waitFor({timeout:15000});
+      const spacing=await hero.evaluate(el=>{const nav=document.querySelector('header[data-architecture-nav]');return {padding:parseFloat(getComputedStyle(el).paddingTop),gap:el.firstElementChild.getBoundingClientRect().top-nav.getBoundingClientRect().bottom};});
+      assert(spacing.padding>=12&&spacing.padding<=24,'Compact hero top padding: '+JSON.stringify(spacing));
+      assert(spacing.gap>=-1&&spacing.gap<=25,'Header-to-hero plate gap: '+JSON.stringify(spacing));
+      console.log('Hero spacing',tag,JSON.stringify(spacing));
       const join=hero.locator('a.mw-button-secondary');
       const fill=hero.locator('a.mw-button-primary');
       assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');

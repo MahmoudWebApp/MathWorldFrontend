@@ -16,7 +16,7 @@ export function AccentHeadingText({
   const words = text.trim().split(/\s+/);
   if (words.length < 2) return <>{text}</>;
   const accentIndex = accent === 'first' ? 0 : Math.max(0, words.length - 1);
-  const activeClassName = [tone === 'on-dark' ? 'mw-title-on-dark' : 'mw-title-static', accentClassName].filter(Boolean).join(' ');
+  const activeClassName = [tone === 'on-dark' ? 'mw-title-on-dark' : 'sr-title-accent', accentClassName].filter(Boolean).join(' ');
 
   return (
     <>
