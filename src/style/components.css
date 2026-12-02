@@ -965,7 +965,10 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .mw-admin-action.mw-action-premium:hover { background:color-mix(in srgb,var(--color-reward-gold) 14%,var(--color-card)); }
 .mw-admin-action.mw-action-delete:hover { background:color-mix(in srgb,var(--color-destructive) 10%,var(--color-card)); }
 /* Points use the same foreground for the number and its icon. */
-.mw-reward, .mw-reward-icon { color:#926400; }
+.mw-reward { color:#926400; }
+.mw-reward-icon { color:var(--color-reward-gold); }
+/* Numeric reward glyphs retain the emblem gold with a contrasting keyline. */
+.mw-point-value, .mw-points-chip.mw-reward { color:var(--color-reward-gold); -webkit-text-stroke:.65px #594500; paint-order:stroke fill; font-variant-numeric:tabular-nums; }
 .mw-reward { text-shadow:none; }
 .mw-reward-icon { filter:none; }
 .mw-points-chip { color:#926400; background:none; border:0; box-shadow:none; padding:0; }
@@ -1218,3 +1221,5 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 .dark .mw-title-static {background-image:linear-gradient(105deg,#c4b5fd,#f0abfc);text-decoration-color:#a78bfa;}
 .mw-title-on-dark {color:#e5dafa;text-decoration:underline;text-decoration-color:#a78bfa;text-decoration-thickness:1px;text-underline-offset:.16em;}
 @media(forced-colors:active){.mw-title-static,.mw-title-on-dark{background:none;-webkit-text-fill-color:currentColor;color:CanvasText;text-decoration-color:currentColor;}}
+
+.dark .mw-point-value, .dark .mw-points-chip.mw-reward { color:#FFD700; -webkit-text-stroke:0; }

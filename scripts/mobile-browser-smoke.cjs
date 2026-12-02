@@ -116,6 +116,46 @@ if(process.argv.includes('--api')){
  const fs=require('node:fs');
  const errors=[];
  const performanceSamples=[];
+
+ // Capture the actual failing navigation, not a later attempt to reproduce it.
+ // Public, local-fixture pages only. Never read or persist component props,
+ // form values, storage, cookies, or DOM text.
+ async function traceHydration(context,page,tag){
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Debugger.enable');
+  let captured=0;
+  cdp.on('Debugger.paused',async event=>{
+   try{
+    const description=String(event.data?.description||event.data?.value||'');
+    // React may throw a private hydration sentinel (519), then report 418.
+    // Also inspect the observed production throw frame when the sentinel is
+    // an opaque object instead of an Error.
+    if(!/hydration|React error #(418|519)\b/i.test(description)&&!event.callFrames.some(f=>f.functionName==='rD'&&f.url.includes('/_next/static/')))return;
+    if(captured++>=8)return;
+    const ancestry=[];
+    for(const frame of event.callFrames.slice(0,5)){
+     for(const scope of frame.scopeChain.filter(s=>s.type==='local')){
+      if(!scope.object.objectId)continue;
+      const props=await cdp.send('Runtime.getProperties',{objectId:scope.object.objectId,ownProperties:true});
+      for(const entry of props.result.slice(0,35)){
+       if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(entry.name)||entry.value?.type!=='object'||!entry.value.objectId)continue;
+       const expression='(()=>{try{let f='+entry.name+';if(!f||typeof f.tag!=="number"||!("return" in f)||!("pendingProps" in f))return null;const p=[];for(let i=0;f&&i<14;i++,f=f.return){const t=f.elementType||f.type;const n=typeof t==="string"?t:(t&&(t.displayName||t.name))||null;p.push({tag:f.tag,name:typeof n==="string"?n:null,host:f.stateNode?.nodeName||null});}return p;}catch{return null;}})()';
+       const v=await cdp.send('Debugger.evaluateOnCallFrame',{callFrameId:frame.callFrameId,expression,returnByValue:true,silent:true});
+       if(Array.isArray(v.result.value))ancestry.push({frame:frame.functionName,nodes:v.result.value});
+       if(ancestry.length>=3)break;
+      }
+      if(ancestry.length>=3)break;
+     }
+     if(ancestry.length>=3)break;
+    }
+    const record={tag,url:page.url(),ancestry,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
+    fs.appendFileSync('mobile-browser-results/hydration-live.jsonl',JSON.stringify(record)+'\n');
+    console.error('HYDRATION_FIBER_TRACE',JSON.stringify(record));
+   }catch(error){console.error('HYDRATION_TRACE_UNAVAILABLE',String(error.message||error));}
+   finally{await cdp.send('Debugger.resume').catch(()=>{});}
+  });
+  await cdp.send('Debugger.setPauseOnExceptions',{state:'all'});
+ }
  async function run(){
   const browser=await chromium.launch({headless:true});
   fs.mkdirSync('mobile-browser-results',{recursive:true});
@@ -128,6 +168,7 @@ if(process.argv.includes('--api')){
      if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
      const page=await context.newPage();
      const pageErrors=[];
+     if(role==='public'&&locale==='en')await traceHydration(context,page,[locale,width,scheme,role].join('-'));
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
      const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
@@ -380,37 +421,21 @@ if(process.argv.includes('--api')){
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
         await page.emulateMedia({reducedMotion:'no-preference'});
         const gradeMetrics=grade.locator('[data-grade-metrics]');
-        assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
-        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
-        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
-        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
-        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
-        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
-        assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
-        assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
+        assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
+        assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
+        assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
+        assert.equal(await grade.locator('[data-journey-station]').count(),4);
+        assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
+        assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
+        const zero=grade.locator('[data-journey-station]').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
+        assert.equal(await zero.getAttribute('data-started'),'true','Wrong attempts still indicate exploration');
+        const unattempted=grade.locator('[data-journey-station]').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'});
+        assert.equal(await unattempted.getAttribute('data-started'),'false','Unattempted is not weakness');
         await grade.locator('summary').click();
-        assert(await grade.getByText(locale==='ar'?'الإنجاز والإتقان من التدريب المشترك للمرحلة':'Completion and mastery use shared stage practice',{exact:false}).isVisible(),'Shared practice scope explanation missing');
+        assert(await grade.getByText(locale==='ar'?'يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك.':'Includes shared stage practice filtered to your grade.',{exact:false}).isVisible(),'Shared scope explanation missing');
         await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
-        await page.locator('[data-report-view="advanced"]').click();
-        const metrics=page.locator('[data-analytics-metrics]');
-        await metrics.waitFor({timeout:15000});
-        assert.equal(await metrics.locator(':scope > section').count(),5);
-        assert(await metrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Analytics metric overflow');
-        await page.getByRole('heading',{name:locale==='ar'?'مخطط المسائل المحلولة حسب الفئة':'Solved questions by topic',exact:true}).waitFor({timeout:10000});
-        const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
-        assert(await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).isVisible(),'Report topic label missing');
-        const bar=chart.locator('.premium-report-chart-bar > div').first();
-        assert.equal(await bar.evaluate(el=>el.style.width),'75%','Report chart must scale 6 solved against axis maximum 8');
-        const accuracy=page.getByRole('heading',{name:locale==='ar'?'دقة جميع المحاولات':'Overall attempt accuracy',exact:true});
-        assert(await accuracy.locator('../..').getByText('80%',{exact:true}).isVisible(),'Report accuracy must derive from 8 correct / 10 attempts');
-        assert(await page.getByText('6 / 20',{exact:true}).first().isVisible(),'Report solved/total missing');
-        // Verify actual visual order of numerator and denominator, not just textContent.
-        for(const [value,count] of [['6 / 20',2],['5 / 20',1]]){
-         const ratios=page.locator('bdi[dir="ltr"]').filter({hasText:new RegExp('^'+value+String.fromCharCode(36))});
-         assert.equal(await ratios.count(),count,'All report ratios must be directionally isolated');
-         for(const ratio of await ratios.all()){
-          assert(await ratio.evaluate(el=>{const t=el.firstChild;const first=document.createRange();const last=document.createRange();first.setStart(t,0);first.setEnd(t,1);last.setStart(t,t.length-1);last.setEnd(t,t.length);return getComputedStyle(el).direction==='ltr'&&first.getBoundingClientRect().left<last.getBoundingClientRect().left;}),'Solved/mastered numerator must appear before denominator');
-         }
+        for(const ratio of await grade.locator('bdi[dir="ltr"]').filter({hasText:/^\d+ \/ \d+$/}).all()){
+          assert(await ratio.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.length)nodes.push(walker.currentNode);}if(!nodes.length)return false;const a=nodes[0],z=nodes[nodes.length-1];const first=document.createRange(),last=document.createRange();first.setStart(a,0);first.setEnd(a,1);last.setStart(z,z.length-1);last.setEnd(z,z.length);const f=first.getBoundingClientRect(),l=last.getBoundingClientRect();return getComputedStyle(el).direction==='ltr'&&f.left<l.left&&Math.abs(f.top-l.top)<2;}),'Solved numerator must appear before denominator');
         }
        }
        const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
@@ -459,7 +484,7 @@ if(process.argv.includes('--api')){
         assert((await examBenefit.innerText()).includes(locale==='ar'?'عند إتاحة الميزة':'when available'),'Do not promise an enabled exam capability without an availability check');
         assert.deepEqual(await comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-plan-feature-icon'))),['practice','topics','hints','documents','analytics','challenge','exams','adfree']);
         const premiumIcon=comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon="practice"]');
-        assert.equal(await premiumIcon.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(128, 96, 0)','Premium icons match Flutter gold');
+        assert.equal(await premiumIcon.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(245, 197, 24)','Premium icons match original emblem gold');
         assert.equal(await premiumIcon.evaluate(el=>el.getBoundingClientRect().width),16,'Compact premium feature glyph');
         assert(await comparison.locator('li').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Plan feature overflow');
         if(path==='/dashboard/upgrade'){
@@ -530,7 +555,7 @@ if(process.argv.includes('--api')){
         const reward=page.locator('.mw-points-chip').first();
         await reward.waitFor({state:'visible'});
         const colors=await reward.evaluate(el=>({text:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('.mw-reward-icon')).color,background:getComputedStyle(el).backgroundColor}));
-        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)');
+        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(245, 197, 24)');
         assert.equal(colors.icon,colors.text,'Reward number and star must share color');
         assert.equal(colors.background,'rgba(0, 0, 0, 0)','No reward chip background');
         await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
@@ -563,6 +588,8 @@ if(process.argv.includes('--api')){
         const progress=studio.locator('[data-challenge-progress]');
         await progress.getByText('2 / 5',{exact:true}).waitFor({timeout:15000});
         assert.equal(await progress.locator('[data-current="true"]').count(),1);
+        assert.equal(await studio.locator('[data-daily-mission]').count(),1);
+        assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
        if(path==='/dashboard/leaderboard'){
@@ -736,7 +763,7 @@ if(process.argv.includes('--api')){
      const reportRequests=[];
      page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))reportRequests.push(req.url());});
      await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
-     await page.getByRole('heading',{name:locale==='ar'?'التقرير المتقدم من مزايا Premium':'Advanced reports require Premium',exact:true}).waitFor({timeout:15000});
+     await page.getByRole('heading',{name:locale==='ar'?'رحلتي الرياضية من مزايا Premium':'Math journey is a Premium feature',exact:true}).waitFor({timeout:15000});
      assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
      assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
      console.log('PASS locked report entitlement',locale,width,scheme);
@@ -781,32 +808,13 @@ if(process.argv.includes('--api')){
           }else{
            const grade=page.locator('[data-current-grade-report]');
            await grade.waitFor({timeout:15000});
-           const gradeMetrics=grade.locator('[data-grade-metrics]');
-           assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
-        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
-        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
-        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
-        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
-        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
-        assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
-           assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
-           const gradeSize=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
-           assert(gradeSize.scroll<=gradeSize.width+2,'Grade report horizontal overflow');
+           assert.deepEqual(await grade.locator('[data-grade-metrics] strong').allTextContents(),['72.7%','70']);
+           assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
+           assert.equal(await grade.locator('[data-journey-station]').count(),4);
+           assert.equal(await grade.locator('table,time').count(),0);
+           const fit=await grade.locator('[data-journey-station]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));
+           assert(fit,'Station content must not overflow');
            await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
-           await page.locator('[data-report-view="advanced"]').click();
-           const chart=page.getByLabel(locale==='ar'?'مخطط عدد المسائل المحلولة في الفئات':'Bar chart of solved questions by topic',{exact:true});
-           await chart.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).waitFor({timeout:15000});
-           assert.equal(await chart.locator('.premium-report-chart-bar > div').first().evaluate(el=>el.style.width),'75%');
-           const layout=await page.locator('[data-report-header]').evaluate(el=>{const heading=el.querySelector('h1').getBoundingClientRect();const actions=el.querySelector('[data-report-export-actions]').getBoundingClientRect();return {headingBottom:heading.bottom,actionsTop:actions.top};});
-           if(width===768)assert(layout.actionsTop>=layout.headingBottom,'Tablet export controls must not squeeze report heading');
-           if(width===768){
-            const table=page.locator('.premium-report-table');
-            const fit=await table.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));
-            assert(fit.scroll<=fit.client+2,'Tablet report table must fit without clipping points: '+JSON.stringify(fit));
-            const points=await table.locator('tbody tr').first().locator('td').last().evaluate(el=>({value:el.textContent.trim(),left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,containerLeft:el.closest('.premium-report-table').getBoundingClientRect().left,containerRight:el.closest('.premium-report-table').getBoundingClientRect().right}));
-            assert.equal(points.value,'60');
-            assert(points.left>=points.containerLeft-2&&points.right<=points.containerRight+2,'Tablet points column is not entirely visible');
-           }
           }
           await page.waitForTimeout(400);
           const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
@@ -1068,12 +1076,13 @@ if(process.argv.includes('--api')){
       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
       assert.equal(route.request().method(),'GET');
       assert.equal(new URL(route.request().url()).searchParams.get('allowSharedPractice'),'true');
+      assert.equal(new URL(route.request().url()).searchParams.get('includeRecent'),'false');
       reportGets++;
       const report=fixture({url:'/api/users/current-grade-report',headers:{authorization:'Bearer '+token('Student')}});
       return route.fulfill({status:200,headers,json:{Success:true,Data:{...report,...override}}});
      });
      await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
-     await page.getByText('Could not load the current grade report. Your progress has not changed.',{exact:true}).waitFor({timeout:15000});
+     await page.getByText('Could not load your journey. Your progress is saved.',{exact:true}).waitFor({timeout:15000});
      assert(reportGets>0,'Scope test must exercise the actual report request');
      assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions]').count(),0,'Rejected grade scope must not expose report or exports');
      assert.deepEqual(incidents,[],'Unexpected browser error');
@@ -1187,9 +1196,15 @@ if(process.argv.includes('--api')){
      const grade=page.locator('[data-current-grade-report]');
      await grade.waitFor({timeout:15000});
      const actions=page.locator('[data-report-export-actions]');
-     assert.equal(await actions.getByRole('button').count(),3,'Preserve Excel, PDF and print controls');
+     assert.equal(await actions.count(),1,'One export trigger');
+     await actions.click();
+     assert.equal(await page.locator('[data-export-format]').count(),3,'Preserve Excel, PDF and print controls in dialog');
+     assert.equal(requests.length,0,'Opening export modal must not request files');
+     await page.keyboard.press('Escape');
+     await page.getByRole('dialog').waitFor({state:'hidden'});
      for(const [format,label,bytes] of [['xlsx',locale==='ar'?'تحميل Excel':'Download Excel',xlsx],['pdf',locale==='ar'?'تحميل PDF':'Download PDF',pdf]]){
-      const button=actions.getByRole('button',{name:label,exact:true});
+      await actions.click();
+      const button=page.locator('[data-export-format="'+(format==='xlsx'?'excel':'pdf')+'"]');
       const delivered=page.waitForEvent('download',{timeout:15000});
       await button.click();
       const download=await delivered;
@@ -1200,12 +1215,13 @@ if(process.argv.includes('--api')){
      }
      assert.deepEqual(requests,['xlsx','pdf'].map(format=>({format,method:'GET',lang:locale,stageId:'1',trackId:'1',shared:'true',authorized:true})));
      assert.equal(await page.locator('[data-analytics-studio]').getAttribute('dir'),locale==='ar'?'rtl':'ltr');
-     assert.deepEqual(await grade.locator('[data-grade-metrics] strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     assert.deepEqual(await grade.locator('[data-grade-metrics] strong').allTextContents(),['72.7%','70']);
      // Wrong signature despite HTTP 200 and a matching MIME type must fail closed.
      invalid=true;
      let unexpectedDownloads=0;
      page.on('download',()=>unexpectedDownloads++);
-     await actions.getByRole('button',{name:locale==='ar'?'تحميل PDF':'Download PDF',exact:true}).click();
+     await actions.click();
+     await page.locator('[data-export-format="pdf"]').click();
      await page.getByRole('heading',{name:locale==='ar'?'تعذّر تجهيز الملف':'Could not prepare file',exact:true}).waitFor({timeout:15000});
      assert.equal(unexpectedDownloads,0,'Invalid report must never download');
      await page.screenshot({path:'mobile-browser-results/'+tag+'-invalid.png',animations:'disabled'});
@@ -1257,16 +1273,19 @@ if(process.argv.includes('--api')){
      await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
      const grade=page.locator('[data-current-grade-report]'),metrics=grade.locator('[data-grade-metrics] strong');
      await grade.waitFor({timeout:15000});
-     assert.deepEqual(await metrics.allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     assert.deepEqual(await metrics.allTextContents(),['72.7%','70']);
+     assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
      await context.addCookies([{name:'token',value:second,url:base}]);
      await page.reload({waitUntil:'domcontentloaded'});
      await grade.waitFor({timeout:15000});
-     assert.deepEqual(await metrics.allTextContents(),['0 / 20','0.0%','0','—','0'],'Second account must not inherit first account report');
+     assert.deepEqual(await metrics.allTextContents(),['—','0'],'Second account must not inherit first account report');
+     assert.equal(await grade.locator('[data-journey-solved]').innerText(),'0 / 20');
      assert.equal(await grade.locator('time').count(),0);
      changedGrade=true;
      await page.reload({waitUntil:'domcontentloaded'});
      await grade.waitFor({timeout:15000});
-     assert.deepEqual(await metrics.allTextContents(),['0 / 30','0.0%','0','—','0'],'New grade must not inherit prior grade report');
+     assert.deepEqual(await metrics.allTextContents(),['—','0'],'New grade must not inherit prior grade report');
+     assert.equal(await grade.locator('[data-journey-solved]').innerText(),'0 / 30');
      assert(reportRequests.some(r=>r.id===1&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===2),'All three report scopes must be requested');
      assert.deepEqual(incidents,[]);
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
@@ -1398,6 +1417,7 @@ if(process.argv.includes('--api')){
      for(let round=0;round<3;round++){
       const page=await context.newPage();
       const incidents=[];
+      await traceHydration(context,page,'auth-hydration-'+scheme+'-'+round);
       page.on('pageerror',e=>incidents.push(e.stack||e.message));
       page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
       for(const path of ['/login','/forgot-password','/contact','/premium']){

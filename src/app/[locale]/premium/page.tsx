@@ -129,7 +129,7 @@ export default function PremiumBenefitsPage() {
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
         premiumAction={inStudentWorkspace && student && premium ? <Link href="/dashboard/analytics"
           className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
-          {ar ? 'عرض تقريري' : 'Open my report'}</Link> : undefined}/>
+          {ar ? 'تقدم رحلتك' : 'Your journey progress'}</Link> : undefined}/>
 
       {inStudentWorkspace && !premium && user?.Role === 'Student' && (
         <section id="activate-premium" className="math-card mt-6 rounded-2xl border border-border p-5 md:p-6">

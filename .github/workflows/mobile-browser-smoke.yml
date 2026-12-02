@@ -39,6 +39,10 @@ jobs:
             sleep 2
           done
           node scripts/mobile-browser-smoke.cjs
+      # Inspect the built server before next dev can overwrite .next.
+      - name: Capture production hydration ancestry on failure
+        if: failure()
+        run: node scripts/hydration-diagnostic.cjs --production-only
       - name: Capture unminified hydration diagnostics on failure
         if: failure()
         run: |
@@ -47,7 +51,7 @@ jobs:
             if curl -fsS --max-time 10 http://127.0.0.1:4175/en/login >/dev/null; then break; fi
             sleep 2
           done
-          node scripts/hydration-diagnostic.cjs
+          node scripts/hydration-diagnostic.cjs --development-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:
