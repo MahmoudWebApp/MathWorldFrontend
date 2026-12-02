@@ -1,5 +1,7 @@
 "use client";
 
+import { StudentGridHeader } from "@/components/dashboard/StudentGridHeader";
+import { BookOpen } from "lucide-react";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
@@ -263,9 +265,9 @@ function ProblemsPageClient() {
 
   // ── Main render ─────────────────────────────────────────
   return (
-    <div className="container relative mx-auto px-4 py-5 sm:px-6 lg:px-8">
-      {/* Breadcrumb */}
-      <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+    <div className={learnerWorkspace?"mw-student-page-frame relative":"container relative mx-auto px-4 py-5 sm:px-6 lg:px-8"}>
+      {/* Breadcrumb (workspace uses the shared breadcrumb) */}
+      {!learnerWorkspace&&<div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
         <Link href={learnerWorkspace ? "/dashboard" : "/"} className="hover:text-primary transition-colors">
           {t("nav.home")}
         </Link>
@@ -284,17 +286,17 @@ function ProblemsPageClient() {
             )}
           </span>
         ))}
-      </div>
+      </div>}
 
       {/* Page header */}
-      <div className="mb-4 text-start">
+      {learnerWorkspace?<StudentGridHeader tone="topics" icon={BookOpen} title={pageTitle} description={pageSubtitle} className="mb-6"/>:<div className="mb-4 text-start">
         <h1 className="brand-display-title text-2xl sm:text-3xl font-extrabold mb-1" style={stageAccent ? { color: stageAccent } : undefined}>
           {pageTitle}
         </h1>
         <p className="text-sm text-muted-foreground max-w-2xl">
           {pageSubtitle}
         </p>
-      </div>
+      </div>}
 
       {/* Search bar */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
