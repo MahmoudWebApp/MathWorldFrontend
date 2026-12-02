@@ -3,60 +3,13 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
 import { routing } from './i18n/routing';
+import { getTokenState } from './lib/sessionTokenState';
 
 const intlMiddleware = createMiddleware(routing);
 
 const ADMIN_PATHS = ['/admin'];
 const AUTH_PATHS = ['/login', '/register'];
 const AUTH_REQUIRED_PATHS = ['/dashboard', '/profile', '/learning-stage', '/social-accounts', '/notifications', '/journey', '/daily-challenge', '/premium/report'];
-
-interface JwtPayload {
-  exp?: number;
-  role?: string;
-  Role?: string;
-  [key: string]: unknown;
-}
-
-function decodeJwtPayload(token: string): JwtPayload | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) {
-    return null;
-  }
-
-  try {
-    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padding = '='.repeat((4 - (normalized.length % 4)) % 4);
-    const decoded = atob(`${normalized}${padding}`);
-    return JSON.parse(decoded) as JwtPayload;
-  } catch {
-    return null;
-  }
-}
-
-function getTokenState(token: string | undefined) {
-  if (!token || token === 'undefined' || token === 'null') {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  const payload = decodeJwtPayload(token);
-  if (!payload) {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  const roleClaim =
-    payload.role ??
-    payload.Role ??
-    payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-
-  return {
-    authenticated: true,
-    role: typeof roleClaim === 'string' ? roleClaim : null,
-  };
-}
 
 function startsWithAny(pathname: string, paths: string[]) {
   return paths.some(
@@ -125,13 +78,6 @@ export default function middleware(request: NextRequest) {
     );
   }
 
-  // Signed-in learners must never leave the workspace for a private problem.
-  // Keep the entire query (track, category, daily challenge step, etc.).
-  if (authenticated && role === 'Student' && detail) {
-    // A relative Location keeps the browser's original origin and session cookie,
-    // even behind a proxy or a local Next.js server with an internal hostname.
-    return new NextResponse(null,{status:307,headers:{Location:`/${locale}/dashboard${pathWithoutLocale}${request.nextUrl.search}`}});
-  }
   return intlMiddleware(request);
 }
 
