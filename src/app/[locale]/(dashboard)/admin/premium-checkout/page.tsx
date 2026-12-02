@@ -1,5 +1,5 @@
 'use client';
-import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 import { Receipt } from 'lucide-react';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 
@@ -39,10 +39,10 @@ export default function AdminPremiumCheckoutPage() {
   };
 
   return (
-    <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <main dir={ar ? 'rtl' : 'ltr'} className="mw-staff-page-frame space-y-6">
       
-      <header className="space-y-2">
-        <WorkspacePageHeader title={ar?'طلبات اشتراك Premium':'Premium checkout orders'} icon={Receipt}/>
+      <div className="space-y-2">
+        <StaffGridHeader tone="subscription" title={ar?'طلبات اشتراك Premium':'Premium checkout orders'} icon={Receipt}/>
         <p className="text-sm text-muted-foreground">
           {ar ? 'مراجعة الطلبات والخصومات فقط. لا يمكن تأكيد الدفع أو تفعيل الاشتراك من هنا.'
             : 'Read-only order audit. This page cannot verify payments or activate subscriptions.'}
@@ -50,7 +50,7 @@ export default function AdminPremiumCheckoutPage() {
         <Link href="/admin/premium-discounts" className="inline-block text-sm text-primary underline">
           {ar ? 'إدارة أكواد الخصم' : 'Manage discounts'}
         </Link>
-      </header>
+      </div>
       <section className="space-y-3">
         <h2 className="text-lg font-bold">{ar ? 'ملخص العمليات' : 'Payment overview'}</h2>
         {summary.isLoading && <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p>}
