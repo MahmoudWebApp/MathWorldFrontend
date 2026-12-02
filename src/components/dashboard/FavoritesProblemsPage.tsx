@@ -56,19 +56,6 @@ export function FavoritesProblemsPage() {
     }
   };
 
-  if ((error || stageError) && !favorites) {
-    return (
-      <div className={design.workspace}>
-        <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
-          <AlertCircle className="h-12 w-12" />
-          <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
-          <Button onClick={() => { void retryStage(); if(stageId>0)void retryFavorites(); }} variant="outline">
-            {t('common.retry')}
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div data-practice-collection="favorites" className={design.workspace} style={{'--collection-accent':'#c51678'} as import('react').CSSProperties}>
@@ -76,13 +63,21 @@ export function FavoritesProblemsPage() {
 
       {removeError && <p role="alert" className="mb-3 border border-destructive/30 bg-card p-3 text-sm text-destructive">{locale==='ar'?'تعذّرت إزالة المسألة من المفضلة. حاول مرة أخرى.':'Could not remove the saved problem. Please try again.'}</p>}
       {/* Problems List */}
-      {stageLoading || isLoading || (isFetching&&!favorites) ? (
+      {(error || stageError) && !favorites ? (
+        <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
+          <AlertCircle className="h-12 w-12" />
+          <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
+          <Button onClick={() => { void retryStage(); if(stageId>0)void retryFavorites(); }} variant="outline">
+            {t('common.retry')}
+          </Button>
+        </div>
+      ) : stageLoading || isLoading || (isFetching&&!favorites) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : stageFavorites.length > 0 ? (
         <div className={design.list}>
           {stageFavorites.map((problem) => (
             <div key={problem.Id} className={design.entry}>
-              <ProblemCard problem={problem} onRemoveFavorite={()=>void handleRemoveFavorite(problem.Id)} removeFavoriteDisabled={removePending}/>
+              <ProblemCard compactCollection problem={problem} onRemoveFavorite={()=>void handleRemoveFavorite(problem.Id)} removeFavoriteDisabled={removePending}/>
             </div>
           ))}
           {totalCount>5&&<Pagination page={page} pageSize={5} total={totalCount} onPageChange={setPage} disabled={isFetching}/>}
