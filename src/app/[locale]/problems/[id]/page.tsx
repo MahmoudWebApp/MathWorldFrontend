@@ -4,6 +4,7 @@ import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDispatch, useSelector } from "react-redux";
@@ -227,6 +228,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const [resultDialog,setResultDialog]=useState(false);
   const [hintData,setHintData]=useState<ProblemHints|null>(null);
   const [celebrate,setCelebrate]=useState(false);
+  const celebrationSound=useCelebrationSound();
   useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},850);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
   const [exportDocument,{isLoading:exporting,reset:resetExport}]=useExportProblemDocumentMutation();
   const [exportError,setExportError]=useState(false);
@@ -553,6 +555,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     }
 
     setSubmitError("");
+    const owner=exportOwner.current;
+    celebrationSound.prepare();
 
     try {
       const result = await submitAnswer({
@@ -566,6 +570,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ),
       }).unwrap();
 
+      celebrationSound.finish(exportOwner.current===owner&&result.IsCorrect?'answer':null);
       setLocalAnswerResult(result);
       const shouldCelebrate=result.IsCorrect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       setCelebrate(shouldCelebrate);
@@ -578,6 +583,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       // Do not queue a duplicate refresh or block the confirmed result on it.
 
     } catch (submitFailure) {
+      celebrationSound.finish(null);
       const normalized = submitFailure as {
         status?: number;
         data?: { Message?: string; message?: string };
@@ -917,6 +923,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
                       {learnerWorkspace && <p className={studio.answerHint}>{isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking."}</p>}
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                      <CelebrationSoundToggle ar={isArabic} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={isSubmitting}/>
                       <Button
                         onClick={handleSubmit}
                         disabled={
@@ -940,6 +948,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           </>
                         )}
                       </Button>
+                      </div>
                     </div>
                   )}
 
@@ -950,7 +959,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
                     {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
-                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-black/20"><CheckCircle className="h-20 w-20 text-emerald-500"/>{Array.from({length:22},(_,i)=><span key={i} style={{'--dx':((i-10.5)*14)+'px','--dy':(55+(i%5)*22)+'px',backgroundColor:['#5c24ff','#ff2399','#F5C518','#22c55e'][i%4],animationDelay:(i%4)*35+'ms'} as React.CSSProperties}/>)}</div>,document.body)}
+                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p></div></div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>

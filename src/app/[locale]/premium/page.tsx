@@ -4,7 +4,7 @@ import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from 'next-intl';
 import { useDispatch, useSelector } from 'react-redux';
-import { CheckCircle2, Crown, Ticket } from 'lucide-react';
+import { CheckCircle2, Ticket } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
 import { PlanComparison } from '@/components/premium/PlanComparison';
 import { Link, usePathname } from '@/i18n/routing';
@@ -19,7 +19,7 @@ import { authApi } from '@/store/api/authApi';
 import { problemsApi } from '@/store/api/problemsApi';
 import { statsApi } from '@/store/api/statsApi';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/Dialog';
-import { motion, useReducedMotion } from 'framer-motion';
+import { CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from '@/components/ui/Celebration';
 
 export default function PremiumBenefitsPage() {
   const ar = useLocale() === 'ar';
@@ -40,7 +40,7 @@ export default function PremiumBenefitsPage() {
   const [celebrate, setCelebrate] = useState(false);
   const [refreshNeeded, setRefreshNeeded] = useState(false);
   const locked = useRef(false);
-  const reduceMotion = useReducedMotion();
+  const celebrationSound = useCelebrationSound();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -73,6 +73,7 @@ export default function PremiumBenefitsPage() {
     e.preventDefault();
     if(!user||!token||locked.current||!code.trim())return;
     locked.current=true;setRedeeming(true);setError('');setMessage('');
+    celebrationSound.prepare();
     let accepted=refreshNeeded;
     try{
       if(!accepted){
@@ -84,7 +85,9 @@ export default function PremiumBenefitsPage() {
         accepted=true;
       }
       await refreshUpgrade();
+      celebrationSound.finish('premium');
     }catch(caught){
+      celebrationSound.finish(null);
       if(getClientCookie('token')!==token)return;
       if(accepted){setRefreshNeeded(true);setError(ar?'تم قبول الكود. أعد محاولة تحديث صلاحيات الحساب دون استخدام الكود مجدداً.':'Code accepted. Retry refreshing account access without redeeming again.');}
       else setError(caught instanceof Error?caught.message:(ar?'تعذّر تفعيل الرمز.':'Unable to redeem code.'));
@@ -97,9 +100,8 @@ export default function PremiumBenefitsPage() {
         {inStudentWorkspace ? (ar ? 'العودة لحسابي' : 'Back to dashboard') : (ar ? 'العودة للرئيسية' : 'Back to home')}
       </Link>
       <Dialog open={celebrate} onOpenChange={setCelebrate}>
-        <DialogContent className="overflow-hidden max-w-md text-center">
-          {!reduceMotion&&<div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">{Array.from({length:28},(_,i)=><motion.span key={i} className="absolute top-0 h-3 w-1.5 rounded-sm" style={{left:`${(i*37)%100}%`,background:['#5c24ff','#ff2399','#eab308'][i%3]}} initial={{y:-20,opacity:1,rotate:0}} animate={{y:380,opacity:0,rotate:360}} transition={{duration:1.7+(i%4)*.2,delay:(i%7)*.07}}/>)}</div>}
-          <Crown className="mx-auto h-12 w-12 fill-amber-300 text-amber-600" aria-hidden="true"/>
+        <DialogContent data-premium-celebration className="max-w-md text-center">
+          <CelebrationSeal kind="premium" ar={ar}/>
           <DialogTitle>{ar?'مبارك! تم تفعيل اشتراكك بنجاح':'Congratulations! Your subscription is active'}</DialogTitle>
           <DialogDescription>{ar?'استمتع الآن بجميع مزايا Premium.':'Enjoy all your Premium benefits.'}</DialogDescription>
           <ul className="space-y-2 text-start">{premiumFeatures.map(feature=><li key={feature.en} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600"/>{ar?feature.ar:feature.en}</li>)}</ul>
@@ -143,6 +145,7 @@ export default function PremiumBenefitsPage() {
               dir="ltr" placeholder="MW-XXXXXXXXXXXX-XXXXXXXXXXXX-XXXXXXXXXXXX"
               className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm"
             />
+            <CelebrationSoundToggle ar={ar} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={redeeming}/>
             <button type="submit" disabled={redeeming || !code.trim()}
               className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
               {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (refreshNeeded?(ar?'تحديث الصلاحيات':'Refresh access'):(ar ? 'تفعيل الرمز' : 'Activate code'))}
