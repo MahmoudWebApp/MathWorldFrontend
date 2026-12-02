@@ -50,13 +50,16 @@ export default function UserDashboardPage() {
   // Secondary actions must not compete with the first dashboard load.
   const coreReady=!!journey && !!subscription && (!!dashboard || (!isLoading && !isFetching));
   const {currentData:examAvailability}=useGetCustomExamAvailabilityQuery(undefined,{skip:user?.Role!=='Student'||!coreReady,refetchOnMountOrArgChange:true});
-  const {currentData:trackNext}=useGetTrackContinueQuery(undefined,{skip:!coreReady||!isPremium||!trackId,refetchOnMountOrArgChange:true});
-  const { data: nextUnsolved } = useSearchProblemsQuery(
+  const {currentData:trackNext,isFetching:trackNextFetching,isError:trackNextError}=useGetTrackContinueQuery(undefined,{skip:!coreReady||!isPremium||!trackId,refetchOnMountOrArgChange:true});
+  const { currentData: nextUnsolved, isError: nextUnsolvedError } = useSearchProblemsQuery(
     { StageId: stageId, HideSolved: true, Page: 1, PageSize: 1 },
     { skip: !coreReady || !isPremium || user?.Role !== 'Student' || stageId <= 0 || !journey || trackId!==null,
       refetchOnMountOrArgChange: 45 },
   );
-  const nextProblemId = trackId ? (trackNext?.TrackId===trackId?trackNext.Problem?.Id:undefined) : nextUnsolved?.Results?.[0]?.Id;
+  const nextTrackProblem = trackId && !trackNextFetching && !trackNextError && trackNext?.TrackId===trackId ? trackNext.Problem : null;
+  const nextStageProblem = !trackId && !nextUnsolvedError ? nextUnsolved?.Results?.find(problem=>problem.StageId===stageId) : undefined;
+  const nextProblemId = coreReady && isPremium ? (nextTrackProblem?.Id ?? nextStageProblem?.Id) : undefined;
+  const nextProblemHref = nextProblemId ? `/dashboard/problems/${nextProblemId}${nextTrackProblem&&trackId?'?trackId='+trackId+'&categoryId='+nextTrackProblem.CategoryId:''}` : stageId>0?'/dashboard/categories':'/learning-stage';
 
   useEffect(() => {
     if (!isLoading && !isError && dashboard && user?.Role === 'Student' && !dashboard.CurrentStageId) {
@@ -83,7 +86,7 @@ export default function UserDashboardPage() {
   // learner stage, progress and entitlement requests have resolved.
   if (((isLoading||isFetching)&&!dashboard) || (user?.Role === 'Student' && stageId > 0 &&
       (journeyLoading || (journeyFetching&&!journey) || planLoading))) {
-    return <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6" aria-busy="true"><MathWorldSkeleton kind="dashboard"/></main>;
+    return <main className={styles.workspace} aria-busy="true"><StudentGridHeader tone="home" icon={Home} title={ar?'الرئيسية':'Dashboard'} kicker={ar?'مساحة التعلّم':'LEARNING WORKSPACE'}/><MathWorldSkeleton kind="dashboard"/></main>;
   }
 
   // A failed/empty API response is unknown, not a zero-progress or Free user.
@@ -161,9 +164,7 @@ export default function UserDashboardPage() {
             <p className={styles.destinationKicker}>{ar?'مسار التعلّم':'YOUR LEARNING PATH'}</p>
             <h2>{ar?'كل خطوة تقرّبك من الإتقان':'Every step builds mastery'}</h2>
           </div>
-          <Link href={nextProblemId
-            ? `/dashboard/problems/${nextProblemId}${trackId?'?trackId='+trackId:''}`
-            : stageId > 0 ? '/dashboard/categories' : '/learning-stage'}
+          <Link href={nextProblemHref}
             className={`${styles.continue} mw-button-standard mw-button-primary`} data-atlas-continue>
             <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
               <strong>{nextProblemId?(ar?'تابع التعلم':'Continue learning'):stageId>0?(ar?'ابدأ التعلم':'Start learning'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>

@@ -20,6 +20,8 @@ function MathText({value}:{value:string}) {
   const ar=useLocale()==='ar';
   return <RichText text={value} isArabic={ar} inline className="break-words"/>;
 }
+const certificateButton='inline-flex min-h-12 items-center justify-center gap-2 mw-button-standard mw-button-semantic border border-[#B91C1C] bg-[#B91C1C] px-4 py-2 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50';
+const deleteButton='mw-button-standard mw-button-semantic inline-flex min-h-12 items-center justify-center gap-2 border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-50';
 const btn='mw-button-standard mw-button-semantic min-h-11 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 export default function ExamsPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
@@ -85,7 +87,7 @@ function ExamWorkspace(){
     setExam(null);setChosen(null);setCertificate(null);request.current=null;
     setShowHistory(true);await history.refetch();
   });
-  const deleteControl=(id:string,issued:boolean)=><PopoverConfirm onConfirm={()=>remove(id)} title={tr('حذف الامتحان','Delete exam')} description={issued?tr('سيُزال الامتحان وشهادته من حسابك، ولن يبقى رابط التحقق صالحاً. لن تتأثر بقية إنجازاتك.','The exam and its certificate will be removed from your account and verification will become invalid. Other achievements are unchanged.'):tr('سيُزال هذا الامتحان من سجلك دون التأثير على بقية إنجازاتك.','This exam will be removed from your history without affecting other achievements.')} trigger={<button type="button" className={btn+' inline-flex items-center gap-2 border-destructive/40 text-destructive hover:bg-destructive/10'} disabled={busy}><Trash2 className="h-4 w-4" aria-hidden="true"/>{tr('حذف','Delete')}</button>}/>;
+  const deleteControl=(id:string,issued:boolean)=><PopoverConfirm onConfirm={()=>remove(id)} title={tr('حذف الامتحان','Delete exam')} description={issued?tr('سيُزال الامتحان وشهادته من حسابك، ولن يبقى رابط التحقق صالحاً. لن تتأثر بقية إنجازاتك.','The exam and its certificate will be removed from your account and verification will become invalid. Other achievements are unchanged.'):tr('سيُزال هذا الامتحان من سجلك دون التأثير على بقية إنجازاتك.','This exam will be removed from your history without affecting other achievements.')} trigger={<button type="button" className={deleteButton} disabled={busy}><Trash2 className="h-4 w-4" aria-hidden="true"/>{tr('حذف','Delete')}</button>}/>;
   return <main data-competition-studio="exams" className={studio.workspace}>{fileProgress.modal}
     <StudentGridHeader tone="exam" data-exam-journey title={tr('الامتحانات المخصصة','Custom exams')}
       kicker={tr('رحلة اكتشاف قدراتك','DISCOVER YOUR ABILITIES')}
@@ -110,7 +112,7 @@ function ExamWorkspace(){
     {exam&&!exam.AbandonedAtUtc?<section className={`${studio.field} space-y-4`}>
       <h2 className="text-xl font-bold text-primary">{ar?exam.TitleAr:exam.TitleEn}</h2>
       {exam.FinishedAtUtc?<><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p>
-        {exam.CertificateIssued&&<button disabled={busy} className="inline-flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" onClick={()=>download(exam.Id)}><FileDown className="h-4 w-4"/>{tr('معاينة الشهادة','Preview certificate')}</button>}
+        {exam.CertificateIssued&&<button disabled={busy} className={certificateButton} onClick={()=>download(exam.Id)}><FileDown className="h-4 w-4"/>{tr('معاينة الشهادة','Preview certificate')}</button>}
         <h3 className="font-bold">{tr('مراجعة الإجابات','Review answers')}</h3>
         {exam.Review?.slice((reviewPage-1)*5,reviewPage*5).map((r,i)=><div key={r.Question.Id} className="rounded-xl border p-3"><p>{(reviewPage-1)*5+i+1}. <MathText value={ar?r.Question.QuestionTextAr:r.Question.QuestionTextEn}/></p>{r.Question.Options.map(o=><div key={o.Id} className={'my-1 rounded-lg p-2 '+(o.Id===r.CorrectOptionId?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300':o.Id===r.SelectedOptionId?'bg-destructive/10 text-destructive':'')}><LatexPreview latex={o.LatexCode}/>{o.Id===r.SelectedOptionId&&<span className="ms-2 text-xs">{tr('إجابتك','Your answer')}</span>}</div>)}</div>)}
         {(exam.Review?.length??0)>5&&<Pagination page={reviewPage} pageSize={5} total={exam.Review?.length??0} onPageChange={setReviewPage}/>}
@@ -140,7 +142,7 @@ function ExamWorkspace(){
       {history.isFetching&&!history.currentData?<MathWorldSkeleton kind="exam" count={5}/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')} <button className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
       {!e.AbandonedAtUtc&&(premium||!!e.FinishedAtUtc)&&<button className={btn} disabled={busy} onClick={()=>void run(async()=>completeIfReady(await load(e.Id,false).unwrap()))}>{e.FinishedAtUtc?tr('النتيجة','Result'):tr('استئناف','Resume')}</button>}
       {!e.FinishedAtUtc&&!e.AbandonedAtUtc&&<PopoverConfirm onConfirm={()=>cancel(e.Id)} trigger={<button disabled={busy} className={btn+' text-destructive'}>{tr('إلغاء','Abandon')}</button>}/>}
-      {e.CertificateIssued&&<button className="inline-flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={busy} onClick={()=>download(e.Id)}><FileDown className="h-4 w-4"/>{tr('الشهادة','Certificate')}</button>}
+      {e.CertificateIssued&&<button className={certificateButton} disabled={busy} onClick={()=>download(e.Id)}><FileDown className="h-4 w-4"/>{tr('الشهادة','Certificate')}</button>}
       {(e.FinishedAtUtc||e.AbandonedAtUtc)&&deleteControl(e.Id,e.CertificateIssued)}
       </div></div>)}
       {history.currentData?.Total===0&&<p className="text-muted-foreground">{tr('لا توجد امتحانات سابقة.','No previous exams.')}</p>}

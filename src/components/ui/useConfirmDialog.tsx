@@ -20,7 +20,6 @@ export function useConfirmDialog(){
      <DialogTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 shrink-0 text-amber-500"/>{ar?'تأكيد العملية':'Confirm action'}</DialogTitle>
      <DialogDescription className="whitespace-pre-line break-words">{message}</DialogDescription>
    </DialogHeader><DialogFooter>
-     <Button variant="outline" onClick={()=>finish(false)}>{ar?'إلغاء':'Cancel'}</Button>
      <Button onClick={()=>finish(true)}>{ar?'تأكيد':'Confirm'}</Button>
    </DialogFooter></DialogContent>
  </Dialog>;

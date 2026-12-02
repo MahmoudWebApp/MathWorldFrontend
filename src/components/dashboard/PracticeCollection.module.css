@@ -28,3 +28,6 @@
 :global(.dark) .workspace[data-practice-collection=favorites] .headingIcon{color:#fda4af}
 :global(.dark) .workspace[data-practice-collection=solved] .headingIcon{color:#86efac}
 :global(.dark) .workspace[data-practice-collection=errors] .headingIcon{color:#fbbf24}
+
+.workspace[data-practice-collection=favorites] .entry{padding-block:0}
+.list :global(.atlas-problem-card[data-compact-collection=true]){padding-block:8px}

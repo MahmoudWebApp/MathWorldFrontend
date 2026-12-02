@@ -5,6 +5,8 @@ import { Check, Crown, Volume2, VolumeX } from 'lucide-react';
 
 type CelebrationKind = 'answer' | 'premium';
 const soundKey = 'mathsuper-celebration-sound';
+export const ANSWER_CELEBRATION_MS = 1400;
+export const PREMIUM_CELEBRATION_MS = 3200;
 
 /** Local, opt-in audio. Prepare within the trusted submit gesture, play only
  * after the caller has confirmed success; silence is always a safe fallback. */
@@ -45,20 +47,21 @@ export function useCelebrationSound() {
     if (!kind || !enabled || !context || context.state !== 'running') { close(); return; }
     try {
       // Original short, soft synthesized motifs; no external asset or autoplay.
-      const notes = kind === 'answer' ? [523.25,659.25,783.99] : [392,523.25,659.25,783.99,1046.50];
-      const step = kind === 'answer' ? .085 : .105;
+      const notes = kind === 'answer' ? [523.25,659.25,783.99,1046.5] : [261.63,392,523.25,659.25,783.99,1046.5];
+      const step = kind === 'answer' ? .085 : .13;
+      const decay = kind === 'answer' ? .25 : .62;
       const start = context.currentTime + .015;
       notes.forEach((frequency,index)=>{
         const oscillator=context.createOscillator(), gain=context.createGain();
         const t=start+index*step;
         oscillator.type='sine'; oscillator.frequency.value=frequency;
         gain.gain.setValueAtTime(.0001,t);
-        gain.gain.exponentialRampToValueAtTime(kind==='answer'?.045:.035,t+.018);
-        gain.gain.exponentialRampToValueAtTime(.0001,t+.22);
+        gain.gain.exponentialRampToValueAtTime(.045,t+.015);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+decay);
         oscillator.connect(gain);gain.connect(context.destination);
-        oscillator.start(t);oscillator.stop(t+.24);
+        oscillator.start(t);oscillator.stop(t+decay);
       });
-      closeTimer.current=setTimeout(close,kind==='answer'?550:850);
+      closeTimer.current=setTimeout(close,Math.ceil((step*(notes.length-1)+decay)*1000)+120);
     } catch { close(); }
   }
   return {enabled,toggle,prepare,finish};
@@ -78,12 +81,10 @@ export function CelebrationSeal({kind,ar}:{kind:CelebrationKind;ar:boolean}) {
   const Icon=premium?Crown:Check;
   return <div data-celebration-seal={kind} aria-hidden="true" className={'mw-celebration-seal '+(premium?'mw-celebration-premium':'mw-celebration-answer')}>
     <svg viewBox="0 0 280 150" fill="none" className="mw-celebration-geometry" focusable="false">
-      <path d="M12 75H268M140 5V145M48 18L232 132M48 132L232 18" stroke="currentColor" opacity=".14" strokeDasharray="3 5"/>
-      <ellipse cx="140" cy="75" rx="120" ry="43" transform="rotate(-18 140 75)" stroke="currentColor" opacity=".35"/>
-      <ellipse cx="140" cy="75" rx="120" ry="43" transform="rotate(18 140 75)" stroke="currentColor" opacity=".35"/>
-      <circle cx="140" cy="75" r="63" stroke="currentColor" opacity=".25" strokeDasharray="2 6"/>
+      <path d="M12 75H268M140 5V145" stroke="currentColor" opacity=".14" strokeDasharray="3 5"/>
+      {[0,1,2].map(i=><polygon key={i} className="mw-celebration-ring" points={Array.from({length:6},(_,j)=>{const a=j*Math.PI/3+i*.26;const r=30+i*18;return (140+Math.cos(a)*r)+','+(75+Math.sin(a)*r);}).join(' ')} stroke={premium?['#EAB308','#FFE5A3','#B98535'][i]:['#5C24FF','#FF2399','#F5C518'][i]} strokeWidth="1.4" opacity=".55" style={{animationDelay:i*65+'ms'}}/>)}
       <path className="mw-celebration-trace" d="M140 18L189 46V104L140 132L91 104V46Z" stroke="currentColor" strokeWidth="1.5" pathLength="1"/>
-      {[0,1,2,3,4,5].map(i=>{const angle=i*Math.PI/3;return <circle key={i} cx={140+Math.cos(angle)*63} cy={75+Math.sin(angle)*63} r="2.5" fill="currentColor"/>;})}
+      {Array.from({length:28},(_,i)=>{const a=i*2.399963;const r=40+(i%6)*5;const x=140+Math.cos(a)*r,y=75+Math.sin(a)*r;const sides=3+i%4;return <polygon key={i} className="mw-celebration-particle" points={Array.from({length:sides},(_,j)=>{const angle=a+j*2*Math.PI/sides;return (x+Math.cos(angle)*(2+i%3))+','+(y+Math.sin(angle)*(2+i%3));}).join(' ')} stroke={(premium?['#EAB308','#FFE5A3','#B98535']:['#5C24FF','#FF2399','#F5C518'])[i%3]} strokeWidth="1.4" style={{animationDelay:(i%4)*35+'ms'}}/>;})}
     </svg>
     <div className="mw-celebration-emblem"><Icon strokeWidth={1.7} className="h-10 w-10"/></div>
     <span className="mw-celebration-index" dir={ar?'rtl':'ltr'}>{premium?'MATHSUPER / PREMIUM':ar?'إنجاز / 01':'ACHIEVEMENT / 01'}</span>

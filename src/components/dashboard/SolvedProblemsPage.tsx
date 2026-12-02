@@ -49,19 +49,6 @@ export function SolvedProblemsPage() {
     }catch{setNotice({error:true,text:ar?'تعذّرت إعادة التدريب. حدّث الصفحة وحاول مجدداً.':'Could not restart practice. Refresh and retry.'});}
     finally{busyRef.current=false;setBusy(false);}
   }
-  if ((error || stageError) && !result) {
-    return (
-      <div className={design.workspace}>
-        <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
-          <AlertCircle className="h-12 w-12" />
-          <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
-          <Button onClick={() => {void reloadStage();if(stageId>0)void refetch();}} variant="outline">
-            {t('common.retry')}
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div data-practice-collection="solved" className={design.workspace} style={{'--collection-accent':'#15803d'} as import('react').CSSProperties}>
@@ -70,12 +57,20 @@ export function SolvedProblemsPage() {
       {confirm.dialog}
       {notice&&<p role={notice.error?"alert":"status"} className={notice.error?"mb-3 text-sm text-destructive":"mb-3 text-sm text-foreground"}>{notice.text}</p>}
       {result && <div className={design.toolbar}><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
-      {stageLoading || isLoading || (isFetching&&!result) ? (
+      {(error || stageError) && !result ? (
+        <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
+          <AlertCircle className="h-12 w-12" />
+          <p className="text-lg font-medium">{t('common.errorLoadingData')}</p>
+          <Button onClick={() => {void reloadStage();if(stageId>0)void refetch();}} variant="outline">
+            {t('common.retry')}
+          </Button>
+        </div>
+      ) : stageLoading || isLoading || (isFetching&&!result) ? (
         <MathWorldSkeleton kind="problem" count={5}/>
       ) : solvedProblems && solvedProblems.length > 0 ? (
         <div className={design.list}>
           {solvedProblems.map((problem) => (
-            <ProblemCard key={problem.Id}
+            <ProblemCard compactCollection key={problem.Id}
               problem={{ ...problem, IsSolved: true, HasAttempted: true }} onReset={()=>void restart(problem.Id)} resetDisabled={!scopeReady||busy||isFetching} />
           ))}
           {totalCount>5&&<Pagination page={page} pageSize={5} total={totalCount} onPageChange={setPage} disabled={isFetching}/>}

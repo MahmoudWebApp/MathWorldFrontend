@@ -4,7 +4,7 @@ import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
+import { ANSWER_CELEBRATION_MS, CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDispatch, useSelector } from "react-redux";
@@ -212,7 +212,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const requestedCategoryId = Number(searchParams.get('categoryId') ?? 0);
   const scopedPractice = fromTrack && !challengeRequested && !!studentProblem && Number.isSafeInteger(trackCategoryId) && trackCategoryId>0 && (!requestedCategoryId||requestedCategoryId===trackCategoryId);
   const nextQuery = useGetNextTrackProblemQuery({id:trackId,categoryId:trackCategoryId,afterProblemId:problemId},{skip:!scopedPractice||!Number.isSafeInteger(problemId)||problemId<=0});
-  const nextPractice = !nextQuery.isError && nextQuery.currentData?.HasNext && nextQuery.currentData.TrackId===trackId && nextQuery.currentData.CategoryId===trackCategoryId && nextQuery.currentData.Problem?.CategoryId===trackCategoryId ? nextQuery.currentData.Problem : null;
+  const nextPractice = !selectedTrack.isFetching && !selectedTrack.isError && studentProblem?.PracticeScopeId===trackId && !nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext && nextQuery.currentData.TrackId===trackId && nextQuery.currentData.CategoryId===trackCategoryId && nextQuery.currentData.Problem?.CategoryId===trackCategoryId ? nextQuery.currentData.Problem : null;
   const nextPracticeUrl = nextPractice && nextPractice.Id!==problemId ? '/dashboard/problems/'+nextPractice.Id+'?trackId='+trackId+'&categoryId='+trackCategoryId+(nextPractice.RequiresRetry?'&retry=1':'') : null;
   const trackBackUrl = scopedPractice ? '/dashboard/categories/'+trackId+'/'+trackCategoryId : '/dashboard/categories';
 
@@ -229,7 +229,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const [hintData,setHintData]=useState<ProblemHints|null>(null);
   const [celebrate,setCelebrate]=useState(false);
   const celebrationSound=useCelebrationSound();
-  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},850);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
+  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},ANSWER_CELEBRATION_MS);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
   const [exportDocument,{isLoading:exporting,reset:resetExport}]=useExportProblemDocumentMutation();
   const [exportError,setExportError]=useState(false);
   const fileProgress=useFileProgress();
@@ -570,7 +570,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ),
       }).unwrap();
 
-      celebrationSound.finish(exportOwner.current===owner&&result.IsCorrect?'answer':null);
+      if(exportOwner.current!==owner){celebrationSound.finish(null);return;}
+      celebrationSound.finish(result.IsCorrect?'answer':null);
       setLocalAnswerResult(result);
       const shouldCelebrate=result.IsCorrect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       setCelebrate(shouldCelebrate);
@@ -584,6 +585,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
     } catch (submitFailure) {
       celebrationSound.finish(null);
+      if(exportOwner.current!==owner)return;
       const normalized = submitFailure as {
         status?: number;
         data?: { Message?: string; message?: string };
@@ -960,7 +962,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
                     {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
-                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p></div></div>,document.body)}
+                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p>{(localAnswerResult?.PointsEarned??0)>0&&<p data-celebration-points className="mt-2 text-center font-bold mw-reward"><bdi>+{localAnswerResult?.PointsEarned}</bdi> {isArabic?'نقاط مكتسبة':'points earned'}</p>}</div></div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
@@ -1013,7 +1015,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         {youtubeUrl && <YoutubeEmbed url={youtubeUrl}/>}
                         {entitlement?.IsPremium && <div className="space-y-2 border-t pt-4">
                           <p className="text-sm font-bold">{isArabic?'تحميل السؤال والحل':'Download question and solution'}</p>
-                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
+                          <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-12 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-12 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
                           {exporting&&<p role="status" className="text-sm text-muted-foreground">{isArabic?'جاري تجهيز الملف…':'Preparing document…'}</p>}
                           {exportError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.':'Could not prepare the document. Check your access and connection, then retry.'}</p>}
                         </div>}
@@ -1062,7 +1064,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         </div>
                       )}
                       {!inDailyChallenge && scopedPractice && !retryMode && <div className="mt-4">
-                        {nextQuery.isFetching ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'جارٍ تجهيز المسألة التالية…':'Preparing the next problem…'}</p> : nextQuery.isError ? <Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button> : nextPracticeUrl ? <Link href={nextPracticeUrl} className="flex min-h-12 w-full items-center justify-center gap-2 mw-button-primary mw-button-standard px-4 py-3 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link> : nextQuery.currentData?.HasNext===false ? <p role="status" className="text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p> : null}
+                        {nextQuery.isFetching && <p role="status" className="mb-2 text-sm text-muted-foreground">{isArabic?'جارٍ تجهيز المسألة التالية…':'Preparing the next problem…'}</p>}
+                        {nextQuery.isError && <Button className="mb-2 w-full" variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
+                        {nextPracticeUrl && !nextQuery.isFetching && !nextQuery.isError ? <Link href={nextPracticeUrl} className="flex min-h-12 w-full items-center justify-center gap-2 mw-button-primary mw-button-standard px-4 py-3 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link> : <Button disabled className="w-full min-h-12">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Button>}
+                        {!nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext===false && <p role="status" className="mt-2 text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p>}
                       </div>}
                       {!learnerWorkspace && (<Link
                         href={inDailyChallenge ? '/dashboard/daily-challenge' : fromTrack ? trackBackUrl : categoryId != null
