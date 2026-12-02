@@ -831,7 +831,7 @@ if(process.argv.includes('--api')){
         const pageErrors=[];
         page.on('pageerror',e=>pageErrors.push(e.message));
         page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
-        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
+        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
          const tag=['wide',locale,width,scheme,role,path.replaceAll('/','_')].join('-');
          try{
           pageErrors.length=0;
@@ -844,6 +844,17 @@ if(process.argv.includes('--api')){
           }else if(path==='/dashboard/categories'){
            await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
            await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
+          }else if(role==='Student'&&path==='/dashboard/achievements'){
+           await page.locator('[data-achievement-gallery="full"]').waitFor({timeout:15000});
+          }else if(role==='Student'&&path==='/dashboard/daily-challenge'){
+           const mission=page.locator('[data-competition-studio="challenge"]');
+           await mission.locator('[data-current="true"]').waitFor({timeout:15000});
+           const steps=mission.locator('[data-current]');
+           const first=await steps.first().boundingBox(),last=await steps.last().boundingBox();
+           assert(locale==='ar'?first.x>last.x:first.x<last.x,'Wide challenge station order');
+           assert.equal(await steps.count(),5);
+          }else if(role==='Student'&&path==='/dashboard/exams'){
+           await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
@@ -863,6 +874,25 @@ if(process.argv.includes('--api')){
            assert(fit,'Station content must not overflow');
            await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
           }
+          if(role==='Student'){
+           const shell=page.locator('[data-student-workspace-content]');
+           const header=shell.locator('[data-student-grid-header]');
+           await header.waitFor({timeout:15000});
+           assert.equal(await header.count(),1,'One wide page title');
+           const frame=await header.evaluate(el=>{
+             const shell=el.closest('[data-student-workspace-content]');
+             const h=el.getBoundingClientRect(),s=shell.getBoundingClientRect();
+             const probe=document.createElement('div');probe.style.paddingInline='var(--mw-student-page-padding)';shell.appendChild(probe);
+             const padding=parseFloat(getComputedStyle(probe).paddingInlineStart);probe.remove();
+             const grid=getComputedStyle(el,'::before');
+             return {left:h.left-s.left,right:s.right-h.right,padding,grid:grid.backgroundImage,size:grid.backgroundSize,shellWidth:s.width};
+           });
+           const expected=frame.padding+Math.max(0,(frame.shellWidth-1480)/2);
+           assert(Math.abs(frame.left-expected)<=2&&Math.abs(frame.right-expected)<=2,'Wide home frame '+path+' '+JSON.stringify(frame));
+           assert(frame.grid.includes('linear-gradient')&&frame.size.includes('28px'),'Wide mathematical grid');
+           assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
+           if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
+          }
           await page.waitForTimeout(400);
           const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
           assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
@@ -877,6 +907,31 @@ if(process.argv.includes('--api')){
       }
      }
     }
+   }
+   // Direct old bookmarks must preserve the locale and student workspace.
+   for(const locale of ['ar','en']){
+    const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const tag='workspace-alias-'+locale;
+     try{
+      await page.goto(base+'/'+locale+'/daily-challenge',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-student-workspace-content] [data-competition-studio="challenge"]').waitFor({timeout:15000});
+      assert.equal(new URL(page.url()).pathname,'/'+locale+'/dashboard/daily-challenge');
+      assert(await page.locator('[data-student-sidebar]').isVisible());
+      assert.equal(await page.locator('footer').count(),0);
+      await page.goto(base+'/'+locale+'/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-student-workspace-content] [data-problem-studio="student"]').waitFor({timeout:15000});
+      const detail=new URL(page.url());
+      assert.equal(detail.pathname,'/'+locale+'/dashboard/problems/1');
+      assert.equal(detail.searchParams.get('trackId'),'1');
+      assert.equal(detail.searchParams.get('categoryId'),'1');
+      assert.equal(await page.locator('footer').count(),0);
+      console.log('PASS',tag);
+     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+    }finally{await context.close();}
    }
    // Public redesign: actual app with isolated fixtures, not a mock screenshot.
    for(const [locale,scheme] of [['ar','light'],['ar','dark'],['en','light'],['en','dark']]){
