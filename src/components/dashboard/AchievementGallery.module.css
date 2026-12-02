@@ -17,3 +17,6 @@
 .compact .medalFrame{width:76px;height:76px}
 @container(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:230px){.grid,.compact .grid{grid-template-columns:1fr}}
+
+/* Full page already has the workspace inset. Compact home gallery keeps its own panel. */
+.gallery:not(.compact){padding:0;border:0;background:transparent}
