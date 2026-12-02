@@ -180,7 +180,7 @@ export default function PremiumAnalyticsPage(){
   const waiting=selection.isLoading||selection.isFetching&&!j||Boolean(selectedGrade)&&grade.isLoading||legacy&&advanced.isLoading;
   return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
     <div className={studio.heading} data-report-header>
-      <WorkspacePageHeader title={ar?'رحلتي الرياضية':'My math journey'} icon={BarChart3}/>
+      <WorkspacePageHeader title={ar?'تقدم رحلتك':'Your journey progress'} icon={BarChart3}/>
       {model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogTrigger asChild><button type="button" disabled={busy} className="mw-button-standard mw-button-secondary inline-flex min-h-11 items-center gap-2 border px-4 py-2 font-semibold" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
