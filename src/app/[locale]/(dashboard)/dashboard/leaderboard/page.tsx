@@ -1,6 +1,7 @@
 'use client';
 import {StudentAvatar} from '@/components/auth/StudentCustomization';
 
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useEffect, useState } from 'react';
@@ -56,7 +57,7 @@ export default function StudentLeaderboardPage() {
 
   return (
     <main data-competition-studio="leaderboard" className={studio.workspace} dir={ar ? 'rtl' : 'ltr'}>
-      <header className={studio.header}><div><p className={studio.kicker}>{ar?'مجتمع التعلّم':'LEARNING COMMUNITY'}</p><h1 className={`${studio.title} text-gradient-math`}>{ar?'المتفوقون':'Leaderboard'}</h1></div><Trophy className="h-9 w-9 mw-reward-icon" aria-hidden="true"/></header>
+      <StudentGridHeader tone="leaderboard" icon={Trophy} title={ar?'المتفوقون':'Leaderboard'} kicker={ar?'مجتمع التعلّم':'LEARNING COMMUNITY'}/>
 
       {!isStudent ? (
         <section className="space-y-3 rounded-2xl border bg-card p-6">
