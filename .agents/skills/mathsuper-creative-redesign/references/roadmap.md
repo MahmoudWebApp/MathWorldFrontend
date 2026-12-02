@@ -123,3 +123,7 @@ R08/R09: implement two owner corrections, test actual header gap and computed wa
 
 ## Owner correction — dashboard title wave parity (2026-12-02)
 Owner explicitly extended the original hero title wave to Web dashboard main headings. Shared WorkspacePageHeader and learner dashboard home h1 use canonical sr-title-accent, including standalone page titles; existing text-gradient-math dashboard headings already share the same 12s mw-title-wave CSS. Keep existing emphasis extent for dashboard page titles; do not animate metric values, stage/category names, question text, operational subheadings, or semantic daily challenge red. Public last-word policy and dark statistics exception remain. Preserve reduced motion and forced-colors accessibility. No layout/behavior/API change or release before approval.
+
+
+## Owner clarification — complete page title emphasis (2026-12-02)
+Public brand headings: one word uses the full original wave (e.g. الباقات/Plans); multiword headings use the existing last-word default. Dashboard main brand titles use the original wave across the entire title, including the shared public/student plan page when used for Account upgrade. Only titles, not other copy, counters, question text or semantic status colors. Preserve explicitly approved dark statistics treatment and daily challenge red. Shared AccentHeadingText supports accent='all'; no separate animation. This supersedes earlier single-word plain rule for brand headings.

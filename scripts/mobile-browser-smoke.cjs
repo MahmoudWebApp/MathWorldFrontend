@@ -439,6 +439,14 @@ if(process.argv.includes('--api')){
        if(path==='/premium'||path==='/dashboard/upgrade'){
         const comparison=page.locator('[data-plan-comparison]');
         await comparison.waitFor();
+        const planTitle=page.locator('h1 .sr-title-accent');
+        const expectedTitle=path==='/dashboard/upgrade'?(locale==='ar'?'ترقية الحساب':'Account upgrade'):(locale==='ar'?'الباقات':'Plans');
+        assert.equal(await planTitle.textContent(),expectedTitle,'Single public word or complete dashboard title must carry the wave');
+        assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
         assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
