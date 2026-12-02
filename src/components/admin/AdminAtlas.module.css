@@ -84,3 +84,8 @@
 .workspace[data-admin-operations=settings]>.heading{--staff-header-bg:#334155;--staff-header-accent:#cbd5e1}
 .workspace[data-supervisor-studio]>.heading{--staff-header-bg:#14532d;--staff-header-accent:#bbf7d0}
 @media(max-width:639px){.heading,.contentHeader{min-height:0;gap:12px}.heading>div[role=group]{max-width:100%;flex-wrap:wrap}}
+
+.heading[data-staff-grid-header=review]{--staff-header-bg:#78350f;--staff-header-accent:#fed7aa}
+.heading[data-staff-grid-header=subscription]{--staff-header-bg:#514018;--staff-header-accent:#f5c518}
+.heading[data-staff-grid-header=operations]{--staff-header-bg:#334155;--staff-header-accent:#cbd5e1}
+[data-editorial-studio=supervisor] .heading{--staff-header-bg:#14532d;--staff-header-accent:#bbf7d0}
