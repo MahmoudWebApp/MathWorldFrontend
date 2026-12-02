@@ -212,7 +212,7 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
         <p className={studio.grade}>{m.name}</p>
         <h2>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):m.solved>0?(ar?'كل مسألة تفتح لك أفقاً جديداً':'Every problem opens a new horizon'):(ar?'عالم الرياضيات بانتظارك':'Your math adventure awaits')}</h2>
         <p>{ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}</p>
-        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr">{m.solved}{m.total!==undefined?' / '+m.total:''}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span></div>
+        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr">{m.solved}{m.total!==undefined?' / '+m.total:''}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
       </div>
       <svg className={studio.orbit} viewBox="0 0 260 240" aria-hidden="true">
@@ -250,6 +250,6 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
       })}</ul>}
     </section>
     <div className={studio.next}><div><h2>{allDone?(ar?'واصل اكتشاف الرياضيات':'Keep exploring'):(ar?'مستعد لمغامرة جديدة؟':'Ready for your next discovery?')}</h2><p>{ar?'اختر موضوعك المفضل وأكمل رحلتك.':'Choose a topic and continue your journey.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue journey'}</Link></div>
-    <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك.':' Includes shared stage practice filtered to your grade.')}</p></details>
+    <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p></details>
   </div>;
 }
