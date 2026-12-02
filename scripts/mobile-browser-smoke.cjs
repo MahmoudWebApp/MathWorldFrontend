@@ -810,6 +810,7 @@ if(process.argv.includes('--api')){
      await page.locator('[data-basic-journey]').waitFor();
      assert.equal(await page.locator('[data-basic-journey]').count(),1,'Free account must retain basic journey');
      await page.goto(base+'/'+locale+'/journey',{waitUntil:'domcontentloaded'});
+     await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/analytics',{timeout:15000});
      assert(new URL(page.url()).pathname.endsWith('/dashboard/analytics'),'Legacy journey redirects to canonical dashboard');
      await page.locator('[data-basic-journey]').waitFor();
      assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
@@ -918,21 +919,16 @@ if(process.argv.includes('--api')){
      const tag='workspace-alias-'+locale;
      try{
       await page.goto(base+'/'+locale+'/daily-challenge',{waitUntil:'domcontentloaded'});
+      await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/daily-challenge',{timeout:15000});
       await page.locator('[data-student-workspace-content] [data-competition-studio="challenge"]').waitFor({timeout:15000});
       assert.equal(new URL(page.url()).pathname,'/'+locale+'/dashboard/daily-challenge');
       assert(await page.locator('[data-student-sidebar]').isVisible());
       assert.equal(await page.locator('footer').count(),0);
       const legacyUrl=base+'/'+locale+'/problems/1?trackId=1&categoryId=1';
-      const redirectResponse=await context.request.get(legacyUrl,{maxRedirects:0});
-      assert.equal(redirectResponse.status(),307,'Legacy detail HTTP redirect');
-      const location=redirectResponse.headers()['location'];
-      assert(location,'Legacy detail redirect has Location');
-      const target=new URL(location,legacyUrl);
-      assert.equal(target.origin,base,'Legacy detail must preserve browser origin');
-      assert.equal(target.pathname,'/'+locale+'/dashboard/problems/1');
-      assert.equal(target.searchParams.get('trackId'),'1');
-      assert.equal(target.searchParams.get('categoryId'),'1');
-      await page.goto(legacyUrl,{waitUntil:'domcontentloaded'});
+      const response=await page.goto(legacyUrl,{waitUntil:'domcontentloaded'});
+      assert(response?.ok(),'Legacy problem final document responds successfully');
+      // Server redirects may complete via streamed Next.js navigation.
+      await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/problems/1',{timeout:15000});
       await page.locator('[data-student-workspace-content] [data-problem-studio="student"]').waitFor({timeout:15000});
       const detail=new URL(page.url());
       assert.equal(detail.pathname,'/'+locale+'/dashboard/problems/1');
