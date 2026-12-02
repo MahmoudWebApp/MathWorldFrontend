@@ -65,7 +65,7 @@ export function SolvedProblemsPage() {
 
   return (
     <div data-practice-collection="solved" className={design.workspace} style={{'--collection-accent':'#15803d'} as import('react').CSSProperties}>
-      <PracticeCollectionHeader title={t('solved.title')} icon={Target} ar={ar}/>
+      <PracticeCollectionHeader tone="solved" title={t('solved.title')} icon={Target} ar={ar}/>
 
       {confirm.dialog}
       {notice&&<p role={notice.error?"alert":"status"} className={notice.error?"mb-3 text-sm text-destructive":"mb-3 text-sm text-foreground"}>{notice.text}</p>}
