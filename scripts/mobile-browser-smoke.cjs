@@ -513,7 +513,7 @@ if(process.argv.includes('--api')){
         const reward=page.locator('.mw-points-chip').first();
         await reward.waitFor({state:'visible'});
         const colors=await reward.evaluate(el=>({text:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('.mw-reward-icon')).color,background:getComputedStyle(el).backgroundColor}));
-        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(146, 100, 0)');
+        assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(245, 197, 24)');
         assert.equal(colors.icon,colors.text,'Reward number and star must share color');
         assert.equal(colors.background,'rgba(0, 0, 0, 0)','No reward chip background');
         await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
@@ -546,6 +546,8 @@ if(process.argv.includes('--api')){
         const progress=studio.locator('[data-challenge-progress]');
         await progress.getByText('2 / 5',{exact:true}).waitFor({timeout:15000});
         assert.equal(await progress.locator('[data-current="true"]').count(),1);
+        assert.equal(await studio.locator('[data-daily-mission]').count(),1);
+        assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
        if(path==='/dashboard/leaderboard'){
