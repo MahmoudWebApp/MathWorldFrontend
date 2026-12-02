@@ -1,5 +1,5 @@
 'use client';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 
 import { useMemo, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -25,15 +25,8 @@ export default function AdminContentAuditPage() {
 
   const isEmpty = !isLoading && !isError && !data;
   return (
-    <main className="container mx-auto max-w-6xl space-y-7 px-4 py-8 md:px-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          
-          <WorkspacePageHeader title={ar?'تدقيق المحتوى':'Content audit'} icon={ClipboardCheck}/>
-          
-        </div>
-        
-      </header>
+    <main className="mw-staff-page-frame space-y-7">
+      <StaffGridHeader tone="review" title={ar?'تدقيق المحتوى':'Content audit'} icon={ClipboardCheck}/>
 
       {(isError || isEmpty) && (
         <div role="alert" className="rounded-xl border border-destructive/30 bg-card p-5">
