@@ -212,7 +212,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const requestedCategoryId = Number(searchParams.get('categoryId') ?? 0);
   const scopedPractice = fromTrack && !challengeRequested && !!studentProblem && Number.isSafeInteger(trackCategoryId) && trackCategoryId>0 && (!requestedCategoryId||requestedCategoryId===trackCategoryId);
   const nextQuery = useGetNextTrackProblemQuery({id:trackId,categoryId:trackCategoryId,afterProblemId:problemId},{skip:!scopedPractice||!Number.isSafeInteger(problemId)||problemId<=0});
-  const nextPractice = !nextQuery.isError && nextQuery.currentData?.HasNext && nextQuery.currentData.TrackId===trackId && nextQuery.currentData.CategoryId===trackCategoryId && nextQuery.currentData.Problem?.CategoryId===trackCategoryId ? nextQuery.currentData.Problem : null;
+  const nextPractice = !selectedTrack.isFetching && !selectedTrack.isError && studentProblem?.PracticeScopeId===trackId && !nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext && nextQuery.currentData.TrackId===trackId && nextQuery.currentData.CategoryId===trackCategoryId && nextQuery.currentData.Problem?.CategoryId===trackCategoryId ? nextQuery.currentData.Problem : null;
   const nextPracticeUrl = nextPractice && nextPractice.Id!==problemId ? '/dashboard/problems/'+nextPractice.Id+'?trackId='+trackId+'&categoryId='+trackCategoryId+(nextPractice.RequiresRetry?'&retry=1':'') : null;
   const trackBackUrl = scopedPractice ? '/dashboard/categories/'+trackId+'/'+trackCategoryId : '/dashboard/categories';
 
@@ -570,7 +570,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         ),
       }).unwrap();
 
-      celebrationSound.finish(exportOwner.current===owner&&result.IsCorrect?'answer':null);
+      if(exportOwner.current!==owner){celebrationSound.finish(null);return;}
+      celebrationSound.finish(result.IsCorrect?'answer':null);
       setLocalAnswerResult(result);
       const shouldCelebrate=result.IsCorrect&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       setCelebrate(shouldCelebrate);
@@ -584,6 +585,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
     } catch (submitFailure) {
       celebrationSound.finish(null);
+      if(exportOwner.current!==owner)return;
       const normalized = submitFailure as {
         status?: number;
         data?: { Message?: string; message?: string };
