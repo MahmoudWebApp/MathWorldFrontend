@@ -118,18 +118,20 @@ assert.match(studentShell, /membershipError \|\| !subscription/,
   'Unknown subscription access cannot be silently treated as Free.');
 assert.match(homePage, /progressError \|\| !journey \|\| planError \|\| !subscription/,
   'Home must not display invented zero progress or Free access on failed APIs.');
-assert.match(reportPage, /const reportAr = ar/,
+assert.match(reportPage, /const language = ar \? \'ar\' : \'en\'/,
   'Choosing an export language must not change the current page language.');
 assert.doesNotMatch(reportPage, /setReportLanguage|flushSync/,
   'Export language must not mutate the screen locale.');
 assert.match(reportPage, /if \(action === 'print'\) await printPdfBlob\(blob\)/,
   'Printing must use the selected-language PDF without switching screen language.');
 assert.match(reportPage, /setPreparingExport\(true\)/,
-  'The export dialog must remain open while the file is being prepared.');
+  'The export flow must enter a busy state while the file is being prepared.');
 assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
-assert.match(reportPage, /preparingExport &&[^\n]*<MathWorldLoading inline message=\{ar/,
-  'Export progress must use the shared inline branded loader while preparation is active.');
+assert.match(reportPage, /fileProgress\.modal/,
+  'Export progress must use the shared file preparation dialog.');
+assert.doesNotMatch(reportPage, /<table|data-report-view|useGetLearningJourneyQuery/, 'Student journey must not render redundant tables, tabs, or fetch a full learning journey.');
+assert.match(reportPage, /<DialogTrigger asChild>/, 'Export choices belong inside a dialog.');
 assert.match(brandedLoader, /if\(inline\)return[^\n]*<GeometricLoader size=\{24\}/,
   'Inline progress must use the same compact geometric loader.');
 const navbar = read('src/components/layout/Navbar.tsx');
