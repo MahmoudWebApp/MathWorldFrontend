@@ -763,8 +763,12 @@ if(process.argv.includes('--api')){
      const reportRequests=[];
      page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))reportRequests.push(req.url());});
      await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
-     await page.getByRole('heading',{name:locale==='ar'?'رحلتي الرياضية من مزايا Premium':'Math journey is a Premium feature',exact:true}).waitFor({timeout:15000});
+     await page.getByRole('heading',{name:locale==='ar'?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features',exact:true}).waitFor({timeout:15000});
      assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
+     assert.equal(await page.locator('[data-basic-journey]').count(),1,'Free account must retain basic journey');
+     await page.goto(base+'/'+locale+'/journey',{waitUntil:'domcontentloaded'});
+     assert(new URL(page.url()).pathname.endsWith('/dashboard/analytics'),'Legacy journey redirects to canonical dashboard');
+     await page.locator('[data-basic-journey]').waitFor();
      assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
      console.log('PASS locked report entitlement',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
