@@ -8,7 +8,7 @@
 .rankRow[data-rank="1"]{border-inline-start-color:#d4a227}.rankRow[data-rank="2"]{border-inline-start-color:#94a3b8}.rankRow[data-rank="3"]{border-inline-start-color:#b87333}
 .rankRow[data-current="true"]{background:color-mix(in srgb,var(--color-primary) 7%,var(--color-card));outline:1px solid color-mix(in srgb,var(--color-primary) 35%,transparent);outline-offset:-1px}
 .rankSummary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-block-end:1px solid var(--color-border)}
-.challenge{--competition-ink:#b91c1c;max-width:1000px}
+.challenge{--competition-ink:#b91c1c}
 .challenge .header{background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,#b91c1c 8%,transparent),transparent 75%)}
 .challengeTitle{color:#b91c1c}
 :global(.dark) .challengeTitle{color:#fca5a5}
@@ -38,15 +38,21 @@
 @container(max-width:640px){.examControls{grid-template-columns:1fr}.examActionRail>p:first-child{flex-basis:100%;margin-inline-end:0}}
 
 /* A compact daily mission and a separate assessment expedition. */
-.missionHero,.examHero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);align-items:center;gap:12px;padding:clamp(20px,4vw,36px);color:#fff;overflow:hidden;background:#641a2b}
+.missionHero,.examHero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);align-items:center;gap:12px;padding:clamp(20px,4vw,36px);color:#fff;overflow:hidden;background:#991b1b}
 .missionHero::before,.examHero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#fff0 95%,#ffffff12 95%),linear-gradient(90deg,#fff0 95%,#ffffff12 95%);background-size:28px 28px}
 .missionCopy{min-width:0;display:grid;gap:8px;align-content:center}
 .missionCopy p{font-size:14px;line-height:1.6;color:#ffe4e6}
 .missionDate{font-size:12px;color:#fecaca}
 .missionArt{display:block;width:100%;max-width:180px;justify-self:center;height:auto}
-.missionSteps{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2vw,20px);margin-top:20px;position:relative}
-.missionStep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;width:clamp(44px,12vw,76px);aspect-ratio:1;border:1px solid currentColor;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-weight:800}
-.missionStep[data-current=true]{outline:2px solid currentColor;outline-offset:-5px}
+.missionSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,2vw,20px);max-width:560px;margin:24px auto 4px;padding:0;list-style:none;position:relative;align-items:center}
+.missionSteps::before{content:"";position:absolute;inset-inline:10%;top:50%;border-block-start:2px dashed var(--color-border);pointer-events:none}
+.missionStep{position:relative;z-index:1;display:grid;place-content:center;justify-items:center;gap:4px;width:min(100%,72px);aspect-ratio:1;border:1px solid var(--color-border);border-radius:50%;font-weight:800;justify-self:center;background:var(--color-card);color:var(--color-muted-foreground)}
+.missionStep[data-state=correct]{border-color:#16a34a;color:#15803d;background:color-mix(in srgb,#16a34a 9%,var(--color-card))}
+.missionStep[data-state=review]{border-color:#d97706;color:#b45309;background:color-mix(in srgb,#d97706 9%,var(--color-card))}
+:global(.dark) .missionStep[data-state=correct]{color:#86efac}
+:global(.dark) .missionStep[data-state=review]{color:#fcd34d}
+.missionStep[data-current=true]{border:2px solid #b91c1c;background:#b91c1c;color:white;outline:1px solid #dc2626;outline-offset:4px}
+.missionStep[data-current=true] svg{color:white}
 .stepNumber{font-size:clamp(14px,2vw,19px);line-height:1.1}
 .missionNext{border-inline-start:3px solid #b91c1c}
 .examHero{background:#251747}
