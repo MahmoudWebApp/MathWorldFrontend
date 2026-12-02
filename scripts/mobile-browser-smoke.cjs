@@ -130,7 +130,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -453,7 +453,11 @@ if(process.argv.includes('--api')){
         await page.emulateMedia({reducedMotion:'no-preference'});
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
-        assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
+        assert.equal(await comparison.locator('[data-plan-tier="premium"] li').count(),8,'The comparison must show the same eight benefits before and after authentication');
+        const examBenefit=comparison.locator('[data-plan-tier="premium"] li').filter({has:comparison.locator('[data-plan-feature-icon="exams"]')});
+        assert.equal(await examBenefit.count(),1);
+        assert((await examBenefit.innerText()).includes(locale==='ar'?'عند إتاحة الميزة':'when available'),'Do not promise an enabled exam capability without an availability check');
+        assert.deepEqual(await comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-plan-feature-icon'))),['practice','topics','hints','documents','analytics','challenge','exams','adfree']);
         const premiumIcon=comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon="practice"]');
         assert.equal(await premiumIcon.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(128, 96, 0)','Premium icons match Flutter gold');
         assert.equal(await premiumIcon.evaluate(el=>el.getBoundingClientRect().width),16,'Compact premium feature glyph');

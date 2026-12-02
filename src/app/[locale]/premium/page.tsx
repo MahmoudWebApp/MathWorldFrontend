@@ -44,7 +44,9 @@ export default function PremiumBenefitsPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  // The comparison is a stable catalog, not a grant of account permissions.
   const premiumFeatures = getPremiumBenefits(exams?.Enabled===true);
+  const comparisonFeatures = getPremiumBenefits(true);
   const freeFeatures = [
     ar ? 'فئتان مفتوحتان من كل مرحلة' : 'Two unlocked categories per stage',
     ar ? 'حل عدد غير محدود من المسائل المتاحة' : 'Unlimited problems in your open categories',
@@ -115,7 +117,7 @@ export default function PremiumBenefitsPage() {
         </p>
       </header>
 
-      <PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={premiumFeatures}
+      <PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={comparisonFeatures}
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
         premiumAction={inStudentWorkspace && student && premium ? <Link href="/dashboard/analytics"
           className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
