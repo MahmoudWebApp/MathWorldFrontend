@@ -1,4 +1,5 @@
 'use client';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/AccountStudio.module.css';
 import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
 
@@ -54,7 +55,7 @@ export default function SocialAccountsPage() {
   return (
     <main data-account-studio={withinSettings?"settings":undefined} className={withinSettings?studio.workspace:"mx-auto w-full min-h-[70vh] max-w-3xl px-4 sm:px-6 py-6"}>
       <section className={withinSettings?"min-w-0":"brand-surface math-card rounded-3xl p-6 md:p-10"}>
-        {withinSettings?<header className={studio.header}><div className="min-w-0"><p className={studio.kicker}>{locale==="ar"?"مساحة الحساب":"ACCOUNT STUDIO"}</p><h1 className={`${studio.title} text-gradient-math`}>{copy.title}</h1></div><ShieldCheck className="h-9 w-9 shrink-0 text-primary" aria-hidden="true"/></header>:<WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>}
+        {withinSettings?<StudentGridHeader tone="settings" title={copy.title} icon={ShieldCheck} kicker={locale==="ar"?"مساحة الحساب":"ACCOUNT STUDIO"}/>:<WorkspacePageHeader title={copy.title} icon={ShieldCheck}/>}
         {withinSettings&&user?.Role==='Student'&&<div className={studio.profile}><StudentAvatar avatarKey={customization?.AvatarKey} className="h-14 w-14"/><div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-2"><span className="min-w-0 break-words font-bold">{customization?.DisplayName||user.FullName||user.Email}</span>{premium&&<Crown className="h-5 w-5 shrink-0 fill-amber-300 text-amber-600 dark:text-amber-300" aria-label="Premium"/>}</div><p className="break-all text-sm text-muted-foreground">{user.Email}</p>{subscription.currentData&&<span className={premium?'text-sm font-bold text-amber-700 dark:text-amber-300':'text-sm text-muted-foreground'}>{premium?'Premium':'Free'}</span>}</div></div>}
         <Tabs defaultValue={withinSettings?"profile":"connections"} dir={locale==="ar"?"rtl":"ltr"}><TabsList className={withinSettings?studio.tabs:"mb-5 flex h-auto w-full flex-wrap justify-start gap-1"}>{withinSettings&&<TabsTrigger value="profile">{locale==="ar"?"تخصيص الشخصية":"Customize profile"}</TabsTrigger>}{withinSettings&&<TabsTrigger value="stage">{locale==="ar"?"المرحلة التعليمية":"Learning stage"}</TabsTrigger>}<TabsTrigger value="connections">{locale==="ar"?"ربط الحساب":"Connections"}</TabsTrigger>{withinSettings&&<><TabsTrigger value="password">{locale==="ar"?"كلمة المرور":"Password"}</TabsTrigger><TabsTrigger value="email">{locale==="ar"?"البريد الإلكتروني":"Email"}</TabsTrigger><TabsTrigger value="privacy">{locale==="ar"?"الخصوصية":"Privacy"}</TabsTrigger></>}</TabsList>
         {withinSettings&&<TabsContent value="profile" className={studio.panel}><StudentCustomizationEditor/></TabsContent>}
