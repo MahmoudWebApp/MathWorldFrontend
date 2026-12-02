@@ -125,6 +125,13 @@ export default function middleware(request: NextRequest) {
     );
   }
 
+  // Signed-in learners must never leave the workspace for a private problem.
+  // Keep the entire query (track, category, daily challenge step, etc.).
+  if (authenticated && role === 'Student' && detail) {
+    const destination=request.nextUrl.clone();
+    destination.pathname=`/${locale}/dashboard${pathWithoutLocale}`;
+    return NextResponse.redirect(destination);
+  }
   return intlMiddleware(request);
 }
 
