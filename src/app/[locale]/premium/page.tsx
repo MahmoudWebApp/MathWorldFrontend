@@ -1,4 +1,6 @@
 'use client';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import { Crown } from 'lucide-react';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -101,7 +103,7 @@ export default function PremiumBenefitsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1160px] min-w-0 px-4 py-8 md:px-8">
+    <main className={inStudentWorkspace?"mw-student-page-frame space-y-6":"mx-auto w-full max-w-[1160px] min-w-0 px-4 py-8 md:px-8"}>
       <Link href={inStudentWorkspace ? "/dashboard" : "/"} className="mb-5 inline-block text-sm font-semibold text-primary hover:underline">
         {inStudentWorkspace ? (ar ? 'العودة لحسابي' : 'Back to dashboard') : (ar ? 'العودة للرئيسية' : 'Back to home')}
       </Link>
@@ -114,7 +116,7 @@ export default function PremiumBenefitsPage() {
           <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="mw-button-primary mw-button-standard p-3 font-bold text-primary-foreground">{ar?'ابدأ الاستكشاف الآن':'Start exploring'}</Link>
         </DialogContent>
       </Dialog>
-      <header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
+      {inStudentWorkspace?<StudentGridHeader tone="achievement" icon={Crown} title={ar?'ترقية الحساب':'Account upgrade'} description={ar?'مميزات حساب Free وحساب Premium':'Free and Premium benefits'}/>:<header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
         <h1 className="brand-display-title text-3xl font-black md:text-4xl">
           <AccentHeadingText accent={inStudentWorkspace ? 'all' : 'last'} text={inStudentWorkspace ? (ar ? 'ترقية الحساب' : 'Account upgrade') : (ar ? 'الباقات' : 'Plans')}/>
         </h1>
@@ -123,7 +125,7 @@ export default function PremiumBenefitsPage() {
             ? 'مميزات حساب Free وحساب Premium'
             : 'Free and Premium benefits'}
         </p>
-      </header>
+      </header>}
 
       <PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={comparisonFeatures}
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
