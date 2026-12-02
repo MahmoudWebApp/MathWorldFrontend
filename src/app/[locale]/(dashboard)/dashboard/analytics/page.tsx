@@ -182,12 +182,12 @@ export default function PremiumAnalyticsPage(){
     <div className={studio.heading} data-report-header>
       <WorkspacePageHeader title={ar?'رحلتي الرياضية':'My math journey'} icon={BarChart3}/>
       {model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
-        <DialogTrigger asChild><button type="button" disabled={busy} className="mw-button-standard mw-button-secondary inline-flex min-h-11 items-center gap-2 border px-4 py-2 font-semibold" data-report-export-actions><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
+        <DialogTrigger asChild><button type="button" disabled={busy} className="mw-button-standard mw-button-secondary inline-flex min-h-11 items-center gap-2 border px-4 py-2 font-semibold" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
           <div className={studio.exportMark} aria-hidden="true"><Compass size={42}/></div>
           <DialogTitle className="text-center text-xl">{ar?'رحلتك تستحق التوثيق':'Your journey is worth keeping'}</DialogTitle>
           <DialogDescription className="text-center">{ar?'احتفظ بتقدمك أو شاركه مع عائلتك ومعلمك.':'Keep your progress or share it with your family and teacher.'}</DialogDescription>
-          {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
+          {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
       </Dialog>}
     </div>
@@ -212,7 +212,7 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
         <p className={studio.grade}>{m.name}</p>
         <h2>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):m.solved>0?(ar?'كل مسألة تفتح لك أفقاً جديداً':'Every problem opens a new horizon'):(ar?'عالم الرياضيات بانتظارك':'Your math adventure awaits')}</h2>
         <p>{ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}</p>
-        <div className={studio.progressCopy}><strong><bdi dir="ltr">{m.solved}{m.total!==undefined?' / '+m.total:''}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span></div>
+        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr">{m.solved}{m.total!==undefined?' / '+m.total:''}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span></div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
       </div>
       <svg className={studio.orbit} viewBox="0 0 260 240" aria-hidden="true">
@@ -238,7 +238,7 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
       <ul className={studio.stations}>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
-        return <li className={studio.station} key={t.id} data-complete={done} data-started={started}>
+        return <li className={studio.station} data-journey-station key={t.id} data-complete={done} data-started={started}>
           <div className={studio.stationMark}><svg viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" opacity=".14" strokeWidth="3"/>
             {p!==null&&<circle cx="32" cy="32" r="27" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray={p+' 100'} transform="rotate(-90 32 32)" fill="none"/>}
