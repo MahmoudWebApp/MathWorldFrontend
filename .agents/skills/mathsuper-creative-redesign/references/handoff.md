@@ -309,3 +309,7 @@ Post-release editorial headings follow-up: applied the existing static final-wor
 
 ## R14 — stable plan comparison across auth states (2026-12-02)
 Owner screenshots show seven Premium benefits as guest versus eight after sign-in. Source: getPremiumBenefits(exams?.Enabled===true) and student-only authenticated availability query. Keep the eight-item comparison catalog identical for guest, signed-in public and student upgrade, explicitly qualify custom exams/certificate with availability. The activation celebration still uses the server-confirmed list; actual exam availability, gating, permissions and endpoint behavior remain unchanged. No new request or backend change. Fixture checks require exact eight ordered items and the exam qualifier in AR/EN for guest and authenticated public/upgrade. CI pending; no merge or deployment.
+
+
+## R15 — shared social buttons (2026-12-02)
+Owner wants contact social icons square exactly like the footer. Extracted the existing footer control into SocialBrandLink, reused by both surfaces: 44×44px square, 16px icons, neutral gray, same brand gradient on focus/hover, reduced-motion press handling, accessible label and safe external-link attributes. Preserve each surface's existing dynamic published-link selection, heading and alignment. Fixture now supplies four published links and checks exact contact/footer dimensions, colors, links and keyboard focus parity. No settings, URL or API changes; no production release. New CI and visual evidence pending.

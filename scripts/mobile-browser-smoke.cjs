@@ -48,7 +48,7 @@ function fixture(req){
   '/users/profile':user,
   '/users/leaderboard':{StageId:1,NameAr:'الابتدائية',NameEn:'Primary',Period:'all',Page:1,PageSize:20,TotalLearners:2,StageParticipants:2,MyRank:1,Entries:[{Rank:1,DisplayName:'Fixture Default',AvatarKey:null,SolvedProblems:6,Points:60,FirstTryCorrect:5,IsCurrentUser:true},{Rank:2,DisplayName:'Fixture Pi',AvatarKey:'pi',SolvedProblems:1,Points:10,FirstTryCorrect:1,IsCurrentUser:false}]},
   '/users/customization':customizations.get(req.headers.authorization)||{DisplayName:null,AvatarKey:null},
-  '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[]}},
+  '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[['YouTube','يوتيوب'],['TikTok','تيك توك'],['Facebook','فيسبوك'],['Instagram','إنستغرام']].map(([Platform,LabelAr],DisplayOrder)=>({Platform,LabelAr,LabelEn:Platform,Url:'https://example.invalid/'+Platform.toLowerCase(),IsEnabled:true,DisplayOrder}))}},
   '/users/onboarding':{NextStep:'Complete'},
   '/users/subscription':{IsPremium:!free,SubscriptionType:tier},
   '/users/achievements':{UniqueSolved:6,EarnedCount:1,TotalBadges:3,NextMilestone:10,Badges:[
@@ -475,6 +475,23 @@ if(process.argv.includes('--api')){
         assert.equal(await page.locator('.mw-contact-panel').count(),2,'Contact panels must use the shared surface');
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
+        const contactSocial=page.locator('section.mw-contact-panel [data-social-brand-link]');
+        const footerSocial=page.locator('footer[data-architecture-footer] [data-social-brand-link]');
+        await contactSocial.last().waitFor({timeout:15000});
+        await footerSocial.last().waitFor({timeout:15000});
+        const socialStyle=nodes=>nodes.map(el=>{const s=getComputedStyle(el),i=getComputedStyle(el.querySelector('svg'));return {href:el.getAttribute('href'),label:el.getAttribute('aria-label'),target:el.target,rel:el.rel,width:s.width,height:s.height,radius:s.borderRadius,color:s.color,border:s.borderColor,iconWidth:i.width,iconHeight:i.height};});
+        const buttons=await contactSocial.evaluateAll(socialStyle);
+        assert.equal(buttons.length,4);
+        assert.deepEqual(buttons,await footerSocial.evaluateAll(socialStyle),'Contact and footer social controls must match');
+        assert(buttons.every(b=>b.radius==='0px'&&b.width==='44px'&&b.height==='44px'&&b.label&&b.target==='_blank'&&b.rel.includes('noopener')),'Square accessible social targets');
+        const contactFirst=contactSocial.first(),footerFirst=footerSocial.first();
+        await contactFirst.focus();
+        const focusStyle=el=>{const s=getComputedStyle(el);return [s.backgroundImage,s.color,s.borderColor];};
+        const focused=await contactFirst.evaluate(focusStyle);
+        await footerFirst.focus();
+        assert.deepEqual(await footerFirst.evaluate(focusStyle),focused,'Identical keyboard focus style');
+        assert(focused[0].includes('linear-gradient'),'Brand gradient on focus');
+        await footerFirst.blur();
        }
        if(path==='/dashboard/favorites'){
         const collection=page.locator('[data-practice-collection="favorites"]');

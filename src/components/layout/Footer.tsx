@@ -3,16 +3,13 @@
 import { Link } from '@/i18n/routing';
 import {useEffect,useState} from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ExternalLink } from 'lucide-react';
 import { useGetPublicBrandQuery, publishedSocialLinks, defaultSocialLinks } from '@/store/api/platformBrandApi';
-import { socialLinks } from './socialLinks';
-import { motion, useReducedMotion } from 'framer-motion';
+import { SocialBrandLink } from './SocialBrandLink';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const t = useTranslations();
   const ar = useLocale() === 'ar';
-  const reduced=useReducedMotion();
   const [hydrated,setHydrated]=useState(false);
   useEffect(()=>setHydrated(true),[]);
   const { data: fetchedBrand } = useGetPublicBrandQuery(undefined, { skip:!hydrated, refetchOnMountOrArgChange: 60 });
@@ -56,11 +53,7 @@ export function Footer() {
               {(ar?profile?.ContactAddressAr:profile?.ContactAddressEn)&&<p>{ar?profile?.ContactAddressAr:profile?.ContactAddressEn}</p>}
             </div>
             {published.length>0&&<div className="mt-5 flex flex-wrap gap-2">
-              {published.map(social=><motion.a key={social.Platform} href={social.Url} target="_blank" rel="noopener noreferrer"
-                whileTap={reduced?undefined:{scale:.94}} className="mw-social-brand grid h-11 w-11 shrink-0 place-items-center rounded-none border focus-visible:outline-2"
-                aria-label={ar?social.LabelAr:social.LabelEn}>
-                {socialLinks.find(item=>item.name.toLowerCase()===social.Platform.toLowerCase())?.icon??<ExternalLink className="h-4 w-4"/>}
-              </motion.a>)}
+              {published.map(social=><SocialBrandLink key={social.Platform} social={social} ar={ar}/>)}
             </div>}
           </div>
           <div className="grid min-w-0 grid-cols-2 gap-5">
