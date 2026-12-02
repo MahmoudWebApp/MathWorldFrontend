@@ -54,10 +54,12 @@ async function inspectProduction(browser,records){
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const records=[];
+ const productionOnly=process.argv.includes('--production-only');
+ const developmentOnly=process.argv.includes('--development-only');
  try{
-  await inspectProduction(browser,records).catch(error=>records.push({environment:'production',message:'Diagnostic setup failed: '+error.message}));
+  if(!developmentOnly)await inspectProduction(browser,records).catch(error=>records.push({environment:'production',message:'Diagnostic setup failed: '+error.message}));
   // Reproduce the failed tablet navigation as well as the original phone routes.
-  for(const width of [320,390,430,768,1440]){
+  if(!productionOnly)for(const width of [320,390,430,768,1440]){
    const phone=width<768;
    const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:'dark'});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
@@ -70,5 +72,5 @@ async function inspectProduction(browser,records){
    }
    await context.close();
   }
- }finally{await browser.close();fs.mkdirSync('mobile-browser-results',{recursive:true});fs.writeFileSync('mobile-browser-results/hydration-dev.json',JSON.stringify(records,null,2));console.log(JSON.stringify(records,null,2));}
+ }finally{await browser.close();fs.mkdirSync('mobile-browser-results',{recursive:true});fs.writeFileSync('mobile-browser-results/'+(productionOnly?'hydration-production.json':'hydration-dev.json'),JSON.stringify(records,null,2));console.log(JSON.stringify(records,null,2));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
