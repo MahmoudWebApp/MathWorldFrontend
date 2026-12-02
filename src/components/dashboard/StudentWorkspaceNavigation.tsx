@@ -19,7 +19,7 @@ export const STUDENT_NAV_ITEMS = [
   { href: '/dashboard/achievements', ar: 'الشارات والإنجازات', en: 'Badges', icon: Medal },
   { href: '/dashboard/daily-challenge', ar: 'تحدي اليوم', en: 'Daily challenge', icon: CalendarCheck, premium: true },
   { href: '/dashboard/exams', ar: 'الامتحانات المخصصة', en: 'Custom exams', icon: GraduationCap, premium: true },
-  { href: '/dashboard/analytics', ar: 'التقارير والإحصائيات', en: 'Reports & analytics', icon: ChartNoAxesCombined, premium: true },
+  { href: '/dashboard/analytics', ar: 'تقدم رحلتك', en: 'Your journey progress', icon: ChartNoAxesCombined, premium: true },
   { href: '/dashboard/settings', ar: 'الإعدادات', en: 'Settings', icon: Settings },
   { href: '/dashboard/upgrade', ar: 'ترقية الحساب', en: 'Upgrade', icon: Crown },
 ] as const;
