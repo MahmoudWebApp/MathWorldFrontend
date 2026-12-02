@@ -212,7 +212,7 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
         <p className={studio.grade}>{m.name}</p>
         <h2>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):m.solved>0?(ar?'كل مسألة تفتح لك أفقاً جديداً':'Every problem opens a new horizon'):(ar?'عالم الرياضيات بانتظارك':'Your math adventure awaits')}</h2>
         <p>{ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}</p>
-        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr">{m.solved}{m.total!==undefined?' / '+m.total:''}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
+        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
       </div>
       <svg className={studio.orbit} viewBox="0 0 260 240" aria-hidden="true">
@@ -245,7 +245,7 @@ function JourneyBody({model:m,ar}:{model:JourneyModel;ar:boolean}){
             {done?<path d="m32 16 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="currentColor"/>:<><path d="M32 13 48 22 48 42 32 51 16 42 16 22Z" stroke="currentColor" fill="none" opacity=".45"/><text x="32" y="39" textAnchor="middle" fontSize="22" fontWeight="bold" fill="currentColor">{['π','ƒ','%','△','∑','±','≤','∞'][i%8]}</text></>}
           </svg></div>
           <div className={studio.stationText}><h3>{t.name}</h3><span>{done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
-            <strong><bdi dir="ltr">{t.solved}{t.total!==undefined?' / '+t.total:''}</bdi> <small>{ar?'مسألة':'solved'}</small></strong></div>
+            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong></div>
         </li>
       })}</ul>}
     </section>
