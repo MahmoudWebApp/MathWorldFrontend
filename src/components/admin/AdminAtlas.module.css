@@ -56,3 +56,37 @@
 .editorSteps button[aria-current=step]{box-shadow:inset 0 -3px var(--color-primary)}
 @media(max-width:1023px){.editorSteps ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:639px){.editorSteps ol{grid-template-columns:repeat(3,minmax(0,1fr))}.editorSteps button{min-height:58px}}
+
+/* Staff workspace: same internal grid, compact operational heading.
+   Existing controls retain their own theme surface and permissions. */
+.heading,.contentHeader{
+  --staff-header-bg:#302060;--staff-header-accent:#c4b5fd;
+  position:relative;isolation:isolate;align-items:center;
+  min-height:116px;padding:clamp(16px,2.4vw,28px);border:0;
+  background:var(--staff-header-bg);color:white;
+}
+.heading::before,.contentHeader::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(transparent 95%,#ffffff15 95%),linear-gradient(90deg,transparent 95%,#ffffff15 95%);
+  background-size:28px 28px;
+}
+.heading h1,.contentHeader h1,
+.heading h1:global(.text-gradient-math),.contentHeader h1:global(.text-gradient-math){
+  color:white;-webkit-text-fill-color:white;background:none;animation:none;
+  font-size:clamp(25px,3vw,40px);line-height:1.3;letter-spacing:normal;overflow-wrap:anywhere;
+}
+.heading>div:first-child>p,.contentHeader>div:first-child>p{color:#e5defb}
+.heading>div:first-child>p:first-child,.contentHeader>div:first-child>p:first-child{color:var(--staff-header-accent)}
+.heading>svg,.contentHeader>svg{color:var(--staff-header-accent);flex-shrink:0}
+.heading>div[role=group],.contentHeader>div[role=group]{background:var(--color-card);color:var(--color-foreground);padding:4px;border:1px solid var(--color-border)}
+.workspace[data-admin-report]{--staff-header-bg:#164e63}
+.workspace[data-admin-report]>.heading{--staff-header-bg:#164e63;--staff-header-accent:#a5f3fc}
+.workspace[data-admin-directory]>.heading{--staff-header-bg:#37306b;--staff-header-accent:#ddd6fe}
+.workspace[data-admin-operations=settings]>.heading{--staff-header-bg:#334155;--staff-header-accent:#cbd5e1}
+.workspace[data-supervisor-studio]>.heading{--staff-header-bg:#14532d;--staff-header-accent:#bbf7d0}
+@media(max-width:639px){.heading,.contentHeader{min-height:0;gap:12px}.heading>div[role=group]{max-width:100%;flex-wrap:wrap}}
+
+.heading[data-staff-grid-header=review]{--staff-header-bg:#78350f;--staff-header-accent:#fed7aa}
+.heading[data-staff-grid-header=subscription]{--staff-header-bg:#514018;--staff-header-accent:#f5c518}
+.heading[data-staff-grid-header=operations]{--staff-header-bg:#334155;--staff-header-accent:#cbd5e1}
+[data-editorial-studio=supervisor] .heading{--staff-header-bg:#14532d;--staff-header-accent:#bbf7d0}

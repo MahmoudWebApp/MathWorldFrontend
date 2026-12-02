@@ -1,4 +1,4 @@
-.workspace,.practiceWorkspace{width:100%;min-width:0;margin-inline:auto;max-width:1480px;padding:clamp(16px,3vw,40px);display:flex;flex-direction:column;gap:clamp(16px,2.4vw,30px)}
+.workspace,.practiceWorkspace{width:100%;min-width:0;margin-inline:auto;max-width:var(--mw-student-content-width,1480px);padding:var(--mw-student-page-padding,clamp(16px,3vw,40px));display:flex;flex-direction:column;gap:clamp(16px,2.4vw,30px)}
 .heading{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:1px solid var(--color-border);padding-bottom:20px}
 .heading h1{font-size:clamp(32px,4.3vw,58px);font-weight:900;line-height:1.25}
 .kicker{font-size:11px;font-weight:900;color:var(--color-primary);margin-bottom:8px;letter-spacing:.04em}
@@ -17,7 +17,7 @@
 .topicProgress{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-muted-foreground)}
 .topicActions{position:relative;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--color-border)}
 .topicActions button,.topicActions a{min-height:44px;max-width:100%;overflow-wrap:anywhere}
-.practiceWorkspace{max-width:1040px}
+.practiceWorkspace{max-width:var(--mw-student-content-width,1040px)}
 .practiceHeading{padding:clamp(16px,2.5vw,28px);border-block:1px solid var(--color-border);background:linear-gradient(115deg,color-mix(in srgb,var(--stage-accent) 7%,var(--color-card)),var(--color-card))}
 .practiceToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-border)}
 @media(max-width:1279px){.topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}

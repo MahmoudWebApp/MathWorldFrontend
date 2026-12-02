@@ -1,4 +1,5 @@
 'use client';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useState } from 'react';
@@ -154,12 +155,12 @@ export default function CurriculumCsvPreviewPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">{fileProgress.modal}
+    <main className="mw-staff-page-frame space-y-6">{fileProgress.modal}
       <Link href="/admin/problems" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'الرجوع لإدارة المسائل' : 'Back to question management'}
       </Link>
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">{ar ? 'معاينة استيراد مسائل CSV' : 'Preview CSV question import'}</h1>
+        <StaffGridHeader tone="curriculum" title={ar?'معاينة استيراد مسائل CSV':'Preview CSV question import'} icon={FileSpreadsheet}/>
         <p className="text-muted-foreground">
           {ar ? 'حضّر مسائل ثنائية اللغة، واكشف الأخطاء والتكرارات قبل إرسالها للمراجعة.'
             : 'Prepare bilingual questions and detect errors or duplicates before editorial review.'}

@@ -2,7 +2,7 @@ import { StudentAchievementsPanel } from '@/components/dashboard/StudentAchievem
 
 export default function StudentAchievementsPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <main className="mw-student-page-frame">
       <StudentAchievementsPanel />
     </main>
   );

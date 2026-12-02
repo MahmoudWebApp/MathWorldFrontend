@@ -1,4 +1,6 @@
 'use client';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import {Target,BookOpen} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {useParams} from 'next/navigation';
 import {useLocale} from 'next-intl';
@@ -21,7 +23,7 @@ export default function SessionPage(){
   const allowed=data.Categories.filter(c=>c.IsLocked===false&&c.TotalProblems>=5);
   const selected=kind==='practice'&&allowed.some(c=>c.CategoryId===category)?category:undefined;
   const scope:SessionScope={Kind:kind,StageId:data.StageId,TrackId:data.TrackId,CategoryId:selected};
-  return <>{kind==='practice'&&<div className="mx-auto max-w-3xl px-4 pt-4"><label className="flex flex-wrap items-center gap-3 text-sm font-semibold">{ar?'نطاق التدريب':'Practice scope'}<select className="min-h-10 rounded-xl border bg-background px-3" value={selected??''} onChange={e=>setCategory(e.target.value?Number(e.target.value):undefined)}><option value="">{ar?'كل الفئات المتاحة':'All available topics'}</option>{allowed.map(c=><option key={c.CategoryId} value={c.CategoryId}>{ar?c.NameAr:c.NameEn}</option>)}</select></label></div>}<SessionFlow key={kind+':'+data.StageId+':'+(data.TrackId??0)+':'+(selected??0)} scope={scope}/></>;
+  return <main className="mw-student-page-frame space-y-4"><StudentGridHeader tone={kind==='daily'?'challenge':'topics'} icon={kind==='daily'?Target:BookOpen} title={kind==='daily'?(ar?'تحدي اليوم':'Daily challenge'):(ar?'جلسة تدريب':'Practice session')}/>{kind==='practice'&&<div><label className="flex flex-wrap items-center gap-3 text-sm font-semibold">{ar?'نطاق التدريب':'Practice scope'}<select className="min-h-10 rounded-xl border bg-background px-3" value={selected??''} onChange={e=>setCategory(e.target.value?Number(e.target.value):undefined)}><option value="">{ar?'كل الفئات المتاحة':'All available topics'}</option>{allowed.map(c=><option key={c.CategoryId} value={c.CategoryId}>{ar?c.NameAr:c.NameEn}</option>)}</select></label></div>}<SessionFlow key={kind+':'+data.StageId+':'+(data.TrackId??0)+':'+(selected??0)} scope={scope}/></main>;
 }
 function SessionFlow({scope}:{scope:SessionScope}){
   const ar=useLocale()==='ar'; const kind:SessionKind=scope.Kind;
@@ -103,8 +105,8 @@ function SessionFlow({scope}:{scope:SessionScope}){
     finally{lock.current=false;}
   }
   useEffect(()=>{setHints(null);},[q?.Id,view?.Completed]);
-  return <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-    <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">{kind==='daily'?(ar?'تحدي اليوم':'Daily challenge'):(ar?'جلسة تدريب':'Practice session')}</h1><Link href="/dashboard" className={secondary}>{ar?'الرئيسية':'Dashboard'}</Link></header>
+  return <div className="space-y-4">
+    
     {kind==='practice'&&<div className="rounded-xl border bg-card p-3 space-y-2">
       <button className={secondary} disabled={busy||!!preview||!!pending.current||!!starting.current} onClick={()=>void loadRestart()}>{ar?'إعادة بدء الجلسات المفتوحة':'Restart open sessions'}</button>
       {preview&&<div role="group" className="space-y-2"><p>{ar?'سيتم إنهاء الجلسات المفتوحة في النطاق المحدد فقط؛ لا تُحذف النقاط أو الإنجازات أو المحاولات السابقة.':'Only open sessions in this scope end. Points, achievements and previous attempts remain.'}</p><p>{ar?'عدد الجلسات':'Sessions'}: {preview.SessionIds.length}</p><div className="flex flex-wrap gap-2"><button className={button} disabled={busy||!preview.SessionIds.length} onClick={()=>void restart()}>{ar?'تأكيد':'Confirm'}</button><button className={secondary} disabled={busy} onClick={()=>setPreview(null)}>{ar?'إلغاء':'Cancel'}</button></div></div>}
@@ -128,5 +130,5 @@ function SessionFlow({scope}:{scope:SessionScope}){
           <button className={button} onClick={()=>void reload()} disabled={busy}>{result.IsComplete?(ar?'عرض النتيجة':'View result'):(ar?'المسألة التالية':'Next question')}</button></div>}
       </section>}
     </>}
-  </main>;
+  </div>;
 }

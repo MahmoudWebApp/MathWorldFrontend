@@ -72,7 +72,7 @@ export function FavoritesProblemsPage() {
 
   return (
     <div data-practice-collection="favorites" className={design.workspace} style={{'--collection-accent':'#c51678'} as import('react').CSSProperties}>
-      <PracticeCollectionHeader title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={locale==='ar'?'مسألة محفوظة':'Saved problems'}/>
+      <PracticeCollectionHeader tone="favorite" title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={locale==='ar'?'مسألة محفوظة':'Saved problems'}/>
 
       {removeError && <p role="alert" className="mb-3 border border-destructive/30 bg-card p-3 text-sm text-destructive">{locale==='ar'?'تعذّرت إزالة المسألة من المفضلة. حاول مرة أخرى.':'Could not remove the saved problem. Please try again.'}</p>}
       {/* Problems List */}

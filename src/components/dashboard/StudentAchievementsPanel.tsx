@@ -1,5 +1,6 @@
 'use client';
 
+import {StudentGridHeader} from './StudentGridHeader';
 import gallery from './AchievementGallery.module.css';
 import { useLocale } from 'next-intl';
 import { CheckCircle2, LockKeyhole, Medal, RefreshCw, Sparkles, GraduationCap, Trophy, Crown, Puzzle, Gem, Target, Flame, Zap, Globe } from 'lucide-react';
@@ -35,13 +36,13 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
 
   return (
     <section data-achievement-gallery={compact?"compact":"full"} className={`${gallery.gallery} space-y-4 ${compact?gallery.compact:""}`}>
-      <header className={gallery.header}><div className="min-w-0"><p className={gallery.kicker}>{ar?"معرض الإنجاز":"MILESTONE GALLERY"}</p>
-        {compact?<h2 className={gallery.title}>{ar?'الشارات والإنجازات':'Badges & achievements'}</h2>:<h1 className={`${gallery.title} text-gradient-math`}>{ar?'الشارات والإنجازات':'Badges & achievements'}</h1>}</div>
+      {compact?<header className={gallery.header}><div className="min-w-0"><p className={gallery.kicker}>{ar?"معرض الإنجاز":"MILESTONE GALLERY"}</p>
+        <h2 className={gallery.title}>{ar?'الشارات والإنجازات':'Badges & achievements'}</h2></div>
         <span className={`${gallery.count} mw-reward`}>
           {data&&<strong dir="ltr" className="tabular-nums" aria-label={ar?'الشارات المكتسبة من المتاحة':'Earned out of available badges'}>{data.EarnedCount} / {available.length}</strong>}
           <Medal className="h-6 w-6 mw-reward-icon" aria-hidden="true"/>
         </span>
-      </header>
+      </header>:<StudentGridHeader tone="achievement" icon={Medal} title={ar?'الشارات والإنجازات':'Badges & achievements'} kicker={ar?'معرض الإنجاز':'MILESTONE GALLERY'} meta={data&&<strong dir="ltr" className="tabular-nums" aria-label={ar?'الشارات المكتسبة من المتاحة':'Earned out of available badges'}>{data.EarnedCount} / {available.length}</strong>}/>} 
 
       {isLoading ? (
         <div role="status" aria-busy="true" aria-label={ar?'جارٍ تحميل الشارات':'Loading badges'} className="grid grid-cols-2 gap-3 sm:grid-cols-4 motion-safe:animate-pulse">

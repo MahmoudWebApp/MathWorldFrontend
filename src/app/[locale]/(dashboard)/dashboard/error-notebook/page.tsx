@@ -74,7 +74,7 @@ export default function ErrorNotebookPage() {
 
   return (
     <div data-practice-collection="errors" className={design.workspace} style={{'--collection-accent':'#b45309'} as import('react').CSSProperties}>
-      <PracticeCollectionHeader title={t('errorNotebook.title')} icon={NotebookTabs} ar={isArabic}/>
+      <PracticeCollectionHeader tone="review" title={t('errorNotebook.title')} icon={NotebookTabs} ar={isArabic}/>
 
       <div className={design.toolbar}>
         <span className="flex items-center gap-2 font-semibold"><CircleAlert className="h-5 w-5"/>{t('errorNotebook.active')} <Badge variant="secondary">{activeCount??'—'}</Badge></span>

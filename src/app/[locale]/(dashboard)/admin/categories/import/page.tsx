@@ -1,4 +1,5 @@
 'use client';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useState } from 'react';
@@ -131,14 +132,12 @@ export default function AdminProposedCategoryImportPage() {
   };
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">{fileProgress.modal}
+    <main className="mw-staff-page-frame space-y-6">{fileProgress.modal}
       <Link href="/admin/categories" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'الرجوع لإدارة الفئات' : 'Back to categories'}
       </Link>
-      <header className="space-y-3">
-        <h1 className="text-3xl font-extrabold">
-          {ar ? 'معاينة الفئات التعليمية المقترحة' : 'Preview proposed stage categories'}
-        </h1>
+      <div className="space-y-3">
+        <StaffGridHeader tone="curriculum" title={ar?'معاينة الفئات التعليمية المقترحة':'Preview proposed stage categories'} icon={FileSpreadsheet}/>
         <p className="text-muted-foreground">
           {ar
             ? 'استورد قائمة مقترحات الفئات بالعربي والإنجليزي لفحص التكرار والمرحلة والترتيب قبل مراجعة المحتوى.'
@@ -150,7 +149,7 @@ export default function AdminProposedCategoryImportPage() {
             ? 'المعاينة آمنة ولا تنشر فئات ولا تعدّل الفئات القديمة أو صلاحيات Free. نشر الفئات الجديدة يتم لاحقاً بشكل منفصل بعد اعتماد المنهج والأيقونات.'
             : 'Dry-run only: no category is created, deleted, moved or published. Editorial approval and icon selection are separate steps.'}</p>
         </div>
-      </header>
+      </div>
       <section className="space-y-4 rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={downloadTemplate} disabled={fileProgress.busy}

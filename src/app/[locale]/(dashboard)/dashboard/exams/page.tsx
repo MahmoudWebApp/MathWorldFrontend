@@ -6,6 +6,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { Link } from '@/i18n/routing';
 import { FileDown, Printer, Trash2 } from 'lucide-react';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
@@ -86,20 +87,16 @@ function ExamWorkspace(){
   });
   const deleteControl=(id:string,issued:boolean)=><PopoverConfirm onConfirm={()=>remove(id)} title={tr('حذف الامتحان','Delete exam')} description={issued?tr('سيُزال الامتحان وشهادته من حسابك، ولن يبقى رابط التحقق صالحاً. لن تتأثر بقية إنجازاتك.','The exam and its certificate will be removed from your account and verification will become invalid. Other achievements are unchanged.'):tr('سيُزال هذا الامتحان من سجلك دون التأثير على بقية إنجازاتك.','This exam will be removed from your history without affecting other achievements.')} trigger={<button type="button" className={btn+' inline-flex items-center gap-2 border-destructive/40 text-destructive hover:bg-destructive/10'} disabled={busy}><Trash2 className="h-4 w-4" aria-hidden="true"/>{tr('حذف','Delete')}</button>}/>;
   return <main data-competition-studio="exams" className={studio.workspace}>{fileProgress.modal}
-    <header className={studio.examHero} data-exam-journey>
-      <div className={studio.missionCopy}>
-        <p>{tr('رحلة اكتشاف قدراتك','DISCOVER YOUR ABILITIES')}</p>
-        <h1 className={studio.title}>{tr('الامتحانات المخصصة','Custom exams')}</h1>
-        <p>{exam?.FinishedAtUtc?tr('راجع رحلتك وتعلّم من إجاباتك.','Review your journey and learn from your answers.'):exam?tr('ركز على مسألة واحدة في كل خطوة.','Focus on one question at each step.'):tr('اختر ما تريد اختباره وانطلق نحو إنجاز جديد.','Choose what to explore and begin a new achievement.')}</p>
-      </div>
-      <svg viewBox="0 0 180 148" className={studio.missionArt} aria-hidden="true">
+    <StudentGridHeader tone="exam" data-exam-journey title={tr('الامتحانات المخصصة','Custom exams')}
+      kicker={tr('رحلة اكتشاف قدراتك','DISCOVER YOUR ABILITIES')}
+      description={exam?.FinishedAtUtc?tr('راجع رحلتك وتعلّم من إجاباتك.','Review your journey and learn from your answers.'):exam?tr('ركز على مسألة واحدة في كل خطوة.','Focus on one question at each step.'):tr('اختر ما تريد اختباره وانطلق نحو إنجاز جديد.','Choose what to explore and begin a new achievement.')}
+      art={<svg viewBox="0 0 180 148" aria-hidden="true">
         <path d="M22 116 90 14 158 116Z" stroke="#d8c6ff" strokeOpacity=".4" fill="none" strokeDasharray="4 5"/>
         <path d="M44 106H72V83H100V60H128V35" fill="none" stroke="#ba96ff" strokeWidth="3" strokeLinejoin="round"/>
         <circle cx="44" cy="106" r="7" fill="#a78bfa"/><circle cx="100" cy="60" r="7" fill="#ff2399"/>
         <path d="M128 19 133 29 145 31 136 39 138 51 128 45 118 51 120 39 111 31 123 29Z" fill="#F5C518"/>
         <path d="M18 45h14m-7-7v14 M146 91h16m-8-8v16" stroke="#e9ddff" strokeWidth="1.5"/>
-      </svg>
-    </header>
+      </svg>}/>
     {(!showHistory||exam)&&premium&&<ol className={studio.examPhases} aria-label={tr('رحلة الامتحان','Exam journey')}>
       {[tr('اختيار الامتحان','Choose'),tr('حل المسائل','Solve'),tr('النتيجة','Results')].map((label,i)=><li className={studio.examPhase} key={i} data-current={i===(exam?.FinishedAtUtc?2:exam?1:0)} aria-current={i===(exam?.FinishedAtUtc?2:exam?1:0)?'step':undefined}><span className={studio.phaseNumber}>{i+1}</span>{label}</li>)}
     </ol>}

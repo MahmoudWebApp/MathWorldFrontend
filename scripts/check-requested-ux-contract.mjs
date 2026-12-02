@@ -12,8 +12,10 @@ import { inflateSync } from 'node:zlib';
 const read = (name) => readFileSync(name, 'utf8');
 const card = read('src/components/problems/ProblemCard.tsx');
 const categories = read('src/app/[locale]/(dashboard)/dashboard/categories/page.tsx');
-const challenge = read('src/app/[locale]/daily-challenge/page.tsx');
-const solver = read('src/app/[locale]/problems/[id]/page.tsx');
+const challenge = read('src/app/[locale]/(dashboard)/dashboard/daily-challenge/page.tsx');
+assert.match(read('src/app/[locale]/daily-challenge/page.tsx'), /\/dashboard\/daily-challenge/, 'Legacy challenge must redirect into student dashboard');
+const solver = read('src/app/[locale]/problems/[id]/ProblemDetailClient.tsx');
+assert.match(read('src/app/[locale]/problems/[id]/page.tsx'), /\/dashboard\/problems\//, 'Legacy student details must redirect to canonical workspace');
 const admin = read('src/app/[locale]/(dashboard)/admin/page.tsx');
 const nav = read('src/components/dashboard/StudentWorkspaceNavigation.tsx');
 const auth = read('src/components/providers/AuthProvider.tsx');
@@ -130,7 +132,9 @@ assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
 assert.match(reportPage, /fileProgress\.modal/,
   'Export progress must use the shared file preparation dialog.');
-assert.doesNotMatch(reportPage, /<table|data-report-view|useGetLearningJourneyQuery/, 'Student journey must not render redundant tables, tabs, or fetch a full learning journey.');
+assert.doesNotMatch(reportPage, /<table|data-report-view/, 'Student journey must not render redundant tables or tabs.');
+assert.match(reportPage, /useGetLearningJourneyQuery\(actor\?\.CurrentStageId\?\?undefined,\{skip:!free/, 'Only basic Free journey may request the legacy progress endpoint.');
+assert.match(read('src/app/[locale]/journey/page.tsx'), /\/dashboard\/analytics/, 'Legacy journey must redirect to the unified workspace.');
 assert.match(reportPage, /<DialogTrigger asChild>/, 'Export choices belong inside a dialog.');
 assert.match(brandedLoader, /if\(inline\)return[^\n]*<GeometricLoader size=\{24\}/,
   'Inline progress must use the same compact geometric loader.');

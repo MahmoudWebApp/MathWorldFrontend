@@ -207,7 +207,7 @@ export function StudentWorkspaceShell({ children }: { children: React.ReactNode 
           </button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1"><WorkspaceBreadcrumbs/>{children}</div>
+      <div className="mw-student-workspace min-w-0 flex-1" data-student-workspace-content><WorkspaceBreadcrumbs/>{children}</div>
     </div>
   );
 }

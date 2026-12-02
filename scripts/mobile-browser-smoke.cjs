@@ -283,6 +283,21 @@ if(process.argv.includes('--api')){
         assert.equal(await ledger.locator('a[href="/'+locale+'/contact"]').count(),1);
         assert(await ledger.locator('article').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Privacy text overflow');
        }
+       if(role==='Admin'&&['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/analytics','/admin/engagement/students','/admin/settings','/admin/notifications','/admin/premium-codes'].includes(path)){
+        const frame=page.locator('[data-admin-atlas],[data-admin-content-index],[data-admin-directory],[data-admin-report],[data-admin-operations]').first();
+        const title=frame.locator('h1').first();
+        await title.waitFor({timeout:15000});
+        const grid=await title.evaluate(el=>{
+          let parent=el.parentElement;
+          while(parent&&!getComputedStyle(parent,'::before').backgroundSize.includes('28px'))parent=parent.parentElement;
+          if(!parent)return null;
+          return {background:getComputedStyle(parent,'::before').backgroundImage,size:getComputedStyle(parent,'::before').backgroundSize,color:getComputedStyle(el).color,overflow:parent.scrollWidth-parent.clientWidth};
+        });
+        assert(grid&&grid.background.includes('linear-gradient')&&grid.size.includes('28px'),'Staff heading uses mathematical grid '+path);
+        assert.equal(grid.color,'rgb(255, 255, 255)','Staff title contrast');
+        assert(grid.overflow<=1,'Staff title and management actions fit '+path);
+        assert.equal(await page.locator('footer').count(),0,'Staff workspace must not display marketing footer');
+       }
        if(path==='/admin'){
         const atlas=page.locator('[data-admin-atlas]');
         const metrics=atlas.locator('[data-admin-metrics]');
@@ -412,14 +427,10 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
-        const reportTitle=page.locator('.mw-workspace-heading h1.sr-title-accent');
-        await reportTitle.waitFor();
-        const titleMotion=await reportTitle.evaluate(el=>{const s=getComputedStyle(el);return {name:s.animationName,duration:s.animationDuration,clip:s.backgroundClip,underline:s.textDecorationLine};});
-        assert.deepEqual(titleMotion,{name:'mw-title-wave',duration:'12s',clip:'text',underline:'none'},'Shared dashboard title must use the original hero wave');
-        await page.emulateMedia({reducedMotion:'reduce'});
-        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-        await page.emulateMedia({reducedMotion:'no-preference'});
+        const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
+        await reportTitle.waitFor({timeout:15000});
+        assert.equal(await reportTitle.textContent(),locale==='ar'?'تقدم رحلتك':'Your journey progress');
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
@@ -468,14 +479,16 @@ if(process.argv.includes('--api')){
        if(path==='/premium'||path==='/dashboard/upgrade'){
         const comparison=page.locator('[data-plan-comparison]');
         await comparison.waitFor();
-        const planTitle=page.locator('h1 .sr-title-accent');
+        const planTitle=page.locator(path==='/dashboard/upgrade'?'[data-student-grid-header] h1':'h1 .sr-title-accent');
         const expectedTitle=path==='/dashboard/upgrade'?(locale==='ar'?'ترقية الحساب':'Account upgrade'):(locale==='ar'?'الباقات':'Plans');
-        assert.equal(await planTitle.textContent(),expectedTitle,'Single public word or complete dashboard title must carry the wave');
-        assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
-        await page.emulateMedia({reducedMotion:'reduce'});
-        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-        await page.emulateMedia({reducedMotion:'no-preference'});
+        assert.equal(await planTitle.textContent(),expectedTitle);
+        if(path==='/premium'){
+         assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
+         await page.emulateMedia({reducedMotion:'reduce'});
+         assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+         assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+         await page.emulateMedia({reducedMotion:'no-preference'});
+        }else assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
         assert.equal(await comparison.locator('[data-plan-tier="premium"] li').count(),8,'The comparison must show the same eight benefits before and after authentication');
@@ -583,12 +596,41 @@ if(process.argv.includes('--api')){
         assert.equal(await individual.count(),0);
         console.log('PASS solved reset cancel, single and bulk',locale,width,scheme);
        }
+       if(role==='Student'&&['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade'].includes(path)){
+        const shell=page.locator('[data-student-workspace-content]');
+        const header=shell.locator('[data-student-grid-header]');
+        await header.first().waitFor({timeout:15000});
+        assert.equal(await header.count(),1,'One page-level grid title: '+path);
+        const frame=await header.evaluate(el=>{
+          const shell=el.closest('[data-student-workspace-content]');
+          const h=el.getBoundingClientRect(),s=shell.getBoundingClientRect();
+          const probe=document.createElement('div');probe.style.paddingInline='var(--mw-student-page-padding)';shell.appendChild(probe);
+          const padding=parseFloat(getComputedStyle(probe).paddingInlineStart);probe.remove();
+          const grid=getComputedStyle(el,'::before');
+          return {left:h.left-s.left,right:s.right-h.right,padding,grid:grid.backgroundImage,size:grid.backgroundSize,shellWidth:s.width};
+        });
+        const expected=frame.padding+Math.max(0,(frame.shellWidth-1480)/2);
+        assert(Math.abs(frame.left-expected)<=2&&Math.abs(frame.right-expected)<=2,'Shared home frame '+path+' '+JSON.stringify(frame));
+        assert(frame.grid.includes('linear-gradient')&&frame.size.includes('28px'),'Internal mathematical grid on '+path);
+        assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
+        if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
+       }
        if(path==='/dashboard/daily-challenge'){
         const studio=page.locator('[data-competition-studio="challenge"]');
         const progress=studio.locator('[data-challenge-progress]');
         await progress.getByText('2 / 5',{exact:true}).waitFor({timeout:15000});
         assert.equal(await progress.locator('[data-current="true"]').count(),1);
-        assert.equal(await studio.locator('[data-daily-mission]').count(),1);
+        assert.equal(await studio.locator('[data-daily-mission][data-student-grid-header="challenge"]').count(),1);
+        assert.equal(await studio.locator('[data-state="correct"]').count(),1);
+        assert.equal(await studio.locator('[data-state="review"]').count(),1);
+        assert.equal(await studio.locator('[data-state="current"][aria-current="step"]').count(),1);
+        assert.equal(await studio.locator('[data-state="upcoming"]').count(),2);
+        assert.equal(await page.locator('[data-student-workspace-content] [data-competition-studio="challenge"]').count(),1);
+        assert.equal(await page.locator('footer').count(),0,'Private challenge must not display marketing footer');
+        const layout=await studio.evaluate(el=>({padding:getComputedStyle(el).paddingInlineStart,expected:getComputedStyle(el.closest('[data-student-workspace-content]')).getPropertyValue('--mw-student-page-padding')}));
+        assert(layout.expected.trim().length>0,'Workspace must define shared padding token');
+        const first=await progress.locator('[data-current]').first().boundingBox(),last=await progress.locator('[data-current]').last().boundingBox();
+        assert(locale==='ar'?first.x>last.x:first.x<last.x,'Mission station order follows locale');
         assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
@@ -763,8 +805,14 @@ if(process.argv.includes('--api')){
      const reportRequests=[];
      page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))reportRequests.push(req.url());});
      await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
-     await page.getByRole('heading',{name:locale==='ar'?'رحلتي الرياضية من مزايا Premium':'Math journey is a Premium feature',exact:true}).waitFor({timeout:15000});
+     await page.getByRole('heading',{name:locale==='ar'?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features',exact:true}).waitFor({timeout:15000});
      assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
+     await page.locator('[data-basic-journey]').waitFor();
+     assert.equal(await page.locator('[data-basic-journey]').count(),1,'Free account must retain basic journey');
+     await page.goto(base+'/'+locale+'/journey',{waitUntil:'domcontentloaded'});
+     await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/analytics',{timeout:15000});
+     assert(new URL(page.url()).pathname.endsWith('/dashboard/analytics'),'Legacy journey redirects to canonical dashboard');
+     await page.locator('[data-basic-journey]').waitFor();
      assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
      console.log('PASS locked report entitlement',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
@@ -784,7 +832,7 @@ if(process.argv.includes('--api')){
         const pageErrors=[];
         page.on('pageerror',e=>pageErrors.push(e.message));
         page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
-        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
+        for(const path of role==='public'?['/stages','/contact']:role==='Student'?['/dashboard/categories','/dashboard/analytics','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams']:['/admin/users','/admin/supervisors','/admin/premium-codes']){
          const tag=['wide',locale,width,scheme,role,path.replaceAll('/','_')].join('-');
          try{
           pageErrors.length=0;
@@ -797,6 +845,17 @@ if(process.argv.includes('--api')){
           }else if(path==='/dashboard/categories'){
            await page.getByRole('link',{name:locale==='ar'?topic.NameAr:topic.NameEn,exact:true}).waitFor({timeout:15000});
            await page.locator('[data-topic-geometry="arithmetic"]').first().waitFor({state:'visible',timeout:15000});
+          }else if(role==='Student'&&path==='/dashboard/achievements'){
+           await page.locator('[data-achievement-gallery="full"]').waitFor({timeout:15000});
+          }else if(role==='Student'&&path==='/dashboard/daily-challenge'){
+           const mission=page.locator('[data-competition-studio="challenge"]');
+           await mission.locator('[data-current="true"]').waitFor({timeout:15000});
+           const steps=mission.locator('[data-current]');
+           const first=await steps.first().boundingBox(),last=await steps.last().boundingBox();
+           assert(locale==='ar'?first.x>last.x:first.x<last.x,'Wide challenge station order');
+           assert.equal(await steps.count(),5);
+          }else if(role==='Student'&&path==='/dashboard/exams'){
+           await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
@@ -816,6 +875,25 @@ if(process.argv.includes('--api')){
            assert(fit,'Station content must not overflow');
            await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
           }
+          if(role==='Student'){
+           const shell=page.locator('[data-student-workspace-content]');
+           const header=shell.locator('[data-student-grid-header]');
+           await header.waitFor({timeout:15000});
+           assert.equal(await header.count(),1,'One wide page title');
+           const frame=await header.evaluate(el=>{
+             const shell=el.closest('[data-student-workspace-content]');
+             const h=el.getBoundingClientRect(),s=shell.getBoundingClientRect();
+             const probe=document.createElement('div');probe.style.paddingInline='var(--mw-student-page-padding)';shell.appendChild(probe);
+             const padding=parseFloat(getComputedStyle(probe).paddingInlineStart);probe.remove();
+             const grid=getComputedStyle(el,'::before');
+             return {left:h.left-s.left,right:s.right-h.right,padding,grid:grid.backgroundImage,size:grid.backgroundSize,shellWidth:s.width};
+           });
+           const expected=frame.padding+Math.max(0,(frame.shellWidth-1480)/2);
+           assert(Math.abs(frame.left-expected)<=2&&Math.abs(frame.right-expected)<=2,'Wide home frame '+path+' '+JSON.stringify(frame));
+           assert(frame.grid.includes('linear-gradient')&&frame.size.includes('28px'),'Wide mathematical grid');
+           assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
+           if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
+          }
           await page.waitForTimeout(400);
           const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,dir:document.querySelector('[lang][dir]')?.getAttribute('dir')}));
           assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
@@ -830,6 +908,36 @@ if(process.argv.includes('--api')){
       }
      }
     }
+   }
+   // Direct old bookmarks must preserve the locale and student workspace.
+   for(const locale of ['ar','en']){
+    const context=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const tag='workspace-alias-'+locale;
+     try{
+      await page.goto(base+'/'+locale+'/daily-challenge',{waitUntil:'domcontentloaded'});
+      await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/daily-challenge',{timeout:15000});
+      await page.locator('[data-student-workspace-content] [data-competition-studio="challenge"]').waitFor({timeout:15000});
+      assert.equal(new URL(page.url()).pathname,'/'+locale+'/dashboard/daily-challenge');
+      assert(await page.locator('[data-student-sidebar]').isVisible());
+      assert.equal(await page.locator('footer').count(),0);
+      const legacyUrl=base+'/'+locale+'/problems/1?trackId=1&categoryId=1';
+      const response=await page.goto(legacyUrl,{waitUntil:'domcontentloaded'});
+      assert(response?.ok(),'Legacy problem final document responds successfully');
+      // Server redirects may complete via streamed Next.js navigation.
+      await page.waitForURL(url=>url.origin===base&&url.pathname==='/'+locale+'/dashboard/problems/1',{timeout:15000});
+      await page.locator('[data-student-workspace-content] [data-problem-studio="student"]').waitFor({timeout:15000});
+      const detail=new URL(page.url());
+      assert.equal(detail.pathname,'/'+locale+'/dashboard/problems/1');
+      assert.equal(detail.searchParams.get('trackId'),'1');
+      assert.equal(detail.searchParams.get('categoryId'),'1');
+      assert.equal(await page.locator('footer').count(),0);
+      console.log('PASS',tag);
+     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true}).catch(()=>{});}
+    }finally{await context.close();}
    }
    // Public redesign: actual app with isolated fixtures, not a mock screenshot.
    for(const [locale,scheme] of [['ar','light'],['ar','dark'],['en','light'],['en','dark']]){
@@ -976,15 +1084,10 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
       await atlas.waitFor({timeout:15000});
-      const dashboardTitle=atlas.locator('h1.sr-title-accent');
+      const dashboardTitle=atlas.locator('[data-student-grid-header="home"] h1');
       assert.equal(await dashboardTitle.textContent(),locale==='ar'?'الرئيسية':'Dashboard');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
       assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-      if(width===1440||width===320){
-       await page.emulateMedia({reducedMotion:'no-preference'});
-       assert.deepEqual(await dashboardTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.textDecorationLine];}),['mw-title-wave','12s','none']);
-       await page.emulateMedia({reducedMotion:'reduce'});
-      }
       const progress=atlas.getByRole('progressbar',{name:locale==='ar'?'إنجاز المرحلة':'Stage completion',exact:true});
       await progress.waitFor();
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');

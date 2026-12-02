@@ -1,5 +1,6 @@
 'use client';
 import {useFileProgress} from '@/components/ui/useFileProgress';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/AccountStudio.module.css';
 import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
@@ -27,7 +28,7 @@ function CertificateWorkspace(){
   useEffect(()=>{if(list.currentData&&page>last)setPage(last);},[list.currentData,page,last]);
   const j=journey.currentData;
   return <main data-account-studio="certificates" className={studio.workspace}>
-    <header className={studio.header}><div><p className={studio.kicker}>{ar?'سجل الإنجاز الأكاديمي':'ACADEMIC RECORD'}</p><h1 className={`${studio.title} text-gradient-math`}>{ar?'الشهادات':'Certificates'}</h1></div><Award className="h-9 w-9 mw-reward-icon" aria-hidden="true"/></header>
+    <StudentGridHeader tone="certificate" icon={Award} title={ar?'الشهادات':'Certificates'} kicker={ar?'سجل الإنجاز الأكاديمي':'ACADEMIC RECORD'}/>
     {journey.isLoading?<MathWorldSkeleton kind="certificate" count={5}/>:journey.isError?<button onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>:!active?<p>{ar?'الشهادات غير متاحة حالياً.':'Certificates are not available.'}</p>:<>
       {list.isFetching&&!list.currentData?<section className="space-y-3"><h2 className="font-bold">{ar?'الشهادات الصادرة':'Issued certificates'}</h2><MathWorldSkeleton kind="certificate" count={5}/></section>:list.isError?<button onClick={()=>void list.refetch()}>{ar?'إعادة تحميل الشهادات':'Reload certificates'}</button>:<>
         {list.currentData?.IssuanceEnabled&&plan.isError&&<div role="alert" className="rounded-xl border p-4"><p>{ar?'تعذّر التحقق من الاشتراك.':'Could not verify your subscription.'}</p><button className="text-primary underline" onClick={()=>void plan.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>}

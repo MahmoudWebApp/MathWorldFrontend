@@ -1,4 +1,4 @@
-.workspace{width:100%;max-width:1160px;min-width:0;margin-inline:auto;padding:clamp(16px,3vw,40px)}
+.workspace{width:100%;max-width:var(--mw-student-content-width,1160px);min-width:0;margin-inline:auto;padding:var(--mw-student-page-padding,clamp(16px,3vw,40px))}
 .heading{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-block:12px 22px;margin-bottom:24px;border-block-start:2px solid var(--collection-accent,var(--color-primary));border-block-end:1px solid var(--color-border);background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--collection-accent,var(--color-primary)) 6%,transparent),transparent 65%)}
 .headingCopy{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
 .headingIcon{flex:none;display:grid;place-items:center;width:52px;height:58px;border:1px solid var(--color-border);border-radius:50% 50% 4px 4px;color:var(--collection-accent,var(--color-primary));background:var(--color-card)}

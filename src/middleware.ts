@@ -3,60 +3,13 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
 import { routing } from './i18n/routing';
+import { getTokenState } from './lib/sessionTokenState';
 
 const intlMiddleware = createMiddleware(routing);
 
 const ADMIN_PATHS = ['/admin'];
 const AUTH_PATHS = ['/login', '/register'];
 const AUTH_REQUIRED_PATHS = ['/dashboard', '/profile', '/learning-stage', '/social-accounts', '/notifications', '/journey', '/daily-challenge', '/premium/report'];
-
-interface JwtPayload {
-  exp?: number;
-  role?: string;
-  Role?: string;
-  [key: string]: unknown;
-}
-
-function decodeJwtPayload(token: string): JwtPayload | null {
-  const parts = token.split('.');
-  if (parts.length !== 3) {
-    return null;
-  }
-
-  try {
-    const normalized = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padding = '='.repeat((4 - (normalized.length % 4)) % 4);
-    const decoded = atob(`${normalized}${padding}`);
-    return JSON.parse(decoded) as JwtPayload;
-  } catch {
-    return null;
-  }
-}
-
-function getTokenState(token: string | undefined) {
-  if (!token || token === 'undefined' || token === 'null') {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  const payload = decodeJwtPayload(token);
-  if (!payload) {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
-    return { authenticated: false, role: null as string | null };
-  }
-
-  const roleClaim =
-    payload.role ??
-    payload.Role ??
-    payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-
-  return {
-    authenticated: true,
-    role: typeof roleClaim === 'string' ? roleClaim : null,
-  };
-}
 
 function startsWithAny(pathname: string, paths: string[]) {
   return paths.some(

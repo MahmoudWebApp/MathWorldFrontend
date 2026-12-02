@@ -1,4 +1,5 @@
 'use client';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 import { ProblemTitle } from '@/components/problems/ProblemTitle';
 
 import { useState } from 'react';
@@ -165,7 +166,7 @@ export default function AdminLearnerDetailPage() {
   ] : [];
 
   return (
-    <main className="container mx-auto max-w-7xl px-4 py-8 md:px-10">
+    <main className="mw-staff-page-frame">
       {!validId || isError ? (
         <div role="alert" className="math-card rounded-2xl border border-destructive/30 p-8 text-center">
           <p>{label.errorLoading}</p>
@@ -175,20 +176,14 @@ export default function AdminLearnerDetailPage() {
         <div role="status" className="math-card rounded-2xl border border-border p-10 text-center">{label.loading}</div>
       ) : (
         <>
-          <header className="math-card mb-6 rounded-2xl border border-border p-5 md:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="mb-2 text-sm text-muted-foreground">{label.title} #{data.Learner.Id}</p>
-                <h1 className="brand-display-title text-gradient-math text-2xl font-bold md:text-3xl">{data.Learner.FullName}</h1>
-                <p className="mt-2 text-sm text-muted-foreground" dir="ltr">{data.Learner.Email}</p>
-              </div>
-              <div className="flex gap-2">
+          <section className="mb-6 space-y-4">
+            <StaffGridHeader tone="operations" title={data.Learner.FullName} description={<><span>{label.title} #{data.Learner.Id}</span><bdi dir="ltr" className="block">{data.Learner.Email}</bdi></>}/>
+            <div className="flex gap-2">
                 <span className={`rounded-xl px-3 py-2 text-sm font-medium ${
                   data.Learner.IsActive ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'
                 }`}>{data.Learner.IsActive ? label.active : label.disabled}</span>
                 <span className="rounded-xl border border-border px-3 py-2 text-sm">{data.Learner.SubscriptionType}</span>
               </div>
-            </div>
             <div className="mt-5 space-y-3 rounded-xl border border-border bg-muted/20 p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -231,7 +226,7 @@ export default function AdminLearnerDetailPage() {
                 <div key={title}><dt className="text-xs text-muted-foreground">{title}</dt><dd className="mt-1 font-medium">{value}</dd></div>
               ))}
             </dl>
-          </header>
+          </section>
 
           <section className="mb-7 rounded-2xl border border-border bg-card p-4 sm:p-5"
             aria-label={ar ? 'سجل تغييرات اشتراك الطالب' : 'Learner subscription change history'}>
