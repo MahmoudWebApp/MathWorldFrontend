@@ -1,6 +1,8 @@
 'use client';
 import {motion,useReducedMotion} from 'framer-motion';
 
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import {Home} from 'lucide-react';
 import styles from './LearningAtlas.module.css';
 import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import { MathWorldLoading, MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
@@ -116,13 +118,9 @@ export default function UserDashboardPage() {
 
   return (
     <main className={styles.workspace} data-learning-atlas>
-      <header className={styles.heading}>
-        <div><p className={styles.eyebrow}>{ar?'مساحة التعلّم':'LEARNING WORKSPACE'}</p>
-          <h1 className="sr-title-accent">{ar?'الرئيسية':'Dashboard'}</h1>
-          <p>{ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}</p>
-        </div>
-        <span aria-hidden="true" dir="ltr" className={styles.headerMark}>01 / ∞</span>
-      </header>
+      <StudentGridHeader tone="home" icon={Home} title={ar?'الرئيسية':'Dashboard'}
+        kicker={ar?'مساحة التعلّم':'LEARNING WORKSPACE'}
+        description={ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}/>
       <section className={styles.atlas} aria-label={ar?'ملخص التقدم':'Progress summary'}>
         <div className={styles.map}>
           <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{ar?'تقدّمك في المرحلة':'Your stage progress'}</span><span aria-hidden="true" dir="ltr">01—100</span></div>
