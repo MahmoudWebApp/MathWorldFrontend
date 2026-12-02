@@ -48,7 +48,7 @@ function fixture(req){
   '/users/profile':user,
   '/users/leaderboard':{StageId:1,NameAr:'الابتدائية',NameEn:'Primary',Period:'all',Page:1,PageSize:20,TotalLearners:2,StageParticipants:2,MyRank:1,Entries:[{Rank:1,DisplayName:'Fixture Default',AvatarKey:null,SolvedProblems:6,Points:60,FirstTryCorrect:5,IsCurrentUser:true},{Rank:2,DisplayName:'Fixture Pi',AvatarKey:'pi',SolvedProblems:1,Points:10,FirstTryCorrect:1,IsCurrentUser:false}]},
   '/users/customization':customizations.get(req.headers.authorization)||{DisplayName:null,AvatarKey:null},
-  '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[]}},
+  '/platform/brand':{Revision:1,WebsiteUrl:'https://example.invalid/',Profile:{NameAr:'MathSuper',NameEn:'MathSuper',SupportEmail:'support@example.invalid',Phone:'+31 20 000 0000',ContactAddressAr:'عنوان اختباري',ContactAddressEn:'Fixture address',SocialLinks:[['YouTube','يوتيوب'],['TikTok','تيك توك'],['Facebook','فيسبوك'],['Instagram','إنستغرام']].map(([Platform,LabelAr],DisplayOrder)=>({Platform,LabelAr,LabelEn:Platform,Url:'https://example.invalid/'+Platform.toLowerCase(),IsEnabled:true,DisplayOrder}))}},
   '/users/onboarding':{NextStep:'Complete'},
   '/users/subscription':{IsPremium:!free,SubscriptionType:tier},
   '/users/achievements':{UniqueSolved:6,EarnedCount:1,TotalBadges:3,NextMilestone:10,Badges:[
@@ -130,7 +130,7 @@ if(process.argv.includes('--api')){
      const pageErrors=[];
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
-     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
+     const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
      for(const path of paths){
       const tag=[locale,width,scheme,role,path.replaceAll('/','_')].join('-');
       try{
@@ -187,16 +187,20 @@ if(process.argv.includes('--api')){
        assert(!page.url().includes('/login')||path==='/login','Unexpected authentication redirect');
        if(path==='/dashboard/categories/1/1')await page.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).last().waitFor({timeout:10000});
        if(path==='/dashboard/exams')await page.getByRole('button',{name:locale==='ar'?'إنشاء امتحان':'New exam',exact:true}).waitFor({timeout:10000});
-       if(path==='/stages'){
+       if(path==='/stages'||path==='/'){
+        const stageGrid=page.locator('[data-public-stage-grid]');
+        await stageGrid.waitFor({timeout:15000});
+        assert.equal(await stageGrid.locator('[data-public-stage-card]').count(),publicStages.length);
         for(const stage of publicStages){
          const card=page.locator('a[href="/'+locale+'/stages/'+stage.Id+'"]').filter({has:page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true})});
          await card.waitFor({state:'visible',timeout:10000});
          assert.equal(await card.count(),1,'Each public stage must have one linked card');
-         const tone=['cyan','orange','emerald','violet'][stage.Order-1];
-         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]');return {heading:h.className,action:a.className,inline:h.style.color||a.style.color,headingColor:getComputedStyle(h).color,actionColor:getComputedStyle(a).color};});
-         for(const value of [stageText.heading,stageText.action]){assert(value.split(' ').includes('text-'+tone+'-700'));assert(value.split(' ').includes('dark:text-'+tone+'-300'));}
-         assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
-         assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
+         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg'),s=getComputedStyle(el);return {heading:getComputedStyle(h).color,action:getComputedStyle(a).color,foreground:s.color,arrow:getComputedStyle(svg).color,accent:s.getPropertyValue('--stage-color').trim().toLowerCase(),motion:getComputedStyle(h).animationName,inline:h.style.color||a.style.color};});
+         assert.equal(stageText.accent,['#087e99','#c05b18','#21785f','#7937c3'][stage.Order-1]);
+         assert.equal(stageText.heading,stageText.action,'Stage heading and explore label are neutral');
+         assert.notEqual(stageText.arrow,stageText.action,'Explore arrow carries the stage accent');
+         assert.equal(stageText.motion,'none','Stage names are not animated titles');
+         assert.equal(stageText.inline,'','No inline text color override');
         }
        }
        if(path==='/'||path==='/about'){
@@ -208,9 +212,25 @@ if(process.argv.includes('--api')){
         assert.equal(await references.count(),1);
         assert.equal(await references.locator('a').count(),4);
         assert.equal(await references.locator('#curriculum-references-title').count(),1);
-        const referenceAccent=references.locator('h2 .mw-title-static');
+        const referenceAccent=references.locator('h2 .sr-title-accent');
         assert.equal(await referenceAccent.textContent(),locale==='ar'?'العالمية':'references');
-        assert.equal(await referenceAccent.evaluate(el=>getComputedStyle(el).animationName),'none');
+        const waveStyle=el=>{const s=getComputedStyle(el);return {animation:s.animationName,background:s.backgroundImage,size:s.backgroundSize,clip:s.backgroundClip,duration:s.animationDuration,decoration:s.textDecorationLine};};
+        const referenceStyle=await referenceAccent.evaluate(waveStyle);
+        assert.equal(referenceStyle.animation,'mw-title-wave','Editorial title uses the original hero wave');
+        assert.equal(referenceStyle.decoration,'none','No underline on animated brand words');
+        if(path==='/'){
+         const heroWord=page.locator('[data-architecture-hero] h1 .sr-title-accent');
+         assert.deepEqual(referenceStyle,await heroWord.evaluate(waveStyle),'Reference emphasis must match hero');
+         const stageWord=page.locator('[data-architecture-stages] h2 .sr-title-accent');
+         await stageWord.waitFor({timeout:15000});
+         assert.deepEqual(await stageWord.evaluate(waveStyle),referenceStyle,'Stage emphasis must match hero');
+         await page.emulateMedia({reducedMotion:'reduce'});
+         for(const word of [heroWord,referenceAccent,stageWord]){
+          assert.equal(await word.evaluate(el=>getComputedStyle(el).animationName),'none');
+          assert.equal(await word.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+         }
+         await page.emulateMedia({reducedMotion:'no-preference'});
+        }
         assert.equal(await metrics.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         assert.equal(await metrics.locator('h2 .sr-title-accent,h2.text-gradient-math').count(),0,'No wave on the dark statistics block');
         assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
@@ -351,6 +371,14 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
+        const reportTitle=page.locator('.mw-workspace-heading h1.sr-title-accent');
+        await reportTitle.waitFor();
+        const titleMotion=await reportTitle.evaluate(el=>{const s=getComputedStyle(el);return {name:s.animationName,duration:s.animationDuration,clip:s.backgroundClip,underline:s.textDecorationLine};});
+        assert.deepEqual(titleMotion,{name:'mw-title-wave',duration:'12s',clip:'text',underline:'none'},'Shared dashboard title must use the original hero wave');
+        await page.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
         assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
@@ -415,9 +443,21 @@ if(process.argv.includes('--api')){
        if(path==='/premium'||path==='/dashboard/upgrade'){
         const comparison=page.locator('[data-plan-comparison]');
         await comparison.waitFor();
+        const planTitle=page.locator('h1 .sr-title-accent');
+        const expectedTitle=path==='/dashboard/upgrade'?(locale==='ar'?'ترقية الحساب':'Account upgrade'):(locale==='ar'?'الباقات':'Plans');
+        assert.equal(await planTitle.textContent(),expectedTitle,'Single public word or complete dashboard title must carry the wave');
+        assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
+        await page.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
-        assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
+        assert.equal(await comparison.locator('[data-plan-tier="premium"] li').count(),8,'The comparison must show the same eight benefits before and after authentication');
+        const examBenefit=comparison.locator('[data-plan-tier="premium"] li').filter({has:page.locator('[data-plan-feature-icon="exams"]')});
+        assert.equal(await examBenefit.count(),1);
+        assert((await examBenefit.innerText()).includes(locale==='ar'?'عند إتاحة الميزة':'when available'),'Do not promise an enabled exam capability without an availability check');
+        assert.deepEqual(await comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-plan-feature-icon'))),['practice','topics','hints','documents','analytics','challenge','exams','adfree']);
         const premiumIcon=comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon="practice"]');
         assert.equal(await premiumIcon.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(128, 96, 0)','Premium icons match Flutter gold');
         assert.equal(await premiumIcon.evaluate(el=>el.getBoundingClientRect().width),16,'Compact premium feature glyph');
@@ -435,6 +475,23 @@ if(process.argv.includes('--api')){
         assert.equal(await page.locator('.mw-contact-panel').count(),2,'Contact panels must use the shared surface');
         await page.locator('a[href="mailto:support@example.invalid"]').first().waitFor({timeout:10000});
         await page.locator('a[href="tel:+31200000000"]').first().waitFor({timeout:10000});
+        const contactSocial=page.locator('section.mw-contact-panel [data-social-brand-link]');
+        const footerSocial=page.locator('footer[data-architecture-footer] [data-social-brand-link]');
+        await contactSocial.last().waitFor({timeout:15000});
+        await footerSocial.last().waitFor({timeout:15000});
+        const socialStyle=nodes=>nodes.map(el=>{const s=getComputedStyle(el),i=getComputedStyle(el.querySelector('svg'));return {href:el.getAttribute('href'),label:el.getAttribute('aria-label'),target:el.target,rel:el.rel,width:s.width,height:s.height,radius:s.borderRadius,color:s.color,border:s.borderColor,iconWidth:i.width,iconHeight:i.height};});
+        const buttons=await contactSocial.evaluateAll(socialStyle);
+        assert.equal(buttons.length,4);
+        assert.deepEqual(buttons,await footerSocial.evaluateAll(socialStyle),'Contact and footer social controls must match');
+        assert(buttons.every(b=>b.radius==='0px'&&b.width==='44px'&&b.height==='44px'&&b.label&&b.target==='_blank'&&b.rel.includes('noopener')),'Square accessible social targets');
+        const contactFirst=contactSocial.first(),footerFirst=footerSocial.first();
+        await contactFirst.focus();
+        const focusStyle=el=>{const s=getComputedStyle(el);return [s.backgroundImage,s.color,s.borderColor];};
+        const focused=await contactFirst.evaluate(focusStyle);
+        await footerFirst.focus();
+        assert.deepEqual(await footerFirst.evaluate(focusStyle),focused,'Identical keyboard focus style');
+        assert(focused[0].includes('linear-gradient'),'Brand gradient on focus');
+        await footerFirst.blur();
        }
        if(path==='/dashboard/favorites'){
         const collection=page.locator('[data-practice-collection="favorites"]');
@@ -780,6 +837,12 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
       await hero.locator('h1').waitFor();
+      const nav=page.locator('header[data-architecture-nav]');
+      await nav.waitFor({timeout:15000});
+      const spacing=await hero.evaluate(el=>{const nav=document.querySelector('header[data-architecture-nav]');return {padding:parseFloat(getComputedStyle(el).paddingTop),gap:el.firstElementChild.getBoundingClientRect().top-nav.getBoundingClientRect().bottom};});
+      assert(spacing.padding>=12&&spacing.padding<=24,'Compact hero top padding: '+JSON.stringify(spacing));
+      assert(spacing.gap>=-1&&spacing.gap<=25,'Header-to-hero plate gap: '+JSON.stringify(spacing));
+      console.log('Hero spacing',tag,JSON.stringify(spacing));
       const join=hero.locator('a.mw-button-secondary');
       const fill=hero.locator('a.mw-button-primary');
       assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');
@@ -863,6 +926,23 @@ if(process.argv.includes('--api')){
       assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark');
       assert.equal(pageErrors.length,0,pageErrors.join('; '));
       await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
+      if(width===1440||width===1280){
+       await page.setViewportSize({width:width===1440?1366:1280,height:width===1440?768:720});
+       await page.evaluate(()=>scrollTo(0,0));
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       const bounds=await hero.locator('a.mw-hero-action').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,viewport:innerHeight};}));
+       assert.equal(bounds.length,2);
+       assert(bounds.every(b=>b.height>=44&&b.top>=0&&b.bottom<=b.viewport-16),'Hero actions should fit above the laptop fold: '+JSON.stringify(bounds));
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-laptop-fold.png',animations:'disabled'});
+       await page.setViewportSize({width,height:900});
+      }
+      const snapshot=async locator=>locator.evaluateAll(nodes=>nodes.map(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg');const style=x=>{const s=getComputedStyle(x);return [s.color,s.fontSize,s.fontWeight,s.lineHeight,s.animationName];};return {markup:el.innerHTML,title:style(h),action:style(a),arrow:style(svg),display:getComputedStyle(el).display,padding:getComputedStyle(el).padding,gap:getComputedStyle(el).gap,widthShare:Math.round(1000*el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width)/1000};}));
+      const homeCards=await snapshot(page.locator('[data-public-stage-card]'));
+      await page.goto(base+'/'+locale+'/stages',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-public-stage-card]').last().waitFor({timeout:15000});
+      assert.deepEqual(await snapshot(page.locator('[data-public-stage-card]')),homeCards,'Home and stage page must use exactly the same cards and styles');
+      assert.equal(pageErrors.length,0,pageErrors.join('; '));
+      await page.screenshot({path:'mobile-browser-results/'+tag+'-stages-parity.png',fullPage:true,animations:'disabled'});
       console.log('PASS',tag);
      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
      finally{await context.close();}
@@ -888,6 +968,15 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
       await atlas.waitFor({timeout:15000});
+      const dashboardTitle=atlas.locator('h1.sr-title-accent');
+      assert.equal(await dashboardTitle.textContent(),locale==='ar'?'الرئيسية':'Dashboard');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+      if(width===1440||width===320){
+       await page.emulateMedia({reducedMotion:'no-preference'});
+       assert.deepEqual(await dashboardTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.textDecorationLine];}),['mw-title-wave','12s','none']);
+       await page.emulateMedia({reducedMotion:'reduce'});
+      }
       const progress=atlas.getByRole('progressbar',{name:locale==='ar'?'إنجاز المرحلة':'Stage completion',exact:true});
       await progress.waitFor();
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');
@@ -1181,6 +1270,121 @@ if(process.argv.includes('--api')){
      assert(reportRequests.some(r=>r.id===1&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===2),'All three report scopes must be requested');
      assert.deepEqual(incidents,[]);
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // Exercise real success handlers with isolated response fixtures and an
+   // instrumented audio API. This checks gating/scheduling, not audible output.
+   for(const [kind,locale,scheme,reducedMotion,enabled,success] of [
+    ['answer','ar','dark','no-preference',true,true],
+    ['answer','en','light','no-preference',true,false],
+    ['answer','en','light','reduce',false,true],
+    ['premium','en','dark','no-preference',true,true],
+    ['premium','ar','light','reduce',false,true],
+    ['premium','ar','dark','no-preference',true,false],
+   ]){
+    const tag=['celebration',kind,locale,scheme,reducedMotion,enabled?'sound':'silent',success?'success':'failure'].join('-');
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:scheme,reducedMotion});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const authToken=token('Student',kind==='premium'?'Free':'Premium');
+     await context.addCookies([{name:'token',value:authToken,url:base}]);
+     await context.addInitScript(()=>{
+      window.__celebrationAudio={contexts:0,starts:[],closed:0};
+      class FixtureAudioContext{
+       constructor(){this.state='suspended';this.currentTime=0;this.destination={};window.__celebrationAudio.contexts++;}
+       resume(){this.state='running';return Promise.resolve();}
+       close(){this.state='closed';window.__celebrationAudio.closed++;return Promise.resolve();}
+       createOscillator(){const oscillator={frequency:{value:0},connect(){},start(){window.__celebrationAudio.starts.push(oscillator.frequency.value);},stop(){}};return oscillator;}
+       createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}};}
+      }
+      Object.defineProperty(window,'AudioContext',{value:FixtureAudioContext,configurable:true});
+     });
+     const page=await context.newPage(),incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+     let confirmed=false,posts=0;
+     const profileTiers=[];
+     if(kind==='answer'){
+      await page.route(url=>url.pathname==='/api/problems/1'||url.pathname==='/api/problems/submit',async route=>{
+       const req=route.request();
+       if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+       if(req.method()==='POST'){
+        const body=req.postDataJSON();posts++;
+        assert.equal(body.ProblemId,1);
+        assert.equal(body.SelectedOptionId,10);
+        assert.equal((await page.evaluate(()=>window.__celebrationAudio.starts)).length,0,'No sound before server confirmation');
+        confirmed=true;
+        return route.fulfill({status:200,headers,json:{Success:true,Data:{IsCorrect:success,IsSolved:success,SelectedOptionId:10,CorrectOptionId:success?10:null,PointsEarned:success?10:0,DetailedSolution:success?'$1+1=2$':null,AttemptId:1,AttemptNumber:1,IsOfficialAttempt:true,FirstAttemptCorrect:success,AttemptTimeSeconds:2,TotalAttempts:1,CanRetry:!success,MasteryStatus:success?'Mastered':'NeedsReview',IsInErrorNotebook:!success}}});
+       }
+       const data=fixture({url:req.url(),headers:req.headers()});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,IsSolved:confirmed&&success,HasAttempted:confirmed,WasCorrect:confirmed?success:null,SelectedOptionId:confirmed?10:null,CorrectOptionId:confirmed&&success?10:null,DetailedSolution:confirmed&&success?'$1+1=2$':null,AttemptCount:confirmed?1:0,CanRetry:confirmed&&!success,IsInErrorNotebook:confirmed&&!success,MasteryStatus:confirmed&&success?'Mastered':'NeedsReview'}}});
+      });
+      await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-answer-submit]').waitFor({timeout:15000});
+     }else{
+      await page.route(url=>url.pathname==='/api/users/profile'||url.pathname==='/api/users/premium-codes/redeem',async route=>{
+       const req=route.request();
+       if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+       if(req.method()==='POST'){
+        posts++;
+        assert.equal(req.postDataJSON().Code,'FIXTURE-ONLY');
+        assert.equal((await page.evaluate(()=>window.__celebrationAudio.starts)).length,0);
+        confirmed=success;
+        return route.fulfill({status:success?200:400,headers,json:success?{Success:true,Data:{}}:{Message:'Fixture rejected'}});
+       }
+       const data=fixture({url:req.url(),headers:req.headers()});
+       profileTiers.push(confirmed?'Premium':'Free');
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,SubscriptionType:confirmed?'Premium':'Free'}}});
+      });
+      await page.goto(base+'/'+locale+'/dashboard/upgrade',{waitUntil:'domcontentloaded'});
+      await page.locator('#premium-free-code').waitFor({timeout:15000});
+     }
+     const toggle=page.locator('[data-celebration-sound]');
+     await toggle.waitFor();
+     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+     assert.equal(await page.evaluate(()=>window.__celebrationAudio.contexts),0,'No autoplay on page load');
+     if(enabled){await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');}
+     if(kind==='answer'){
+      await page.locator('input[name="option"][value="10"]').check();
+      await page.locator('[data-answer-submit]').click();
+      if(success&&reducedMotion!=='reduce'){
+       await page.locator('[data-answer-celebration] [data-celebration-seal="answer"]').waitFor({timeout:15000});
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-seal.png',animations:'disabled'});
+      }
+      await page.locator('[data-answer-dialog-heading]').waitFor({timeout:15000});
+      assert.equal(await page.locator('[data-answer-celebration]').count(),0);
+      assert.match(await page.locator('[data-answer-dialog-heading]').innerText(),success?(locale==='ar'?/إجابة صحيحة/:/Correct answer/):/Try again|حاول مرة أخرى/);
+     }else{
+      await page.locator('#premium-free-code').fill('FIXTURE-ONLY');
+      await page.locator('[data-premium-redeem]').click();
+      if(success){
+       const dialog=page.locator('[data-premium-celebration]');
+       try{await dialog.waitFor({timeout:15000});}catch(error){
+        console.error('PREMIUM_CELEBRATION_DIAGNOSTIC',JSON.stringify({posts,confirmed,profileTiers,alerts:await page.getByRole('alert').allTextContents(),audio:await page.evaluate(()=>window.__celebrationAudio),currentPlan:await page.locator('[data-current-plan="true"]').getAttribute('data-plan-tier').catch(()=>null)}));
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-failure.png',animations:'disabled'}).catch(()=>{});
+        throw error;
+       }
+       assert(profileTiers.includes('Free')&&profileTiers.includes('Premium'),'Actual profile refresh confirms upgrade');
+       assert.equal(await page.locator('[data-plan-tier="premium"][data-current-plan="true"]').count(),1);
+       const seal=dialog.locator('[data-celebration-seal="premium"]');
+       assert.equal(await seal.count(),1);
+       assert.equal(await seal.locator('.mw-celebration-trace').evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'mw-seal-trace');
+       assert(await dialog.getByRole('link',{name:locale==='ar'?'ابدأ الاستكشاف الآن':'Start exploring'}).isVisible());
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-seal.png',animations:'disabled'});
+      }else{
+       await page.locator('section#activate-premium [role="alert"]').waitFor({timeout:15000});
+       assert.equal(await page.locator('[data-premium-celebration]').count(),0);
+      }
+     }
+     assert.equal(posts,1);
+     const expected=enabled&&success?(kind==='answer'?3:5):0;
+     await page.waitForFunction(expected=>window.__celebrationAudio.starts.length===expected,expected);
+     assert.equal(await page.evaluate(()=>window.__celebrationAudio.contexts),enabled?1:0);
+     if(enabled)await page.waitForFunction(()=>window.__celebrationAudio.closed===1);
+     assert.deepEqual(incidents,[]);
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}

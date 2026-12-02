@@ -2,7 +2,7 @@ import * as React from 'react';
 
 interface AccentHeadingTextProps {
   text: string;
-  accent?: 'first' | 'last';
+  accent?: 'first' | 'last' | 'all';
   accentClassName?: string;
   tone?: 'brand' | 'on-dark';
 }
@@ -14,9 +14,13 @@ export function AccentHeadingText({
   tone = 'brand',
 }: AccentHeadingTextProps) {
   const words = text.trim().split(/\s+/);
-  if (words.length < 2) return <>{text}</>;
+  if (!text.trim()) return <>{text}</>;
   const accentIndex = accent === 'first' ? 0 : Math.max(0, words.length - 1);
-  const activeClassName = [tone === 'on-dark' ? 'mw-title-on-dark' : 'mw-title-static', accentClassName].filter(Boolean).join(' ');
+  const activeClassName = [tone === 'on-dark' ? 'mw-title-on-dark' : 'sr-title-accent', accentClassName].filter(Boolean).join(' ');
+
+  if (accent === 'all' || words.length === 1) {
+    return tone === 'on-dark' && words.length === 1 ? <>{text}</> : <span className={activeClassName}>{text}</span>;
+  }
 
   return (
     <>
