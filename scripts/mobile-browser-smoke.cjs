@@ -588,7 +588,17 @@ if(process.argv.includes('--api')){
         const progress=studio.locator('[data-challenge-progress]');
         await progress.getByText('2 / 5',{exact:true}).waitFor({timeout:15000});
         assert.equal(await progress.locator('[data-current="true"]').count(),1);
-        assert.equal(await studio.locator('[data-daily-mission]').count(),1);
+        assert.equal(await studio.locator('[data-daily-mission][data-student-grid-header="challenge"]').count(),1);
+        assert.equal(await studio.locator('[data-state="correct"]').count(),1);
+        assert.equal(await studio.locator('[data-state="review"]').count(),1);
+        assert.equal(await studio.locator('[data-state="current"][aria-current="step"]').count(),1);
+        assert.equal(await studio.locator('[data-state="upcoming"]').count(),2);
+        assert.equal(await page.locator('[data-student-workspace-content] [data-competition-studio="challenge"]').count(),1);
+        assert.equal(await page.locator('footer').count(),0,'Private challenge must not display marketing footer');
+        const layout=await studio.evaluate(el=>({padding:getComputedStyle(el).paddingInlineStart,expected:getComputedStyle(el.closest('[data-student-workspace-content]')).getPropertyValue('--mw-student-page-padding')}));
+        assert(layout.expected.trim().length>0,'Workspace must define shared padding token');
+        const first=await progress.locator('[data-current]').first().boundingBox(),last=await progress.locator('[data-current]').last().boundingBox();
+        assert(locale==='ar'?first.x>last.x:first.x<last.x,'Mission station order follows locale');
         assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
@@ -765,6 +775,7 @@ if(process.argv.includes('--api')){
      await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
      await page.getByRole('heading',{name:locale==='ar'?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features',exact:true}).waitFor({timeout:15000});
      assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
+     await page.locator('[data-basic-journey]').waitFor();
      assert.equal(await page.locator('[data-basic-journey]').count(),1,'Free account must retain basic journey');
      await page.goto(base+'/'+locale+'/journey',{waitUntil:'domcontentloaded'});
      assert(new URL(page.url()).pathname.endsWith('/dashboard/analytics'),'Legacy journey redirects to canonical dashboard');
