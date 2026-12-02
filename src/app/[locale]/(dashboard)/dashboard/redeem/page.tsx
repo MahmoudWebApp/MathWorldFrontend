@@ -1,5 +1,6 @@
 'use client';
 
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import { useState, type FormEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocale } from 'next-intl';
@@ -45,22 +46,11 @@ export default function RedeemPremiumGiftPage() {
   };
 
   return (
-    <main className="mx-auto max-w-2xl space-y-7 px-4 py-12" dir={ar ? 'rtl' : 'ltr'}>
-      <Link href="/premium" className="text-sm font-semibold text-primary hover:underline">
+    <main className="mw-student-page-frame space-y-6" dir={ar ? 'rtl' : 'ltr'}>
+      <Link href="/dashboard/upgrade" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'العودة لمزايا الاشتراك' : 'Back to membership benefits'}
       </Link>
-      <header className="space-y-4 text-center">
-        <span className="mx-auto inline-flex rounded-2xl bg-primary/10 p-4 text-primary">
-          <Gift className="h-9 w-9" aria-hidden="true" />
-        </span>
-        <h1 className="text-3xl font-extrabold sm:text-4xl">
-          {ar ? 'تفعيل كود خصم Premium بنسبة 100%' : 'Redeem your 100% Premium code'}
-        </h1>
-        <p className="text-muted-foreground">
-          {ar ? 'عندك كود خصم 100% من إدارة MathWorld؟ فعّله لتفتح كل مزايا Premium دون دفع.'
-            : 'Have a 100% Premium code from MathWorld? Redeem it for full access without payment.'}
-        </p>
-      </header>
+      <StudentGridHeader tone="achievement" icon={Gift} title={ar?'تفعيل كود Premium':'Redeem Premium code'} description={ar?'فعّل كود الخصم بنسبة 100% لفتح مزايا Premium دون دفع.':'Redeem your 100% access code for Premium benefits without payment.'}/>
       {!student ? (
         <section className="space-y-3 rounded-2xl border p-6">
           <p>{ar ? 'سجّل دخولك بحساب طالب أولاً لتفعيل الكود.' : 'Sign in with a student account to redeem a code.'}</p>
@@ -94,7 +84,7 @@ export default function RedeemPremiumGiftPage() {
               {ar ? 'تاريخ انتهاء الاشتراك:' : 'Membership expires:'}
               {' '}{new Intl.DateTimeFormat(ar ? 'ar' : 'en', {dateStyle:'long'}).format(new Date(redemption.PremiumExpiresAtUtc))}
             </p>
-            <Link href="/stages" className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+            <Link href="/dashboard/categories" className="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
               {ar ? 'ابدأ حل المسائل' : 'Start learning'}
             </Link>
           </div>}
