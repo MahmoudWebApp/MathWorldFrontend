@@ -2,7 +2,7 @@
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import { Pagination } from '@/components/ui/Pagination';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -106,12 +106,8 @@ export default function AdminAuditPage() {
     };
     return names[action] ?? action;
   };
-  return <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-7 px-4 py-8">{fileProgress.modal}
-    <header className="space-y-2">
-      
-      <WorkspacePageHeader title={ar?'سجل الإدارة':'Admin activity'} icon={History}/>
-      
-    </header>
+  return <main dir={ar ? 'rtl' : 'ltr'} className="mw-staff-page-frame space-y-7">{fileProgress.modal}
+    <StaffGridHeader tone="review" title={ar?'سجل الإدارة':'Admin activity'} icon={History}/>
     <section className="grid gap-3 sm:grid-cols-2">
       {[
         { text: ar ? 'عمليات الإدارة المسجلة' : 'Recorded admin operations',
