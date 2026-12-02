@@ -1,4 +1,5 @@
 'use client';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 
 import { useGetCurriculumReadinessQuery } from '@/store/api/curriculumApi';
 import { useLocale } from 'next-intl';
@@ -12,16 +13,8 @@ export default function CurriculumReadinessPage() {
   const ar = locale === 'ar';
   const { data, isLoading, error, refetch } = useGetCurriculumReadinessQuery();
   return (
-    <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-6xl space-y-6 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">{ar ? 'جاهزية المحتوى التعليمي' : 'Curriculum readiness'}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{ar ? 'تقرير قراءة فقط: لا ينشر ولا يغيّر أي مسألة.' : 'Read-only audit: no problems are published or modified.'}</p>
-        </div>
-        <button type="button" onClick={() => refetch()} className="rounded-lg border px-4 py-2">
-          {ar ? 'تحديث التقرير' : 'Refresh report'}
-        </button>
-      </div>
+    <main dir={ar ? 'rtl' : 'ltr'} className="mw-staff-page-frame space-y-6">
+      <StaffGridHeader tone="curriculum" title={ar?'جاهزية المحتوى التعليمي':'Curriculum readiness'} description={ar?'تقرير قراءة فقط: لا ينشر ولا يغيّر أي مسألة.':'Read-only audit: no problems are published or modified.'} actions={<button type="button" onClick={()=>refetch()} className="rounded-lg border px-4 py-2">{ar?'تحديث التقرير':'Refresh report'}</button>}/>
       {isLoading && <p role="status">{ar ? 'جارٍ تحميل التقرير...' : 'Loading report...'}</p>}
       {error && <p role="alert" className="text-red-600">{ar ? 'تعذر جلب التقرير. تأكد من تسجيل الدخول كأدمن.' : 'Could not load report. Admin access is required.'}</p>}
       {data && <>
