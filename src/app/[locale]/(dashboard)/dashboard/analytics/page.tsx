@@ -1,7 +1,8 @@
 'use client';
 import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
-import {WorkspacePageHeader} from '@/components/ui/WorkspacePageHeader';
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import type {ReactNode} from 'react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription,DialogTrigger} from '@/components/ui/Dialog';
 import {useLocale} from 'next-intl';
 import {useEffect,useRef,useState} from 'react';
@@ -182,44 +183,39 @@ export default function PremiumAnalyticsPage(){
   const busy=preparingExport||fileProgress.busy||exportingGrade||exportingXlsx||exportingPdf;
   const failure=selection.isError||(Boolean(selectedGrade)&&grade.isError)||(legacy&&advanced.isError);
   const waiting=selection.isLoading||selection.isFetching&&!j||Boolean(selectedGrade)&&grade.isLoading||legacy&&advanced.isLoading;
-  return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
-    <div className={studio.heading} data-report-header>
-      <WorkspacePageHeader title={ar?'تقدم رحلتك':'Your journey progress'} icon={BarChart3}/>
-      {model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
-        <DialogTrigger asChild><button type="button" disabled={busy} className="mw-button-standard mw-button-secondary inline-flex min-h-11 items-center gap-2 border px-4 py-2 font-semibold" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
+  const exportActions=model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
+        <DialogTrigger asChild><button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 border border-white/40 bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
           <div className={studio.exportMark} aria-hidden="true"><Compass size={42}/></div>
           <DialogTitle className="text-center text-xl">{ar?'رحلتك تستحق التوثيق':'Your journey is worth keeping'}</DialogTitle>
           <DialogDescription className="text-center">{ar?'احتفظ بتقدمك أو شاركه مع عائلتك ومعلمك.':'Keep your progress or share it with your family and teacher.'}</DialogDescription>
           {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
-      </Dialog>}
-    </div>
+      </Dialog;
+  const readyJourney=isStudent&&!!entitlement.currentData&&!entitlement.isError&&!entitlement.isLoading&&(premium?!failure&&!waiting&&!!j&&!!model:!!basicData);
+  return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
+    {!readyJourney&&<StudentGridHeader tone="journey" data-report-header title={ar?'تقدم رحلتك':'Your journey progress'} icon={BarChart3}/>}
     {!isStudent?<section className={studio.notice}>{ar?'سجّل الدخول بحساب طالب.':'Sign in with a student account.'} <Link href="/login" className="text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</Link></section>:
     entitlement.isLoading||entitlement.isFetching&&!entitlement.currentData?<MathWorldSkeleton kind="report" count={3}/>:
     entitlement.isError||!entitlement.currentData?<section role="alert" className={studio.notice}><p>{ar?'تعذّر التحقق من اشتراكك.':'Could not verify your subscription.'}</p><button className="text-primary" onClick={()=>void entitlement.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>:
     !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody ar={ar} basic model={{name:(ar?basicData.NameAr:basicData.NameEn)||(ar?'المرحلة الحالية':'Current stage'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} ar={ar}/></>:<section className={studio.notice} role="alert"><p>{ar?'تعذّر تحميل تقدمك.':'Could not load your progress.'}</p><button onClick={()=>void basic.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{ar?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features'}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{ar?'عرض مزايا Premium':'Explore Premium'}</button></LockedPremiumDialog></section></>:
     failure?<section role="alert" className={studio.notice}><p>{ar?'تعذّر تحميل رحلتك. تقدمك محفوظ.':'Could not load your journey. Your progress is saved.'}</p><button className="inline-flex items-center gap-2 font-semibold text-primary" onClick={()=>{void selection.refetch();if(selectedGrade)void grade.refetch();else if(legacy)void advanced.refetch();}}><RefreshCw size={16}/>{ar?'إعادة المحاولة':'Retry'}</button></section>:
     waiting||!j?<MathWorldSkeleton kind="report" count={3}/>:
-    model?<JourneyBody model={model} ar={ar}/>:
+    model?<JourneyBody model={model} ar={ar} actions={exportActions}/>:
     <section className={studio.notice}><p>{ar?'اختر صفك أو مستواك لبدء رحلتك.':'Choose your grade or level to start your journey.'}</p><Link className="text-primary underline" href="/dashboard/categories">{ar?'استكشف الرياضيات':'Explore mathematics'}</Link></section>}
   </main>;
 }
 
-function JourneyBody({model:m,ar,basic=false}:{model:JourneyModel;ar:boolean;basic?:boolean}){
+function JourneyBody({model:m,ar,basic=false,actions}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode}){
   const progress=ratio(m.solved,m.total);
   const allDone=m.total!==undefined&&m.total>0&&m.solved>=m.total;
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} className={studio.journey}>
-    <section className={studio.hero}>
-      <div className={studio.heroCopy}>
-        <span className={studio.eyebrow}>MATHSUPER / JOURNEY</span>
-        <p className={studio.grade}>{m.name}</p>
-        <h2>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):m.solved>0?(ar?'كل مسألة تفتح لك أفقاً جديداً':'Every problem opens a new horizon'):(ar?'عالم الرياضيات بانتظارك':'Your math adventure awaits')}</h2>
-        <p>{ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}</p>
-        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
-        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
-      </div>
-      <svg className={studio.orbit} viewBox="0 0 260 240" aria-hidden="true">
+    <StudentGridHeader tone="journey" data-report-header title={ar?'تقدم رحلتك':'Your journey progress'}
+      kicker={m.name}
+      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):(ar?'كل مسألة أفق جديد':'Every problem, a new horizon')}
+      description={ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}
+      actions={actions}
+      art={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
         <circle cx="130" cy="120" r="95" fill="none" stroke="#fff" strokeOpacity=".13" strokeDasharray="2 7"/>
         <ellipse cx="130" cy="120" rx="117" ry="51" transform="rotate(-32 130 120)" stroke="#c7afff" strokeOpacity=".65" fill="none"/>
@@ -230,8 +226,10 @@ function JourneyBody({model:m,ar,basic=false}:{model:JourneyModel;ar:boolean;bas
         <text x="105" y="146" fontSize="27" fill="white" textAnchor="middle">π</text><text x="155" y="146" fontSize="25" fill="white" textAnchor="middle">∑</text>
         <circle cx="227" cy="64" r="6" fill="#ff2399"/><circle cx="33" cy="172" r="5" fill="#f3cf82"/>
         <path d="M24 35h15m-7.5-7.5v15 M220 199h16m-8-8v16" stroke="#d7c2ff" strokeWidth="2"/>
-      </svg>
-    </section>
+      </svg>}>
+        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
+        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
+    </StudentGridHeader>
     <div className={studio.highlights} data-grade-metrics={basic?undefined:true} style={basic?{gridTemplateColumns:"1fr"}:undefined}>
       {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{ar?'دقة إجاباتك':'Answer accuracy'}</span></div>}
       <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك المكتسبة':'Points earned'}</span></div>
