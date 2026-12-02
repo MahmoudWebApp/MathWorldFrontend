@@ -1223,3 +1223,7 @@ body:has(.mw-auth-shell,.mw-contact-page) .math-global-background::before{opacit
 @media(forced-colors:active){.mw-title-static,.mw-title-on-dark{background:none;-webkit-text-fill-color:currentColor;color:CanvasText;text-decoration-color:currentColor;}}
 
 .dark .mw-point-value, .dark .mw-points-chip.mw-reward { color:#FFD700; -webkit-text-stroke:0; }
+
+/* Shared student workspace dimensions — based on the dashboard home Atlas. */
+.mw-student-workspace{--mw-student-content-width:1480px;--mw-student-page-padding:clamp(16px,3vw,40px)}
+.mw-student-workspace .mw-student-breadcrumbs{width:100%;max-width:var(--mw-student-content-width);margin-inline:auto;padding-inline:var(--mw-student-page-padding);padding-block-start:16px}
