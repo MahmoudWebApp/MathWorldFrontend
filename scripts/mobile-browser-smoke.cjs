@@ -382,6 +382,7 @@ if(process.argv.includes('--api')){
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
+        assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
@@ -393,7 +394,7 @@ if(process.argv.includes('--api')){
         assert(await grade.getByText(locale==='ar'?'يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك.':'Includes shared stage practice filtered to your grade.',{exact:false}).isVisible(),'Shared scope explanation missing');
         await page.screenshot({path:'mobile-browser-results/'+tag+'-current-grade.png',fullPage:true,animations:'disabled'});
         for(const ratio of await grade.locator('bdi[dir="ltr"]').filter({hasText:/^\d+ \/ \d+$/}).all()){
-          assert(await ratio.evaluate(el=>{const t=el.firstChild;const first=document.createRange();const last=document.createRange();first.setStart(t,0);first.setEnd(t,1);last.setStart(t,t.length-1);last.setEnd(t,t.length);return getComputedStyle(el).direction==='ltr'&&first.getBoundingClientRect().left<last.getBoundingClientRect().left;}),'Solved numerator must appear before denominator');
+          assert(await ratio.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){if(walker.currentNode.length)nodes.push(walker.currentNode);}if(!nodes.length)return false;const a=nodes[0],z=nodes[nodes.length-1];const first=document.createRange(),last=document.createRange();first.setStart(a,0);first.setEnd(a,1);last.setStart(z,z.length-1);last.setEnd(z,z.length);const f=first.getBoundingClientRect(),l=last.getBoundingClientRect();return getComputedStyle(el).direction==='ltr'&&f.left<l.left&&Math.abs(f.top-l.top)<2;}),'Solved numerator must appear before denominator');
         }
        }
        const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
