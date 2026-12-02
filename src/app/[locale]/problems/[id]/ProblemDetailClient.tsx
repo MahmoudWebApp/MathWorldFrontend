@@ -4,7 +4,7 @@ import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
+import { ANSWER_CELEBRATION_MS, CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useDispatch, useSelector } from "react-redux";
@@ -229,7 +229,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const [hintData,setHintData]=useState<ProblemHints|null>(null);
   const [celebrate,setCelebrate]=useState(false);
   const celebrationSound=useCelebrationSound();
-  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},850);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
+  useEffect(()=>{if(!celebrate)return;const timer=window.setTimeout(()=>{setCelebrate(false);setResultDialog(true);},ANSWER_CELEBRATION_MS);return ()=>window.clearTimeout(timer);},[celebrate,problemId,viewerKey]);
   const [exportDocument,{isLoading:exporting,reset:resetExport}]=useExportProblemDocumentMutation();
   const [exportError,setExportError]=useState(false);
   const fileProgress=useFileProgress();
@@ -960,7 +960,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
                     {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
-                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p></div></div>,document.body)}
+                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p>{(localAnswerResult?.PointsEarned??0)>0&&<p data-celebration-points className="mt-2 text-center font-bold mw-reward"><bdi>+{localAnswerResult?.PointsEarned}</bdi> {isArabic?'نقاط مكتسبة':'points earned'}</p>}</div></div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
