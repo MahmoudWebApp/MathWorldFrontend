@@ -62,7 +62,13 @@ export default function PremiumBenefitsPage() {
     dispatch(setCredentials({user:{...user,...profile,Token:token},token}));
     dispatch(problemsApi.util.resetApiState());
     dispatch(statsApi.util.resetApiState());
-    dispatch(usersApi.util.resetApiState());
+    // This is an entitlement change for the same verified account, not logout.
+    // Resetting usersApi also deletes onboarding, causing AuthGuard to unmount
+    // this page and discard its confirmed-success dialog and audio context.
+    dispatch(usersApi.util.invalidateTags([
+      'Subscription','User','Dashboard','DailyQuota','LearningJourney','PremiumAnalytics',
+      'Achievements','SessionAchievements','Certificates','Leaderboard','Favorite','Solved','ErrorNotebook','Problem',
+    ]));
     dispatch(stagesApi.util.invalidateTags(['LearningTrack','LearningJourney','DailyChallenge','TrackPracticeState']));
     setRefreshNeeded(false);
     setCode('');

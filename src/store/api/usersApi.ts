@@ -676,11 +676,11 @@ export const usersApi = createApi({
     saveEmailPreferences: builder.mutation<EmailPreferences, {userId:number; preferences:EmailPreferenceInput}>({
       query: ({preferences}) => ({url:'/users/email-preferences',method:'PUT',body:preferences}),
     }),
-    getCustomExamAvailability: builder.query<{Enabled:boolean},void>({query:()=>'/users/custom-exams/availability',keepUnusedDataFor:0}),
-    getCustomExamSetup: builder.query<CustomExamSetup,void>({query:()=>'/users/custom-exams/setup',keepUnusedDataFor:0}),
-    getCustomExams: builder.query<{Items:CustomExamSummary[]},void>({query:()=>'/users/custom-exams',keepUnusedDataFor:0}),
-    getCustomExamPage: builder.query<{Items:CustomExamSummary[];Total:number;Page:number;PageSize:number;HasUnfinished:boolean},number>({query:page=>({url:'/users/custom-exams',params:{page,pageSize:5}}),keepUnusedDataFor:0}),
-    getCustomExam: builder.query<CustomExam,string>({query:id=>'/users/custom-exams/'+encodeURIComponent(id),keepUnusedDataFor:0}),
+    getCustomExamAvailability: builder.query<{Enabled:boolean},void>({query:()=>'/users/custom-exams/availability',providesTags:['Subscription'],keepUnusedDataFor:0}),
+    getCustomExamSetup: builder.query<CustomExamSetup,void>({query:()=>'/users/custom-exams/setup',providesTags:['Subscription'],keepUnusedDataFor:0}),
+    getCustomExams: builder.query<{Items:CustomExamSummary[]},void>({query:()=>'/users/custom-exams',providesTags:['Subscription'],keepUnusedDataFor:0}),
+    getCustomExamPage: builder.query<{Items:CustomExamSummary[];Total:number;Page:number;PageSize:number;HasUnfinished:boolean},number>({query:page=>({url:'/users/custom-exams',params:{page,pageSize:5}}),providesTags:['Subscription'],keepUnusedDataFor:0}),
+    getCustomExam: builder.query<CustomExam,string>({query:id=>'/users/custom-exams/'+encodeURIComponent(id),providesTags:['Subscription'],keepUnusedDataFor:0}),
     startCustomExam: builder.mutation<CustomExam,{RequestId:string;CategoryId:number|null;Count:number;DifficultyLevel:number|null}>({query:body=>({url:'/users/custom-exams/start',method:'POST',body})}),
     answerCustomExam: builder.mutation<CustomExam,{id:string;Position:number;OptionId:number}>({query:({id,...body})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/answer',method:'POST',body})}),
     finishCustomExam: builder.mutation<CustomExam,string>({query:id=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/finish',method:'POST'})}),
@@ -695,7 +695,7 @@ export const usersApi = createApi({
     }),
     getCertificateEligibility: builder.query<CertificateEligibility,CertificateScope>({
       query:({StageId,TrackId,CategoryId})=>({url:'/users/certificates/eligibility',params:{stageId:StageId,...(TrackId?{trackId:TrackId}:{}),...(CategoryId?{categoryId:CategoryId}:{})}}),
-      keepUnusedDataFor:0,
+      providesTags:['Subscription'],keepUnusedDataFor:0,
     }),
     issueCertificate: builder.mutation<CertificateRecord,CertificateScope>({
       query:body=>({url:'/users/certificates/issue',method:'POST',body}),invalidatesTags:result=>result?['Certificates']:[],
@@ -705,18 +705,18 @@ export const usersApi = createApi({
     }),
     getCurrentLearningSession: builder.query<LearningSessionState,SessionScope>({
       query: ({Kind,CategoryId})=>({url:'/users/learning-sessions/current',params:{kind:Kind,...(CategoryId?{categoryId:CategoryId}:{})}}),
-      keepUnusedDataFor:0,
+      providesTags:['Subscription'],keepUnusedDataFor:0,
     }),
     previewSessionRestart: builder.query<SessionRestartPreview,SessionScope>({
       query: ({CategoryId})=>({url:'/users/learning-sessions/restart-scope',params:CategoryId?{categoryId:CategoryId}:{}}),
-      keepUnusedDataFor:0,
+      providesTags:['Subscription'],keepUnusedDataFor:0,
     }),
     confirmSessionRestart: builder.mutation<{AbandonedSessionIds:string[]},SessionRestartPreview>({
       query: body=>({url:'/users/learning-sessions/restart-scope',method:'POST',body}),
     }),
     getLearningSessionById: builder.query<LearningSessionState,string>({
       query: id=>'/users/learning-sessions/'+id,
-      keepUnusedDataFor:0,
+      providesTags:['Subscription'],keepUnusedDataFor:0,
     }),
     startLearningSession: builder.mutation<LearningSessionState,{RequestId:string;Kind:SessionKind;Count:number;CategoryId?:number}>({
       query: body=>({url:'/users/learning-sessions/start',method:'POST',body}),

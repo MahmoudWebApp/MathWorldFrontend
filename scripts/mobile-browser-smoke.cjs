@@ -1306,6 +1306,7 @@ if(process.argv.includes('--api')){
      page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
      let confirmed=false,posts=0;
+     const profileTiers=[];
      if(kind==='answer'){
       await page.route(url=>url.pathname==='/api/problems/1'||url.pathname==='/api/problems/submit',async route=>{
        const req=route.request();
@@ -1335,6 +1336,7 @@ if(process.argv.includes('--api')){
         return route.fulfill({status:success?200:400,headers,json:success?{Success:true,Data:{}}:{Message:'Fixture rejected'}});
        }
        const data=fixture({url:req.url(),headers:req.headers()});
+       profileTiers.push(confirmed?'Premium':'Free');
        return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,SubscriptionType:confirmed?'Premium':'Free'}}});
       });
       await page.goto(base+'/'+locale+'/dashboard/upgrade',{waitUntil:'domcontentloaded'});
@@ -1360,7 +1362,13 @@ if(process.argv.includes('--api')){
       await page.locator('[data-premium-redeem]').click();
       if(success){
        const dialog=page.locator('[data-premium-celebration]');
-       await dialog.waitFor({timeout:15000});
+       try{await dialog.waitFor({timeout:15000});}catch(error){
+        console.error('PREMIUM_CELEBRATION_DIAGNOSTIC',JSON.stringify({posts,confirmed,profileTiers,alerts:await page.getByRole('alert').allTextContents(),audio:await page.evaluate(()=>window.__celebrationAudio),currentPlan:await page.locator('[data-current-plan="true"]').getAttribute('data-plan-tier').catch(()=>null)}));
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-failure.png',animations:'disabled'}).catch(()=>{});
+        throw error;
+       }
+       assert(profileTiers.includes('Free')&&profileTiers.includes('Premium'),'Actual profile refresh confirms upgrade');
+       assert.equal(await page.locator('[data-plan-tier="premium"][data-current-plan="true"]').count(),1);
        const seal=dialog.locator('[data-celebration-seal="premium"]');
        assert.equal(await seal.count(),1);
        assert.equal(await seal.locator('.mw-celebration-trace').evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'mw-seal-trace');
