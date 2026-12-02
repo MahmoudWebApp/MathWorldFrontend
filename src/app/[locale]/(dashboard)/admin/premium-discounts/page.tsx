@@ -1,4 +1,5 @@
 'use client';
+import {StaffGridHeader} from '@/components/admin/StaffGridHeader';
 import { Pagination } from '@/components/ui/Pagination';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/Dialog';
 
@@ -157,12 +158,12 @@ export default function AdminPremiumDiscountsPage() {
   };
 
   return (
-    <main dir={ar ? 'rtl' : 'ltr'} className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <main dir={ar ? 'rtl' : 'ltr'} className="mw-staff-page-frame space-y-6">
       <Link href="/admin" className="text-sm font-semibold text-primary hover:underline">
         {ar ? 'العودة للأدمن' : 'Back to admin'}
       </Link>
-      <header className="space-y-2">
-        <h1 className="text-3xl font-extrabold">{ar ? 'أكواد خصم Premium' : 'Premium discount codes'}</h1>
+      <div className="space-y-2">
+        <StaffGridHeader tone="subscription" title={ar?'أكواد خصم Premium':'Premium discount codes'}/>
         <p className="text-sm leading-7 text-muted-foreground">
           {ar ? 'حدد قيمة الخصم وفترة سريانه وعدد استخداماته. أكواد الخصم لا تفعّل اشتراكاً دون عملية دفع مؤكدة.'
             : 'Set discount value, validity window and usage cap. Discounts never activate Premium without verified checkout.'}
@@ -173,7 +174,7 @@ export default function AdminPremiumDiscountsPage() {
         <Link href="/admin/premium-codes" className="inline-block text-sm font-semibold text-primary underline">
           {ar ? 'إدارة أكواد الهدايا المنفصلة' : 'Manage separate gift codes'}
         </Link>
-      </header>
+      </div>
 
       <form onSubmit={event => void submit(event)} className="space-y-4 rounded-2xl border bg-card p-5">
         <h2 className="text-lg font-bold">{ar ? 'إنشاء كود خصم' : 'Create a discount'}</h2>
