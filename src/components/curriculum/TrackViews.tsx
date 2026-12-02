@@ -128,7 +128,7 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     const topic=data.Categories.find(c=>c.Id===categoryId);
     const access=byId.get(categoryId);
     return <main data-topic-practice className={design.practiceWorkspace} style={{'--stage-accent':accent} as CSSProperties}>
-      {topic&&access&&!access.IsLocked?<><header className={design.practiceHeading}><p className={design.kicker}>{ar?'مساحة التدريب':'PRACTICE STUDIO'}</p><TopicHeading categoryId={topic.Id} name={ar?topic.NameAr:topic.NameEn} icon={topic.Icon} count={topic.ProblemsCount} accent={accent} ar={ar}/></header><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
+      {topic&&access&&!access.IsLocked?<><StudentGridHeader tone="topics" title={ar?topic.NameAr:topic.NameEn} kicker={ar?'مساحة التدريب':'PRACTICE STUDIO'} meta={<><bdi dir="ltr">{topic.ProblemsCount}</bdi> {ar?'مسألة':'problems'}</>} art={<TopicIcon icon={topic.Icon} accent={accent} categoryId={topic.Id}/>}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
     </main>;
   }
   return <main data-topic-atlas className={design.workspace} style={{'--stage-accent':accent} as CSSProperties}>
