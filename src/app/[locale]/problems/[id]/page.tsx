@@ -926,6 +926,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       <div className="flex flex-wrap items-center justify-end gap-2">
                       <CelebrationSoundToggle ar={isArabic} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={isSubmitting}/>
                       <Button
+                        data-answer-submit
                         onClick={handleSubmit}
                         disabled={
                           isSubmitting ||

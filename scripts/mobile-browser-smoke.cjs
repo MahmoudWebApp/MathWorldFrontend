@@ -454,7 +454,7 @@ if(process.argv.includes('--api')){
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
         assert.equal(await comparison.locator('[data-plan-tier="premium"] li').count(),8,'The comparison must show the same eight benefits before and after authentication');
-        const examBenefit=comparison.locator('[data-plan-tier="premium"] li').filter({has:comparison.locator('[data-plan-feature-icon="exams"]')});
+        const examBenefit=comparison.locator('[data-plan-tier="premium"] li').filter({has:page.locator('[data-plan-feature-icon="exams"]')});
         assert.equal(await examBenefit.count(),1);
         assert((await examBenefit.innerText()).includes(locale==='ar'?'عند إتاحة الميزة':'when available'),'Do not promise an enabled exam capability without an availability check');
         assert.deepEqual(await comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon]').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('data-plan-feature-icon'))),['practice','topics','hints','documents','analytics','challenge','exams','adfree']);
@@ -936,7 +936,7 @@ if(process.argv.includes('--api')){
        await page.screenshot({path:'mobile-browser-results/'+tag+'-laptop-fold.png',animations:'disabled'});
        await page.setViewportSize({width,height:900});
       }
-      const snapshot=async locator=>locator.evaluateAll(nodes=>nodes.map(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg');const style=x=>{const s=getComputedStyle(x);return [s.color,s.fontSize,s.fontWeight,s.lineHeight,s.animationName];};return {markup:el.innerHTML,title:style(h),action:style(a),arrow:style(svg),display:getComputedStyle(el).display,padding:getComputedStyle(el).padding,gap:getComputedStyle(el).gap,width:Math.round(el.getBoundingClientRect().width)};}));
+      const snapshot=async locator=>locator.evaluateAll(nodes=>nodes.map(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg');const style=x=>{const s=getComputedStyle(x);return [s.color,s.fontSize,s.fontWeight,s.lineHeight,s.animationName];};return {markup:el.innerHTML,title:style(h),action:style(a),arrow:style(svg),display:getComputedStyle(el).display,padding:getComputedStyle(el).padding,gap:getComputedStyle(el).gap,widthShare:Math.round(1000*el.getBoundingClientRect().width/el.parentElement.getBoundingClientRect().width)/1000};}));
       const homeCards=await snapshot(page.locator('[data-public-stage-card]'));
       await page.goto(base+'/'+locale+'/stages',{waitUntil:'domcontentloaded'});
       await page.locator('[data-public-stage-card]').last().waitFor({timeout:15000});
@@ -1270,6 +1270,113 @@ if(process.argv.includes('--api')){
      assert(reportRequests.some(r=>r.id===1&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===2),'All three report scopes must be requested');
      assert.deepEqual(incidents,[]);
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // Exercise real success handlers with isolated response fixtures and an
+   // instrumented audio API. This checks gating/scheduling, not audible output.
+   for(const [kind,locale,scheme,reducedMotion,enabled,success] of [
+    ['answer','ar','dark','no-preference',true,true],
+    ['answer','en','light','no-preference',true,false],
+    ['answer','en','light','reduce',false,true],
+    ['premium','en','dark','no-preference',true,true],
+    ['premium','ar','light','reduce',false,true],
+    ['premium','ar','dark','no-preference',true,false],
+   ]){
+    const tag=['celebration',kind,locale,scheme,reducedMotion,enabled?'sound':'silent',success?'success':'failure'].join('-');
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:scheme,reducedMotion});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const authToken=token('Student',kind==='premium'?'Free':'Premium');
+     await context.addCookies([{name:'token',value:authToken,url:base}]);
+     await context.addInitScript(()=>{
+      window.__celebrationAudio={contexts:0,starts:[],closed:0};
+      class FixtureAudioContext{
+       constructor(){this.state='suspended';this.currentTime=0;this.destination={};window.__celebrationAudio.contexts++;}
+       resume(){this.state='running';return Promise.resolve();}
+       close(){this.state='closed';window.__celebrationAudio.closed++;return Promise.resolve();}
+       createOscillator(){const oscillator={frequency:{value:0},connect(){},start(){window.__celebrationAudio.starts.push(oscillator.frequency.value);},stop(){}};return oscillator;}
+       createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}};}
+      }
+      Object.defineProperty(window,'AudioContext',{value:FixtureAudioContext,configurable:true});
+     });
+     const page=await context.newPage(),incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+     let confirmed=false,posts=0;
+     if(kind==='answer'){
+      await page.route(url=>url.pathname==='/api/problems/1'||url.pathname==='/api/problems/submit',async route=>{
+       const req=route.request();
+       if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+       if(req.method()==='POST'){
+        const body=req.postDataJSON();posts++;
+        assert.equal(body.ProblemId,1);
+        assert.equal(body.SelectedOptionId,10);
+        assert.equal((await page.evaluate(()=>window.__celebrationAudio.starts)).length,0,'No sound before server confirmation');
+        confirmed=true;
+        return route.fulfill({status:200,headers,json:{Success:true,Data:{IsCorrect:success,IsSolved:success,SelectedOptionId:10,CorrectOptionId:success?10:null,PointsEarned:success?10:0,DetailedSolution:success?'$1+1=2$':null,AttemptId:1,AttemptNumber:1,IsOfficialAttempt:true,FirstAttemptCorrect:success,AttemptTimeSeconds:2,TotalAttempts:1,CanRetry:!success,MasteryStatus:success?'Mastered':'NeedsReview',IsInErrorNotebook:!success}}});
+       }
+       const data=fixture({url:req.url(),headers:req.headers()});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,IsSolved:confirmed&&success,HasAttempted:confirmed,WasCorrect:confirmed?success:null,SelectedOptionId:confirmed?10:null,CorrectOptionId:confirmed&&success?10:null,DetailedSolution:confirmed&&success?'$1+1=2$':null,AttemptCount:confirmed?1:0,CanRetry:confirmed&&!success,IsInErrorNotebook:confirmed&&!success,MasteryStatus:confirmed&&success?'Mastered':'NeedsReview'}}});
+      });
+      await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-answer-submit]').waitFor({timeout:15000});
+     }else{
+      await page.route(url=>url.pathname==='/api/users/profile'||url.pathname==='/api/users/premium-codes/redeem',async route=>{
+       const req=route.request();
+       if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+       if(req.method()==='POST'){
+        posts++;
+        assert.equal(req.postDataJSON().Code,'FIXTURE-ONLY');
+        assert.equal((await page.evaluate(()=>window.__celebrationAudio.starts)).length,0);
+        confirmed=success;
+        return route.fulfill({status:success?200:400,headers,json:success?{Success:true,Data:{}}:{Message:'Fixture rejected'}});
+       }
+       const data=fixture({url:req.url(),headers:req.headers()});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,SubscriptionType:confirmed?'Premium':'Free'}}});
+      });
+      await page.goto(base+'/'+locale+'/dashboard/upgrade',{waitUntil:'domcontentloaded'});
+      await page.locator('#premium-free-code').waitFor({timeout:15000});
+     }
+     const toggle=page.locator('[data-celebration-sound]');
+     await toggle.waitFor();
+     assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+     assert.equal(await page.evaluate(()=>window.__celebrationAudio.contexts),0,'No autoplay on page load');
+     if(enabled){await toggle.click();assert.equal(await toggle.getAttribute('aria-pressed'),'true');}
+     if(kind==='answer'){
+      await page.locator('input[name="option"][value="10"]').check();
+      await page.locator('[data-answer-submit]').click();
+      if(success&&reducedMotion!=='reduce'){
+       await page.locator('[data-answer-celebration] [data-celebration-seal="answer"]').waitFor({timeout:15000});
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-seal.png',animations:'disabled'});
+      }
+      await page.locator('[data-answer-dialog-heading]').waitFor({timeout:15000});
+      assert.equal(await page.locator('[data-answer-celebration]').count(),0);
+      assert.match(await page.locator('[data-answer-dialog-heading]').innerText(),success?(locale==='ar'?/إجابة صحيحة/:/Correct answer/):/Try again|حاول مرة أخرى/);
+     }else{
+      await page.locator('#premium-free-code').fill('FIXTURE-ONLY');
+      await page.locator('[data-premium-redeem]').click();
+      if(success){
+       const dialog=page.locator('[data-premium-celebration]');
+       await dialog.waitFor({timeout:15000});
+       const seal=dialog.locator('[data-celebration-seal="premium"]');
+       assert.equal(await seal.count(),1);
+       assert.equal(await seal.locator('.mw-celebration-trace').evaluate(el=>getComputedStyle(el).animationName),reducedMotion==='reduce'?'none':'mw-seal-trace');
+       assert(await dialog.getByRole('link',{name:locale==='ar'?'ابدأ الاستكشاف الآن':'Start exploring'}).isVisible());
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-seal.png',animations:'disabled'});
+      }else{
+       await page.locator('section#activate-premium [role="alert"]').waitFor({timeout:15000});
+       assert.equal(await page.locator('[data-premium-celebration]').count(),0);
+      }
+     }
+     assert.equal(posts,1);
+     const expected=enabled&&success?(kind==='answer'?3:5):0;
+     await page.waitForFunction(expected=>window.__celebrationAudio.starts.length===expected,expected);
+     assert.equal(await page.evaluate(()=>window.__celebrationAudio.contexts),enabled?1:0);
+     if(enabled)await page.waitForFunction(()=>window.__celebrationAudio.closed===1);
+     assert.deepEqual(incidents,[]);
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}

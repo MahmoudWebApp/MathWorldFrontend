@@ -146,7 +146,7 @@ export default function PremiumBenefitsPage() {
               className="min-w-0 flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm"
             />
             <CelebrationSoundToggle ar={ar} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={redeeming}/>
-            <button type="submit" disabled={redeeming || !code.trim()}
+            <button type="submit" data-premium-redeem disabled={redeeming || !code.trim()}
               className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
               {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (refreshNeeded?(ar?'تحديث الصلاحيات':'Refresh access'):(ar ? 'تفعيل الرمز' : 'Activate code'))}
             </button>
