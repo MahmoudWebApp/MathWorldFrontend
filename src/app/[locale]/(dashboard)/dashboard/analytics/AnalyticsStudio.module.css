@@ -22,7 +22,9 @@
 .highlights svg{grid-row:span 2;width:26px;height:26px}
 .highlights strong{font-size:clamp(20px,3vw,32px);line-height:1.2;font-weight:850;overflow-wrap:anywhere}
 .highlights span{font-size:13px;color:var(--color-muted-foreground);overflow-wrap:anywhere}
-.highlights .gold{color:#a76b0a}
+.highlights .gold svg{color:var(--color-reward-gold)}
+.highlights .gold strong{color:var(--color-reward-gold);-webkit-text-stroke:.65px #594500;paint-order:stroke fill}
+:global(.dark) .highlights .gold strong{color:#ffd700;-webkit-text-stroke:0}
 :global(.dark) .highlights .gold{color:#f3cf82}
 .atlas{display:grid;gap:20px;min-width:0}
 .atlasHeading{display:flex;align-items:center;gap:10px}
@@ -35,7 +37,7 @@
 .station:nth-child(3n){--station-accent:#087e8c}
 :global(.dark) .station:nth-child(3n+2){--station-accent:#ff81c5}
 :global(.dark) .station:nth-child(3n){--station-accent:#63d5db}
-.station[data-complete=true]{--station-accent:#a76b0a}
+.station[data-complete=true] .stationMark{color:var(--color-reward-gold)}
 :global(.dark) .station[data-complete=true]{--station-accent:#f3cf82}
 .station[data-started=true]{border-block-start:2px solid var(--station-accent)}
 .stationMark{width:64px;flex:0 0 64px;color:var(--station-accent)}
