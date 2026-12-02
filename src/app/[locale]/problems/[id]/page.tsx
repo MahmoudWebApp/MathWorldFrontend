@@ -717,7 +717,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
             {points > 0 && (
               <span className="inline-flex items-center gap-1.5 font-bold mw-points-chip mw-reward">
                 <Star className="h-4 w-4 fill-reward-gold-bright mw-reward-icon" />
-                <span className="font-semibold">{points}</span>
+                <span className="font-semibold mw-point-value">{points}</span>
               </span>
             )}
 
@@ -994,7 +994,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           </Badge>
                           {localAnswerResult.PointsEarned > 0 && (
                             <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward">
-                              <Star className="h-4 w-4 fill-current mw-reward-icon" aria-hidden="true" />+{localAnswerResult.PointsEarned}{" "}
+                              <Star className="h-4 w-4 fill-current mw-reward-icon" aria-hidden="true" /><span className="mw-point-value">+{localAnswerResult.PointsEarned}</span>{" "}
                               {isArabic?'نقاط مكتسبة':'points earned'}
                             </span>
                           )}
