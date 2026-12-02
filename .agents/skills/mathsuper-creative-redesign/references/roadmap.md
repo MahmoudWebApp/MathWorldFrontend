@@ -111,3 +111,5 @@ R01 fixture CI a4b7960 passed 3/3 (385 PASS, report errors=[]); reviewed report,
 R01 final fixture extension: actual bilingual PDF/XLSX download transport, exact scope parameters and invalid signature rejection; same browser session restoration across two fixture accounts and grade change. Native print and production document validity are not verified; new CI pending. No app changes or release.
 
 R01–R07: 6f2e70f CI 3/3, 392 PASS, artifact 15523627069 reviewed for all new stage/export/account screenshots. Confirmed low contrast on legacy dark stage card; narrow shared-token ink fix plus actual contrast assertions added. New CI/revised captures pending. No expanded design scope; native print and device/signed APK gates remain separate.
+
+2026-12-02: bf97a7f browser 391 PASS/1 fail (ambiguous route versus catalog loader selector; other three contrast cases passed), build/stage passed. Test now targets exact localized section status; same assertions retained. CI and revised visual evidence pending; no new application changes.

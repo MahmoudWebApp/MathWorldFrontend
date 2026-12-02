@@ -1017,9 +1017,11 @@ if(process.argv.includes('--api')){
      await page.route(url=>url.pathname==='/api/stages/1/free-categories',route=>route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,FreeCategoryIds:[1],FreeCategoryCount:1,Categories:[topic]}}}));
      await page.route(url=>url.pathname==='/api/curriculum/stages/1/skills',route=>route.fulfill({status:200,headers,json:{Success:true,Data:[{StableKey:'fixture-skill',CategoryId:1,DomainKey:'number',NameAr:'مهارة حسابية تجريبية',NameEn:'Fixture arithmetic skill',DescriptionAr:'وصف تجريبي',DescriptionEn:'Fixture description'}]}}));
      await page.goto(base+'/'+locale+'/stages/1',{waitUntil:'domcontentloaded'});
-     const loader=page.locator('[data-geometric-loader]');
+     // The route-level fallback may coexist briefly with the held catalog loader.
+     // Select the actual tab loading status, not an arbitrary geometric glyph.
+     const loadingStatus=page.getByRole('status',{name:locale==='ar'?'جارٍ تحميل القسم…':'Loading section…',exact:true});
+     const loader=loadingStatus.locator('[data-geometric-loader]');
      await loader.waitFor({timeout:15000});
-     const loadingStatus=page.locator('[role="status"]').filter({has:loader});
      assert.equal(await loadingStatus.getAttribute('aria-busy'),'true');
      assert.equal(await loadingStatus.locator('img').count(),0,'Loader must not use a brand image');
      assert.equal(await loader.getAttribute('aria-hidden'),'true');
@@ -1039,6 +1041,7 @@ if(process.argv.includes('--api')){
       return elements.map(el=>{const st=getComputedStyle(el);const bg=rgba(st.backgroundColor,surface);const fg=rgba(st.color,'rgb('+bg.join(',')+')');const levels=[lum(bg),lum(fg)].sort((a,b)=>a-b);return (levels[1]+.05)/(levels[0]+.05);});
      });
      assert(contrast.every(ratio=>ratio>=4.5),'Legacy stage text contrast below 4.5:1: '+JSON.stringify(contrast));
+     console.log('Stage text contrast',tag,JSON.stringify(contrast.map(ratio=>Number(ratio.toFixed(3)))));
      const join=page.locator('[data-stage-join]');
      assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us');
      assert.equal(await join.getAttribute('href'),'/'+locale+'/register');
