@@ -412,14 +412,10 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
-        const reportTitle=page.locator('.mw-workspace-heading h1.sr-title-accent');
-        await reportTitle.waitFor();
-        const titleMotion=await reportTitle.evaluate(el=>{const s=getComputedStyle(el);return {name:s.animationName,duration:s.animationDuration,clip:s.backgroundClip,underline:s.textDecorationLine};});
-        assert.deepEqual(titleMotion,{name:'mw-title-wave',duration:'12s',clip:'text',underline:'none'},'Shared dashboard title must use the original hero wave');
-        await page.emulateMedia({reducedMotion:'reduce'});
-        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-        await page.emulateMedia({reducedMotion:'no-preference'});
+        const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
+        await reportTitle.waitFor({timeout:15000});
+        assert.equal(await reportTitle.textContent(),locale==='ar'?'تقدم رحلتك':'Your journey progress');
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
@@ -468,14 +464,16 @@ if(process.argv.includes('--api')){
        if(path==='/premium'||path==='/dashboard/upgrade'){
         const comparison=page.locator('[data-plan-comparison]');
         await comparison.waitFor();
-        const planTitle=page.locator('h1 .sr-title-accent');
+        const planTitle=page.locator(path==='/dashboard/upgrade'?'[data-student-grid-header] h1':'h1 .sr-title-accent');
         const expectedTitle=path==='/dashboard/upgrade'?(locale==='ar'?'ترقية الحساب':'Account upgrade'):(locale==='ar'?'الباقات':'Plans');
-        assert.equal(await planTitle.textContent(),expectedTitle,'Single public word or complete dashboard title must carry the wave');
-        assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
-        await page.emulateMedia({reducedMotion:'reduce'});
-        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-        assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-        await page.emulateMedia({reducedMotion:'no-preference'});
+        assert.equal(await planTitle.textContent(),expectedTitle);
+        if(path==='/premium'){
+         assert.deepEqual(await planTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.backgroundClip,s.textDecorationLine];}),['mw-title-wave','12s','text','none']);
+         await page.emulateMedia({reducedMotion:'reduce'});
+         assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+         assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+         await page.emulateMedia({reducedMotion:'no-preference'});
+        }else assert.equal(await planTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
         assert.equal(await comparison.locator('[data-plan-tier="premium"] li').count(),8,'The comparison must show the same eight benefits before and after authentication');
@@ -1010,15 +1008,10 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
       await atlas.waitFor({timeout:15000});
-      const dashboardTitle=atlas.locator('h1.sr-title-accent');
+      const dashboardTitle=atlas.locator('[data-student-grid-header="home"] h1');
       assert.equal(await dashboardTitle.textContent(),locale==='ar'?'الرئيسية':'Dashboard');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
       assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
-      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
-      if(width===1440||width===320){
-       await page.emulateMedia({reducedMotion:'no-preference'});
-       assert.deepEqual(await dashboardTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.textDecorationLine];}),['mw-title-wave','12s','none']);
-       await page.emulateMedia({reducedMotion:'reduce'});
-      }
       const progress=atlas.getByRole('progressbar',{name:locale==='ar'?'إنجاز المرحلة':'Stage completion',exact:true});
       await progress.waitFor();
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');
