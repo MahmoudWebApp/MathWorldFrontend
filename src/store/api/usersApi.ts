@@ -978,7 +978,7 @@ export const usersApi = createApi({
     // Cache by account and selected grade; the server derives the authorized scope.
     getCurrentGradeReport: builder.query<CurrentGradeReport, GradeReportScope>({
       async queryFn(scope,_api,_extra,fetchWithBQ) {
-        const result=await fetchWithBQ({url:'/users/current-grade-report',params:{allowSharedPractice:true}});
+        const result=await fetchWithBQ({url:'/users/current-grade-report',params:{allowSharedPractice:true,includeRecent:false}});
         if(result.error)return {error:result.error};
         const report=result.data as CurrentGradeReport|null;
         const isolated=report?.ProgressScope==='CurrentPracticeCycle'&&report?.HistoryScope==='RecordedTrackAttempts';
