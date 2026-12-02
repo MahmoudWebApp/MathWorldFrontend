@@ -79,3 +79,5 @@ Owner rejects generic confetti on correct answers and Premium activation and ask
 
 ## R17–R21 — student journey and reward correction (2026-12-02)
 Follow [the owner-approved student journey requirements and checkpoint](references/student-journey-20261202.md) before further edits. No image generation, no duplicated report UI, preserve PDF/XLSX/print, distinct daily/exam journeys, bright emblem gold on Premium/point icons and point numbers, not brown. No production release or Aiven/bank access without approval.
+
+- [Dashboard grid unification, canonical private routes and shared padding (2026-12-02)](references/dashboard-grid-unification-20261202.md)
