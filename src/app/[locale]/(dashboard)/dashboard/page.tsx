@@ -118,7 +118,7 @@ export default function UserDashboardPage() {
     <main className={styles.workspace} data-learning-atlas>
       <header className={styles.heading}>
         <div><p className={styles.eyebrow}>{ar?'مساحة التعلّم':'LEARNING WORKSPACE'}</p>
-          <h1>{ar?'الرئيسية':'Dashboard'}</h1>
+          <h1 className="sr-title-accent">{ar?'الرئيسية':'Dashboard'}</h1>
           <p>{ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}</p>
         </div>
         <span aria-hidden="true" dir="ltr" className={styles.headerMark}>01 / ∞</span>

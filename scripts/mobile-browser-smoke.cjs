@@ -367,6 +367,14 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
+        const reportTitle=page.locator('.mw-workspace-heading h1.sr-title-accent');
+        await reportTitle.waitFor();
+        const titleMotion=await reportTitle.evaluate(el=>{const s=getComputedStyle(el);return {name:s.animationName,duration:s.animationDuration,clip:s.backgroundClip,underline:s.textDecorationLine};});
+        assert.deepEqual(titleMotion,{name:'mw-title-wave',duration:'12s',clip:'text',underline:'none'},'Shared dashboard title must use the original hero wave');
+        await page.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+        await page.emulateMedia({reducedMotion:'no-preference'});
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
         assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
@@ -910,6 +918,15 @@ if(process.argv.includes('--api')){
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
       await atlas.waitFor({timeout:15000});
+      const dashboardTitle=atlas.locator('h1.sr-title-accent');
+      assert.equal(await dashboardTitle.textContent(),locale==='ar'?'الرئيسية':'Dashboard');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).animationName),'none');
+      assert.equal(await dashboardTitle.evaluate(el=>getComputedStyle(el).backgroundClip),'text');
+      if(width===1440||width===320){
+       await page.emulateMedia({reducedMotion:'no-preference'});
+       assert.deepEqual(await dashboardTitle.evaluate(el=>{const s=getComputedStyle(el);return [s.animationName,s.animationDuration,s.textDecorationLine];}),['mw-title-wave','12s','none']);
+       await page.emulateMedia({reducedMotion:'reduce'});
+      }
       const progress=atlas.getByRole('progressbar',{name:locale==='ar'?'إنجاز المرحلة':'Stage completion',exact:true});
       await progress.waitFor();
       assert.equal(await progress.getAttribute('aria-valuenow'),'30');

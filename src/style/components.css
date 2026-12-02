@@ -1000,7 +1000,7 @@ button:focus-visible,[role="button"]:focus-visible,a.sr-wave-button:focus-visibl
 .impact-shell .impact-title-accent { background:none; color:#fff; -webkit-text-fill-color:#fff; animation:none; }
 
 .mw-heading-gradient { background:linear-gradient(90deg,#5c24ff,#ff2399); background-clip:text; -webkit-background-clip:text; color:transparent; }
-@media (forced-colors:active) { .mw-heading-gradient { background:none; color:CanvasText; } }
+@media (forced-colors:active) { .mw-heading-gradient, .mw-workspace-heading h1.sr-title-accent, [data-learning-atlas] h1.sr-title-accent { background:none; color:CanvasText; -webkit-text-fill-color:currentColor; animation:none !important; } }
 
 /* Stable dashboard actions and pagination, independent of generic gradient rules. */
 .mw-solid-action, .mw-pagination [aria-current="page"] { background:#5c24ff; color:#fff; animation:none; }
