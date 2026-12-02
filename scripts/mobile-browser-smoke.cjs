@@ -539,7 +539,16 @@ if(process.argv.includes('--api')){
         const response=page.waitForResponse(r=>r.url().endsWith('/api/users/favorite/toggle')&&r.request().method()==='POST');
         const remove=collection.locator('article [data-remove-favorite]');
         await remove.waitFor({state:'visible'});
-        assert((await remove.innerText()).trim().length>0,'Favorite removal must have a visible label inside the card');
+        assert((await remove.getAttribute('aria-label'))?.trim(),'Favorite removal has an accessible name');
+        assert.equal((await remove.innerText()).trim(),'','Compact removal uses icon-only control');
+        const card=collection.locator('article').first();
+        assert.equal(await card.getAttribute('data-compact-collection'),'true');
+        assert.equal(await card.getByText('Primary',{exact:true}).count(),0);
+        assert.equal(await card.getByText('Numbers',{exact:true}).count(),1);
+        assert((await remove.boundingBox()).width>=44,'Accessible removal target');
+        const header=collection.locator('[data-student-grid-header]');
+        const geometry=await header.evaluate(el=>{const a=el.firstElementChild.getBoundingClientRect(),b=el.lastElementChild.getBoundingClientRect();return getComputedStyle(el).direction==='rtl'?b.right<=a.left+1:a.right<=b.left+1;});
+        assert(geometry,'Artwork remains at logical end, including narrow RTL');
         await remove.click();
         assert.equal((await response).status(),200);
         await collection.locator('article').first().waitFor({state:'hidden',timeout:15000});
@@ -563,19 +572,24 @@ if(process.argv.includes('--api')){
         const individual=page.getByRole('button',{name:locale==='ar'?'إعادة التدريب':'Restart practice',exact:true});
         const bulk=page.getByRole('button',{name:locale==='ar'?'إعادة تدريب جميع المحلولة':'Restart all solved',exact:true});
         await individual.first().waitFor({timeout:15000});
-        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.getAttribute('aria-label')===text).length===2,locale==='ar'?'إعادة التدريب':'Restart practice');
         assert.equal(await individual.count(),2,'Two initial solved cards');
+        const compact=page.locator('[data-practice-collection="solved"] article[data-compact-collection=true]');
+        assert.equal(await compact.count(),2);
+        assert.equal(await compact.first().getByText(locale==='ar'?'الابتدائية':'Primary',{exact:true}).count(),0);
+        assert.equal(await compact.first().getByText(locale==='ar'?'الأعداد':'Numbers',{exact:true}).count(),1);
         const reward=page.locator('.mw-points-chip').first();
         await reward.waitFor({state:'visible'});
         const colors=await reward.evaluate(el=>({text:getComputedStyle(el).color,icon:getComputedStyle(el.querySelector('.mw-reward-icon')).color,background:getComputedStyle(el).backgroundColor}));
         assert.equal(colors.text,scheme==='dark'?'rgb(255, 215, 0)':'rgb(245, 197, 24)');
         assert.equal(colors.icon,colors.text,'Reward number and star must share color');
         assert.equal(colors.background,'rgba(0, 0, 0, 0)','No reward chip background');
-        await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.textContent||'')));
+        await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>!b.disabled&&/Restart practice|إعادة التدريب/.test(b.getAttribute('aria-label')||'')));
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-pass.png',fullPage:true,animations:'disabled'});
         await individual.first().click();
         const dialog=page.getByRole('dialog');
-        await dialog.getByRole('button',{name:locale==='ar'?'إلغاء':'Cancel',exact:true}).click();
+        assert.equal(await dialog.getByRole('button',{name:locale==='ar'?'إلغاء':'Cancel',exact:true}).count(),0);
+        await dialog.locator('[data-dialog-close]').click();
         await dialog.waitFor({state:'hidden'});
         assert.equal(restartRequests.length,0,'Cancel must never submit a reset');
         await individual.first().click();
@@ -583,7 +597,7 @@ if(process.argv.includes('--api')){
         await dialog.getByRole('button',{name:locale==='ar'?'تأكيد':'Confirm',exact:true}).click();
         assert.equal((await singleResponse).status(),200);
         await dialog.waitFor({state:'hidden'});
-        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.textContent?.trim()===text).length===1,locale==='ar'?'إعادة التدريب':'Restart practice');
+        await page.waitForFunction(text=>Array.from(document.querySelectorAll('button')).filter(b=>b.getAttribute('aria-label')===text).length===1,locale==='ar'?'إعادة التدريب':'Restart practice');
         assert.equal(restartRequests.length,1);assert.equal(restartRequests[0].ProblemId,101);
         await bulk.click();
         await dialog.getByText(locale==='ar'?'إعادة تدريب جميع المسائل المحلولة في صفك الحالي؟':'Restart all solved questions in your current grade?',{exact:false}).waitFor();
@@ -1474,6 +1488,7 @@ if(process.argv.includes('--api')){
       await page.locator('[data-answer-submit]').click();
       if(success&&reducedMotion!=='reduce'){
        await page.locator('[data-answer-celebration] [data-celebration-seal="answer"]').waitFor({timeout:15000});
+       assert.match(await page.locator('[data-celebration-points]').innerText(),/10/);
        await page.screenshot({path:'mobile-browser-results/'+tag+'-seal.png',animations:'disabled'});
       }
       await page.locator('[data-answer-dialog-heading]').waitFor({timeout:15000});
@@ -1502,9 +1517,10 @@ if(process.argv.includes('--api')){
       }
      }
      assert.equal(posts,1);
-     const expected=enabled&&success?(kind==='answer'?3:5):0;
+     const expected=enabled&&success?(kind==='answer'?4:6):0;
      await page.waitForFunction(expected=>window.__celebrationAudio.starts.length===expected,expected);
      assert.equal(await page.evaluate(()=>window.__celebrationAudio.contexts),enabled?1:0);
+      if(expected)assert.deepEqual(await page.evaluate(()=>window.__celebrationAudio.starts),kind==='answer'?[523.25,659.25,783.99,1046.5]:[261.63,392,523.25,659.25,783.99,1046.5]);
      if(enabled)await page.waitForFunction(()=>window.__celebrationAudio.closed===1);
      assert.deepEqual(incidents,[]);
      console.log('PASS',tag);
