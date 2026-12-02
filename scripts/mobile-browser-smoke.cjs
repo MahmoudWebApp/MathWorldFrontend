@@ -922,7 +922,17 @@ if(process.argv.includes('--api')){
       assert.equal(new URL(page.url()).pathname,'/'+locale+'/dashboard/daily-challenge');
       assert(await page.locator('[data-student-sidebar]').isVisible());
       assert.equal(await page.locator('footer').count(),0);
-      await page.goto(base+'/'+locale+'/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+      const legacyUrl=base+'/'+locale+'/problems/1?trackId=1&categoryId=1';
+      const redirectResponse=await context.request.get(legacyUrl,{maxRedirects:0});
+      assert.equal(redirectResponse.status(),307,'Legacy detail HTTP redirect');
+      const location=redirectResponse.headers()['location'];
+      assert(location,'Legacy detail redirect has Location');
+      const target=new URL(location,legacyUrl);
+      assert.equal(target.origin,base,'Legacy detail must preserve browser origin');
+      assert.equal(target.pathname,'/'+locale+'/dashboard/problems/1');
+      assert.equal(target.searchParams.get('trackId'),'1');
+      assert.equal(target.searchParams.get('categoryId'),'1');
+      await page.goto(legacyUrl,{waitUntil:'domcontentloaded'});
       await page.locator('[data-student-workspace-content] [data-problem-studio="student"]').waitFor({timeout:15000});
       const detail=new URL(page.url());
       assert.equal(detail.pathname,'/'+locale+'/dashboard/problems/1');
