@@ -583,6 +583,25 @@ if(process.argv.includes('--api')){
         assert.equal(await individual.count(),0);
         console.log('PASS solved reset cancel, single and bulk',locale,width,scheme);
        }
+       if(role==='Student'&&['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade'].includes(path)){
+        const shell=page.locator('[data-student-workspace-content]');
+        const header=shell.locator('[data-student-grid-header]');
+        await header.first().waitFor({timeout:15000});
+        assert.equal(await header.count(),1,'One page-level grid title: '+path);
+        const frame=await header.evaluate(el=>{
+          const shell=el.closest('[data-student-workspace-content]');
+          const h=el.getBoundingClientRect(),s=shell.getBoundingClientRect();
+          const probe=document.createElement('div');probe.style.paddingInline='var(--mw-student-page-padding)';shell.appendChild(probe);
+          const padding=parseFloat(getComputedStyle(probe).paddingInlineStart);probe.remove();
+          const grid=getComputedStyle(el,'::before');
+          return {left:h.left-s.left,right:s.right-h.right,padding,grid:grid.backgroundImage,size:grid.backgroundSize,shellWidth:s.width};
+        });
+        const expected=frame.padding+Math.max(0,(frame.shellWidth-1480)/2);
+        assert(Math.abs(frame.left-expected)<=2&&Math.abs(frame.right-expected)<=2,'Shared home frame '+path+' '+JSON.stringify(frame));
+        assert(frame.grid.includes('linear-gradient')&&frame.size.includes('28px'),'Internal mathematical grid on '+path);
+        assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
+        if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
+       }
        if(path==='/dashboard/daily-challenge'){
         const studio=page.locator('[data-competition-studio="challenge"]');
         const progress=studio.locator('[data-challenge-progress]');
