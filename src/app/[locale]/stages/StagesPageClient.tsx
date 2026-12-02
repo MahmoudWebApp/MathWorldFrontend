@@ -11,8 +11,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 
 import { useGetStagesQuery } from '@/store/api/stagesApi';
-import { sortStagesByOrder } from '@/lib/stageVisuals';
-import { StagePremiumCard } from '@/components/stages/StagePremiumCard';
+import { PublicStageGrid } from '@/components/stages/PublicStageGrid';
 import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import styles from '@/components/home/MathematicalArchitecture.module.css';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
@@ -88,21 +87,7 @@ export default function StagesPageClient() {
             </button>
           </div>
         ) : (
-          <div>
-          <div className="grid grid-cols-1 divide-y divide-border min-[541px]:grid-cols-2 min-[541px]:divide-y-0 min-[1101px]:grid-cols-4">
-            {sortStagesByOrder(stages ?? []).map((stage, index) => {
-              return (
-                <StagePremiumCard
-                  key={stage.Id}
-                  stage={stage}
-                  index={index}
-                  locale={locale}
-                  locked={false}
-                />
-              );
-            })}
-          </div>
-          </div>
+          <PublicStageGrid stages={stages}/>
         )}
       </div>
     </section>

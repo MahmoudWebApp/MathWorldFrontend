@@ -187,16 +187,20 @@ if(process.argv.includes('--api')){
        assert(!page.url().includes('/login')||path==='/login','Unexpected authentication redirect');
        if(path==='/dashboard/categories/1/1')await page.getByText(locale==='ar'?topic.NameAr:topic.NameEn,{exact:true}).last().waitFor({timeout:10000});
        if(path==='/dashboard/exams')await page.getByRole('button',{name:locale==='ar'?'إنشاء امتحان':'New exam',exact:true}).waitFor({timeout:10000});
-       if(path==='/stages'){
+       if(path==='/stages'||path==='/'){
+        const stageGrid=page.locator('[data-public-stage-grid]');
+        await stageGrid.waitFor({timeout:15000});
+        assert.equal(await stageGrid.locator('[data-public-stage-card]').count(),publicStages.length);
         for(const stage of publicStages){
          const card=page.locator('a[href="/'+locale+'/stages/'+stage.Id+'"]').filter({has:page.getByRole('heading',{name:locale==='ar'?stage.NameAr:stage.NameEn,exact:true})});
          await card.waitFor({state:'visible',timeout:10000});
          assert.equal(await card.count(),1,'Each public stage must have one linked card');
-         const tone=['cyan','orange','emerald','violet'][stage.Order-1];
-         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]');return {heading:h.className,action:a.className,inline:h.style.color||a.style.color,headingColor:getComputedStyle(h).color,actionColor:getComputedStyle(a).color};});
-         for(const value of [stageText.heading,stageText.action]){assert(value.split(' ').includes('text-'+tone+'-700'));assert(value.split(' ').includes('dark:text-'+tone+'-300'));}
-         assert.equal(stageText.inline,'','Theme-aware stage text must not be overridden by inline color');
-         assert.equal(stageText.headingColor,stageText.actionColor,'Stage title and action must share the theme-aware tone');
+         const stageText=await card.evaluate(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg'),s=getComputedStyle(el);return {heading:getComputedStyle(h).color,action:getComputedStyle(a).color,foreground:s.color,arrow:getComputedStyle(svg).color,accent:s.getPropertyValue('--stage-color').trim().toLowerCase(),motion:getComputedStyle(h).animationName,inline:h.style.color||a.style.color};});
+         assert.equal(stageText.accent,['#087e99','#c05b18','#21785f','#7937c3'][stage.Order-1]);
+         assert.equal(stageText.heading,stageText.action,'Stage heading and explore label are neutral');
+         assert.notEqual(stageText.arrow,stageText.action,'Explore arrow carries the stage accent');
+         assert.equal(stageText.motion,'none','Stage names are not animated titles');
+         assert.equal(stageText.inline,'','No inline text color override');
         }
        }
        if(path==='/'||path==='/about'){
@@ -901,6 +905,23 @@ if(process.argv.includes('--api')){
       assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark');
       assert.equal(pageErrors.length,0,pageErrors.join('; '));
       await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
+      if(width===1440||width===1280){
+       await page.setViewportSize({width:width===1440?1366:1280,height:width===1440?768:720});
+       await page.evaluate(()=>scrollTo(0,0));
+       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+       const bounds=await hero.locator('a.mw-hero-action').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,viewport:innerHeight};}));
+       assert.equal(bounds.length,2);
+       assert(bounds.every(b=>b.height>=44&&b.top>=0&&b.bottom<=b.viewport-16),'Hero actions should fit above the laptop fold: '+JSON.stringify(bounds));
+       await page.screenshot({path:'mobile-browser-results/'+tag+'-laptop-fold.png',animations:'disabled'});
+       await page.setViewportSize({width,height:900});
+      }
+      const snapshot=async locator=>locator.evaluateAll(nodes=>nodes.map(el=>{const h=el.querySelector('h3'),a=el.querySelector('[data-stage-explore]'),svg=a.querySelector('svg');const style=x=>{const s=getComputedStyle(x);return [s.color,s.fontSize,s.fontWeight,s.lineHeight,s.animationName];};return {markup:el.innerHTML,title:style(h),action:style(a),arrow:style(svg),display:getComputedStyle(el).display,padding:getComputedStyle(el).padding,gap:getComputedStyle(el).gap,width:Math.round(el.getBoundingClientRect().width)};}));
+      const homeCards=await snapshot(page.locator('[data-public-stage-card]'));
+      await page.goto(base+'/'+locale+'/stages',{waitUntil:'domcontentloaded'});
+      await page.locator('[data-public-stage-card]').last().waitFor({timeout:15000});
+      assert.deepEqual(await snapshot(page.locator('[data-public-stage-card]')),homeCards,'Home and stage page must use exactly the same cards and styles');
+      assert.equal(pageErrors.length,0,pageErrors.join('; '));
+      await page.screenshot({path:'mobile-browser-results/'+tag+'-stages-parity.png',fullPage:true,animations:'disabled'});
       console.log('PASS',tag);
      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
      finally{await context.close();}
