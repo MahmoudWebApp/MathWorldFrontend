@@ -1,5 +1,6 @@
 'use client';
 
+import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import design from '@/components/curriculum/TopicAtlas.module.css';
 import { StudentTrackWorkspace } from '@/components/curriculum/TrackViews';
 import { StudentCategoryLoading, StudentCategorySkeleton } from '@/components/dashboard/StudentCategoryLoading';
@@ -79,13 +80,7 @@ export default function StudentCategoriesPage() {
     return <main className="mx-auto max-w-xl p-6"><h1 className="text-xl font-bold">{ar?'اختر صفك أو مساقك':'Choose your grade or course'}</h1><Link className="mt-4 inline-block rounded-xl bg-primary px-4 py-3 text-primary-foreground" href="/learning-stage">{ar?'اختيار المسار':'Choose learning track'}</Link></main>;
   return (
     <main data-legacy-topic-atlas className={design.workspace} style={{ "--stage-accent": accent } as import("react").CSSProperties}>
-      <header className={`${design.heading} flex-wrap`}>
-        <div>
-          <p className={design.kicker}>{ar ? 'خريطة التعلّم' : 'LEARNING MAP'}</p>
-          <h1 className="text-gradient-math">{ar ? 'الفئات' : 'Topics'}</h1>
-          {stageName && <p className="mt-2 text-sm text-muted-foreground">{ar ? 'المرحلة التعليمية:' : 'Learning stage:'} {stageName}</p>}
-        </div>
-        {canRestart() && (
+      <StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'} subtitle={stageName||undefined} actions={canRestart() && (
           <button type="button" disabled={resetting} onClick={() => { setResetError(''); setTarget({
             scope: 'stage', attempted: journey?.AttemptedProblems ?? 0,
             name: stageName || (ar ? 'المرحلة الحالية' : 'current stage'),
@@ -94,8 +89,7 @@ export default function StudentCategoriesPage() {
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             {ar ? 'إعادة تدريب المرحلة' : 'Restart stage'}
           </button>
-        )}
-      </header>
+        )}/>
       <Dialog open={!!target} onOpenChange={open => { if (!open && !resetting) setTarget(null); }}>
         <DialogContent>
           <DialogHeader>
