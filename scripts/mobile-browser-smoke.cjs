@@ -772,6 +772,7 @@ if(process.argv.includes('--api')){
         await resultButton.click();
         await dialog.getByText(locale==='ar'?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.',{exact:true}).waitFor({timeout:15000});
         assert.equal(await next.count(),0,'Next link should not exist at end of category');
+        assert(await dialog.getByRole('button',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true}).isDisabled(),'Exhausted successor remains visible but disabled');
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
         await page.getByRole('navigation',{name:locale==='ar'?'مسار التنقل':'Breadcrumb',exact:true}).getByRole('link',{name:'Numbers',exact:true}).click();
@@ -1094,6 +1095,14 @@ if(process.argv.includes('--api')){
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
        return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
       });
+      const resumeFixture=width===390?(scheme==='light'?'matching':'mismatch'):null;
+      if(resumeFixture){
+       await page.route(url=>url.pathname==='/api/users/learning-tracks/continue',async route=>{
+        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+        return route.fulfill({status:200,headers,json:{Success:true,Data:{TrackId:resumeFixture==='matching'?1:9,Problem:{Id:2,CategoryId:1,TitleAr:'مسألة',TitleEn:'Question'}}}});
+       });
+      }
       const response=await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
@@ -1120,7 +1129,11 @@ if(process.argv.includes('--api')){
         assert(cells.every((cell,i)=>i===0||Math.abs(cell.left-cells[0].left)<=1&&Math.abs(cell.width-cells[0].width)<=1&&cell.top>=cells[i-1].bottom-1),'Narrow metric ledger must stack without overlap');
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
-      assert.equal(await atlas.locator('[data-atlas-continue]').getAttribute('href'),'/'+locale+'/dashboard/categories');
+      if(resumeFixture)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/api/users/learning-tracks/continue'),{},{timeout:15000});
+      const continuation=atlas.locator('[data-atlas-continue]');
+      const expectedContinuation='/'+locale+(resumeFixture==='matching'?'/dashboard/problems/2?trackId=1&categoryId=1':'/dashboard/categories');
+      await page.waitForFunction(href=>document.querySelector('[data-atlas-continue]')?.getAttribute('href')===href,expectedContinuation,{timeout:15000});
+      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Resume must use server-returned track and category, never another grade');
       assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
 
       // A document overflow check alone misses local text/CTA collisions.
