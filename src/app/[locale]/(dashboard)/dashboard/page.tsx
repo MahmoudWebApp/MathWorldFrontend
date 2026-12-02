@@ -207,7 +207,7 @@ export default function UserDashboardPage() {
           { href: '/dashboard/favorites', label: ar ? 'المفضلة' : 'Favorites', icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:ar?'مسائلك المحفوظة':'Saved problems' },
           { href: '/dashboard/error-notebook', label: ar ? 'دفتر الأخطاء' : 'Error notebook', icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:ar?'راجع أخطاءك':'Review your mistakes' },
           { href: '/dashboard/leaderboard', label: ar ? 'المتفوقون' : 'Leaderboard', icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:ar?'تقدّمك بين الطلاب':'Your standing among students' },
-          { href: '/dashboard/analytics', label: ar ? 'التقارير والإحصائيات' : 'Reports & analytics', icon: ChartNoAxesCombined, premium: true, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
+          { href: '/dashboard/analytics', label: ar ? 'تقدم رحلتك' : 'Your journey progress', icon: ChartNoAxesCombined, premium: true, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
         ].map(item => {
           const cardClass = styles.shortcut;
           const content = <>
