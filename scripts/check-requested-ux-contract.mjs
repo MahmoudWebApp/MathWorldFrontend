@@ -131,7 +131,9 @@ assert.doesNotMatch(reportPage, /downloadExcelCsv|CSV بيانات خام/,
   'Only the requested Excel, PDF and Print actions may be visible.');
 assert.match(reportPage, /fileProgress\.modal/,
   'Export progress must use the shared file preparation dialog.');
-assert.doesNotMatch(reportPage, /<table|data-report-view|useGetLearningJourneyQuery/, 'Student journey must not render redundant tables, tabs, or fetch a full learning journey.');
+assert.doesNotMatch(reportPage, /<table|data-report-view/, 'Student journey must not render redundant tables or tabs.');
+assert.match(reportPage, /useGetLearningJourneyQuery\(actor\?\.CurrentStageId\?\?undefined,\{skip:!free/, 'Only basic Free journey may request the legacy progress endpoint.');
+assert.match(read('src/app/[locale]/journey/page.tsx'), /\/dashboard\/analytics/, 'Legacy journey must redirect to the unified workspace.');
 assert.match(reportPage, /<DialogTrigger asChild>/, 'Export choices belong inside a dialog.');
 assert.match(brandedLoader, /if\(inline\)return[^\n]*<GeometricLoader size=\{24\}/,
   'Inline progress must use the same compact geometric loader.');
