@@ -124,7 +124,7 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
       <div className={architectureStyles.metricGrid}>
         <div className={architectureStyles.metricCopy}>
           <p className={architectureStyles.stageKicker}>{t('stats.live')}</p>
-          <h2 className={`${architectureStyles.referenceTitle} text-gradient-math`}>{t('stats.title')}</h2>
+          <h2 className={architectureStyles.referenceTitle}><AccentHeadingText text={t('stats.title')} tone="on-dark"/></h2>
           <p className={architectureStyles.referenceDescription}>{t('stats.subtitle')}</p>
         </div>
         <div className={architectureStyles.metricValues} aria-live="polite">
@@ -172,7 +172,7 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
               </div>
 
               <h2 className="brand-display-title text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
-                <AccentHeadingText text={t('stats.title')} accentClassName="impact-title-accent" />
+                <AccentHeadingText text={t('stats.title')} tone="on-dark" />
               </h2>
               <p className="mx-auto mt-5 max-w-lg text-base leading-8 text-white/70 lg:mx-0 lg:text-lg">
                 {t('stats.subtitle')}

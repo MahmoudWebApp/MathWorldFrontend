@@ -1,5 +1,7 @@
 'use client';
 
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+
 import { useTranslations, useLocale } from 'next-intl';
 import { Target, Eye, CheckCircle2 } from 'lucide-react';
 import { useInView } from '@/lib/useInView';
@@ -28,7 +30,7 @@ export function MissionSection() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/15 text-primary">
                     <Target className="h-6 w-6" />
                   </div>
-                  <h2 className="text-2xl lg:text-3xl font-bold">{t('mission.title')}</h2>
+                  <h2 className="text-2xl lg:text-3xl font-bold"><AccentHeadingText text={t('mission.title')}/></h2>
                 </div>
                 
                 <p className="text-muted-foreground leading-relaxed mb-8 text-lg">
@@ -56,7 +58,7 @@ export function MissionSection() {
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 dark:bg-primary/15 text-primary">
                     <Eye className="h-6 w-6" />
                   </div>
-                  <h2 className="text-2xl lg:text-3xl font-bold">{t('vision.title')}</h2>
+                  <h2 className="text-2xl lg:text-3xl font-bold"><AccentHeadingText text={t('vision.title')}/></h2>
                 </div>
                 
                 <p className="text-muted-foreground leading-relaxed text-lg">

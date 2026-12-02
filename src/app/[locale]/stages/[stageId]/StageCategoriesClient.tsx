@@ -24,6 +24,8 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
   const ar = useLocale() === 'ar';
   const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
   const stageAccent = getStageAccent({ Id: stageId });
+  // Keep the semantic hue but use the shared dark-mode ink weight for readable text.
+  const stageInk = 'color-mix(in srgb, var(--stage-accent) var(--atlas-stage-ink-weight, 85%), var(--color-foreground))';
   const validStage=Number.isSafeInteger(stageId)&&stageId>0;
   const tracks=useGetPublishedTracksQuery(stageId,{skip:!validStage,refetchOnMountOrArgChange:120});
   const hasTracks=tracks.currentData?.Enabled===true&&tracks.currentData.Items.length>0;
@@ -86,19 +88,19 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
                     <BookOpenText aria-hidden="true" className="h-7 w-7" style={{ color: stageAccent }} />
                   )}
                 </div>
-                <h3 className="text-base font-bold sm:text-lg" style={{ color: stageAccent }}>{name}</h3>
+                <h3 className="text-base font-bold sm:text-lg" style={{ color: stageInk }}>{name}</h3>
                 {description?.trim() && (
                   <p className="mt-2 text-sm leading-7 text-muted-foreground">{description}</p>
                 )}
                 <div className={`${design.topicActions} mt-auto justify-between`}>
                   <span className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-extrabold"
-                    style={{ color: stageAccent, backgroundColor: stageAccent + '14' }}>
+                    style={{ color: stageInk, backgroundColor: stageAccent + '14' }}>
                     <Calculator className="h-4 w-4" aria-hidden="true" />
                     {category.ProblemsCount ?? 0} {ar ? 'مسألة' : 'problems'}
                   </span>
                   <CategorySkillsPopover stageId={stageId} category={category} trigger={<button type="button"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                    <ListChecks className="h-4 w-4" style={{ color: stageAccent }} aria-hidden="true" />
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" style={{ color: stageInk }}>
+                    <ListChecks className="h-4 w-4" aria-hidden="true" />
                     {ar ? 'عرض المهارات' : 'View skills'}
                   </button>}/>
                 </div>
@@ -110,9 +112,9 @@ export default function StageCategoriesClient({ stageId }: { stageId: number }) 
 
       </>}
       {!isAuthenticated && (
-        <div className="mt-8 flex justify-center">
-          <Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:opacity-90">
-            {ar ? 'انضم إلينا' : 'Join us'}
+        <div className="mt-8 flex justify-center border-t border-border pt-6">
+          <Link href="/register" data-stage-join className="inline-flex min-h-11 items-center justify-center mw-button-standard mw-button-primary mw-button-wave px-6 py-3 text-sm font-bold text-primary-foreground">
+            {ar ? 'انضم لنا' : 'Join us'}
           </Link>
         </div>
       )}

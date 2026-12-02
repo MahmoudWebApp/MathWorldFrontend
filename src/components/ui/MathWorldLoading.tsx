@@ -1,7 +1,14 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { BrandMark } from '@/components/layout/BrandMark';
+function GeometricLoader({size}:{size:number}) {
+  return <svg data-geometric-loader aria-hidden="true" focusable="false" width={size} height={size} viewBox="0 0 64 64" fill="none" className="shrink-0 text-primary">
+    <path d="M32 3 61 32 32 61 3 32Z" stroke="currentColor" strokeOpacity=".22"/>
+    <path d="M10 32H54M32 10V54" stroke="currentColor" strokeOpacity=".24"/>
+    <g className="mw-loader-orbit"><path d="M32 8 56 32 32 56 8 32Z" stroke="#5c24ff" strokeWidth="2.5" strokeDasharray="42 94" strokeLinecap="round"/><path d="M32 56 8 32 32 8 56 32Z" stroke="#ff2399" strokeWidth="2.5" strokeDasharray="42 94" strokeLinecap="round"/></g>
+    <path d="M22 22H42V42H22Z" stroke="currentColor" strokeWidth="2"/><path d="m22 42 20-20" stroke="currentColor" strokeWidth="1.5"/><circle cx="32" cy="32" r="2.5" fill="#ff2399"/>
+  </svg>;
+}
 
 type Props = {
   message?: string;
@@ -14,7 +21,7 @@ type Props = {
 
 /**
  * One accessible loading identity across public, student and admin routes.
- * Uses the exact MathSuper mark, not a replacement or a generic spinner.
+ * Uses a lightweight mathematical coordinate glyph, without the brand logo.
  * Never inserts placeholder values, progress metrics or account details.
  */
 export function MathWorldLoading({
@@ -29,24 +36,13 @@ export function MathWorldLoading({
   const ar = locale === 'ar';
 
   const copy = message ?? ({load: ar?'جارٍ تحميل البيانات…':'Loading data…',search:ar?'جارٍ البحث…':'Searching…',filter:ar?'جارٍ تصفية النتائج…':'Filtering results…',tab:ar?'جارٍ تحميل القسم…':'Loading section…'}[mode]);
-  if(inline)return <span role="status" aria-live="polite" aria-busy="true" className="inline-flex items-center gap-2 text-xs font-medium text-primary"><span className="relative grid h-6 w-6 shrink-0 place-items-center"><span aria-hidden="true" className="absolute inset-0 animate-spin rounded-full border-2 border-primary/15 border-t-primary border-r-fuchsia-400 motion-reduce:animate-none"/><BrandMark className="h-4 w-4" priority={false}/></span>{copy}</span>;
+  if(inline)return <span role="status" aria-live="polite" aria-busy="true" className="inline-flex items-center gap-2 text-xs font-medium text-primary"><GeometricLoader size={24}/>{copy}</span>;
   return (
     <div role="status" aria-live="polite" aria-busy="true"
       aria-label={copy}
       className={`flex w-full flex-col items-center justify-center gap-4 px-5 text-center ${compact ? 'min-h-36 py-5' : 'min-h-[240px] py-9'} ${className}`}>
-      <div className={`relative flex items-center justify-center ${compact ? 'h-[74px] w-[74px]' : 'h-[98px] w-[98px]'}`}>
-        <div aria-hidden="true" className="absolute inset-0 atlas-loader-grid border border-primary/15" />
-        <div className="absolute inset-[3px] animate-spin rounded-full border-2 border-primary/15 border-t-primary border-r-fuchsia-400 motion-reduce:animate-none" style={{ animationDuration: '1.7s' }} />
-        <div className="relative atlas-topic-glyph border border-primary/15 bg-card p-3">
-          <BrandMark className={compact ? 'h-10 w-10' : 'h-14 w-14'} priority={false} />
-        </div>
-      </div>
-      <div className="space-y-1">
-        <p className="brand-wordmark font-extrabold tracking-tight" dir="ltr"><span className="mw-brand-flow">MathSuper</span></p>
-        <p className="text-sm text-muted-foreground">
-          {copy}
-        </p>
-      </div>
+      <GeometricLoader size={compact?64:88}/>
+      <p className="text-sm font-medium text-muted-foreground">{copy}</p>
       {skeleton && (
         <div aria-hidden="true" className="mt-3 grid w-full max-w-5xl atlas-skeleton grid-cols-2 gap-3 sm:grid-cols-4">
           {Array.from({ length: 4 }, (_, index) => (

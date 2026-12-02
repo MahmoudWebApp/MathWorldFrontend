@@ -68,7 +68,7 @@ function fixture(req){
   '/users/learning-tracks/1/categories/1/next':new URL(req.url,'http://localhost').searchParams.get('afterProblemId')==='1'?{TrackId:1,CategoryId:1,HasNext:true,Problem:{Id:2,CategoryId:1,TitleAr:'طرح',TitleEn:'Subtraction',RequiresRetry:false}}:{TrackId:1,CategoryId:1,HasNext:false},
 
   '/users/dashboard':{...user,SolvedProblemsCount:0,FavoriteProblemsCount:0,TotalPoints:0,SuccessRate:0,RecentSolved:[],RecentFavorites:[],RecentActivities:[]},
-  '/users/current-grade-report':{TrackId:1,StageId:1,Track:{Id:1,NameAr:track.NameAr,NameEn:track.NameEn},ProblemsCount:142,Solved:7,CompletionPercent:4.9,Attempts:11,AccuracyPercent:72.7,Points:70,Categories:[{CategoryId:1,NameAr:topic.NameAr,NameEn:topic.NameEn,ProblemsCount:142,Solved:7,Mastered:5,MasteryPercent:3.5,Attempts:11,AccuracyPercent:72.7,Correct:8,Points:70}],RecentAttempts:[],MetricsScope:'CurrentTrack',HistoryScope:'SharedPracticeAndRecordedTrackAttempts',ProgressScope:'SharedStagePracticeCycle',TrackPracticeIsolationEnabled:false},
+  '/users/current-grade-report':{TrackId:1,StageId:1,Track:{Id:1,NameAr:track.NameAr,NameEn:track.NameEn},ProblemsCount:142,Solved:7,CompletionPercent:4.9,Attempts:11,AccuracyPercent:72.7,Points:70,Categories:[{CategoryId:1,NameAr:topic.NameAr,NameEn:topic.NameEn,ProblemsCount:138,Solved:7,Mastered:5,MasteryPercent:3.6,Attempts:10,AccuracyPercent:80,Correct:8,Points:70},{CategoryId:2,NameAr:'فئة بدون محاولات',NameEn:'Unattempted topic',ProblemsCount:2,Solved:0,Mastered:0,MasteryPercent:0,Attempts:0,Correct:0,Points:0},{CategoryId:3,NameAr:'فئة بدقة غير متاحة',NameEn:'Null accuracy topic',ProblemsCount:1,Solved:0,Mastered:0,MasteryPercent:0,Attempts:0,AccuracyPercent:null,Correct:0,Points:0},{CategoryId:4,NameAr:'فئة بدقة صفرية',NameEn:'Zero accuracy topic',ProblemsCount:1,Solved:0,Mastered:0,MasteryPercent:0,Attempts:1,AccuracyPercent:0,Correct:0,Points:0}],RecentAttempts:[{ProblemId:1,CategoryId:1,TitleAr:'احسب $2+2$',TitleEn:'Calculate $2+2$',IsCorrect:true,PointsEarned:10,SubmittedAtUtc:'2026-12-01T10:00:00Z',Source:'shared-practice'}],MetricsScope:'CurrentTrack',HistoryScope:'SharedPracticeAndRecordedTrackAttempts',ProgressScope:'SharedStagePracticeCycle',TrackPracticeIsolationEnabled:false},
   '/users/premium-analytics':{GeneratedAtUtc:'2026-11-30T12:00:00Z',AttemptedProblems:8,SolvedProblems:6,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,Categories:[{StageId:1,CategoryId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',CategoryNameAr:topic.NameAr,CategoryNameEn:topic.NameEn,AttemptedProblems:8,SolvedProblems:6,ErrorNotebookProblems:2,Attempts:10,CorrectAttempts:8,IncorrectAttempts:2,FirstTryCorrect:5,AwardedPoints:60,TimeSpentSeconds:300,TotalProblems:20,MasteredProblems:5}],RecentAttempts:[]},
   '/users/journey':{StageId:1,TrackId:1,StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:0,TotalProblems:20,TotalPoints:0,AttemptedProblems:0,CompletionPercent:0,LearningSessionsEnabled:false,CertificatesEnabled:true},
   '/stages/1/free-categories':{StageId:1,FreeCategoryIds:[1],Categories:[]},
@@ -208,6 +208,11 @@ if(process.argv.includes('--api')){
         assert.equal(await references.count(),1);
         assert.equal(await references.locator('a').count(),4);
         assert.equal(await references.locator('#curriculum-references-title').count(),1);
+        const referenceAccent=references.locator('h2 .mw-title-static');
+        assert.equal(await referenceAccent.textContent(),locale==='ar'?'العالمية':'references');
+        assert.equal(await referenceAccent.evaluate(el=>getComputedStyle(el).animationName),'none');
+        assert.equal(await metrics.locator('h2').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+        assert.equal(await metrics.locator('h2 .sr-title-accent,h2.text-gradient-math').count(),0,'No wave on the dark statistics block');
         assert.equal(await page.locator('.home-impact-section').count(),0,'Public pages must not fall back to the legacy impact layout');
        }
        if(path==='/privacy'){
@@ -348,6 +353,12 @@ if(process.argv.includes('--api')){
         await grade.waitFor({timeout:15000});
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
+        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
+        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
+        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
+        assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
         assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
         await grade.locator('summary').click();
         assert(await grade.getByText(locale==='ar'?'الإنجاز والإتقان من التدريب المشترك للمرحلة':'Completion and mastery use shared stage practice',{exact:false}).isVisible(),'Shared practice scope explanation missing');
@@ -407,6 +418,9 @@ if(process.argv.includes('--api')){
         assert.equal(await comparison.locator('[data-plan-tier]').count(),2);
         assert.equal(await comparison.locator('[data-plan-tier="free"] li').count(),3);
         assert(await comparison.locator('[data-plan-tier="premium"] li').count()>=7);
+        const premiumIcon=comparison.locator('[data-plan-tier="premium"] [data-plan-feature-icon="practice"]');
+        assert.equal(await premiumIcon.evaluate(el=>getComputedStyle(el).color),scheme==='dark'?'rgb(255, 215, 0)':'rgb(128, 96, 0)','Premium icons match Flutter gold');
+        assert.equal(await premiumIcon.evaluate(el=>el.getBoundingClientRect().width),16,'Compact premium feature glyph');
         assert(await comparison.locator('li').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Plan feature overflow');
         if(path==='/dashboard/upgrade'){
           await comparison.locator('[data-plan-tier="premium"][data-current-plan="true"]').waitFor({timeout:15000});
@@ -662,6 +676,13 @@ if(process.argv.includes('--api')){
      await lockedBadge.click();
      await page.getByRole('dialog').waitFor({timeout:10000});
      console.log('PASS locked achievement entitlement',locale,width,scheme);
+     const reportRequests=[];
+     page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))reportRequests.push(req.url());});
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     await page.getByRole('heading',{name:locale==='ar'?'التقرير المتقدم من مزايا Premium':'Advanced reports require Premium',exact:true}).waitFor({timeout:15000});
+     assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions],[data-analytics-metrics]').count(),0,'Free account must not display protected report or exports');
+     assert.deepEqual(reportRequests,[],'Free account must not request protected reports');
+     console.log('PASS locked report entitlement',locale,width,scheme);
     }catch(e){errors.push('locked category '+locale+': '+e.message);}
     finally{await context.close();}
    }
@@ -705,6 +726,12 @@ if(process.argv.includes('--api')){
            await grade.waitFor({timeout:15000});
            const gradeMetrics=grade.locator('[data-grade-metrics]');
            assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدون محاولات':'Unattempted topic'}).locator('td').nth(4).innerText(),'—','Omitted null accuracy must remain unknown');
+        assert.equal(await grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة غير متاحة':'Null accuracy topic'}).locator('td').nth(4).innerText(),'—','Explicit null accuracy must remain unknown');
+        const zeroAccuracyRow=grade.locator('tbody tr').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
+        assert.equal(await zeroAccuracyRow.locator('td').nth(4).innerText(),'0.0%','Measured zero accuracy must not become unknown');
+        assert.equal(await zeroAccuracyRow.locator('td').nth(3).innerText(),'0.0%','Zero mastery must remain a measured zero');
+        assert.equal(await grade.locator('time').count(),1,'Recent attempts must render with populated API data');
            assert(await gradeMetrics.locator(':scope > section').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Grade report metric overflow');
            const gradeSize=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
            assert(gradeSize.scroll<=gradeSize.width+2,'Grade report horizontal overflow');
@@ -870,6 +897,10 @@ if(process.argv.includes('--api')){
       await metricBand.getByText('60',{exact:true}).waitFor();
       await metricBand.getByText('8',{exact:true}).waitFor();
       assert.equal(await metricBand.locator(':scope > div').count(),3);
+      assert.equal(await metricBand.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(33, 24, 50)','Quiet solid violet metric band');
+      assert.equal(await metricBand.evaluate(el=>getComputedStyle(el).borderTopWidth),'2px','Thin architectural accent');
+      assert((await metricBand.evaluate(el=>getComputedStyle(el).borderImageSource)).includes('linear-gradient'),'Brand gradient confined to the accent rule');
+      assert.equal(await metricBand.locator('strong').nth(1).evaluate(el=>getComputedStyle(el).color),'rgb(255, 228, 154)','Gold reward accent retained');
       if(width<=420){
         const cells=await metricBand.locator(':scope > div').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};}));
         assert(cells.every((cell,i)=>i===0||Math.abs(cell.left-cells[0].left)<=1&&Math.abs(cell.width-cells[0].width)<=1&&cell.top>=cells[i-1].bottom-1),'Narrow metric ledger must stack without overlap');
@@ -927,6 +958,232 @@ if(process.argv.includes('--api')){
      }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message)}
      finally{await context.close();}
     }
+   }
+   // Reject successful HTTP responses containing an unauthorized or contradictory grade scope.
+   for(const [label,override] of [
+    ['wrong-track',{TrackId:2}],
+    ['wrong-stage',{StageId:2}],
+    ['contradictory-isolation',{TrackPracticeIsolationEnabled:true}],
+   ]){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     let reportGets=0;
+     await page.route(url=>url.pathname==='/api/users/current-grade-report',async route=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      assert.equal(route.request().method(),'GET');
+      assert.equal(new URL(route.request().url()).searchParams.get('allowSharedPractice'),'true');
+      reportGets++;
+      const report=fixture({url:'/api/users/current-grade-report',headers:{authorization:'Bearer '+token('Student')}});
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{...report,...override}}});
+     });
+     await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     await page.getByText('Could not load the current grade report. Your progress has not changed.',{exact:true}).waitFor({timeout:15000});
+     assert(reportGets>0,'Scope test must exercise the actual report request');
+     assert.equal(await page.locator('[data-current-grade-report],[data-report-export-actions]').count(),0,'Rejected grade scope must not expose report or exports');
+     assert.deepEqual(incidents,[],'Unexpected browser error');
+     console.log('PASS report scope rejection',label);
+    }catch(e){errors.push('report scope '+label+': '+e.message);console.error('FAIL report scope',label,e.message);}
+    finally{await context.close();}
+   }
+   // Exercise the actual stage loader, shared skills popover and register CTA.
+   // Delay the isolated local catalog response until loader assertions finish.
+   for(const [locale,width,scheme,reducedMotion] of [
+    ['ar',320,'light','reduce'],['en',360,'dark','no-preference'],
+    ['ar',768,'dark','no-preference'],['en',1440,'light','reduce']
+   ]){
+    const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion});
+    const tag=['stage-interactions',locale,width,scheme,reducedMotion].join('-');
+    let releaseCatalog;
+    const catalogGate=new Promise(resolve=>{releaseCatalog=resolve;});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+     await page.route(url=>url.pathname==='/api/stages/1/tracks',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      await catalogGate;
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{Enabled:false,Items:[]}}});
+     });
+     await page.route(url=>url.pathname==='/api/stages/1/free-categories',route=>route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,FreeCategoryIds:[1],FreeCategoryCount:1,Categories:[topic]}}}));
+     await page.route(url=>url.pathname==='/api/curriculum/stages/1/skills',route=>route.fulfill({status:200,headers,json:{Success:true,Data:[{StableKey:'fixture-skill',CategoryId:1,DomainKey:'number',NameAr:'مهارة حسابية تجريبية',NameEn:'Fixture arithmetic skill',DescriptionAr:'وصف تجريبي',DescriptionEn:'Fixture description'}]}}));
+     await page.goto(base+'/'+locale+'/stages/1',{waitUntil:'domcontentloaded'});
+     // The route-level fallback may coexist briefly with the held catalog loader.
+     // Select the actual tab loading status, not an arbitrary geometric glyph.
+     const loadingStatus=page.getByRole('status',{name:locale==='ar'?'جارٍ تحميل القسم…':'Loading section…',exact:true});
+     const loader=loadingStatus.locator('[data-geometric-loader]');
+     await loader.waitFor({timeout:15000});
+     assert.equal(await loadingStatus.getAttribute('aria-busy'),'true');
+     assert.equal(await loadingStatus.locator('img').count(),0,'Loader must not use a brand image');
+     assert.equal(await loader.getAttribute('aria-hidden'),'true');
+     const motion=await loader.locator('.mw-loader-orbit').evaluate(el=>getComputedStyle(el).animationName);
+     assert.equal(motion,reducedMotion==='reduce'?'none':'mw-geometric-orbit');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-loader.png',animations:'disabled'});
+     releaseCatalog();
+     await page.locator('[data-public-topic-card]').waitFor({timeout:15000});
+     await loader.waitFor({state:'hidden'});
+     // Use actual browser-resolved colors (including color-mix and alpha backgrounds).
+     const contrast=await page.locator('[data-public-topic-card]').evaluate(card=>{
+      const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+      const rgba=(value,base)=>{ctx.clearRect(0,0,1,1);if(base){ctx.fillStyle=base;ctx.fillRect(0,0,1,1);}ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);};
+      const lum=rgb=>rgb.reduce((sum,v,i)=>{const x=v/255;return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);
+      const surface=getComputedStyle(card).backgroundColor;
+      const elements=[card.querySelector('h3'),card.querySelector('span.font-extrabold'),card.querySelector('button')];
+      return elements.map(el=>{const st=getComputedStyle(el);const bg=rgba(st.backgroundColor,surface);const fg=rgba(st.color,'rgb('+bg.join(',')+')');const levels=[lum(bg),lum(fg)].sort((a,b)=>a-b);return (levels[1]+.05)/(levels[0]+.05);});
+     });
+     assert(contrast.every(ratio=>ratio>=4.5),'Legacy stage text contrast below 4.5:1: '+JSON.stringify(contrast));
+     console.log('Stage text contrast',tag,JSON.stringify(contrast.map(ratio=>Number(ratio.toFixed(3)))));
+     const join=page.locator('[data-stage-join]');
+     assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us');
+     assert.equal(await join.getAttribute('href'),'/'+locale+'/register');
+     assert.equal(await join.evaluate(el=>getComputedStyle(el).borderRadius),'0px');
+     await join.scrollIntoViewIfNeeded();
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-cta.png',animations:'disabled'});
+     const trigger=page.getByRole('button',{name:locale==='ar'?'عرض المهارات':'View skills',exact:true});
+     await trigger.focus();
+     await page.keyboard.press('Enter');
+     const pop=page.locator('[data-skills-popover]');
+     await pop.waitFor({timeout:10000});
+     await pop.getByText(locale==='ar'?'مهارة حسابية تجريبية':'Fixture arithmetic skill',{exact:true}).waitFor();
+     assert.equal(await pop.getAttribute('dir'),locale==='ar'?'rtl':'ltr');
+     const style=await pop.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {radius:s.borderRadius,shadow:s.boxShadow,animation:s.animationName,left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight};});
+     assert.equal(style.radius,'0px');
+     assert.equal(style.shadow,'none');
+     if(reducedMotion==='reduce')assert.equal(style.animation,'none');
+     assert(style.left>=-1&&style.right<=style.width+1&&style.top>=-1&&style.bottom<=style.height+1,'Skills popover must stay within viewport');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-skills.png',animations:'disabled'});
+     await page.keyboard.press('Escape');
+     await pop.waitFor({state:'hidden'});
+     assert(await trigger.evaluate(el=>document.activeElement===el),'Escape must restore focus to the skills trigger');
+     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+     assert.deepEqual(incidents,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{releaseCatalog();await context.close();}
+   }
+   // Test actual browser download and scope parameters with deterministic local
+   // transport payloads. The fixtures test the frontend, not backend document generation.
+   for(const locale of ['ar','en']){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light',acceptDownloads:true});
+    const tag='grade-export-'+locale;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const incidents=[],requests=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     // Deliberately synthetic byte payloads; validate delivery and signature checks only.
+     const pdf=Buffer.from('%PDF-1.4\n'+ '% local transport fixture\n'.repeat(12)+'%%EOF\n');
+     const xlsx=Buffer.concat([Buffer.from([0x50,0x4b,0x03,0x04]),Buffer.from('local spreadsheet transport fixture '.repeat(12))]);
+     let invalid=false;
+     await page.route(url=>/^\/api\/users\/current-grade-report\/export\.(pdf|xlsx)$/.test(url.pathname),async route=>{
+      const req=route.request(),u=new URL(req.url());
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      const format=u.pathname.endsWith('.pdf')?'pdf':'xlsx';
+      requests.push({format,method:req.method(),lang:u.searchParams.get('lang'),stageId:u.searchParams.get('stageId'),trackId:u.searchParams.get('trackId'),shared:u.searchParams.get('allowSharedPractice'),authorized:Boolean(req.headers().authorization)});
+      return route.fulfill({status:200,headers,contentType:format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',body:invalid?Buffer.alloc(256,65):format==='pdf'?pdf:xlsx});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const grade=page.locator('[data-current-grade-report]');
+     await grade.waitFor({timeout:15000});
+     const actions=page.locator('[data-report-export-actions]');
+     assert.equal(await actions.getByRole('button').count(),3,'Preserve Excel, PDF and print controls');
+     for(const [format,label,bytes] of [['xlsx',locale==='ar'?'تحميل Excel':'Download Excel',xlsx],['pdf',locale==='ar'?'تحميل PDF':'Download PDF',pdf]]){
+      const button=actions.getByRole('button',{name:label,exact:true});
+      const delivered=page.waitForEvent('download',{timeout:15000});
+      await button.click();
+      const download=await delivered;
+      assert.equal(download.suggestedFilename(),'mathsuper-grade-1-'+locale+'.'+format);
+      assert.equal(await download.failure(),null);
+      assert.deepEqual(fs.readFileSync(await download.path()),bytes,'Browser download must preserve exact fixture bytes');
+      await page.getByRole('dialog').waitFor({state:'hidden',timeout:10000});
+     }
+     assert.deepEqual(requests,['xlsx','pdf'].map(format=>({format,method:'GET',lang:locale,stageId:'1',trackId:'1',shared:'true',authorized:true})));
+     assert.equal(await page.locator('[data-analytics-studio]').getAttribute('dir'),locale==='ar'?'rtl':'ltr');
+     assert.deepEqual(await grade.locator('[data-grade-metrics] strong').allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     // Wrong signature despite HTTP 200 and a matching MIME type must fail closed.
+     invalid=true;
+     let unexpectedDownloads=0;
+     page.on('download',()=>unexpectedDownloads++);
+     await actions.getByRole('button',{name:locale==='ar'?'تحميل PDF':'Download PDF',exact:true}).click();
+     await page.getByRole('heading',{name:locale==='ar'?'تعذّر تجهيز الملف':'Could not prepare file',exact:true}).waitFor({timeout:15000});
+     assert.equal(unexpectedDownloads,0,'Invalid report must never download');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-invalid.png',animations:'disabled'});
+     await page.keyboard.press('Escape');
+     await page.getByRole('dialog').waitFor({state:'hidden'});
+     assert.deepEqual(incidents,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // Same browser context, distinct local session credentials, grade selection
+   // and API responses. Reload deliberately exercises session restoration,
+   // not a simulated production login or an in-memory Redux mutation.
+   {
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light'});
+    const tag='grade-account-transition';
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     const accountToken=id=>['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role:'Student',tier:'Premium',sub:String(id),exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.');
+     const first=accountToken(1),second=accountToken(2);
+     let changedGrade=false,reportRequests=[];
+     const page=await context.newPage();
+     const incidents=[];
+     page.on('pageerror',e=>incidents.push(e.message));
+     page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))incidents.push(m.text());});
+     await page.route(url=>['/api/users/profile','/api/users/journey','/api/users/current-grade-report','/api/users/learning-track'].includes(url.pathname),async route=>{
+      const req=route.request(),path=new URL(req.url()).pathname;
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS'};
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      const auth=req.headers().authorization;
+      if(auth!=='Bearer '+first&&auth!=='Bearer '+second)return route.fulfill({status:403,headers});
+      const id=auth==='Bearer '+first?1:2;
+      const trackId=id===2&&changedGrade?2:1;
+      const selected={...track,Id:trackId,NameAr:trackId===2?'الصف الثاني':track.NameAr,NameEn:trackId===2?'Grade two':track.NameEn};
+      let data=fixture({url:req.url(),headers:{authorization:auth}});
+      if(path.endsWith('/profile'))data={...data,Id:id,FullName:'Fixture Student '+id,Email:'student-'+id+'@example.invalid'};
+      if(path.endsWith('/journey'))data={...data,TrackId:trackId};
+      if(path.endsWith('/learning-track'))data={...data,TrackId:trackId,Track:selected};
+      if(path.endsWith('/current-grade-report')){
+       reportRequests.push({id,trackId});
+       if(id===2){
+        const count=trackId===2?30:20;
+        data={...data,TrackId:trackId,Track:{Id:trackId,NameAr:selected.NameAr,NameEn:selected.NameEn},ProblemsCount:count,Solved:0,CompletionPercent:0,Attempts:0,AccuracyPercent:null,Points:0,Categories:[],RecentAttempts:[]};
+       }
+      }
+      return route.fulfill({status:200,headers,json:{Success:true,Data:data}});
+     });
+     await context.addCookies([{name:'token',value:first,url:base}]);
+     await page.goto(base+'/en/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const grade=page.locator('[data-current-grade-report]'),metrics=grade.locator('[data-grade-metrics] strong');
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['7 / 142','4.9%','11','72.7%','70']);
+     await context.addCookies([{name:'token',value:second,url:base}]);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['0 / 20','0.0%','0','—','0'],'Second account must not inherit first account report');
+     assert.equal(await grade.locator('time').count(),0);
+     changedGrade=true;
+     await page.reload({waitUntil:'domcontentloaded'});
+     await grade.waitFor({timeout:15000});
+     assert.deepEqual(await metrics.allTextContents(),['0 / 30','0.0%','0','—','0'],'New grade must not inherit prior grade report');
+     assert(reportRequests.some(r=>r.id===1&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===1)&&reportRequests.some(r=>r.id===2&&r.trackId===2),'All three report scopes must be requested');
+     assert.deepEqual(incidents,[]);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
    }
    // Production-only targeted hydration gate. Reproduce the failing viewport
    // using both fresh and reused documents. No retries may erase a failure.

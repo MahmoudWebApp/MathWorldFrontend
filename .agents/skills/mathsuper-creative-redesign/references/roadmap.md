@@ -87,3 +87,29 @@ VA/M11-I: candidate Web canonical current-grade report view uses same existing b
 
 
 VA/M11-J: wide report checks now cover both report views without removing existing assertions; focused hydration matrix extended to Premium after independent #418 recurrence. Flutter CI 5/5, fixture visual review 28 images complete; physical Android and Web CI remain open. No release.
+
+
+Post-release owner corrections: grade report omitted nullable fields, Premium parity, logo-free geometric loader, skills popover, stage CTA. Candidate only; verify local fixture CI and visuals before owner release approval.
+
+Post-release B: owner-approved calmer metric ribbon, loader contract updated and browser fixture repaired; candidate CI pending. Preserve dashboard CTA and layout.
+
+
+## Owner clarification — heading hierarchy and statistics (2026-12-01)
+Preserve the home hero's original final-word animated gradient, and preserve the layout of the approved dashboard. Other public multiword headings: use shared AccentHeadingText with a static brand gradient and restrained underline on the final word; single-word headings stay normal. Dark public statistics panels: white heading with a restrained light-lilac last-word underline, no animated gradient; preserve white data values. Student dashboard metric ribbon retains subdued violet gradient, white counts and gold reward values, unchanged layout, CTA and actual data. Gold is reserved for Premium/reward semantics; daily challenge stays red and stage titles retain stage colors. Do not recolor every heading, numbers, labels or individual question titles. Keep AR/EN, light/dark, reduced motion and public Home/About shared sections identical. Audit remaining public section headers and representative visual captures; CI and owner approval before deployment. No backend, database, bank or Flutter change.
+
+
+## Statistics palette refinement — 2026-12-01
+Owner asked for a more elegant non-wave alternative to the colored statistics band and durable documentation. Proposed design decision: use a restrained solid deep violet surface (#211832), with the brand purple/pink gradient confined to a 2px architectural top rule, no moving background, white numeric values, existing gold reward values (#ffe49a), existing separators, layout, responsive geometry and CTA unchanged. Preserve distinct dark public Home/About statistics and shared components. Use the same semantic contrast approach on light/dark; verify at 320/360/390/768/1280/1440, AR/EN, no overflow, reduced motion and actual fixture screenshots. This supersedes the preceding full-area subdued violet gradient candidate for the student metric ribbon only. Existing heading hierarchy, Premium gold, geometric loader without logo, square skills popover, stage CTA and report null-handling remain in scope. No Backend, Aiven, bank or Flutter changes. Review-only; no release until CI and owner approval.
+
+Post-release headings: active About block headings migrated to static last-word emphasis; public Home/About shared references and metrics retained, functional/legal subheadings excluded. Next: test and actual visual evidence, no broad rework.
+
+
+R01 follow-up: expanded local fixture coverage for explicit null, omitted accuracy, measured zero, Free entitlement and incorrect report scopes (HTTP 200). Existing aggregate and advanced report assertions retained. CI/visual evidence, export interaction and account/grade transition tests remain open; no release or new design scope.
+
+R01 fixture CI a4b7960 passed 3/3 (385 PASS, report errors=[]); reviewed report, learner atlas and sampled public screenshots from 15515974084. Added focused actual loader/skills/CTA stage interaction cases; next CI and visual evidence pending. Export/account switch and live/device parity remain open.
+
+R01 final fixture extension: actual bilingual PDF/XLSX download transport, exact scope parameters and invalid signature rejection; same browser session restoration across two fixture accounts and grade change. Native print and production document validity are not verified; new CI pending. No app changes or release.
+
+R01–R07: 6f2e70f CI 3/3, 392 PASS, artifact 15523627069 reviewed for all new stage/export/account screenshots. Confirmed low contrast on legacy dark stage card; narrow shared-token ink fix plus actual contrast assertions added. New CI/revised captures pending. No expanded design scope; native print and device/signed APK gates remain separate.
+
+2026-12-02: bf97a7f browser 391 PASS/1 fail (ambiguous route versus catalog loader selector; other three contrast cases passed), build/stage passed. Test now targets exact localized section status; same assertions retained. CI and revised visual evidence pending; no new application changes.

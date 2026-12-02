@@ -1,5 +1,7 @@
 'use client';
 
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+
 import { useTranslations } from 'next-intl';
 import { Brain, BookOpen, Trophy, Languages } from 'lucide-react';
 import { useInView } from '@/lib/useInView';
@@ -35,7 +37,7 @@ export function FeaturesSection() {
             </span>
             <div className="h-1 w-8 rounded-full bg-primary" />
           </div>
-          <h2 className="text-3xl lg:text-4xl font-bold mb-4">{t('features.title')}</h2>
+          <h2 className="text-3xl lg:text-4xl font-bold mb-4"><AccentHeadingText text={t('features.title')}/></h2>
           <p className="text-muted-foreground max-w-xl mx-auto">{t('features.subtitle')}</p>
         </div>
 

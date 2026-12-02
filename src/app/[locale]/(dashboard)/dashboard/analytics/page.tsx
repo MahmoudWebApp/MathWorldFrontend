@@ -451,7 +451,7 @@ export default function PremiumAnalyticsPage() {
 }
 
 function CurrentGradeBody({report,ar,locale}:{report:CurrentGradeReport;ar:boolean;locale:string}){
-  const percent=(value:number|null)=>value===null?'—':value.toFixed(1)+'%';
+  const percent=(value:number|null|undefined)=>typeof value==='number'&&Number.isFinite(value)?value.toFixed(1)+'%':'—';
   const metrics=[
     {label:ar?'المسائل المحلولة':'Solved',value:`${report.Solved} / ${report.ProblemsCount}`},
     {label:ar?'نسبة الإنجاز':'Completion',value:percent(report.CompletionPercent)},

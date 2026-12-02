@@ -139,7 +139,7 @@
 @media(prefers-reduced-motion:reduce){.stageFigure svg{transition:none!important}.stageEntry:hover .stageFigure svg{transform:none}}
 
 /* Preserve the original title wave on the dark impact ledger in both themes. */
-.metricCopy .referenceTitle { --color-one:#c4b5fd; --color-two:#f9a8d4; --color-three:#e879f9; }
+.metricCopy .referenceTitle { color:#fff; }
 
 /* Visual acceptance: keep the highlighted English word intact at every
    actual text-column width, rather than sizing from the whole viewport. */

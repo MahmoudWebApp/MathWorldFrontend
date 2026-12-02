@@ -1,4 +1,5 @@
 'use client';
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from 'next-intl';
@@ -104,8 +105,8 @@ export default function PremiumBenefitsPage() {
         </DialogContent>
       </Dialog>
       <header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
-        <h1 className="brand-display-title text-gradient-math text-3xl font-black md:text-4xl">
-          {inStudentWorkspace ? (ar ? 'ترقية الحساب' : 'Account upgrade') : (ar ? 'الباقات' : 'Plans')}
+        <h1 className="brand-display-title text-3xl font-black md:text-4xl">
+          <AccentHeadingText text={inStudentWorkspace ? (ar ? 'ترقية الحساب' : 'Account upgrade') : (ar ? 'الباقات' : 'Plans')}/>
         </h1>
         <p className="mt-3 text-muted-foreground">
           {ar

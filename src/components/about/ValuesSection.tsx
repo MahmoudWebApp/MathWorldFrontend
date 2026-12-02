@@ -1,5 +1,7 @@
 'use client';
 
+import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+
 import { useTranslations } from 'next-intl';
 import { Award, Globe, Lightbulb, Users } from 'lucide-react';
 import { useInView } from '@/lib/useInView';
@@ -35,7 +37,7 @@ export function ValuesSection() {
             </span>
             <div className="h-1 w-8 rounded-full bg-primary" />
           </div>
-          <h2 className="text-3xl lg:text-4xl font-bold">{t('values.title')}</h2>
+          <h2 className="text-3xl lg:text-4xl font-bold"><AccentHeadingText text={t('values.title')}/></h2>
         </div>
 
         {/* Values Grid */}
