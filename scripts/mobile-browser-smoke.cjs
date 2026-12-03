@@ -467,6 +467,16 @@ if(process.argv.includes('--api')){
         const locations=await map.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}));
         assert(Math.abs(locations[0].x-locations[1].x)>30,'Map worlds alternate sides');
         assert(Math.abs(locations[0].x-locations[2].x)<2,'Map returns to original side');
+        assert(locale==='ar'?locations[0].x>locations[1].x:locations[0].x<locations[1].x,'Logical trail direction mirrors RTL');
+        const aligned=await map.locator('[data-journey-station]').evaluateAll(nodes=>nodes.map(n=>{
+          const art=n.querySelector('[data-world-art]'), name=n.querySelector('h3'), ratio=n.querySelector('strong bdi');
+          const center=el=>{const r=el.getBoundingClientRect();return r.x+r.width/2;};
+          return {name:Math.abs(center(art)-center(name)),ratio:Math.abs(center(name)-center(ratio)),direction:getComputedStyle(ratio).direction,aligned:getComputedStyle(name).textAlign};
+        }));
+        assert(aligned.every(n=>n.name<3&&n.ratio<45&&n.direction==='ltr'&&n.aligned==='center'),'Topic label and mathematical ratio must remain grouped in both reading directions');
+        assert.equal(await grade.locator('[data-map-start]').count(),1);
+        assert.equal(await grade.locator('[data-map-finish]').count(),1);
+
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
         assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
         assert.equal(await grade.locator('[data-world-current=true]').count(),1);
