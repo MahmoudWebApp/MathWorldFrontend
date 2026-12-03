@@ -141,3 +141,15 @@
 .atlas>[data-journey-recommendation] h2{font-size:15px}
 .atlas>[data-journey-recommendation] p{font-weight:750;color:var(--color-foreground)}
 @media(max-width:700px){.stations{padding:10px 0}.stations .station,.stations .station[data-started=true],.stations .station[data-current=true]{padding:6px 6px 10px}.stations .stationMark,.stations .station:nth-child(even) .stationMark{width:min(100%,172px)}.stations .stationText h3{font-size:17px}}
+
+/* The mathematical world is the interaction target, not a detached button.
+   One link per accessible station, including keyboard focus and touch. */
+.stations .worldEntry{grid-column:1;grid-row:1 / 3;display:grid;justify-items:center;align-content:center;min-width:0;width:100%;max-width:100%;color:inherit;text-decoration:none}
+.stations .station:nth-child(even) .worldEntry{grid-column:2}
+.stations .station .worldEntry .stationMark,.stations .station:nth-child(even) .worldEntry .stationMark{grid-column:1;grid-row:1;transition:transform .22s ease-out}
+.stations .station .worldEntry .stationText,.stations .station:nth-child(even) .worldEntry .stationText{grid-column:1;grid-row:2}
+.stations a.worldEntry:hover .stationMark,.stations a.worldEntry:focus-visible .stationMark{transform:translateY(-5px)}
+.stations a.worldEntry:focus-visible{outline:2px solid #ff9bd0;outline-offset:-3px}
+.stations a.worldEntry:hover .stationAction{text-decoration:underline}
+@media(max-width:700px){.stations .station .worldEntry{grid-column:1/8}.stations .station:nth-child(even) .worldEntry{grid-column:4/11}}
+@media(prefers-reduced-motion:reduce){.stations .station .worldEntry .stationMark{transition:none}.stations a.worldEntry:hover .stationMark,.stations a.worldEntry:focus-visible .stationMark{transform:none}}

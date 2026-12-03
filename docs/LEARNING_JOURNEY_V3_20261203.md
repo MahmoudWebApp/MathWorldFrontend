@@ -35,3 +35,6 @@ User rejected the repetitive timeline direction. Replace the station icon/text-r
 
 ## Visual QA — atlas polish
 Inspected actual fixture screenshots from Web artifact 15702766220 (1440 and 390 Arabic dark) and Flutter artifact 15702375685 (390 Arabic dark), not a generated mockup. Identified inherited top borders breaking continuity, excess map width/vertical spacing, repeated rectangular station labels and outlined actions. Remove the inherited borders, use compact soft captions with a single emphasized active action, preserve all original labels, mastery, access and routing. Flutter fixture header still used the old title; update fixture only. New screenshots required before visual acceptance.
+
+## Visual interaction — enter the mathematical world
+The artwork and caption form one accessible link for available topics (not a second duplicate CTA). Locked/unverified stations retain their existing noninteractive state. Hover/focus lifts the artwork briefly; reduced-motion respected. Same navigation, no new requests. Add dedicated Flutter expedition captures for actual design review.

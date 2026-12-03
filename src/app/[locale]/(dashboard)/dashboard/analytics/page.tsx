@@ -257,6 +257,9 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
         const nextComplete=done&&completed(m.topics[i+1]);
         const x=i%2===0?25:75;
         const narrowX=i%2===0?35:65;
+        const worldContent=<><div className={studio.stationMark}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div>
+          <div className={studio.stationText}><span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
+            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'مسائل مسجلة كمتقنة':'Problems recorded as mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<span className={studio.stationAction} aria-hidden="true">{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</span>}</div></>;
         return <li className={studio.station} data-journey-station key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
           <svg className={studio.stationPath} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             {i>0&&<path data-traversed={previousComplete} d={`M50 0 C50 10 ${x} 18 ${x} 35`} vectorEffect="non-scaling-stroke"/>}
@@ -266,9 +269,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
             {i>0&&<path data-traversed={previousComplete} d={`M50 0 C50 12 ${narrowX} 18 ${narrowX} 35`} vectorEffect="non-scaling-stroke"/>}
             {i<m.topics.length-1&&<path data-traversed={nextComplete} d={`M${narrowX} 35 C${narrowX} 66 50 80 50 100`} vectorEffect="non-scaling-stroke"/>}
           </svg>
-          <div className={studio.stationMark}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div>
-          <div className={studio.stationText}><span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
-            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'مسائل مسجلة كمتقنة':'Problems recorded as mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<Link href={href} className={studio.stationAction}>{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</Link>}</div>
+          {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}
         </li>
       })}</ul>}
     </section>
