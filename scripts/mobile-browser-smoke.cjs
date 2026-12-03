@@ -1953,6 +1953,70 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+
+   // Verify actual rendered WebGL pixels in isolated Chromium software GPU,
+   // plus both accessible fallback paths. No changes to other browser fixtures.
+   {
+    const sceneBrowser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    try{
+     for(const mode of ['webgl','reduced','unavailable']){
+      const context=await sceneBrowser.newContext({viewport:{width:390,height:844},colorScheme:'dark',reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+      try{
+       await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+       await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+       if(mode==='unavailable')await context.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return /^webgl/.test(type)?null:original.call(this,type,...args);};
+       });
+       const page=await context.newPage();
+       for(const [kind,path,ready] of [
+        ['journey','/dashboard/analytics','[data-current-grade-report] [data-journey-station]'],
+        ['challenge','/dashboard/daily-challenge','[data-challenge-primary]'],
+        ['exam','/dashboard/exams','[data-exam-setup]'],
+       ]){
+        const tag='math-scene-'+kind+'-'+mode;
+        try{
+         await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded'});
+         await page.locator(ready).first().waitFor({timeout:15000});
+         const scene=page.locator('[data-student-math-scene="'+kind+'"]');
+         await scene.waitFor({timeout:15000});
+         assert.equal(await scene.count(),1);
+         assert.equal(await scene.getAttribute('aria-hidden'),'true');
+         if(mode==='webgl'){
+          await scene.locator('canvas').waitFor({state:'visible',timeout:15000});
+          await page.waitForFunction(kind=>{const el=document.querySelector('[data-student-math-scene="'+kind+'"]');return el?.dataset.renderer==='webgl'&&el?.dataset.motion==='idle';},kind,{timeout:15000});
+          const pixels=()=>scene.locator('canvas').evaluate(canvas=>{
+           const gl=canvas.getContext('webgl');
+           if(!gl||gl.isContextLost())throw new Error('WebGL unavailable');
+           const bytes=new Uint8Array(canvas.width*canvas.height*4);
+           gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+           let ink=0,hash=2166136261;
+           for(let i=0;i<bytes.length;i++){hash=Math.imul(hash^bytes[i],16777619);if(i%4===3&&bytes[i]>0)ink++;}
+           return {ink,hash};
+          });
+          const resting=await pixels();
+          assert(resting.ink>100,'Actual nontransparent GPU output');
+          await page.waitForTimeout(200);
+          assert.deepEqual(await pixels(),resting,'Finished scene must remain stable');
+          const box=await scene.boundingBox();
+          await page.mouse.move(box.x+box.width*.85,box.y+box.height*.25);
+          assert.notEqual((await pixels()).hash,resting.hash,'Pointer must change the rendered projection');
+          await page.mouse.move(0,0);
+          assert.deepEqual(await pixels(),resting,'Pointer exit restores pose');
+         }else{
+          assert.equal(await scene.getAttribute('data-renderer'),'svg');
+          assert(await scene.locator('svg').isVisible(),'Original vector fallback remains visible');
+          assert.equal(await scene.locator('canvas').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+         }
+         await scene.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+         console.log('PASS',tag);
+        }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+       }
+      }finally{await context.close();}
+     }
+    }finally{await sceneBrowser.close();}
+   }
+
    // UX04 baseline: cold document entry vs same-session client navigation.
    // Fixed fixture data, no production requests, no auth headers or payloads in the report.
    for(const [name,path,ready] of [
