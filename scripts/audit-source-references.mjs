@@ -59,12 +59,17 @@ const eligible=files.filter(f=>/^src\/(components|hooks|lib|utils|store)\//.test
 const candidates=eligible.filter(f=>inbound.get(path.resolve(f)).size===0).map(rel).sort();
 console.log(JSON.stringify({scannedSourceFiles:files.length,scannedAdditionalFiles:extra.length,eligibleFiles:eligible.length,noStaticInboundCandidates:candidates,unresolvedDynamicCalls:[...new Set(dynamic)].sort(),warning:'Candidates only. Next.js conventions, generated references, string-based lookup, asset loading, tests and external consumers require manual verification. Do not delete automatically.'},null,2));
 
-// Guard the two retired implementations against overlooked string-based consumers.
-// StatsSection in components/about is deliberately retained.
+// Guard retired modules against real identifier and string-literal references.
+// Comments and documentation are not executable references.
 for(const file of [...files,...extra]){
   if(path.resolve(file)===path.resolve(root,'scripts/audit-source-references.mjs'))continue;
-  const content=fs.readFileSync(file,'utf8');
-  if(/\bProblemFilters\b|\bStagePremiumCard\b|home\/StatsSection(?:\b|\.)|(?:components\/ui|\/ui)\/(?:Select|Textarea)(?:\b|\.)/.test(content)||(/\/components\/home\//.test('/'+rel(file))&&/\.\/StatsSection\b/.test(content))){
-    throw new Error('Retired component reference: '+rel(file));
+  const source=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true);
+  function guard(n){
+    const value=ts.isIdentifier(n)||ts.isStringLiteralLike(n)?n.text:'';
+    if(/^(?:ProblemFilters|StagePremiumCard)$/.test(value)||/home\/StatsSection(?:\b|\.)|(?:components\/ui|\/ui)\/(?:Select|Textarea)(?:\b|\.)/.test(value)||(/\/components\/home\//.test('/'+rel(file))&&/^\.\/StatsSection(?:\b|\.)/.test(value))){
+      throw new Error('Retired component reference: '+rel(file));
+    }
+    ts.forEachChild(n,guard);
   }
+  guard(source);
 }
