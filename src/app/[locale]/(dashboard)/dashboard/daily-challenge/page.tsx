@@ -31,8 +31,10 @@ export default function DailyChallengePage() {
   });
   // A stale or inconsistent response must not offer a playable destination.
   const invalidResponse=!!response&&(response.StageId!==stageId||!/^\d{4}-\d{2}-\d{2}$/.test(response.DateUtc)||!Array.isArray(response.Problems)||response.Problems.some(p=>!Number.isSafeInteger(p.Id)||p.Id<=0)||new Set(response.Problems.map(p=>p.Id)).size!==response.Problems.length);
-  const data=!invalidResponse&&!membershipError&&!stageError?response:undefined;
-  const nextIndex = data?.Problems.findIndex(problem => !problem.IsAnswered&&!problem.IsSolved) ?? -1;
+  const data=!invalidResponse&&!membershipError&&!stageError&&response
+    ? {...response,Problems:response.Problems.map(problem=>({...problem,IsAnswered:problem.IsAnswered||problem.IsSolved}))}
+    : undefined;
+  const nextIndex = data?.Problems.findIndex(problem => !problem.IsAnswered) ?? -1;
   const next = nextIndex >= 0 ? data?.Problems[nextIndex] : undefined;
   // Match Flutter: counts reflect the actual server-authorized question inventory.
   const total = data?.Problems.length ?? 0;

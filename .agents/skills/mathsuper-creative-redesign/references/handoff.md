@@ -436,3 +436,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Adaptive UX batch 13 — UX05 daily challenge state parity (2026-12-03)
 - HEAD 8958d31f stage/build passed; responsive CI pending. Keep existing primary CTA and interactive current portal. Reject mismatched stage, invalid date shape, duplicate or invalid problem IDs; don't show cached challenge on membership/stage error. Derive displayed totals from actual authorized inventory like Flutter, solved implies answered. No changed server access or date policy. Seven new fixture cases: new, complete with errors, empty, wrong stage, duplicate inventory, network error, Free (zero daily endpoint reads). Existing resume scenario retained. Await CI, no merge/deploy/API/DB/bank changes.
+
+
+## Adaptive UX batch 14 — restore daily resume source contract (2026-12-03)
+- HEAD cc36f7c7 frontend workflow 47134885562 stopped at existing check-requested-ux-contract.mjs line 75 (first unanswered selector). Normalize solved=>answered in validated response before applying established first-unanswered selector. Keep all inventory validation and real count rules; no edits to contract test. New full CI pending; earlier browser runs still executing at observation.
