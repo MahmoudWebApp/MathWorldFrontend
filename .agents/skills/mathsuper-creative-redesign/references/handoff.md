@@ -354,3 +354,7 @@ Owner rejects generic confetti on correct answers and Premium activation and ask
 
 ## SX correction batch 1 — 2026-12-03
 Active plan: student-experience-correction-20261203.md. Web SX02 removes TopicLearningGuide and its dedicated CSS/type/icon and replaces obsolete fixture expectation with absence and search/filter assertions; preserves route, data and access gates. SX06 account menu label and Route icon aligned to sidebar. CI pending, not visual acceptance. SX01 source audit begun, cause not yet verified; next reproduce transitions across student routes. SX03–05 open. No production or Backend/Aiven/bank edits.
+
+
+### SX01-A — Web category title continuity
+Replaced legacy gradient h1 in category loading/error states with existing StudentGridHeader and category workspace layout; same category icon in settled track and legacy views. Nested route loading does not render the parent Topics title when category name is unknown. Added two held-selection browser fixtures (AR/light and EN/dark) checking actual title and color before/after response, screenshots and one final h1. This addresses concrete category cases only, not every dashboard transition. CI and visual acceptance pending; no API or release changes.

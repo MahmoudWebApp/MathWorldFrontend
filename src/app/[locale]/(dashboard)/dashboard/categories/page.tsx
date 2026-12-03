@@ -71,9 +71,9 @@ export default function StudentCategoriesPage() {
 
   if(selecting || (stageId>0&&(trackCatalog.isLoading||(!trackCatalog.currentData&&trackCatalog.isFetching)))) return <StudentCategoryLoading ar={ar}/>;
   if(stageId>0&&trackCatalog.isError&&(trackCatalog.error as {status?:number})?.status!==404)
-    return <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackCatalog.refetch()}>{ar?'تعذّر تحميل المسارات. إعادة المحاولة':'Could not load tracks. Retry'}</button></main>;
+    return <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void trackCatalog.refetch()}>{ar?'تعذّر تحميل المسارات. إعادة المحاولة':'Could not load tracks. Retry'}</button></main>;
   if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(trackSelection.isLoading||trackSelection.isError))
-    return trackSelection.isError ? <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6"><h1 className="text-gradient-math text-3xl font-extrabold">{ar?'الفئات':'Topics'}</h1><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main> : <StudentCategoryLoading ar={ar}/>;
+    return trackSelection.isError ? <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main> : <StudentCategoryLoading ar={ar}/>;
   if(trackCatalog.currentData?.Enabled&&trackSelection.data?.Enabled&&trackSelection.data.TrackId&&trackSelection.data.StageId===stageId)
     return <StudentTrackWorkspace key={trackSelection.data.TrackId} trackId={trackSelection.data.TrackId}/>;
   if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(!trackSelection.data?.TrackId||trackSelection.data.StageId!==stageId))

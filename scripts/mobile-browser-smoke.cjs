@@ -1248,6 +1248,40 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push('report scope '+label+': '+e.message);console.error('FAIL report scope',label,e.message);}
     finally{await context.close();}
    }
+   // SX01: hold selection data, assert the actual destination header before and after.
+   for(const [locale,scheme] of [['ar','light'],['en','dark']]){
+    const context=await browser.newContext({viewport:{width:768,height:900},colorScheme:scheme,reducedMotion:'reduce'});
+    const tag='sx01-topics-title-'+locale;
+    let releaseSelection;
+    const selectionGate=new Promise(resolve=>{releaseSelection=resolve;});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     await page.route(url=>url.pathname==='/api/users/learning-track',async route=>{
+      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      await selectionGate;
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{Enabled:true,StageId:1,TrackId:1,Track:track}}});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const pending=page.locator('main[aria-busy="true"] [data-student-grid-header="topics"] h1');
+     await pending.waitFor({timeout:15000});
+     const expected=locale==='ar'?'الفئات':'Topics';
+     assert.equal(await pending.innerText(),expected);
+     assert.equal(await pending.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-pending.png',animations:'disabled'});
+     releaseSelection();
+     const ready=page.locator('[data-topic-atlas] [data-student-grid-header="topics"] h1');
+     await ready.waitFor({timeout:15000});
+     assert.equal(await ready.innerText(),expected);
+     assert.equal(await ready.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+     assert.equal(await page.locator('main h1').count(),1);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'-ready.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{releaseSelection();await context.close();}
+   }
    // Exercise the actual stage loader, shared skills popover and register CTA.
    // Delay the isolated local catalog response until loader assertions finish.
    for(const [locale,width,scheme,reducedMotion] of [
