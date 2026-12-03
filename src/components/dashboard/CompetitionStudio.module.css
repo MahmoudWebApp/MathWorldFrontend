@@ -62,3 +62,23 @@
 .examPhase[data-current=true]{border-color:var(--color-primary);color:var(--color-primary)}
 .phaseNumber{display:grid;place-items:center;flex:0 0 28px;height:28px;background:color-mix(in srgb,var(--color-primary) 10%,var(--color-card));color:var(--color-primary);font-weight:800;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
 @media(max-width:639px){.missionHero,.examHero{grid-template-columns:minmax(0,1fr);padding:20px;gap:6px}.missionArt{max-width:108px;grid-row:1}.examPhase{flex-basis:100px}}
+
+/* Shared expedition language, with a red daily route and purple exam route. */
+.missionSteps{gap:clamp(4px,1.4vw,16px);isolation:isolate;margin-block:26px 8px}
+.missionSteps::before{inset-inline:6%;border-color:color-mix(in srgb,#b91c1c 42%,var(--color-border))}
+.missionStep{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;outline:0;background:var(--color-muted);width:min(100%,72px)}
+.missionStep[data-state=correct]{background:color-mix(in srgb,#16a34a 14%,var(--color-card))}
+.missionStep[data-state=review]{background:color-mix(in srgb,#d97706 14%,var(--color-card))}
+.missionStep[data-current=true]{border:0;outline:0;animation:mission-arrive .35s ease-out both}
+@keyframes mission-arrive{from{transform:scale(.88);opacity:.7}to{transform:scale(1);opacity:1}}
+.examPhases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;isolation:isolate}
+.examPhases::before{content:"";position:absolute;inset-inline:16.5%;inset-block-start:21px;border-top:2px dashed color-mix(in srgb,var(--color-primary) 40%,var(--color-border));z-index:-1}
+.examPhase{flex-direction:column;text-align:center;justify-content:flex-start;padding:0 3px 8px;border-block-end:0;gap:7px;min-width:0}
+.phaseNumber{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--color-muted);color:var(--color-muted-foreground)}
+.examPhase[data-current=true] .phaseNumber{background:var(--color-primary);color:var(--color-primary-foreground)}
+.examPhase[data-completed=true] .phaseNumber{background:color-mix(in srgb,#16a34a 15%,var(--color-card));color:#15803d}
+:global(.dark) .examPhase[data-completed=true] .phaseNumber{color:#86efac}
+.examOutcome{display:grid;gap:8px;padding:16px;border-inline-start:3px solid var(--color-primary);background:color-mix(in srgb,var(--color-primary) 5%,var(--color-card))}
+.examOutcome[data-passed=true]{border-inline-start-color:#16a34a}
+.examOutcome h3{font-weight:800;font-size:clamp(16px,2vw,20px)}
+@media(prefers-reduced-motion:reduce){.missionStep[data-current=true]{animation:none}}

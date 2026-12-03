@@ -13,3 +13,6 @@ Owner direction 2026-12-03: guided learning, not an analytics card grid. Canonic
 
 ## Batch J04 — published learning goals, 2026-12-03
 - Existing PublishedTrackDetail contains bilingual category description, skill names/descriptions and example problem titles. It does NOT supply a reviewed prerequisite graph, skill order or worked examples. Reuse scoped content in the practice destination without new Web requests. On mobile reuse catalog cache and verify track progress access before entering practice. Never call examples worked solutions or invent mastery. True curriculum order and explanatory learning modules remain separate reviewed content tasks.
+
+## Batch J05 — daily challenge and custom exam expedition
+- Align red daily mission and purple exam phases with geometric station vocabulary. Return to canonical learning journey from daily and finished exams. Preserve server question order, answer submission, completion, result, exam grading and certificate policy. No new scores or inferred mastery. Web responsive smoke currently has a React hydration failure outside the validated typecheck/build; investigate before release.
