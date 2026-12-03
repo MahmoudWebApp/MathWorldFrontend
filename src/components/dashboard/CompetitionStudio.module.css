@@ -113,3 +113,15 @@ a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
 .expeditionScene .examPhase[data-current=true] .phaseNumber{animation:mission-arrive .35s ease-out both}
 .phaseProgress{width:100%;max-width:90px;height:5px;accent-color:var(--color-primary)}
 @media(prefers-reduced-motion:reduce){a.missionNode{transition:none}a.missionNode:hover,a.missionNode:active{transform:none}.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:none}}
+
+/* Compact setup: scope and count first, technical difficulty on demand. */
+.examForm{gap:12px}.examControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.examOptions{border-block:1px solid var(--color-border);padding:8px 0}
+.examOptions summary{cursor:pointer;font-weight:750;color:var(--color-primary);min-height:44px;align-content:center}
+.examOptions label{display:block;font-size:13px;font-weight:700}
+.examOptions summary:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.examActionRail{border-block-start:0;padding-block-start:0}
+.examActionRail>button{min-height:48px}
+[data-challenge-progress] .missionSteps{margin-block:6px}
+[data-challenge-progress] .expeditionScene{padding-block:6px}
+@container(max-width:500px){.examControls{grid-template-columns:1fr}.examActionRail>button{width:100%}}

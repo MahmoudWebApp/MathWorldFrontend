@@ -115,3 +115,28 @@
  .destination{min-height:132px}
  .metric,.metric:first-child,.metric:nth-child(2){padding:clamp(16px,1.8vw,25px)}
 }
+
+/* Device correction: practice first; preserve the real progress instrument and rewards. */
+[data-home-presentation] .atlas{grid-template-areas:"map action" "metrics metrics"}
+[data-home-presentation] .map{grid-area:map}
+[data-home-presentation] .atlasRight{grid-area:action;justify-content:center}
+[data-home-presentation] .metrics{grid-area:metrics}
+[data-home-presentation] .destination{min-height:96px;justify-content:center;padding-block:8px}
+[data-home-presentation] .destination h2{font-size:clamp(20px,2.5vw,34px)}
+[data-home-presentation] .continue{min-height:64px}
+@media(max-width:700px){
+ [data-home-presentation] .atlas{grid-template-areas:"action" "map" "metrics";grid-template-columns:minmax(0,1fr)}
+ [data-home-presentation] .atlasRight{padding:12px 14px;gap:6px}
+ [data-home-presentation] .destination{min-height:52px;padding:4px 0 8px}
+ [data-home-presentation] .destinationGeometry{opacity:.24}
+ [data-home-presentation] .map{padding:8px 14px 10px}
+ [data-home-presentation] .mapHead{padding-block:6px}
+ [data-home-presentation] .mapBody{grid-template-columns:72px minmax(0,1fr);justify-items:start;align-items:center;gap:12px;padding-block:8px}
+ [data-home-presentation] .mapBody h2{text-align:start;font-size:18px}
+ [data-home-presentation] .orbit{width:72px}
+ [data-home-presentation] .orbit strong{font-size:20px;letter-spacing:normal}
+ [data-home-presentation] .metricIndex{display:none}
+ [data-home-presentation] .metric{grid-template-columns:minmax(0,1fr) auto;min-height:48px;padding:10px 14px}
+ [data-home-presentation] .continue{padding:12px;min-height:64px}
+ [data-home-presentation] .continueArrow{width:36px;height:36px}
+}

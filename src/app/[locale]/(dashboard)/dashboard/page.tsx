@@ -19,6 +19,8 @@ import { StudentAchievementsPanel } from '@/components/dashboard/StudentAchievem
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { ProblemCard } from '@/components/problems/ProblemCard';
 import { getStageAccent } from '@/lib/stageVisuals';
+import {useGetTrackSelectionQuery} from '@/store/api/stagesApi';
+import {journeyPresentation} from '@/lib/studentPresentation';
 
 export default function UserDashboardPage() {
   const locale = useLocale();
@@ -49,7 +51,13 @@ export default function UserDashboardPage() {
   const coreReady=!!journey && !!subscription && (!!dashboard || (!isLoading && !isFetching));
   const {currentData:examAvailability}=useGetCustomExamAvailabilityQuery(undefined,{skip:user?.Role!=='Student'||!coreReady,refetchOnMountOrArgChange:true});
   const journeyStarted=!!journey&&(journey.AttemptedProblems>0||journey.SolvedProblems>0);
-  const nextProblemHref = stageId>0?'/dashboard/analytics':'/learning-stage';
+  const selection=useGetTrackSelectionQuery(undefined,{skip:!journey||user?.Role!=='Student'});
+  const presentation=journeyPresentation(selection.isError||selection.isFetching?undefined:selection.currentData,journey?.StageId,trackId??undefined);
+  const young=presentation==='early'||presentation==='discovery';
+  const available=journey?.StageId===stageId&&!progressError&&journey?.LearningSessionsEnabled!==true
+    ?(journey.Categories??[]).filter(c=>Number.isSafeInteger(c.CategoryId)&&c.CategoryId>0&&c.IsLocked===false&&c.TotalProblems>0&&c.SolvedProblems<c.TotalProblems):[];
+  const next=available.find(c=>c.AttemptedProblems>0||c.SolvedProblems>0)??available[0];
+  const nextProblemHref=next&&stageId>0?(trackId&&trackId>0?'/dashboard/categories/'+trackId+'/'+next.CategoryId:'/dashboard/problems?stageId='+stageId+'&categoryId='+next.CategoryId):stageId>0?'/dashboard/analytics':'/learning-stage';
 
   useEffect(() => {
     if (!isLoading && !isError && dashboard && user?.Role === 'Student' && !dashboard.CurrentStageId) {
@@ -110,13 +118,13 @@ export default function UserDashboardPage() {
   ];
 
   return (
-    <main className={styles.workspace} data-learning-atlas>
+    <main className={styles.workspace} data-learning-atlas data-home-presentation={presentation}>
       <StudentGridHeader tone="home" icon={Home} title={ar?'الرئيسية':'Dashboard'}
         kicker={ar?'مساحة التعلّم':'LEARNING WORKSPACE'}
         description={ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}/>
       <section className={styles.atlas} aria-label={ar?'ملخص التقدم':'Progress summary'}>
         <div className={styles.map}>
-          <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{ar?'تقدّمك في المرحلة':'Your stage progress'}</span><span aria-hidden="true" dir="ltr">01—100</span></div>
+          <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{ar?'تقدّمك في المرحلة':'Your stage progress'}</span> </div>
           <div className={styles.mapBody}>
             <div className={styles.orbit} role={journey?'progressbar':undefined}
               aria-label={ar?'إنجاز المرحلة':'Stage completion'} aria-valuemin={journey?0:undefined}
@@ -151,13 +159,12 @@ export default function UserDashboardPage() {
                 <path d="M12 188H348" strokeWidth="2"/>
               </g>
             </svg>
-            <p className={styles.destinationKicker}>{ar?'مسار التعلّم':'YOUR LEARNING PATH'}</p>
-            <h2>{ar?'كل خطوة تقرّبك من الإتقان':'Every step builds mastery'}</h2>
+            <h2>{young?(ar?'لنكتشف الرياضيات!':'Let’s explore maths!'):(ar?'جاهز لتحدٍ جديد؟':'Ready for a new challenge?')}</h2>
           </div>
           <Link href={nextProblemHref}
             className={`${styles.continue} mw-button-standard mw-button-primary`} data-atlas-continue>
-            <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
-              <strong>{journeyStarted?(ar?'تابع رحلتك':'Continue your journey'):stageId>0?(ar?'ابدأ رحلتك':'Start your journey'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
+            <span><span className={styles.continueLabel}>{next?(ar?next.NameAr:next.NameEn):(ar?'خطوتك التالية':'NEXT STEP')}</span>
+              <strong>{next?(young?(ar?'تدرّب':'Practise'):(ar?'تابع التدريب':'Continue practising')):journeyStarted?(ar?'تابع رحلتك':'Continue your journey'):stageId>0?(ar?'ابدأ رحلتك':'Start your journey'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
             <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>
           </Link>
         </div>
@@ -170,9 +177,9 @@ export default function UserDashboardPage() {
           </div>
       </section>
 
-      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className={styles.actionRow+" "+styles.challengeRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'ابدأ تحدي اليوم أو تابع إنجازك':'Start or continue today’s challenge'}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{ar?'فتح التحدي':'Open challenge'}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className={styles.actionRow+" "+styles.challengeRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'مغامرة رياضية جديدة':'A new maths adventure'}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{ar?'فتح التحدي':'Open challenge'}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
       {journey?.LearningSessionsEnabled === true && stageId > 0 && <LearningSessionCards stageId={stageId} trackId={trackId} premium={isPremium}/>}
-      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className={styles.actionRow+" "+styles.examRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'امتحن نفسك واحصل على شهادة اجتياز':'Test yourself and earn an exam certificate'}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className={styles.actionRow+" "+styles.examRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'اكتشف ما تعلّمته':'Discover what you’ve learned'}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
       {journey?.CertificatesEnabled===true&&<Link href="/dashboard/certificates" className="flex items-center justify-between rounded-2xl border bg-card p-4 font-semibold"><span>{ar?'شهاداتي التعليمية':'My learning certificates'}</span><span className="text-primary">{ar?'عرض':'View'}</span></Link>}
       <div className={styles.activityGrid}>
         <div className="space-y-4"><StudentAchievementsPanel compact />{journey?.LearningSessionsEnabled === true && <SessionBadges/>}</div>

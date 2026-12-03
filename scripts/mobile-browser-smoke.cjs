@@ -452,7 +452,9 @@ if(process.argv.includes('--api')){
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
-        assert.equal((await grade.locator('[data-journey-recommendation] a').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
+        assert.equal((await grade.locator('[data-journey-recommendation] [data-journey-continue-label]').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
+        assert.equal(await grade.locator('[data-journey-recommendation][data-journey-station]').count(),1,'Recommendation is the station itself');
+        assert.equal(await grade.locator('[data-journey-sequence]').count(),0);
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
@@ -782,9 +784,14 @@ if(process.argv.includes('--api')){
         await setup.waitFor({timeout:15000});
         assert.equal(await setup.locator('select').count(),3);
         assert(await setup.locator('label').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Exam configuration label overflow');
-        assert(await setup.locator('select').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
-        assert.equal(await setup.locator('select').last().inputValue(),'10');
+        assert(await setup.locator('select:visible').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
+        assert.equal(await setup.locator('.mw-filter-field').nth(1).inputValue(),'10');
+        const options=setup.locator('[data-exam-options]');
+        assert.equal(await options.getAttribute('open'),null,'Optional controls are initially collapsed');
+        await options.locator('summary').click();
         assert(await setup.getByText(locale==='ar'?'حد النجاح: 70%':'Pass threshold: 70%',{exact:true}).isVisible());
+        await options.locator('summary').click();
+        assert.equal(await page.locator('[data-expedition="exam"]').count(),0,'No decorative path before a real exam starts');
         await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
         await page.getByText(locale==='ar'?'لا توجد امتحانات سابقة.':'No previous exams.',{exact:true}).waitFor({timeout:10000});
        }
@@ -945,14 +952,11 @@ if(process.argv.includes('--api')){
            assert.equal(await steps.count(),5);
           }else if(role==='Student'&&path==='/dashboard/exams'){
            await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
-           const ascent=page.locator('[data-expedition="exam"]');
-           await ascent.waitFor({timeout:15000});
-           assert.equal(await ascent.locator('li').count(),3);
-           assert.equal(await ascent.locator('[aria-current="step"]').count(),1);
-           assert.equal(await ascent.locator('[aria-current="step"]').getAttribute('data-completed'),'false');
-           assert.equal(await ascent.locator('button,a').count(),0,'Exam phase display cannot skip or disclose answers');
-           assert.equal(await ascent.locator('progress').count(),0,'No answering progress before an exam starts');
-           await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
+           const setup=page.locator('[data-exam-setup]');
+           await setup.waitFor({timeout:15000});
+           assert.equal(await page.locator('[data-expedition="exam"]').count(),0,'Only a started exam has a phase path');
+           assert.equal(await setup.locator('[data-exam-options]').getAttribute('open'),null);
+           await setup.screenshot({path:'mobile-browser-results/'+tag+'-exam-setup.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
@@ -1182,7 +1186,7 @@ if(process.argv.includes('--api')){
       await page.route(url=>url.pathname==='/api/users/journey',async route=>{
        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
-       return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[{CategoryId:2,NameAr:'الهندسة',NameEn:'Geometry',IsLocked:true,TotalProblems:10,SolvedProblems:2,AttemptedProblems:4},{CategoryId:1,NameAr:'الأعداد',NameEn:'Numbers',IsLocked:false,TotalProblems:10,SolvedProblems:4,AttemptedProblems:4}],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
       });
       const resumeRequests=[];
       page.on('request',req=>{if(/\/api\/users\/learning-tracks\/continue$/.test(new URL(req.url()).pathname))resumeRequests.push(req.url());});
@@ -1213,10 +1217,12 @@ if(process.argv.includes('--api')){
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       const continuation=atlas.locator('[data-atlas-continue]');
-      const expectedContinuation='/'+locale+'/dashboard/analytics';
+      const expectedContinuation='/'+locale+'/dashboard/categories/1/1';
       await page.waitForFunction(href=>document.querySelector('[data-atlas-continue]')?.getAttribute('href')===href,expectedContinuation,{timeout:15000});
-      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the canonical journey');
-      assert.equal(resumeRequests.length,0,'Home must not fetch a next problem it no longer displays');
+      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the verified unlocked topic directly');
+      assert.equal(resumeRequests.length,0,'Home reuses verified journey inventory without a next-problem request');
+      if(width<=700){const c=await continuation.boundingBox(),m=await progress.boundingBox();assert(c.y<m.y,'Practice must come before the progress ledger on mobile');}
+      if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-first-fold.png',animations:'disabled'});
       assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
 
       // A document overflow check alone misses local text/CTA collisions.
