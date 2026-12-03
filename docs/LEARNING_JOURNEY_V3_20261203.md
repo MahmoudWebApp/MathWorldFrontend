@@ -32,3 +32,6 @@ User rejected the repetitive timeline direction. Replace the station icon/text-r
 ## Mathematical Worlds — expedition scenes
 - Daily challenge: red geometric portal landscape, actual server-provided question count/order, correct/review/current states remain explicit; same next-question action.
 - Custom exams: three ascending structures (preparation, climb, summit); preserve current/completed semantics and do not disclose correctness until finalization. Both use deterministic vector scenery, no assets or requests. Previous atlas builds and smoke passed (71db4fd / 11945b5); new scene validation pending.
+
+## Visual QA — atlas polish
+Inspected actual fixture screenshots from Web artifact 15702766220 (1440 and 390 Arabic dark) and Flutter artifact 15702375685 (390 Arabic dark), not a generated mockup. Identified inherited top borders breaking continuity, excess map width/vertical spacing, repeated rectangular station labels and outlined actions. Remove the inherited borders, use compact soft captions with a single emphasized active action, preserve all original labels, mastery, access and routing. Flutter fixture header still used the old title; update fixture only. New screenshots required before visual acceptance.
