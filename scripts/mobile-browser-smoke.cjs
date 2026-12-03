@@ -1751,6 +1751,32 @@ if(process.argv.includes('--api')){
    }
 
 
+   // UX02: display profiles use only existing track detail; preserve practice access.
+   for(const [code,kind,stageId,profile] of [['grade-1','Grade',1,'early'],['grade-6','grade',1,'discovery'],['grade-12','grade',1,'independent'],['course-fixture','course',4,'professional'],['grade-99','grade',1,'standard'],['unknown','grade',1,'standard']]){
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    const tag='ux02-'+profile+'-'+code;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     await page.route(url=>url.pathname==='/api/learning-tracks/1',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+      return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{Success:true,Data:{Track:{...track,Code:code,Kind:kind,StageId:stageId},Categories:[topic],Skills:[],Examples:[]}}});
+     });
+     await page.goto(base+'/en/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const atlas=page.locator('[data-topic-atlas]');
+     await atlas.waitFor({timeout:15000});
+     assert.equal(await atlas.getAttribute('data-student-presentation'),profile);
+     const action=atlas.locator('[data-topic-primary]').first();
+     assert.equal(await action.getAttribute('href'),'/en/dashboard/categories/1/1');
+     assert.equal((await action.innerText()).trim(),profile==='early'?'Practise':'View problems');
+     assert(await atlas.getByRole('button',{name:'View skills',exact:true}).isVisible());
+     if(profile==='early')assert((await action.boundingBox()).height>=48);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // UX04 baseline: cold document entry vs same-session client navigation.
    // Fixed fixture data, no production requests, no auth headers or payloads in the report.
    for(const [name,path,ready] of [
