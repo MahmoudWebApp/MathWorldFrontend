@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,type ReactNode} from 'react';
+import styles from './StudentMathScene.module.css';
 
 type Scene='journey'|'challenge'|'exam';
 type Point=[number,number,number];
@@ -34,8 +35,9 @@ export function StudentMathScene({scene,progress,fallback}:{scene:Scene;progress
   const canvasRef=useRef<HTMLCanvasElement>(null);
   const fallbackRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    const canvas=canvasRef.current,placeholder=fallbackRef.current;
-    if(!canvas||!placeholder||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const target=canvasRef.current,fallbackNode=fallbackRef.current;
+    if(!target||!fallbackNode||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const canvas=target,placeholder=fallbackNode;
     let gl:WebGLRenderingContext|null=null;
     try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:true});}catch{return;}
     if(!gl)return;
@@ -104,7 +106,7 @@ export function StudentMathScene({scene,progress,fallback}:{scene:Scene;progress
     return cleanup;
   },[scene,progress]);
   return <div data-student-math-scene={scene} aria-hidden="true" style={{position:'relative',width:'100%',aspectRatio:'1',maxHeight:104,pointerEvents:'none'}}>
-    <div ref={fallbackRef} style={{position:'absolute',inset:0,display:'grid',placeItems:'center'}}>{fallback}</div>
+    <div ref={fallbackRef} className={styles.fallback} style={{position:'absolute',inset:0,display:'grid',placeItems:'center'}}>{fallback}</div>
     <canvas ref={canvasRef} width={208} height={208} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'contain',visibility:'hidden'}}/>
   </div>;
 }
