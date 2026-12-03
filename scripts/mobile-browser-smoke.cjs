@@ -1750,6 +1750,66 @@ if(process.argv.includes('--api')){
     finally{await context.close();}
    }
 
+
+   // UX04 baseline: cold document entry vs same-session client navigation.
+   // Fixed fixture data, no production requests, no auth headers or payloads in the report.
+   for(const [name,path,ready] of [
+     ['badges','/dashboard/achievements','[data-achievement-gallery="full"] [data-badge-state]'],
+     ['topics','/dashboard/categories','[data-topic-atlas-card]'],
+     ['journey','/dashboard/analytics','[data-current-grade-report] [data-journey-station]'],
+     ['daily','/dashboard/daily-challenge','[data-challenge-primary]'],
+   ]){
+    const tag='ux04-'+name;
+    const context=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'light',reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     let sample=null;
+     const inflight=new Map();
+     page.on('request',req=>{
+      const url=new URL(req.url());
+      if(!sample||url.hostname!=='127.0.0.1'||!url.pathname.startsWith('/api/')||req.method()!=='GET')return;
+      const item={path:url.pathname,startMs:Math.round(performance.now()-sample.start),endMs:null,status:null};
+      sample.requests.push(item);inflight.set(req,{item,start:sample.start});
+     });
+     page.on('response',res=>{const row=inflight.get(res.request());if(row)row.item.status=res.status();});
+     page.on('requestfinished',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);inflight.delete(req);}});
+     page.on('requestfailed',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);row.item.failed=true;inflight.delete(req);}});
+     async function measure(phase,navigate,selector){
+      sample={start:performance.now(),requests:[]};
+      await navigate();
+      await page.locator(selector).first().waitFor({state:'visible',timeout:15000});
+      const readyMs=Math.round(performance.now()-sample.start);
+      // Fixed observation tail includes immediate background refetches, not periodic polling.
+      await page.waitForTimeout(500);
+      const requests=sample.requests.map(row=>({...row}));
+      const counts={};
+      for(const row of requests)counts[row.path]=(counts[row.path]||0)+1;
+      const result={tag,phase,readyMs,observationTailMs:500,apiGetCount:requests.length,counts,waterfall:requests};
+      performanceSamples.push(result);
+      console.log('PERF',JSON.stringify(result));
+      assert(Number.isFinite(readyMs)&&readyMs>=0);
+      sample=null;
+     }
+     const nav=href=>page.locator('[data-student-sidebar] a[href="/en'+href+'"]').click();
+     await measure('cold',()=>page.goto(base+'/en'+path,{waitUntil:'domcontentloaded'}),ready);
+     await nav('/dashboard/settings');
+     await page.waitForURL('**/dashboard/settings');
+     await page.locator('[data-student-grid-header]').first().waitFor({state:'visible'});
+     await measure('warm',()=>nav(path),ready);
+     if(name==='topics'){
+      const practice='[data-topic-practice] a[href*="/dashboard/problems/"]';
+      const openTopic=()=>page.locator('[data-topic-atlas-card] a[href="/en/dashboard/categories/1/1"]').first().click();
+      await measure('practice-first',openTopic,practice);
+      await nav('/dashboard/categories');
+      await page.locator(ready).first().waitFor({state:'visible',timeout:15000});
+      await measure('practice-revisit',openTopic,practice);
+     }
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // UX03: exercise the existing selection route with isolated, observable writes.
    for(const [locale,scenario] of [['ar','same'],['en','different'],['ar','cancel'],['en','empty'],['ar','network'],['en','legacy'],['en','mismatch'],['ar','rejected']]){
     const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light'});
