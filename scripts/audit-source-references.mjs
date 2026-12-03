@@ -23,11 +23,16 @@ const files=walk(src);
 const known=new Set(files.map(f=>path.resolve(f)));
 const inbound=new Map(files.map(f=>[path.resolve(f),new Set()]));
 const dynamic=[];
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+const dependencies=new Map(Object.keys(manifest.dependencies??{}).map(name=>[name,new Set()]));
+const dependencyName=spec=>spec.startsWith('@')?spec.split('/').slice(0,2).join('/'):spec.split('/')[0];
 const cache=ts.createModuleResolutionCache(root,p=>p,parsed.options);
 function scan(file){
   const source=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true);
   function add(spec){
     if(!spec)return;
+    const dep=dependencyName(spec);
+    if(dependencies.has(dep))dependencies.get(dep).add(rel(file));
     const resolved=ts.resolveModuleName(spec,file,parsed.options,ts.sys,cache).resolvedModule?.resolvedFileName;
     if(resolved&&known.has(path.resolve(resolved))&&path.resolve(resolved)!==path.resolve(file))inbound.get(path.resolve(resolved)).add(rel(file));
   }
@@ -59,6 +64,14 @@ const eligible=files.filter(f=>/^src\/(components|hooks|lib|utils|store)\//.test
 const candidates=eligible.filter(f=>inbound.get(path.resolve(f)).size===0).map(rel).sort();
 console.log(JSON.stringify({scannedSourceFiles:files.length,scannedAdditionalFiles:extra.length,eligibleFiles:eligible.length,noStaticInboundCandidates:candidates,unresolvedDynamicCalls:[...new Set(dynamic)].sort(),warning:'Candidates only. Next.js conventions, generated references, string-based lookup, asset loading, tests and external consumers require manual verification. Do not delete automatically.'},null,2));
 
+// External dependencies may also be used by CSS, framework config, plugins,
+// command-line scripts, or dynamic loaders. Report, never automatically delete.
+console.log(JSON.stringify({
+  directDependencyImportCounts:Object.fromEntries([...dependencies].map(([name,uses])=>[name,uses.size])),
+  noStaticDirectImports:[...dependencies].filter(([,uses])=>uses.size===0).map(([name])=>name),
+  warning:'No static JS/TS import is only a candidate, not proof a package is unused.'
+},null,2));
+
 // Guard retired modules against real identifier and string-literal references.
 // Comments and documentation are not executable references.
 for(const file of [...files,...extra]){
@@ -66,7 +79,7 @@ for(const file of [...files,...extra]){
   const source=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true);
   function guard(n){
     const value=ts.isIdentifier(n)||ts.isStringLiteralLike(n)?n.text:'';
-    if(/^(?:ProblemFilters|StagePremiumCard)$/.test(value)||/home\/StatsSection(?:\b|\.)|(?:components\/ui|\/ui)\/(?:Select|Textarea)(?:\b|\.)/.test(value)||(/\/components\/home\//.test('/'+rel(file))&&/^\.\/StatsSection(?:\b|\.)/.test(value))){
+    if(/^(?:ProblemFilters|StagePremiumCard)$/.test(value)||/home\/StatsSection(?:\b|\.)|(?:components\/ui|\/ui)\/(?:Select|Textarea|Input)(?:\b|\.)/.test(value)||(/\/components\/home\//.test('/'+rel(file))&&/^\.\/StatsSection(?:\b|\.)/.test(value))){
       throw new Error('Retired component reference: '+rel(file));
     }
     ts.forEachChild(n,guard);
