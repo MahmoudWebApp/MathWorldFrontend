@@ -129,3 +129,29 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 .mapHost{position:relative;max-width:840px;width:100%;margin-inline:auto;isolation:isolate}
 .mapHost .stations[data-journey-map]{z-index:1;background-color:transparent}
 .mapHost canvas{border-radius:inherit}
+
+/* Journey landscape: the road and worlds are the visual hierarchy. */
+.mapHost{--road-edge:color-mix(in srgb,var(--color-primary) 36%,var(--color-border));--road-surface:color-mix(in srgb,var(--color-primary) 13%,var(--color-card));--road-center:color-mix(in srgb,var(--color-primary) 43%,var(--color-muted-foreground));max-width:880px;padding:20px 0 16px;background:radial-gradient(ellipse at 16% 25%,#5c24ff12,transparent 42%),radial-gradient(ellipse at 86% 65%,#ff239910,transparent 38%);border:0}
+.mapHost .stations[data-journey-map]{border:0;padding:0;background-size:24px 24px;background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--color-primary) 16%,transparent) 1px,transparent 0)}
+.mapEndpoint{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--color-muted-foreground);font-size:12px;font-weight:750}
+.mapEndpoint .endpointIcon{width:44px;height:44px;display:grid;place-items:center;background:var(--color-card);border:2px solid var(--road-edge);color:var(--color-primary);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.mapEndpoint[data-map-start]{flex-direction:column-reverse;padding-bottom:0}.mapEndpoint[data-map-finish]{padding-top:0}
+.mapEndpoint[data-map-finish][data-complete=true] .endpointIcon{color:#16803c;border-color:#16803c}
+.stations[data-journey-map] .worldEntry{grid-template-columns:46% minmax(0,54%);min-height:190px;padding-block:20px}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{grid-template-columns:minmax(0,54%) 46%}
+.stations[data-journey-map] .stationMark{width:clamp(98px,21vw,148px);max-width:90%}
+.worldPlatform{position:relative;display:grid;place-items:center;padding:8px;isolation:isolate}
+.worldPlatform::before{content:"";position:absolute;inset:7%;z-index:-1;background:var(--color-card);border:1px solid color-mix(in srgb,var(--station-accent) 38%,transparent);clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);box-shadow:0 8px 20px #0002}
+.station[data-current=true] .worldPlatform::before{background:color-mix(in srgb,var(--station-accent) 16%,var(--color-card))}
+.stations[data-journey-map] .station[data-current=true] .stationMark{filter:drop-shadow(0 0 14px #ff239955)}
+.stations[data-journey-map] .stationText{background:none;border:none;margin-inline:8px;padding:8px 6px;gap:5px}
+.stations[data-journey-map] .station[data-current=true] .stationText{border:0;background:transparent}
+.stations[data-journey-map] .stationText h3{font-size:clamp(16px,2.3vw,23px);line-height:1.25}
+.stations[data-journey-map] .stationText .stationAction{width:fit-content;max-width:100%;border-radius:6px;padding:8px 12px}
+.mapRail path.roadEdge{stroke:var(--road-edge);stroke-width:22;stroke-dasharray:none}
+.mapRail path.roadSurface{stroke:var(--road-surface);stroke-width:16;stroke-dasharray:none}
+.mapRail path.roadSurface[data-traversed=true]{stroke:#259e66;stroke-width:16}
+.mapRail path.roadCenter{stroke:var(--road-center);stroke-width:2;stroke-dasharray:4 9}
+@media(max-width:400px){.stations[data-journey-map] .worldEntry{min-height:176px}.stations[data-journey-map] .stationMark{max-width:96%;width:110px}.stations[data-journey-map] .stationText{margin-inline:3px;padding:4px}.stations[data-journey-map] .stationText .stationAction{padding:8px 6px}.mapRail path.roadEdge{stroke-width:18}.mapRail path.roadSurface{stroke-width:13}}
+[data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:202px}
+[data-journey-presentation=professional] .stations[data-journey-map] .station[data-current=true] .stationMark{filter:none}
