@@ -100,7 +100,7 @@ export const CATEGORY_BRAND_STYLES: CategoryBrandStyle[] = [
   },
 ];
 
-// Match the four educational stage identities already used by StagePremiumCard
+// Match the four educational stage identities used by the current stage grid
 // and Flutter's AppColors.stageCyan/Orange/Green/Violet. Unlike category-id
 // cycling, this keeps every topic in one stage visually related.
 export const STAGE_CATEGORY_BRAND_STYLES: readonly CategoryBrandStyle[] = [

@@ -103,8 +103,8 @@
 .expeditionScene .missionStep[data-current=true]{color:white;filter:drop-shadow(0 0 9px #ff5769)}
 .expeditionScene .missionStep[data-current=true]>[data-expedition-gate]{color:#ffb4bc}
 .expeditionScene .missionStep[data-current=true] .stepNumber{font-size:clamp(17px,3vw,26px)}
-.expeditionScene .examPhases{max-width:750px;margin:auto;padding-block:54px 0;align-items:end;gap:6px}
-.expeditionScene .examPhase{transform:translateY(calc(-1 * var(--expedition-rise)));color:#e7d8ff;position:relative;display:grid;justify-items:center;align-content:end;gap:4px}
+.expeditionScene .examPhases{max-width:750px;margin:auto;gap:6px}
+.expeditionScene .examPhase{color:#e7d8ff;position:relative;display:grid;justify-items:center;gap:4px}
 .expeditionScene .phaseNumber{width:min(100%,134px);height:auto;aspect-ratio:100/106;clip-path:none;position:relative;isolation:isolate;background:none;color:#e7d8ff}
 .expeditionScene .phaseNumber>[data-expedition-gate]{color:#b79af7}
 .expeditionScene .phaseEmblem{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:25px;height:25px;border:1px solid #c5a6ff88;background:#2c1e49;color:white;font-size:13px;border-radius:50%}
