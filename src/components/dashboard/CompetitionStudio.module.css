@@ -125,3 +125,10 @@ a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
 [data-challenge-progress] .missionSteps{margin-block:6px}
 [data-challenge-progress] .expeditionScene{padding-block:6px}
 @container(max-width:500px){.examControls{grid-template-columns:1fr}.examActionRail>button{width:100%}}
+
+/* Only the active exam's selection is emphasized; never reveal correctness. */
+[data-competition-studio=exams] .answerChoice{display:flex;align-items:center;gap:10px;min-height:52px;text-align:start;min-width:0;transition:border-color .15s,background .15s}
+.answerMark{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid var(--color-border);border-radius:50%}
+.answerChoice[aria-pressed=true] .answerMark{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-primary-foreground)}
+[data-challenge-progress] .missionStep[data-current=true] .missionNode{filter:drop-shadow(0 3px 5px #b91c1c35)}
+@media(prefers-reduced-motion:reduce){[data-competition-studio=exams] .answerChoice{transition:none}}

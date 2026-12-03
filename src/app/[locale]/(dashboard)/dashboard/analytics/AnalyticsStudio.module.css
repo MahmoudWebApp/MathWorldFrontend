@@ -91,3 +91,15 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 .station[data-current=true] .stationText{border-inline-start:3px solid var(--station-accent);background:color-mix(in srgb,var(--station-accent) 8%,var(--color-card))}
 @media(min-width:900px){.stationText{grid-template-columns:minmax(0,1fr) auto;align-items:center}.stationText strong{grid-row:auto}.stationText .stationAction{grid-row:auto}.stationText h2{grid-column:1/-1}}
 @media(max-width:600px){.stationMark{width:66px}.worldEntry{min-height:82px}.stationText{padding-inline:8px}}
+
+/* Give the real next station a clear playable affordance, not another card. */
+.station[data-current=true] .stationText .stationAction{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 14px;background:var(--color-primary);
+  color:var(--color-primary-foreground);text-decoration:none;
+}
+.station[data-current=true] .stationMark{filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--station-accent) 24%,transparent))}
+[data-journey-presentation=early] .stationText h3{font-size:clamp(17px,1.8vw,22px)}
+[data-journey-presentation=early] .worldEntry{min-height:100px}
+[data-journey-presentation=discovery] .stationRail span[data-traversed=true]{width:3px}
+[data-journey-presentation=professional] .stationMark{filter:none}

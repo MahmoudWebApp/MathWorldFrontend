@@ -13,7 +13,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useSelector} from 'react-redux';
 import type {RootState} from '@/store';
 import {skipToken} from '@reduxjs/toolkit/query';
-import {Route,FileDown,FileSpreadsheet,LockKeyhole,Printer,RefreshCw,Target,Star,Compass,Download} from 'lucide-react';
+import {Route,FileDown,FileSpreadsheet,LockKeyhole,Printer,RefreshCw,Target,Star,Compass,Download,Play} from 'lucide-react';
 import {Link} from '@/i18n/routing';
 import {LockedPremiumDialog} from '@/components/premium/LockedPremiumDialog';
 import {MathWorldSkeleton} from '@/components/ui/MathWorldLoading';
@@ -259,7 +259,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         const nextComplete=done&&completed(m.topics[i+1]);
         const worldContent=<><div className={studio.stationMark}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div>
           <div className={studio.stationText}>{current?<h2 className={studio.stationIndex}>{ar?'خطوتك التالية':'Your next step'}</h2>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
-            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true">{continueLabel}</span>}</div></>;
+            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true"><Play size={16} fill="currentColor" aria-hidden="true"/>{continueLabel}</span>}</div></>;
         return <li className={studio.station} data-journey-station data-journey-recommendation={current?true:undefined} key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
           <span className={studio.stationRail} aria-hidden="true">{i>0&&<span data-traversed={previousComplete}/>}<i/>{i<m.topics.length-1&&<span data-traversed={nextComplete}/>}</span>
           {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?continueLabel:(ar?'استكشف المحطة':'Explore station'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}

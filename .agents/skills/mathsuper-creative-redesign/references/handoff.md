@@ -499,3 +499,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Owner request: concise learner copy — 2026-12-03
 - Shorten visible bilingual journey, exam and daily challenge copy only. Keep essential pass/fail, correct/review counts, permissions, export actions and destructive warnings. No unrelated page or navigation changes. Preserve test-sensitive action labels. CI and visual review pending.
+
+
+## Scoped interaction polish — 2026-12-03
+- Make the actual recommended station's existing link visibly playable; larger early-grade touch surface and readable title, calm professional styling. Exam selection gets a neutral selection indicator only (no correctness). Daily current node emphasis. No additional links, routes, rewards, API or unrelated UI. CI and visual review pending.
