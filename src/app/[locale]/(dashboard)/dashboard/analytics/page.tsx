@@ -210,7 +210,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
   const progress=ratio(m.solved,m.total);
   const allDone=m.total!==undefined&&m.total>0&&m.solved>=m.total;
   // A recommendation is a practice continuation, not a curriculum/mastery claim.
-  const available=m.topics.filter(t=>(basic?t.locked===false:t.locked!==true)&&typeof t.total==='number'&&t.total>0&&t.solved<t.total);
+  const available=m.topics.filter(t=>t.id>0&&(basic?t.locked===false:t.locked!==true)&&typeof t.total==='number'&&t.total>0&&t.solved<t.total);
+  const completed=(t:Topic|undefined)=>!!t&&typeof t.total==='number'&&t.total>0&&t.solved>=t.total;
   const next=available.find(t=>t.attempts>0||t.solved>0)??available[0];
   const topicHref=(id:number)=>trackId&&trackId>0&&id>0?`/dashboard/categories/${trackId}/${id}`:null;
   const nextHref=next?topicHref(next.id):null;
@@ -243,15 +244,28 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
         const current=t.id===next?.id;
-        const accessible=basic?t.locked===false:t.locked!==true;
+        const accessible=(basic?t.locked===false:t.locked!==true)&&typeof t.total==='number'&&t.total>0;
         const href=accessible?topicHref(t.id):null;
+        const previousComplete=done&&completed(m.topics[i-1]);
+        const nextComplete=done&&completed(m.topics[i+1]);
+        const x=i%2===0?25:75;
+        const narrowX=i%2===0?26:50;
         return <li className={studio.station} data-journey-station key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
+          <svg className={studio.stationPath} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {i>0&&<path data-traversed={previousComplete} d={`M50 0 C50 24 ${x} 26 ${x} 50`} vectorEffect="non-scaling-stroke"/>}
+            {i<m.topics.length-1&&<path data-traversed={nextComplete} d={`M${x} 50 C${x} 74 50 76 50 100`} vectorEffect="non-scaling-stroke"/>}
+          </svg>
+          <svg className={studio.stationPathNarrow} viewBox="0 0 76 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {i>0&&<path data-traversed={previousComplete} d={`M38 0 C38 24 ${narrowX} 26 ${narrowX} 50`} vectorEffect="non-scaling-stroke"/>}
+            {i<m.topics.length-1&&<path data-traversed={nextComplete} d={`M${narrowX} 50 C${narrowX} 74 38 76 38 100`} vectorEffect="non-scaling-stroke"/>}
+          </svg>
           <div className={studio.stationMark}><svg viewBox="0 0 64 64" aria-hidden="true">
-            <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" opacity=".14" strokeWidth="3"/>
-            {p!==null&&<circle cx="32" cy="32" r="27" pathLength="100" stroke="currentColor" strokeWidth="3" strokeDasharray={p+' 100'} transform="rotate(-90 32 32)" fill="none"/>}
-            {done?<path d="M21 32l8 8 15-17" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>:<><path d="M32 13 48 22 48 42 32 51 16 42 16 22Z" stroke="currentColor" fill="none" opacity=".45"/><text x="32" y="39" textAnchor="middle" fontSize="22" fontWeight="bold" fill="currentColor">{['π','ƒ','%','△','∑','±','≤','∞'][i%8]}</text></>}
+            <path className={studio.stationHex} d="M32 2 58 17 58 47 32 62 6 47 6 17Z" stroke="currentColor" strokeWidth="1.5"/>
+            <circle cx="32" cy="32" r="23" fill="none" stroke="currentColor" opacity=".16" strokeWidth="2"/>
+            {p!==null&&<circle cx="32" cy="32" r="23" pathLength="100" stroke="currentColor" strokeWidth="2.5" strokeDasharray={p+' 100'} transform="rotate(-90 32 32)" fill="none"/>}
+            {t.locked===true?<><rect x="24" y="29" width="16" height="13" rx="2" stroke="currentColor" fill="none" strokeWidth="2"/><path d="M27 29v-5a5 5 0 0 1 10 0v5" stroke="currentColor" fill="none" strokeWidth="2"/></>:done?<path d="M21 32l8 8 15-17" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>:<><path d="M32 13 48 22 48 42 32 51 16 42 16 22Z" stroke="currentColor" fill="none" opacity=".45"/><text x="32" y="39" textAnchor="middle" fontSize="22" fontWeight="bold" fill="currentColor">{['π','ƒ','%','△','∑','±','≤','∞'][i%8]}</text></>}
           </svg></div>
-          <div className={studio.stationText}><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
+          <div className={studio.stationText}><span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{basic&&t.mastered!==undefined&&<small>{ar?'متقنة':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<Link href={href} className={studio.stationAction}>{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</Link>}</div>
         </li>
       })}</ul>}

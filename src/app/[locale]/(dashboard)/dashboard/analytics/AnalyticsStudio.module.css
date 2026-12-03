@@ -64,17 +64,34 @@
 
 .ratio{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums;max-width:100%}
 
-/* V3: a responsive, logical-direction journey, not a card grid. */
-.stations{display:flex;flex-direction:column;position:relative;gap:22px;padding:12px clamp(8px,2vw,24px);isolation:isolate;background-image:linear-gradient(to right,color-mix(in srgb,var(--color-primary) 6%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--color-primary) 6%,transparent) 1px,transparent 1px);background-size:28px 28px}
-.stations::before{content:"";position:absolute;inset-block:24px;inset-inline-start:50%;border-inline-start:2px dashed color-mix(in srgb,var(--color-primary) 55%,var(--color-border));z-index:-1}
-.station{width:calc(50% - 24px);min-height:110px;align-self:flex-start;border-block-start:1px solid var(--color-border);padding:16px;scroll-margin-top:100px}
-.station:nth-child(even){align-self:flex-end}
-.station::after{content:"";position:absolute;inset-inline-start:100%;inset-block-start:50%;width:26px;border-block-start:2px dashed color-mix(in srgb,var(--color-primary) 55%,var(--color-border))}
-.station:nth-child(even)::after{inset-inline-start:auto;inset-inline-end:100%}
-.station[data-current=true]{border:2px solid var(--color-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-primary) 12%,transparent)}
+/* V3: geometry-first journey. Each row owns two curve halves so the
+   route remains continuous even when translated text changes row height. */
+.stations{display:block;position:relative;max-width:900px;width:100%;margin-inline:auto;padding:0;isolation:isolate;background-image:linear-gradient(to right,color-mix(in srgb,var(--color-primary) 5%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--color-primary) 5%,transparent) 1px,transparent 1px);background-size:28px 28px}
+.station{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:0;position:relative;width:100%;min-height:144px;border:0;background:transparent;padding:16px 0;scroll-margin-top:100px;--station-accent:var(--color-primary)}
+.station:nth-child(n){--station-accent:var(--color-primary)}
+.station[data-started=false]:not([data-current=true]){--station-accent:var(--color-muted-foreground)}
+.station[data-locked=true]{--station-accent:var(--color-muted-foreground)}
+.stationPath,.stationPathNarrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:visible}
+.stationPath path,.stationPathNarrow path{fill:none;stroke:color-mix(in srgb,var(--color-primary) 42%,var(--color-border));stroke-width:2;stroke-dasharray:5 6;stroke-linecap:round}
+.stationPath path[data-traversed=true],.stationPathNarrow path[data-traversed=true]{stroke:#16803c;stroke-dasharray:none;stroke-width:2.5}
+:global(.dark) .stationPath path[data-traversed=true],:global(.dark) .stationPathNarrow path[data-traversed=true]{stroke:#4ade80}
+:global([dir=rtl]) .stationPath,:global([dir=rtl]) .stationPathNarrow{transform:scaleX(-1)}
+.stationPathNarrow{display:none}
+.stationMark{width:76px;justify-self:center;grid-column:1;grid-row:1;position:relative;color:var(--station-accent);background:var(--color-card);clip-path:polygon(50% 0,94% 24%,94% 76%,50% 100%,6% 76%,6% 24%)}
+.station:nth-child(even) .stationMark{grid-column:2}
+.stationHex{fill:color-mix(in srgb,var(--color-card) 90%,currentColor)}
+.station[data-current=true] .stationMark{color:var(--color-primary);animation:journey-arrive .42s ease-out both}
+.station[data-current=true] .stationHex{fill:color-mix(in srgb,var(--color-primary) 16%,var(--color-card));stroke-width:2.5}
 .station[data-complete=true] .stationMark{color:#16803c}
 :global(.dark) .station[data-complete=true] .stationMark{color:#4ade80}
-.station[data-locked=true]{--station-accent:var(--color-muted-foreground)}
-.stationAction{font-size:13px;font-weight:750;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;width:fit-content}
+.stationText{grid-column:2;grid-row:1;position:relative;padding:14px 18px;max-width:100%;align-self:center;border-inline-start:2px solid color-mix(in srgb,var(--station-accent) 30%,var(--color-border));background:color-mix(in srgb,var(--color-card) 94%,transparent)}
+.station:nth-child(even) .stationText{grid-column:1}
+.station[data-current=true] .stationText{border-inline-start-color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 7%,var(--color-card))}
+.stationText h3{font-size:clamp(15px,1.8vw,20px)}
+.stationText .stationIndex{font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--color-muted-foreground)}
+.stationText strong{color:var(--color-foreground)}
+.stationAction{font-size:13px;font-weight:750;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
 .stationAction:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
-@media(max-width:700px){.stations{padding-inline-start:30px;padding-inline-end:0;gap:16px}.stations::before{inset-inline-start:12px}.station,.station:nth-child(even){width:100%;align-self:stretch}.station::after,.station:nth-child(even)::after{inset-inline-start:auto;inset-inline-end:100%;width:19px}}
+@keyframes journey-arrive{from{transform:scale(.88);opacity:.7}to{transform:scale(1);opacity:1}}
+@media(max-width:700px){.station{grid-template-columns:76px minmax(0,1fr);min-height:130px;padding:12px 0}.stationPath{display:none}.stationPathNarrow{display:block;width:76px;inset-inline-end:auto}.stationMark,.station:nth-child(even) .stationMark{width:52px;grid-column:1;justify-self:start}.station:nth-child(even) .stationMark{justify-self:end}.stationText,.station:nth-child(even) .stationText{grid-column:2;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.station[data-current=true] .stationMark{animation:none}}

@@ -7,3 +7,6 @@ Owner direction 2026-12-03: guided learning, not an analytics card grid. Canonic
 4. Red daily mission and custom exam journey: use existing actual server state, preserve grading, time, entitlement, certificate and attempt rules; no new streak or rewards without support.
 5. Cross-platform verification: no duplicated analytics or requests on mount; scope invalidation, reset, Free first two categories, Premium access, completed/empty/error/unknown, grade switching, exports, responsive screenshots, reduced motion, actual devices.
 6. Merge/deploy/APK only after review/approval; no production changes in this branch.
+
+## Batch J03 visual refinement — 2026-12-03
+- Alternating standalone geometric station markers, continuous responsive curve halves aligned to variable-height rows; complete adjacent segments only when both topics are completed. No fabricated progression, no continuous animation. Labels remain real, accessible and scope-bound. Mobile-width rail preserves text space. Flutter parity and CI/visual acceptance remain separate gates.
