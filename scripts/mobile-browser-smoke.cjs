@@ -1343,6 +1343,74 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{releaseSelection();await context.close();}
    }
+   // SX01: exercise the actual persistent sidebar, not independent page loads.
+   // The only allowed outgoing heading is the exact source snapshot until
+   // the first destination frame commits. After that no source/legacy title.
+   for(const [locale,scheme] of [['ar','light'],['en','dark']]){
+    const context=await browser.newContext({viewport:{width:1440,height:900},colorScheme:scheme,reducedMotion:'reduce'});
+    const tag='sx01-sidebar-navigation-'+locale;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const routes=[
+      ['/dashboard','home','الرئيسية','Dashboard'],
+      ['/dashboard/categories','topics','الفئات','Topics'],
+      ['/dashboard/analytics','journey','رحلتي التعليمية','My Learning Journey'],
+      ['/dashboard/daily-challenge','challenge','تحدي اليوم','Daily challenge'],
+      ['/dashboard/exams','exam','الامتحانات المخصصة','Custom exams'],
+     ].map(([path,tone,ar,en])=>({href:'/'+locale+path,tone,title:locale==='ar'?ar:en}));
+     await page.goto(base+routes[0].href,{waitUntil:'domcontentloaded'});
+     const headerSelector='[data-student-workspace-content] [data-student-grid-header] h1';
+     await page.locator('[data-learning-atlas] [data-student-grid-header="home"] h1').waitFor({timeout:15000});
+     const expectedFrame=route=>[{tone:route.tone,title:route.title,color:'rgb(255, 255, 255)'}];
+     const evidence=[];
+     let source=routes[0];
+     for(const target of [...routes.slice(1),routes[0]]){
+      await page.evaluate(()=>{
+       if(window.__sxSidebarRaf)cancelAnimationFrame(window.__sxSidebarRaf);
+       window.__sxSidebarFrames=[];
+       let previous='';
+       function sample(){
+        const headings=Array.from(document.querySelectorAll('[data-student-workspace-content] h1'))
+         .filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
+         .map(el=>({tone:el.closest('[data-student-grid-header]')?.getAttribute('data-student-grid-header')??null,
+          title:el.textContent.trim(),color:getComputedStyle(el).color}));
+        const record={path:location.pathname,headings};
+        const encoded=JSON.stringify(record);
+        if(encoded!==previous){window.__sxSidebarFrames.push(record);previous=encoded;}
+        window.__sxSidebarRaf=requestAnimationFrame(sample);
+       }
+       sample();
+      });
+      const link=page.locator('[data-student-sidebar] [data-student-navigation] a[href="'+target.href+'"]');
+      await link.waitFor({timeout:15000});
+      await link.click();
+      await page.waitForURL(url=>url.pathname===target.href,{timeout:15000});
+      await page.locator('[data-student-workspace-content] [data-student-grid-header="'+target.tone+'"] h1').waitFor({timeout:15000});
+      await page.waitForFunction(tone=>window.__sxSidebarFrames.some(f=>f.headings.some(h=>h.tone===tone)),target.tone,{timeout:15000});
+      const frames=await page.evaluate(()=>{
+       cancelAnimationFrame(window.__sxSidebarRaf);
+       return window.__sxSidebarFrames;
+      });
+      evidence.push({source:source.href,target:target.href,frames});
+      // Preserve diagnostic evidence even if the following assertions fail.
+      fs.writeFileSync('mobile-browser-results/'+tag+'.json',JSON.stringify(evidence,null,2));
+      let committed=false;
+      for(const frame of frames){
+       if(!frame.headings.length)continue;
+       if(!committed&&JSON.stringify(frame.headings)===JSON.stringify(expectedFrame(source)))continue;
+       committed=true;
+       assert.deepEqual(frame.headings,expectedFrame(target),'Unexpected visible heading during '+source.href+' -> '+target.href+' at '+frame.path);
+      }
+      assert(committed,'Must observe a committed destination frame');
+      assert.equal(await page.locator(headerSelector).count(),1);
+      source=target;
+     }
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // Exercise the actual stage loader, shared skills popover and register CTA.
    // Delay the isolated local catalog response until loader assertions finish.
    for(const [locale,width,scheme,reducedMotion] of [
