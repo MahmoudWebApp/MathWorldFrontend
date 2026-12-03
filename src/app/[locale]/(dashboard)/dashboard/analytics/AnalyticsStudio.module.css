@@ -103,3 +103,25 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 [data-journey-presentation=early] .worldEntry{min-height:100px}
 [data-journey-presentation=discovery] .stationRail span[data-traversed=true]{width:3px}
 [data-journey-presentation=professional] .stationMark{filter:none}
+
+/* Owner-approved map: alternating mathematical worlds, not a vertical list. */
+.journeySummary{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(80px,18vw,160px);gap:14px;padding:clamp(14px,3vw,26px);color:#fff;background-color:#251747;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:28px 28px}
+.summaryCopy{min-width:0}.summaryCopy h2{font-size:clamp(17px,2vw,23px);font-weight:800}.summaryCopy p{font-size:14px;color:#e7d9ff}.summaryArt{align-self:center;display:grid;place-items:center}.summaryActions{grid-column:1/-1}
+.journeySummary .highlights{grid-column:1/-1;border-color:#ffffff30}.journeySummary .highlights>div{color:#e6d9ff;padding:10px 6px;gap:4px 8px}.journeySummary .highlights>div+div{border-color:#ffffff30}.journeySummary .highlights span{color:#e6d9ff}.journeySummary .highlights .gold strong,.journeySummary .highlights .gold svg{color:#ffd700;-webkit-text-stroke:0}
+.stations[data-journey-map]{position:relative;max-width:840px;width:100%;margin-inline:auto;isolation:isolate;padding:12px 0;background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--color-primary) 12%,transparent) 1px,transparent 0);background-size:20px 20px;border:1px solid var(--color-border)}
+.stations[data-journey-map] .station{display:block;min-height:0}
+.stations[data-journey-map] .worldEntry{display:grid;grid-template-columns:42% minmax(0,58%);min-height:144px;padding:10px 0;align-items:center}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{grid-template-columns:minmax(0,58%) 42%}
+.stations[data-journey-map] .station:nth-child(even) .stationMark{grid-column:2}
+.stations[data-journey-map] .station:nth-child(even) .stationText{grid-column:1}
+.stations[data-journey-map] .stationMark{width:clamp(72px,18vw,116px);max-width:85%;z-index:2}
+.stations[data-journey-map] .stationText{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;align-self:center;padding:10px 12px;border:none;gap:4px;margin-inline:6px;background:var(--color-card);min-width:0}
+.stations[data-journey-map] .station[data-current=true] .stationText{border:1px solid var(--station-accent);background:color-mix(in srgb,var(--station-accent) 8%,var(--color-card))}
+.stations[data-journey-map] .stationAction{width:100%;min-width:0;white-space:normal;text-align:center}
+.mapRail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:-1}
+.mapRail path{fill:none;stroke:color-mix(in srgb,var(--color-primary) 30%,var(--color-border));stroke-width:5;stroke-linecap:round;stroke-dasharray:4 9}
+.mapRail path[data-traversed=true]{stroke:#38b976;stroke-width:5;stroke-dasharray:none}
+[dir=rtl] .mapRail{transform:scaleX(-1)}
+@media(max-width:400px){.stations[data-journey-map] .stationText{padding:8px;margin-inline:4px}.stations[data-journey-map] .worldEntry{min-height:128px}.stations[data-journey-map] .stationAction{padding:8px 5px;font-size:12px}.journeySummary .highlights svg{width:18px;height:18px}}
+[data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:158px}
+[data-journey-presentation=professional] .stations[data-journey-map]{background-size:28px 28px}

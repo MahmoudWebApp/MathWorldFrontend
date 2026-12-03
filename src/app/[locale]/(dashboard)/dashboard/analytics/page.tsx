@@ -196,9 +196,8 @@ export default function PremiumAnalyticsPage(){
           {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
       </Dialog>;
-  const readyJourney=isStudent&&!!entitlement.currentData&&!entitlement.isError&&!entitlement.isLoading&&(premium?!failure&&!waiting&&!!j&&!!model:!!basicData);
   return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
-    {!readyJourney&&<StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'} icon={Route}/>}
+    <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'} icon={Route}/>
     {!isStudent?<section className={studio.notice}>{ar?'سجّل الدخول بحساب طالب.':'Sign in with a student account.'} <Link href="/login" className="text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</Link></section>:
     entitlement.isLoading||entitlement.isFetching&&!entitlement.currentData?<MathWorldSkeleton kind="report" count={3}/>:
     entitlement.isError||!entitlement.currentData?<section role="alert" className={studio.notice}><p>{ar?'تعذّر التحقق من اشتراكك.':'Could not verify your subscription.'}</p><button className="text-primary" onClick={()=>void entitlement.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>:
@@ -226,11 +225,12 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
   const topicHref=(id:number)=>Number.isSafeInteger(id)&&id>0?(trackId&&trackId>0?`/dashboard/categories/${trackId}/${id}`:stageId&&stageId>0?`/dashboard/problems?stageId=${stageId}&categoryId=${id}`:null):null;
   const nextHref=next?topicHref(next.id):null;
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
-    <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'}
-      kicker={m.name}
-      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، هيا نتعلم!':'Let’s learn!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'خطوة جديدة!':'A new step!')}
-       actions={actions}
-      art={<StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
+    <section className={studio.journeySummary} data-journey-summary>
+      <div className={studio.summaryCopy}><h2>{m.name}</h2><p>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، هيا نتعلم!':'Let’s learn!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'خطوة جديدة!':'A new step!')}</p>
+
+        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
+        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
+      </div><div className={studio.summaryArt}><StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
         <circle cx="130" cy="120" r="95" fill="none" stroke="#fff" strokeOpacity=".13" strokeDasharray="2 7"/>
         <ellipse cx="130" cy="120" rx="117" ry="51" transform="rotate(-32 130 120)" stroke="#c7afff" strokeOpacity=".65" fill="none"/>
@@ -241,15 +241,18 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         <text x="105" y="146" fontSize="27" fill="white" textAnchor="middle">π</text><text x="155" y="146" fontSize="25" fill="white" textAnchor="middle">∑</text>
         <circle cx="227" cy="64" r="6" fill="#ff2399"/><circle cx="33" cy="172" r="5" fill="#f3cf82"/>
         <path d="M24 35h15m-7.5-7.5v15 M220 199h16m-8-8v16" stroke="#d7c2ff" strokeWidth="2"/>
-      </svg>}/> }>
-        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
-        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
-    </StudentGridHeader>
+      </svg>}/></div>
+    <div className={studio.highlights} data-grade-metrics={basic?undefined:true} style={basic?{gridTemplateColumns:"1fr"}:undefined}>
+      {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{ar?'دقة إجاباتك':'Answer accuracy'}</span></div>}
+      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك':'Your points'}</span></div>
+    </div>
+      {actions&&<div className={studio.summaryActions}>{actions}</div>}
+    </section>
     <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
       <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your stations')}</h2></div></div>
       {m.topics.length===0?<p className="text-muted-foreground">{ar?'لا توجد محطات بعد.':'No stations yet.'}</p>:
-      <ul className={studio.stations}>{m.topics.map((t,i)=>{
+      <ul className={studio.stations} data-journey-map>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
         const current=t.id===next?.id;
@@ -261,15 +264,15 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
           <div className={studio.stationText}>{current?<h2 className={studio.stationIndex}>{ar?'خطوتك التالية':'Your next step'}</h2>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true"><Play size={16} fill="currentColor" aria-hidden="true"/>{continueLabel}</span>}</div></>;
         return <li className={studio.station} data-journey-station data-journey-recommendation={current?true:undefined} key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
-          <span className={studio.stationRail} aria-hidden="true">{i>0&&<span data-traversed={previousComplete}/>}<i/>{i<m.topics.length-1&&<span data-traversed={nextComplete}/>}</span>
+          <svg className={studio.mapRail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {i>0&&<path data-traversed={previousComplete} d={i%2===0?'M50 0 C50 25 21 22 21 50':'M50 0 C50 25 79 22 79 50'} vectorEffect="non-scaling-stroke"/>}
+            {i<m.topics.length-1&&<path data-traversed={nextComplete} d={i%2===0?'M21 50 C21 78 50 75 50 100':'M79 50 C79 78 50 75 50 100'} vectorEffect="non-scaling-stroke"/>}
+          </svg>
           {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?continueLabel:(ar?'استكشف المحطة':'Explore station'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}
         </li>
       })}</ul>}
     </section>
-    <div className={studio.highlights} data-grade-metrics={basic?undefined:true} style={basic?{gridTemplateColumns:"1fr"}:undefined}>
-      {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{ar?'دقة إجاباتك':'Answer accuracy'}</span></div>}
-      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك':'Your points'}</span></div>
-    </div>
+
 
     {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{ar?'استكشف المزيد':'Explore more'}</h2><p>{ar?'اختر فئة وتدرّب.':'Choose a topic to practise.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'استكشف الفئات':'Explore topics'}</Link></div>}
     <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{basic?(ar?'تقدمك الأساسي حسب الفئات في مرحلتك.':'Your basic progress across topics in your stage.'):m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p><p>{ar?'ترتيب المحطات يتبع ترتيب الفئات المنشورة. إكمال مسائل المحطة لا يعني بالضرورة إتقان جميع مهاراتها.':'Stations follow the published topic order. Solving all station problems does not necessarily mean every skill is mastered.'}</p></details>
