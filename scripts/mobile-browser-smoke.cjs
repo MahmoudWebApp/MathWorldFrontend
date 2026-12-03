@@ -424,18 +424,31 @@ if(process.argv.includes('--api')){
         assert(await gallery.locator('[data-badge-state]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Badge card overflow');
         assert.equal(await gallery.locator('[data-badge-state]').first().evaluate(el=>getComputedStyle(el.parentElement.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete achievement grid must remain transparent');
        }
+       if(path==='/dashboard/categories/1/1'&&role==='Student'){
+        const guide=page.locator('[data-topic-learning-guide]');
+        await guide.waitFor({timeout:15000});
+        assert.equal(await guide.locator('a').getAttribute('href'),'/'+locale+'/dashboard/analytics');
+       }
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
         const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
-        assert.equal(await reportTitle.textContent(),locale==='ar'?'تقدم رحلتك':'Your journey progress');
+        assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
+        assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
+        assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
+        assert.equal(await grade.locator('[data-world-current=true]').count(),1);
+        const activeWorld=grade.locator('[data-journey-station][data-current=true] [data-world-entry]');
+        assert.equal(await activeWorld.count(),1);
+        assert.equal(await activeWorld.getAttribute('href'),'/'+locale+'/dashboard/categories/1/1');
+        assert.equal(await activeWorld.locator('[data-world-art]').count(),1,'The actual world illustration is part of the navigation link');
+        assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
         const zero=grade.locator('[data-journey-station]').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
@@ -646,6 +659,17 @@ if(process.argv.includes('--api')){
         const first=await progress.locator('[data-current]').first().boundingBox(),last=await progress.locator('[data-current]').last().boundingBox();
         assert(locale==='ar'?first.x>last.x:first.x<last.x,'Mission station order follows locale');
         assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
+        const scene=progress.locator('[data-expedition="daily"]');
+        assert.equal(await scene.locator('[data-expedition-gate]').count(),5,'All real questions have a geometric portal');
+        assert.equal(await scene.locator('[data-expedition-art]').count(),1);
+        const activePortal=scene.locator('[data-current="true"]');
+        assert.equal(await activePortal.locator('[data-portal-current-indicator]').count(),1);
+        assert.equal(await activePortal.locator('[data-portal-body]').evaluate(el=>getComputedStyle(el).fill),'rgb(140, 35, 66)','Active portal uses the distinct crimson fill');
+        assert.equal(await scene.locator('[data-state="upcoming"] [data-portal-current-indicator]').count(),0);
+        if(width===390)await scene.screenshot({path:'mobile-browser-results/'+tag+'-daily-expedition.png',animations:'disabled'});
+        const gates=await scene.locator('[data-current]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
+        assert(gates[0].top>gates[1].top,'Daily route must alternate elevation, not form a flat stepper');
+        assert(gates.every(g=>g.width>20),'Portal art remains visible');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
        if(path==='/dashboard/leaderboard'){
@@ -871,6 +895,15 @@ if(process.argv.includes('--api')){
            assert.equal(await steps.count(),5);
           }else if(role==='Student'&&path==='/dashboard/exams'){
            await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
+           const ascent=page.locator('[data-expedition="exam"]');
+           await ascent.waitFor({timeout:15000});
+           assert.equal(await ascent.locator('[data-expedition-gate]').count(),3);
+           const heights=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
+           assert(heights[0]>heights[1]&&heights[1]>heights[2],'Exam expedition must visibly ascend');
+           const structures=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>({width:el.getBoundingClientRect().width,background:getComputedStyle(el.parentElement).backgroundColor})));
+           assert(Math.max(...structures.map(s=>s.width))-Math.min(...structures.map(s=>s.width))<=1,'Exam structures have balanced widths regardless of caption length');
+           assert(structures.every(s=>s.background==='rgba(0, 0, 0, 0)'),'No inherited rectangular stepper backgrounds');
+           await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
@@ -1095,14 +1128,8 @@ if(process.argv.includes('--api')){
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
        return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
       });
-      const resumeFixture=width===390?(scheme==='light'?'matching':'mismatch'):null;
-      if(resumeFixture){
-       await page.route(url=>url.pathname==='/api/users/learning-tracks/continue',async route=>{
-        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
-        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
-        return route.fulfill({status:200,headers,json:{Success:true,Data:{TrackId:resumeFixture==='matching'?1:9,Problem:{Id:2,CategoryId:1,TitleAr:'مسألة',TitleEn:'Question'}}}});
-       });
-      }
+      const resumeRequests=[];
+      page.on('request',req=>{if(/\/api\/users\/learning-tracks\/continue$/.test(new URL(req.url()).pathname))resumeRequests.push(req.url());});
       const response=await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
@@ -1129,11 +1156,11 @@ if(process.argv.includes('--api')){
         assert(cells.every((cell,i)=>i===0||Math.abs(cell.left-cells[0].left)<=1&&Math.abs(cell.width-cells[0].width)<=1&&cell.top>=cells[i-1].bottom-1),'Narrow metric ledger must stack without overlap');
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
-      if(resumeFixture)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/api/users/learning-tracks/continue'),{},{timeout:15000});
       const continuation=atlas.locator('[data-atlas-continue]');
-      const expectedContinuation='/'+locale+(resumeFixture==='matching'?'/dashboard/problems/2?trackId=1&categoryId=1':'/dashboard/categories');
+      const expectedContinuation='/'+locale+'/dashboard/analytics';
       await page.waitForFunction(href=>document.querySelector('[data-atlas-continue]')?.getAttribute('href')===href,expectedContinuation,{timeout:15000});
-      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Resume must use server-returned track and category, never another grade');
+      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the canonical journey');
+      assert.equal(resumeRequests.length,0,'Home must not fetch a next problem it no longer displays');
       assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
 
       // A document overflow check alone misses local text/CTA collisions.

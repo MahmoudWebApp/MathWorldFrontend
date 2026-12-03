@@ -1,0 +1,14 @@
+.world{position:relative;width:min(100%,240px);aspect-ratio:4/3;isolation:isolate;color:var(--world-hue);margin-inline:auto}
+.landscape{display:block;width:100%;height:100%;overflow:visible}
+.construction{opacity:.42}.sculpture{filter:drop-shadow(0 5px 8px #0005)}
+.glyph{position:absolute;inset-inline-start:50%;inset-block-start:43%;transform:translate(-50%,-50%);width:26%;height:35%;display:grid;place-items:center;color:#fff;filter:drop-shadow(0 0 9px var(--world-hue));background:#221637cc;border:1px solid currentColor;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+:global([dir=rtl]) .glyph{transform:translate(50%,-50%)}
+.glyph svg{width:63%;height:63%;overflow:visible}
+.status{position:absolute;inset-inline-end:7%;inset-block-start:14%;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#86efac;background:#16382b;border:1px solid #4ade80}
+.status[data-locked=true]{background:#201c2b;color:#d4cddf;border-color:#9187a4}
+.world[data-world-current=true]{color:#ff9bd0;filter:drop-shadow(0 0 18px #ff23994d);animation:world-arrive .6s cubic-bezier(.2,.8,.2,1) both}
+.world[data-world-complete=true] .island{stroke:#4ade80}
+.world[data-world-locked=true] .sculpture,.world[data-world-locked=true] .glyph{opacity:.58}
+.portal{stroke:#ff80c8;filter:drop-shadow(0 0 5px #ff2399)}
+@keyframes world-arrive{from{transform:translateY(8px) scale(.93);opacity:.7}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.world[data-world-current=true]{animation:none}}

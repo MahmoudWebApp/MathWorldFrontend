@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl';
 import { usePathname, Link } from '@/i18n/routing';
 import {
-  BookOpen, ChartNoAxesCombined, Heart, House, LockKeyhole,
+  BookOpen, Route, Heart, House, LockKeyhole,
   Medal, NotebookPen, Settings, Trophy, CheckCheck, Crown, CalendarCheck, GraduationCap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,7 @@ import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 
 export const STUDENT_NAV_ITEMS = [
   { href: '/dashboard', ar: 'الرئيسية', en: 'Home', icon: House },
+  { href: '/dashboard/analytics', ar: 'رحلتي التعليمية', en: 'My Learning Journey', icon: Route },
   { href: '/dashboard/categories', ar: 'الفئات', en: 'Topics', icon: BookOpen },
   { href: '/dashboard/solved', ar: 'المسائل المحلولة', en: 'Solved problems', icon: CheckCheck },
   { href: '/dashboard/favorites', ar: 'المفضلة', en: 'Favorites', icon: Heart },
@@ -19,14 +20,13 @@ export const STUDENT_NAV_ITEMS = [
   { href: '/dashboard/achievements', ar: 'الشارات والإنجازات', en: 'Badges', icon: Medal },
   { href: '/dashboard/daily-challenge', ar: 'تحدي اليوم', en: 'Daily challenge', icon: CalendarCheck, premium: true },
   { href: '/dashboard/exams', ar: 'الامتحانات المخصصة', en: 'Custom exams', icon: GraduationCap, premium: true },
-  { href: '/dashboard/analytics', ar: 'تقدم رحلتك', en: 'Your journey progress', icon: ChartNoAxesCombined },
   { href: '/dashboard/settings', ar: 'الإعدادات', en: 'Settings', icon: Settings },
   { href: '/dashboard/upgrade', ar: 'ترقية الحساب', en: 'Upgrade', icon: Crown },
 ] as const;
 
 const NAV_GROUPS = [
-  { start: 0, end: 5, ar: 'مسارات التعلم', en: 'Learning paths' },
-  { start: 5, end: 10, ar: 'الإنجاز والتقييم', en: 'Achievement & assessment' },
+  { start: 0, end: 6, ar: 'مسارات التعلم', en: 'Learning paths' },
+  { start: 6, end: 10, ar: 'الإنجاز والتقييم', en: 'Achievement & assessment' },
   { start: 10, end: 12, ar: 'الحساب', en: 'Account' },
 ] as const;
 

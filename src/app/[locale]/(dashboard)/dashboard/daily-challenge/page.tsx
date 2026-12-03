@@ -1,4 +1,6 @@
 'use client';
+import {ExpeditionBackdrop,ExpeditionGate,expeditionPosition} from '@/components/dashboard/ExpeditionArt';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
@@ -7,7 +9,7 @@ import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { Link } from '@/i18n/routing';
-import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Target, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, Target, XCircle } from 'lucide-react';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { useGetDailyChallengeQuery } from '@/store/api/stagesApi';
 import { useGetStudentSubscriptionQuery } from '@/store/api/categoriesApi';
@@ -111,7 +113,7 @@ export default function DailyChallengePage() {
       </div>}
 
       {isPremium && data && !loading && !isError && <>
-        <section data-challenge-progress className={studio.field}>
+        <section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               
@@ -119,39 +121,40 @@ export default function DailyChallengePage() {
             </div>
             <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
           </div>
-          <ol className={studio.missionSteps} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
+          <div className={studio.expeditionScene} data-expedition="daily"><ExpeditionBackdrop count={data.Problems.length}/><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
             {data.Problems.map((item, index) => (
               <li key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
                 (item.IsAnswered ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
                   : index === nextIndex ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
-                data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={item.IsAnswered?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
+                style={expeditionPosition(index)} data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={item.IsAnswered?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
                   (item.IsAnswered ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                     : index === nextIndex ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
-                <span className={studio.stepNumber}>{index + 1}</span>
+                <ExpeditionGate index={index}/><span className={studio.stepNumber}>{index + 1}</span>
                 {item.IsAnswered ? item.IsSolved
                   ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   : <XCircle className="h-4 w-4" aria-hidden="true" />
-                  : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
+                  : index===nextIndex ? <Play data-portal-current-indicator className="h-4 w-4 fill-current" aria-hidden="true"/> : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
               </li>
             ))}
-          </ol>
+          </ol></div>
           {isFetching && <span role="status" className="mt-2 block text-xs text-muted-foreground">
             {ar ? 'تحديث النتائج…' : 'Refreshing progress…'}
           </span>}
         </section>
 
+        <JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered)}/>
         {total === 0 ? <section className="space-y-4 rounded-2xl border bg-card p-6">
           <CircleAlert className="h-8 w-8 text-primary" aria-hidden="true" />
           <h2 className="text-xl font-extrabold">{ar ? 'ما في مسائل جديدة للتحدي' : 'No new eligible questions'}</h2>
           <p className="text-sm text-muted-foreground">{ar
-            ? 'جرب فئات مرحلتك أو ابدأ دورة تدريب جديدة من إحدى الفئات.'
-            : 'Explore your stage topics or restart a topic practice cycle.'}</p>
-          <Link href="/dashboard/categories" className="inline-flex mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
-            {ar ? 'الذهاب للفئات' : 'Explore topics'}
+            ? 'يمكنك متابعة التدريب في رحلتك التعليمية.'
+            : 'You can continue practising in your learning journey.'}</p>
+          <Link href="/dashboard/analytics" className="inline-flex mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
+            {ar ? 'تابع رحلتك' : 'Continue your journey'}
           </Link>
-        </section> : next ? <section className={`${studio.field} ${studio.missionNext} space-y-4`}>
+        </section> : next ? <section data-challenge-next className={`${studio.field} ${studio.missionNext} space-y-4`}>
           <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
             <Target className="h-4 w-4" aria-hidden="true" />
             {ar ? 'المسألة ' + (nextIndex + 1) + ' من ' + total : 'Question ' + (nextIndex + 1) + ' of ' + total}
@@ -165,8 +168,8 @@ export default function DailyChallengePage() {
               <BookOpen className="h-5 w-5" aria-hidden="true" />
               {completed ? (ar ? 'متابعة التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
             </Link>
-            <Link href="/dashboard/categories" className="inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold">
-              {ar ? 'فئات مرحلتي' : 'My topics'}
+            <Link href="/dashboard/analytics" className="inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold">
+              {ar ? 'رحلتي التعليمية' : 'My Learning Journey'}
             </Link>
           </div>
         </section> : <section className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
@@ -182,7 +185,7 @@ export default function DailyChallengePage() {
             <Link href="/dashboard/error-notebook" className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 font-bold">
               {ar ? 'دفتر الأخطاء' : 'Error notebook'}
             </Link>
-            <Link href="/dashboard/categories" className="inline-flex min-h-11 items-center mw-button-standard mw-button-primary px-4 py-2 font-bold text-primary-foreground">
+            <Link href="/dashboard/analytics" className="inline-flex min-h-11 items-center mw-button-standard mw-button-primary px-4 py-2 font-bold text-primary-foreground">
               {ar ? 'تابع التدريب' : 'Keep practising'}
             </Link>
           </div>

@@ -1,11 +1,13 @@
 'use client';
+import {ExpeditionBackdrop,ExpeditionGate,expeditionPosition} from '@/components/dashboard/ExpeditionArt';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import { useEffect,useRef,useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { Link } from '@/i18n/routing';
-import { FileDown, Printer, Trash2 } from 'lucide-react';
+import { Check, FileDown, Printer, Trash2 } from 'lucide-react';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import { Pagination } from '@/components/ui/Pagination';
@@ -99,9 +101,12 @@ function ExamWorkspace(){
         <path d="M128 19 133 29 145 31 136 39 138 51 128 45 118 51 120 39 111 31 123 29Z" fill="#F5C518"/>
         <path d="M18 45h14m-7-7v14 M146 91h16m-8-8v16" stroke="#e9ddff" strokeWidth="1.5"/>
       </svg>}/>
-    {(!showHistory||exam)&&premium&&<ol className={studio.examPhases} aria-label={tr('رحلة الامتحان','Exam journey')}>
-      {[tr('اختيار الامتحان','Choose'),tr('حل المسائل','Solve'),tr('النتيجة','Results')].map((label,i)=><li className={studio.examPhase} key={i} data-current={i===(exam?.FinishedAtUtc?2:exam?1:0)} aria-current={i===(exam?.FinishedAtUtc?2:exam?1:0)?'step':undefined}><span className={studio.phaseNumber}>{i+1}</span>{label}</li>)}
-    </ol>}
+    {(!showHistory||exam)&&premium&&!exam?.AbandonedAtUtc&&<div className={studio.expeditionScene} data-expedition="exam"><ExpeditionBackdrop count={3} exam/><ol className={studio.examPhases} aria-label={tr('رحلة الامتحان','Exam journey')}>
+      {[tr('اختيار الامتحان','Choose'),tr('حل المسائل','Solve'),tr('النتيجة','Results')].map((label,i)=>{
+        const phase=exam?.FinishedAtUtc?2:exam?1:0;
+        return <li className={studio.examPhase} key={i} style={expeditionPosition(i,true)} data-current={i===phase} data-completed={i<phase} aria-current={i===phase?'step':undefined}><span className={studio.phaseNumber} aria-hidden="true"><ExpeditionGate index={i} exam/><span className={studio.phaseEmblem}>{i<phase?<Check size={17}/>:i+1}</span></span><span>{label}</span>{i<phase&&<span className="sr-only">{tr('مكتملة','Completed')}</span>}</li>;
+      })}
+    </ol></div>}
     <Dialog open={!!certificate} onOpenChange={open=>{if(!open)setCertificate(null);}}><DialogContent className="max-w-4xl max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{tr('معاينة شهادة الامتحان','Exam certificate preview')}</DialogTitle></DialogHeader>{certificate&&<><iframe title={tr('معاينة الشهادة PDF','PDF certificate preview')} src={certificate.url} className="h-[55dvh] w-full rounded-xl border bg-muted"/><div className="flex flex-wrap gap-2"><a className="inline-flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" href={certificate.url} download={certificate.filename}><FileDown className="h-4 w-4"/>{tr('تحميل PDF','Download PDF')}</a><a className="inline-flex min-h-11 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#475569] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#334155] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" href={certificate.url} target="_blank" rel="noopener noreferrer"><Printer className="h-4 w-4"/>{tr('فتح للطباعة','Open for printing')}</a></div><p className="text-xs text-muted-foreground">{tr('استخدم زر الطباعة في قارئ PDF. إذا لم تظهر المعاينة، افتح الملف أو نزّله.','Use the print control in your PDF viewer. If preview is unavailable, open or download the file.')}</p></>}</DialogContent></Dialog>
     {error&&<p role="alert" className="rounded-xl border border-destructive/30 p-3 text-destructive">{error}</p>}
     {!exam&&<div role="group" aria-label={tr('أقسام الامتحانات','Exam sections')} className={studio.examTabs}>
@@ -109,9 +114,10 @@ function ExamWorkspace(){
       <button type="button" aria-pressed={showHistory} className={btn+(showHistory?' bg-primary text-primary-foreground':'')} onClick={()=>setShowHistory(true)}>{tr('امتحاناتي وشهاداتي','My exams and certificates')}</button>
     </div>}
     {entitlement.isLoading?<MathWorldLoading compact/>:!premium&&!showHistory&&!exam?<div className="rounded-2xl border bg-card p-5"><p>{tr('الامتحانات الجديدة متاحة لحساب Premium. تبقى شهاداتك السابقة متاحة.','New exams require Premium. Your previous certificates remain available.')}</p><Link href="/dashboard/upgrade" className="mt-3 inline-block font-bold text-primary">{tr('ترقية الحساب','Upgrade account')}</Link></div>:null}
+    <JourneyMilestone kind="exam" ar={ar} scope={exam?.Id??''} complete={!!exam?.FinishedAtUtc&&!exam.AbandonedAtUtc} passed={exam?.Passed===true}/>
     {exam&&!exam.AbandonedAtUtc?<section className={`${studio.field} space-y-4`}>
       <h2 className="text-xl font-bold text-primary">{ar?exam.TitleAr:exam.TitleEn}</h2>
-      {exam.FinishedAtUtc?<><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p>
+      {exam.FinishedAtUtc?<><div className={studio.examOutcome} data-passed={exam.Passed}><h3>{exam.Passed?tr('أحسنت! أكملت رحلتك بنجاح.','Well done! You passed.'):tr('أنهيت رحلتك. حان وقت المراجعة.','Journey complete. Time to review.')}</h3><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p><Link className="inline-flex min-h-11 items-center font-semibold text-primary underline" href="/dashboard/analytics">{tr('تابع رحلتك','Continue your journey')}</Link></div>
         {exam.CertificateIssued&&<button disabled={busy} className={certificateButton} onClick={()=>download(exam.Id)}><FileDown className="h-4 w-4"/>{tr('معاينة الشهادة','Preview certificate')}</button>}
         <h3 className="font-bold">{tr('مراجعة الإجابات','Review answers')}</h3>
         {exam.Review?.slice((reviewPage-1)*5,reviewPage*5).map((r,i)=><div key={r.Question.Id} className="rounded-xl border p-3"><p>{(reviewPage-1)*5+i+1}. <MathText value={ar?r.Question.QuestionTextAr:r.Question.QuestionTextEn}/></p>{r.Question.Options.map(o=><div key={o.Id} className={'my-1 rounded-lg p-2 '+(o.Id===r.CorrectOptionId?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300':o.Id===r.SelectedOptionId?'bg-destructive/10 text-destructive':'')}><LatexPreview latex={o.LatexCode}/>{o.Id===r.SelectedOptionId&&<span className="ms-2 text-xs">{tr('إجابتك','Your answer')}</span>}</div>)}</div>)}
