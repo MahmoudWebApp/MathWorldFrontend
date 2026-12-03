@@ -418,3 +418,8 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Adaptive UX batch 9 — solve stylesheet build correction (2026-12-03)
 - Exact HEAD 21064456 failed all three Web workflows at CSS Modules pure-selector compilation (ProblemStudio.module.css:55). Scope both new attribute-only rules to local .workspace; retain early CTA and 48px dimensions. No tests bypassed. Re-run full CI before acceptance; earlier card click correction still awaiting full browser confirmation.
+
+
+## Adaptive UX batch 10 — error notebook performance and settings parity (2026-12-03)
+- HEAD cd1b0add: Web stage typecheck 47131287032 and typecheck/build 47131287031 succeeded; browser 47131287015 pending. CSS compilation fixed; no claim of browser acceptance yet.
+- UX04 add error notebook cold/warm, due filter and return-to-all timings with two isolated fixture rows and actual filter membership assertions. Reuse existing endpoint and fixture semantics, no new production requests or cache changes. Measure same 500ms tail. Scope label in settings tab Stage and grade / المرحلة والصف matches Flutter; existing single selection route unchanged. No merge/deploy/API/DB/bank modifications.

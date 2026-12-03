@@ -1785,6 +1785,7 @@ if(process.argv.includes('--api')){
    // Fixed fixture data, no production requests, no auth headers or payloads in the report.
    for(const [name,path,ready] of [
      ['badges','/dashboard/achievements','[data-achievement-gallery="full"] [data-badge-state]'],
+     ['errors','/dashboard/error-notebook','[data-practice-collection="errors"] article'],
      ['topics','/dashboard/categories','[data-topic-atlas-card]'],
      ['journey','/dashboard/analytics','[data-current-grade-report] [data-journey-station]'],
      ['daily','/dashboard/daily-challenge','[data-challenge-primary]'],
@@ -1795,6 +1796,16 @@ if(process.argv.includes('--api')){
      await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
      await context.addCookies([{name:'token',value:token('Student'),url:base}]);
      const page=await context.newPage();
+     if(name==='errors'){
+      const items=[104,105].map((Id,index)=>({Id,Title:'Fixture review '+Id,StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',AttemptCount:3,IncorrectAttempts:2,CorrectAttempts:1,MasteryStatus:'NeedsReview',IsArchived:false,NextReviewAt:index===0?'2026-01-01T10:00:00Z':'2027-01-01T10:00:00Z',LastAttemptAt:'2026-01-01T09:00:00Z'}));
+      await page.route(url=>url.pathname==='/api/users/error-notebook',async route=>{
+       const dueOnly=new URL(route.request().url()).searchParams.get('dueOnly')==='true';
+       const rows=dueOnly?items.slice(0,1):items;
+       const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','access-control-expose-headers':'X-Total-Count,X-Due-Count','x-total-count':String(rows.length),'x-due-count':'1'};
+       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:rows}});
+      });
+     }
      let sample=null;
      const inflight=new Map();
      page.on('request',req=>{
@@ -1829,6 +1840,15 @@ if(process.argv.includes('--api')){
      await page.waitForURL('**/dashboard/settings');
      await page.locator('[data-student-grid-header]').first().waitFor({state:'visible'});
      await measure('warm',()=>nav(path),ready);
+     if(name==='errors'){
+      const collection=page.locator('[data-practice-collection="errors"]');
+      const due=collection.locator('button[aria-pressed]').first();
+      await measure('due-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 104")');
+      await collection.getByText('Fixture review 105',{exact:true}).waitFor({state:'hidden',timeout:15000});
+      assert.equal(await collection.locator('article').count(),1);
+      await measure('all-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 105")');
+      assert.equal(await collection.locator('article').count(),2);
+     }
      if(name==='topics'){
       const practice='[data-topic-practice] a[href*="/dashboard/problems/"]';
       const openTopic=()=>page.locator('[data-topic-atlas-card] [data-topic-heading-link][href="/en/dashboard/categories/1/1"]').first().click();
