@@ -10,3 +10,6 @@ Owner direction 2026-12-03: guided learning, not an analytics card grid. Canonic
 
 ## Batch J03 visual refinement — 2026-12-03
 - Alternating standalone geometric station markers, continuous responsive curve halves aligned to variable-height rows; complete adjacent segments only when both topics are completed. No fabricated progression, no continuous animation. Labels remain real, accessible and scope-bound. Mobile-width rail preserves text space. Flutter parity and CI/visual acceptance remain separate gates.
+
+## Batch J04 — published learning goals, 2026-12-03
+- Existing PublishedTrackDetail contains bilingual category description, skill names/descriptions and example problem titles. It does NOT supply a reviewed prerequisite graph, skill order or worked examples. Reuse scoped content in the practice destination without new Web requests. On mobile reuse catalog cache and verify track progress access before entering practice. Never call examples worked solutions or invent mastery. True curriculum order and explanatory learning modules remain separate reviewed content tasks.

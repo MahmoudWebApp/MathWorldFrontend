@@ -424,6 +424,11 @@ if(process.argv.includes('--api')){
         assert(await gallery.locator('[data-badge-state]').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Badge card overflow');
         assert.equal(await gallery.locator('[data-badge-state]').first().evaluate(el=>getComputedStyle(el.parentElement.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete achievement grid must remain transparent');
        }
+       if(path==='/dashboard/categories/1/1'&&role==='Student'){
+        const guide=page.locator('[data-topic-learning-guide]');
+        await guide.waitFor({timeout:15000});
+        assert.equal(await guide.locator('a').getAttribute('href'),'/'+locale+'/dashboard/analytics');
+       }
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
