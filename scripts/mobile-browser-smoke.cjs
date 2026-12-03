@@ -1911,7 +1911,10 @@ if(process.argv.includes('--api')){
       assert.equal(await root.getByText('2 correct · 1 to review',{exact:true}).count(),1);
       assert.equal(await root.locator('[data-challenge-progress]').getByText('3 / 3',{exact:true}).count(),1);
      }else if(scenario==='empty'){
-      await root.getByText('ما في مسائل جديدة للتحدي',{exact:true}).waitFor({timeout:15000});
+      const empty=root.locator('[data-challenge-empty]');
+      await empty.getByText('لا توجد مسائل جديدة لتحدي اليوم.',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await root.locator('[data-challenge-progress],[data-expedition="daily"]').count(),0,'Empty inventory must not show a 0/0 progress rail');
+      assert.equal(await empty.locator('a').getAttribute('href'),'/ar/dashboard/analytics');
      }else if(scenario==='free'){
       await root.getByText('التحدي من مزايا Premium',{exact:true}).waitFor({timeout:15000});
       assert.equal(reads,0,'Free account must not request the Premium challenge');

@@ -89,7 +89,7 @@ export default function DailyChallengePage() {
         <LockKeyhole className="h-7 w-7 text-primary" aria-hidden="true" />
         <h2 className="text-xl font-extrabold">{ar ? 'التحدي من مزايا Premium' : 'A Premium challenge'}</h2>
         <p className="text-sm leading-7 text-muted-foreground">{ar
-          ? 'التدريب في فئات Free المفتوحة بيضل متاح، والتحدي المتسلسل ميزة للحساب المدفوع.'
+          ? 'يمكنك متابعة التدريب في فئاتك المجانية المفتوحة. تحدي اليوم من مزايا Premium.'
           : 'You can still practise freely in your unlocked topics. The guided daily challenge is a Premium feature.'}</p>
         <LockedPremiumDialog featureName={ar ? 'تحدي اليوم' : 'Daily challenge'}>
           <button type="button" className="min-h-11 mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
@@ -117,7 +117,7 @@ export default function DailyChallengePage() {
       </div>}
 
       {isPremium && data && !loading && !isError && !invalidResponse && <>
-        <section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
+        {total>0&&<section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">{ar ? 'محطات تحديك' : 'Your challenge stations'}</h2>
             <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
@@ -143,12 +143,12 @@ export default function DailyChallengePage() {
           {isFetching && <span role="status" className="mt-2 block text-xs text-muted-foreground">
             {ar ? 'تحديث النتائج…' : 'Refreshing progress…'}
           </span>}
-        </section>
+        </section>}
 
-        <JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered||p.IsSolved)}/>
-        {total === 0 ? <section className="space-y-4 rounded-2xl border bg-card p-6">
+        {total>0&&<JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered||p.IsSolved)}/>}
+        {total === 0 ? <section data-challenge-empty className="space-y-4 rounded-2xl border bg-card p-6">
           <CircleAlert className="h-8 w-8 text-primary" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">{ar ? 'ما في مسائل جديدة للتحدي' : 'No new eligible questions'}</h2>
+          <h2 className="text-xl font-extrabold">{ar ? 'لا توجد مسائل جديدة لتحدي اليوم.' : 'No new eligible questions'}</h2>
           <p className="text-sm text-muted-foreground">{ar
             ? 'يمكنك متابعة التدريب في رحلتك التعليمية.'
             : 'You can continue practising in your learning journey.'}</p>

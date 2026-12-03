@@ -62,3 +62,6 @@
  [data-student-presentation="early"] .topicHeadingMain{flex:1 0 100%;min-width:0}
  [data-student-presentation="early"] .topicHeading{justify-content:flex-start}
 }
+
+/* Allow short and long early titles to use the whole dedicated text column. */
+@media(max-width:639px){[data-student-presentation="early"] .topicHeadingMain h3{flex:1}}
