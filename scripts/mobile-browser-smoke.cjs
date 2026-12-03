@@ -448,7 +448,7 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
-        const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
+        const reportTitle=page.locator('[data-report-header][data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
@@ -461,6 +461,12 @@ if(process.argv.includes('--api')){
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
+        assert.equal(await grade.locator('[data-journey-summary] [data-grade-metrics]').count(),1,'Metrics must be inside the summary');
+        const map=grade.locator('[data-journey-map]');
+        assert.equal(await map.locator('svg[data-map-rail]').count(),4);
+        const locations=await map.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}));
+        assert(Math.abs(locations[0].x-locations[1].x)>30,'Map worlds alternate sides');
+        assert(Math.abs(locations[0].x-locations[2].x)<2,'Map returns to original side');
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
         assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
         assert.equal(await grade.locator('[data-world-current=true]').count(),1);
@@ -472,7 +478,7 @@ if(process.argv.includes('--api')){
         assert(Math.abs(Number(await dial.getAttribute('data-world-progress'))-7/138*100)<.01,'Dial uses actual topic completion');
         await activeWorld.focus();
         assert(await activeWorld.evaluate(el=>document.activeElement===el),'Actual station is keyboard focusable');
-        assert.equal(await activeWorld.evaluate(el=>el.closest('[data-journey-station]').querySelector('svg').getAttribute('viewBox')),'0 0 120 120');
+        assert.equal(await activeWorld.evaluate(el=>el.querySelector('[data-world-art] svg').getAttribute('viewBox')),'0 0 120 120');
         assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
@@ -2027,6 +2033,11 @@ if(process.argv.includes('--api')){
            for(let i=0;i<bytes.length;i++){hash=Math.imul(hash^bytes[i],16777619);if(i%4===3&&bytes[i]>0)ink++;}
            return {ink,hash};
           });
+          if(kind==='journey'){
+           await page.waitForFunction(()=>document.querySelector('[data-map-renderer]')?.getAttribute('data-map-renderer')==='webgl');
+           const mapInk=await page.locator('[data-journey-map-light]').evaluate(c=>{const gl=c.getContext('webgl');const bytes=new Uint8Array(c.width*c.height*4);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes.some((v,i)=>i%4===3&&v>0);});
+           assert(mapInk,'GPU map highlights actual current world');
+          }
           const resting=await pixels();
           assert(resting.ink>100,'Actual nontransparent GPU output');
           await page.waitForTimeout(200);

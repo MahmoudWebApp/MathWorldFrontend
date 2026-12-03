@@ -507,3 +507,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## WebGL depth and optional interaction — 2026-12-03
 - Only the three requested headers use StudentMathScene. Add translucent triangle faces to mathematical prisms, bipyramid and stair blocks. Pointer movement over the art changes projection within a small bounded angle after arrival; no animation loop, no new controls or route interception, touch scroll retained. Reduced-motion/unsupported GPU still shows the original SVG. Exclude invalid daily responses from the progress arc. Expose renderer/motion state for real browser checks. CI and visual review pending.
+
+
+## Owner correction: actual journey map and title preservation — 2026-12-03
+- Stable existing StudentGridHeader route icon/title outside journey body; summary contains grade, progress, accuracy and points plus original export. Alternating actual topic worlds with curved route, logical RTL mirror and completed segments only. Single non-intercepting WebGL overlay highlights completed route and current world, static SVG always remains. Browser tests assert title, top metrics, alternating positions, actual GPU output. No change to other page titles, categories, API or access rules. Visual review and CI pending.

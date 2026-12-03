@@ -125,3 +125,7 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 @media(max-width:400px){.stations[data-journey-map] .stationText{padding:8px;margin-inline:4px}.stations[data-journey-map] .worldEntry{min-height:128px}.stations[data-journey-map] .stationAction{padding:8px 5px;font-size:12px}.journeySummary .highlights svg{width:18px;height:18px}}
 [data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:158px}
 [data-journey-presentation=professional] .stations[data-journey-map]{background-size:28px 28px}
+
+.mapHost{position:relative;max-width:840px;width:100%;margin-inline:auto;isolation:isolate}
+.mapHost .stations[data-journey-map]{z-index:1;background-color:transparent}
+.mapHost canvas{border-radius:inherit}

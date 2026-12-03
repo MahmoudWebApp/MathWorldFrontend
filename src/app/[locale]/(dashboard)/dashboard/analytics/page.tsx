@@ -1,6 +1,7 @@
 'use client';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {journeyPresentation,type StudentPresentation} from '@/lib/studentPresentation';
+import {JourneyMapLight} from '@/components/dashboard/JourneyMapLight';
 import {JourneyWorld} from '@/components/dashboard/JourneyWorld';
 import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
@@ -252,7 +253,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
     <section className={studio.atlas}>
       <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your stations')}</h2></div></div>
       {m.topics.length===0?<p className="text-muted-foreground">{ar?'لا توجد محطات بعد.':'No stations yet.'}</p>:
-      <ul className={studio.stations} data-journey-map>{m.topics.map((t,i)=>{
+      <div className={studio.mapHost} data-map-renderer="svg"><JourneyMapLight revision={m.topics.map(t=>[t.id,t.solved,t.total,t.locked].join(':')).join('|')+'|'+next?.id+'|'+ar}/><ul className={studio.stations} data-journey-map>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
         const current=t.id===next?.id;
@@ -264,13 +265,13 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
           <div className={studio.stationText}>{current?<h2 className={studio.stationIndex}>{ar?'خطوتك التالية':'Your next step'}</h2>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true"><Play size={16} fill="currentColor" aria-hidden="true"/>{continueLabel}</span>}</div></>;
         return <li className={studio.station} data-journey-station data-journey-recommendation={current?true:undefined} key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
-          <svg className={studio.mapRail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <svg data-map-rail className={studio.mapRail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {i>0&&<path data-traversed={previousComplete} d={i%2===0?'M50 0 C50 25 21 22 21 50':'M50 0 C50 25 79 22 79 50'} vectorEffect="non-scaling-stroke"/>}
             {i<m.topics.length-1&&<path data-traversed={nextComplete} d={i%2===0?'M21 50 C21 78 50 75 50 100':'M79 50 C79 78 50 75 50 100'} vectorEffect="non-scaling-stroke"/>}
           </svg>
           {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?continueLabel:(ar?'استكشف المحطة':'Explore station'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}
         </li>
-      })}</ul>}
+      })}</ul></div>}
     </section>
 
 
