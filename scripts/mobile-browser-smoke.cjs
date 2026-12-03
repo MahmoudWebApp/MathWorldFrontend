@@ -1281,6 +1281,49 @@ if(process.argv.includes('--api')){
      assert.equal(await ready.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
      assert.equal(await page.locator('main h1').count(),1);
      await page.screenshot({path:'mobile-browser-results/'+tag+'-ready.png',animations:'disabled'});
+     // Real client navigation, then browser history. Observe the committed
+     // destination's first heading, not the outgoing view before it unmounts.
+     const topicTitle=locale==='ar'?topic.NameAr:topic.NameEn;
+     await page.evaluate(()=>{
+      window.__sxTitleFrames=[];
+      let previous='';
+      function sample(){
+       const root=document.querySelector('[data-topic-practice],[data-topic-atlas]');
+       if(root){
+        const record={route:root.hasAttribute('data-topic-practice')?'practice':'topics',
+          headings:Array.from(root.querySelectorAll('h1'),h=>({text:h.textContent.trim(),canonical:h.closest('[data-student-grid-header="topics"]')!==null,color:getComputedStyle(h).color}))};
+        const encoded=JSON.stringify(record);
+        if(encoded!==previous){window.__sxTitleFrames.push(record);previous=encoded;}
+       }
+       requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+     });
+     const practiceHeading=page.locator('[data-topic-practice] [data-student-grid-header="topics"] h1');
+     await page.getByRole('link',{name:topicTitle,exact:true}).click();
+     await page.waitForURL('**/dashboard/categories/1/1');
+     await practiceHeading.waitFor({timeout:15000});
+     assert.equal(await practiceHeading.innerText(),topicTitle);
+     await page.locator('[data-topic-practice] input[type="search"]').waitFor({timeout:15000});
+     assert.equal(await page.locator('[data-topic-learning-guide]').count(),0);
+     await page.waitForFunction(()=>window.__sxTitleFrames.some(f=>f.route==='practice'&&f.headings.length>0));
+     await page.goBack({waitUntil:'domcontentloaded'});
+     await ready.waitFor({timeout:15000});
+     assert.equal(await ready.innerText(),expected);
+     await page.goForward({waitUntil:'domcontentloaded'});
+     await practiceHeading.waitFor({timeout:15000});
+     assert.equal(await practiceHeading.innerText(),topicTitle);
+     await page.waitForFunction(()=>window.__sxTitleFrames.filter(f=>f.route==='practice'&&f.headings.length>0).length>=2);
+     const frames=await page.evaluate(()=>window.__sxTitleFrames);
+     for(const frame of frames){
+      if(frame.headings.length===0)continue; // metadata is not yet resolved
+      assert.equal(frame.headings.length,1,'Exactly one heading in each committed destination');
+      const heading=frame.headings[0];
+      assert.equal(heading.text,frame.route==='practice'?topicTitle:expected,'No inherited stage or previous title');
+      assert.equal(heading.canonical,true,'No legacy title styling');
+      assert.equal(heading.color,'rgb(255, 255, 255)');
+     }
+     fs.writeFileSync('mobile-browser-results/'+tag+'-navigation.json',JSON.stringify(frames,null,2));
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{releaseSelection();await context.close();}

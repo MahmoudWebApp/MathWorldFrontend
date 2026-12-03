@@ -367,3 +367,6 @@ Replace the long dark alternating illustration surface with a full-width compact
 
 ### SX04–05-A Web
 Current daily station is an actual keyboard/touch link to the same already allowed next question. Correct/review/upcoming stay noninteractive. Replaced scenic backdrop with compact connected hexagonal nodes; exam phases show actual phase and answered fraction only during solving, never score early and no phase skipping. Updated fixture assertions to match the intended functional contract, not the rejected decorative art. Prior SX03 typecheck/build passed; browser pending at observation. New CI and visual acceptance pending. No release.
+
+### SX07-A — Web navigation regression evidence
+Extend the existing AR/light and EN/dark held-selection fixture with real category-card client navigation, history back and forward, per-animation-frame snapshots of committed category/practice destination h1 elements, canonical header/color checks, and preserved guide-free search. Outgoing page before unmount and metadata-unknown empty title are deliberately not treated as failures. Store fixture-only heading records in existing CI artifact. Prior head b504b9c typecheck/build succeeded; full browser workflow 47100465001 still running at observation. This test is not a physical-device result or evidence for every route. No production changes.
