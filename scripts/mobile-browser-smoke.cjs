@@ -858,7 +858,11 @@ if(process.argv.includes('--api')){
      assert.equal(await page.getByRole('link',{name:locale==='ar'?lockedTopic.NameAr:lockedTopic.NameEn,exact:true}).count(),0,'Locked card must not expose a practice link');
      if(width>=1280){
       const columns=await locks.first().evaluate(el=>getComputedStyle(el.closest('article').parentElement).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,3,'Wide category grid must have three columns');
+      // This Free fixture is explicitly grade-1. The adaptive early profile
+      // uses two larger columns; access restrictions remain identical.
+      const presentation=page.locator('[data-student-presentation="early"]');
+      assert.equal(await presentation.count(),1,'Grade-one fixture must use early presentation');
+      assert.equal(columns,2,'Wide early-grade grid must have two columns');
      }
      await locks.first().getByRole('button').click();
      await page.getByRole('dialog').waitFor({timeout:10000});

@@ -440,3 +440,8 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Adaptive UX batch 14 — restore daily resume source contract (2026-12-03)
 - HEAD cc36f7c7 frontend workflow 47134885562 stopped at existing check-requested-ux-contract.mjs line 75 (first unanswered selector). Normalize solved=>answered in validated response before applying established first-unanswered selector. Keep all inventory validation and real count rules; no edits to contract test. New full CI pending; earlier browser runs still executing at observation.
+
+
+## Adaptive UX batch 15 — reconcile explicit grade-one fixture and performance evidence (2026-12-03)
+- Browser 47133760046 (8958d31f): all six historical solve cases passed after restoring canonical heading; no contact hydration failure in this run. Final failure was existing Free grade-one fixture requiring 3 columns despite explicitly approved early-grade 2-column presentation. Update only that fixture assertion to require early profile and exactly 2 columns; preserve every access/overlay/upgrade assertion and normal 3-column style. No production layout change. 
+- UX04 error notebook three runs passed: 47132787893 cold 1137ms/11 GET, warm 75/0, due 48/1, all 48/0; 47133513656 1155/11, 90/0, 56/1, 28/0; 47133760046 1024/11, 57/0, 59/1, 37/0. Local Chromium fixtures only. Same 500ms observation tail. No production performance or device acceptance claim. HEAD f1037c87 stage and build passed; latest full CI pending. No merge/deploy/API/DB/bank changes.
