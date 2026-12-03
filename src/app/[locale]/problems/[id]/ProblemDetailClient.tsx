@@ -1,5 +1,7 @@
 "use client";
 import studio from './ProblemStudio.module.css';
+import {journeyPresentation} from '@/lib/studentPresentation';
+import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -665,6 +667,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   }
 
   const {
+    title,
     questionText,
     categoryId,
     categoryName,
@@ -673,13 +676,15 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     points,
   } = problemData;
   const stageAccent = getStageAccent({ Id: stageId, Name: stageName });
+  const presentation=learnerWorkspace&&!selectedTrack.isError&&studentProblem?.PracticeScopeId===trackId?journeyPresentation(selectedTrack.currentData,stageId??undefined,trackId):'standard';
+  const early=presentation==='early';
   if (isAuthenticated && user?.Role === "Student" &&
       (user.CurrentStageId == null || stageId !== user.CurrentStageId)) {
     return <StudentStageAccessNotice selectedStageId={user.CurrentStageId} requestedStageId={stageId} />;
   }
 
   return (
-    <div data-problem-studio={learnerWorkspace ? "student" : undefined} className={learnerWorkspace ? studio.workspace : "container mx-auto px-4 py-8 md:px-16 lg:px-24"} style={learnerWorkspace ? { "--problem-stage-accent": stageAccent } as React.CSSProperties : undefined}>{fileProgress.modal}
+    <div data-problem-studio={learnerWorkspace ? "student" : undefined} data-solve-presentation={learnerWorkspace?presentation:undefined} className={learnerWorkspace ? studio.workspace : "container mx-auto px-4 py-8 md:px-16 lg:px-24"} style={learnerWorkspace ? { "--problem-stage-accent": stageAccent } as React.CSSProperties : undefined}>{fileProgress.modal}
       <Breadcrumbs
         surface
         className="mb-6"
@@ -711,7 +716,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
       <div className={learnerWorkspace ? studio.context : "mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4"}>
         <div className="min-w-0 flex-1">
-          <h1 className={learnerWorkspace ? studio.kicker : "sr-only"}>{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
+          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{learnerWorkspace&&title?<ProblemTitle text={title}/>:isArabic?'نص المسألة':'Problem statement'}</h1>
 
           <div
             className="flex min-w-0 flex-wrap items-center justify-start gap-2"
@@ -820,7 +825,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
           {activeTab === "question" && (
             <div className={learnerWorkspace ? studio.questionBody : "p-6"}>
-              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span dir="ltr">03 / ∞</span></div>}
+              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span>{isArabic?'نص المسألة':'Problem statement'}</span></div>}
               <RichText
                 text={questionText}
                 isArabic={isArabic}
@@ -924,7 +929,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
-                      {learnerWorkspace && <p className={studio.answerHint}>{isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking."}</p>}
+                      {learnerWorkspace && <p className={studio.answerHint}>{early?(isArabic?'اختر الإجابة الصحيحة':'Choose the correct answer'):(isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking.")}</p>}
                       <div className="flex flex-wrap items-center justify-end gap-2">
                       <CelebrationSoundToggle ar={isArabic} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={isSubmitting}/>
                       <Button
@@ -947,7 +952,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             <Send className="h-4 w-4 rtl:rotate-180" />
                             {retryMode
                               ? t("problem.submitTrainingAttempt")
-                              : t("problem.submit")}
+                              : early?(isArabic?'تحقق من إجابتي':'Check my answer'):t("problem.submit")}
                           </>
                         )}
                       </Button>

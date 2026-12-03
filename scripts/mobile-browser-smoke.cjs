@@ -792,6 +792,8 @@ if(process.argv.includes('--api')){
         await resultButton.waitFor({timeout:15000});
         const studio=page.locator('[data-problem-studio="student"]');
         await studio.waitFor();
+        assert(!((await studio.innerText()).includes('03 / ∞')),'Decorative progress must not imply a real question index');
+        assert((await studio.locator('h1').innerText()).trim().length>0,'Problem title must be visible');
         const options=studio.locator('[data-problem-options] label');
         assert.equal(await options.count(),2,'Historical problem fixture retains two answer options');
         assert.equal(await options.filter({has:page.locator('input[type="radio"]')}).count(),0,'Solved problem cannot be re-answered');

@@ -46,3 +46,11 @@
 .answerHint{min-width:0;flex:1;font-size:12px;color:var(--color-muted-foreground);line-height:1.65}
 @media(max-width:720px){.questionBody{padding:16px}.option{min-height:60px;padding:10px}.submitBar>button{margin-inline-start:auto}}
 @media(max-width:380px){.option{gap:7px}.optionIndex{width:24px;height:24px}.submitBar{align-items:stretch}.answerHint{flex-basis:100%}}
+
+.problemTitle{font-size:clamp(20px,2.4vw,30px);font-weight:800;line-height:1.45;overflow-wrap:anywhere;margin-block-end:8px}
+[data-solve-presentation="early"] .optionList{grid-template-columns:minmax(0,1fr)}
+[data-solve-presentation="early"] .statement{font-size:clamp(20px,2.4vw,26px)}
+[data-solve-presentation="early"] .option{min-height:72px}
+[data-solve-presentation="early"] .submitBar>div{width:100%}
+[data-solve-presentation="early"] [data-answer-submit]{min-height:48px;flex:1}
+[data-problem-studio] [data-answer-submit]{min-height:48px}
