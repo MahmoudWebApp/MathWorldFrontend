@@ -161,9 +161,9 @@ export default function DailyChallengePage() {
           <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold">{ar ? 'أنهيت تحدي اليوم!' : 'Challenge complete!'}</h2>
           <p className="font-bold">{ar
-            ? correct + ' إجابات صحيحة · تابع التعلّم بطريقتك'
-            : correct + ' correct · Keep learning at your pace'}</p>
-          <p className="text-sm text-muted-foreground">{ar ? 'تحدٍ جديد غداً!' : 'A new challenge tomorrow!'}</p>
+            ? correct + ' إجابات صحيحة · ' + (completed - correct) + ' تحتاج مراجعة'
+            : correct + ' correct · ' + (completed - correct) + ' to review'}</p>
+          <p className="text-sm text-muted-foreground">{ar ? 'أحسنت! تحدٍ جديد غداً.' : 'Well done! A new challenge tomorrow.'}</p>
           <div className="flex flex-wrap gap-2">
             {completed>correct&&<Link href="/dashboard/error-notebook" className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 font-bold">
               {ar ? 'دفتر الأخطاء' : 'Error notebook'}
