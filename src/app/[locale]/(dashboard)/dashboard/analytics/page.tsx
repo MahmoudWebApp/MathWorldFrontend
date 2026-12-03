@@ -49,7 +49,7 @@ export default function PremiumAnalyticsPage(){
   const free=isStudent&&entitlement.currentData?.IsPremium===false&&!entitlement.isError;
   const basic=useGetLearningJourneyQuery(actor?.CurrentStageId??undefined,{skip:!free,refetchOnMountOrArgChange:30});
   const basicData=free&&!basic.isError&&basic.currentData?.StageId===actor?.CurrentStageId?basic.currentData:undefined;
-  const selection=useGetTrackSelectionQuery(undefined,{skip:!isStudent||!premium,refetchOnMountOrArgChange:30});
+  const selection=useGetTrackSelectionQuery(undefined,{skip:!isStudent||(!premium&&!free),refetchOnMountOrArgChange:30});
   const j=selection.currentData;
   const scopeReady=Boolean(actor&&j&&!selection.isError&&j.StageId&&j.StageId===actor.CurrentStageId);
   const selectedGrade=scopeReady&&actor&&j?.StageId&&j.TrackId&&j.TrackId>0?{userId:actor.Id,stageId:j.StageId,trackId:j.TrackId}:null;
@@ -201,15 +201,15 @@ export default function PremiumAnalyticsPage(){
     {!isStudent?<section className={studio.notice}>{ar?'سجّل الدخول بحساب طالب.':'Sign in with a student account.'} <Link href="/login" className="text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</Link></section>:
     entitlement.isLoading||entitlement.isFetching&&!entitlement.currentData?<MathWorldSkeleton kind="report" count={3}/>:
     entitlement.isError||!entitlement.currentData?<section role="alert" className={studio.notice}><p>{ar?'تعذّر التحقق من اشتراكك.':'Could not verify your subscription.'}</p><button className="text-primary" onClick={()=>void entitlement.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>:
-    !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody ar={ar} basic trackId={basicData.TrackId} model={{name:(ar?basicData.NameAr:basicData.NameEn)||(ar?'المرحلة الحالية':'Current stage'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} ar={ar}/></>:<section className={studio.notice} role="alert"><p>{ar?'تعذّر تحميل تقدمك.':'Could not load your progress.'}</p><button onClick={()=>void basic.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{ar?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features'}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{ar?'عرض مزايا Premium':'Explore Premium'}</button></LockedPremiumDialog></section></>:
+    !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody ar={ar} basic trackId={basicData.TrackId} stageId={basicData.StageId} presentation={!selection.isError?journeyPresentation(j,basicData.StageId,basicData.TrackId??undefined):'standard'} model={{name:(ar?basicData.NameAr:basicData.NameEn)||(ar?'المرحلة الحالية':'Current stage'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} ar={ar}/></>:<section className={studio.notice} role="alert"><p>{ar?'تعذّر تحميل تقدمك.':'Could not load your progress.'}</p><button onClick={()=>void basic.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{ar?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features'}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{ar?'عرض مزايا Premium':'Explore Premium'}</button></LockedPremiumDialog></section></>:
     failure?<section role="alert" className={studio.notice}><p>{ar?'تعذّر تحميل رحلتك. تقدمك محفوظ.':'Could not load your journey. Your progress is saved.'}</p><button className="inline-flex items-center gap-2 font-semibold text-primary" onClick={()=>{void selection.refetch();if(selectedGrade)void grade.refetch();else if(legacy)void advanced.refetch();}}><RefreshCw size={16}/>{ar?'إعادة المحاولة':'Retry'}</button></section>:
     waiting||!j?<MathWorldSkeleton kind="report" count={3}/>:
-    model?<JourneyBody model={model} ar={ar} actions={exportActions} trackId={selectedGrade?.trackId} presentation={journeyPresentation(j,selectedGrade?.stageId,selectedGrade?.trackId)}/>:
+    model?<JourneyBody model={model} ar={ar} actions={exportActions} trackId={selectedGrade?.trackId} stageId={scopeReady?j?.StageId??undefined:undefined} presentation={journeyPresentation(j,selectedGrade?.stageId,selectedGrade?.trackId)}/>:
     <section className={studio.notice}><p>{ar?'اختر صفك أو مستواك لبدء رحلتك.':'Choose your grade or level to start your journey.'}</p><Link className="text-primary underline" href="/dashboard/categories">{ar?'استكشف الرياضيات':'Explore mathematics'}</Link></section>}
   </main>;
 }
 
-function JourneyBody({model:m,ar,basic=false,actions,trackId,presentation='standard'}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null;presentation?:StudentPresentation}){
+function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentation='standard'}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null;stageId?:number;presentation?:StudentPresentation}){
   const early=presentation==='early';
   const professional=presentation==='professional'||presentation==='independent';
   const continueLabel=early?(ar?'تدرّب':'Practise'):professional?(ar?'تابع التدريب':'Continue practising'):(ar?'تابع رحلتك':'Continue your journey');
@@ -222,7 +222,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,presentation='stand
   const sequenceNext=available[0];
   const resumed=available.find(t=>t.attempts>0||t.solved>0);
   const next=resumed??sequenceNext;
-  const topicHref=(id:number)=>trackId&&trackId>0&&id>0?`/dashboard/categories/${trackId}/${id}`:null;
+  const topicHref=(id:number)=>Number.isSafeInteger(id)&&id>0?(trackId&&trackId>0?`/dashboard/categories/${trackId}/${id}`:stageId&&stageId>0?`/dashboard/problems?stageId=${stageId}&categoryId=${id}`:null):null;
   const nextHref=next?topicHref(next.id):null;
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
     <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'}
@@ -280,15 +280,13 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,presentation='stand
 
 /** Existing basic journey functions, not a second report or a Premium challenge. */
 function BasicJourneyActions({data,ar}:{data:LearningJourney;ar:boolean}){
-  const available=data.Categories.filter(c=>!c.IsLocked&&c.TotalProblems>0);
-  const next=available.filter(c=>c.SolvedProblems<c.TotalProblems).sort((a,b)=>Number(b.AttemptedProblems>0)-Number(a.AttemptedProblems>0)||a.CompletionPercent-b.CompletionPercent||a.CategoryId-b.CategoryId)[0];
+  const available=data.Categories.filter(c=>c.IsLocked===false&&c.TotalProblems>0);
   const review=available.some(c=>c.AttemptedProblems>c.SolvedProblems);
   const practice=useGetDailyChallengeQuery(data.StageId,{refetchOnMountOrArgChange:30,refetchOnFocus:true});
   // The endpoint remains authoritative for availability; no Premium access is bypassed.
-  const optional=practice.currentData?.Problems.filter(p=>available.some(c=>c.CategoryId===p.CategoryId))??[];
-  const topicHref=next&&data.TrackId?('/dashboard/categories/'+data.TrackId+'/'+next.CategoryId):'/dashboard/categories';
+  const optional=!practice.isError&&practice.currentData?.StageId===data.StageId?practice.currentData.Problems.filter(p=>available.some(c=>c.CategoryId===p.CategoryId)):[];
+  if(!review&&optional.length===0)return null;
   return <section data-basic-journey-actions className={studio.notice}>
-    {next&&<><h2 className="font-bold">{ar?'خطوتك التالية':'Your next step'}</h2><p>{ar?next.NameAr:next.NameEn}</p><Link className="font-semibold text-primary underline" href={topicHref}>{ar?'تابع التدريب':'Continue practising'}</Link></>}
     {review&&<Link href="/dashboard/error-notebook" className="font-semibold text-primary underline">{ar?'راجع دفتر الأخطاء':'Review your error notebook'}</Link>}
     {optional.length>0&&<><h2 className="font-bold">{ar?'اقتراحات للممارسة':'Optional practice suggestions'}</h2><p className="text-sm text-muted-foreground">{ar?'من فئاتك المفتوحة، وليست تحدي Premium.':'From your unlocked topics, separate from the Premium challenge.'}</p><ul className="space-y-2">{optional.map(p=><li key={p.Id}><Link href={'/dashboard/problems/'+p.Id} className="font-semibold text-primary underline"><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></Link>{p.IsSolved&&<span className="ms-2 text-sm text-muted-foreground">{ar?'تم الحل':'Solved'}</span>}</li>)}</ul></>}
   </section>;

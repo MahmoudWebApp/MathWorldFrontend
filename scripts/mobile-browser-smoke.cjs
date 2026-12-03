@@ -1789,6 +1789,36 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+   // UX06: one basic recommendation, direct existing practice route, no protected report reads.
+   for(const [locale,legacy] of [['ar',false],['en',true]]){
+    const tag='ux06-basic-'+locale+(legacy?'-legacy':'-track');
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student','Free'),url:base}]);
+     const page=await context.newPage();
+     const protectedReads=[];
+     page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))protectedReads.push(req.url());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     const response=(route,Data)=>route.fulfill({headers,json:{Success:true,Data}});
+     await page.route(url=>url.pathname==='/api/users/journey',route=>response(route,{StageId:1,TrackId:legacy?null:1,NameAr:track.NameAr,NameEn:track.NameEn,TotalProblems:20,SolvedProblems:2,TotalPoints:20,Categories:[
+       {CategoryId:1,NameAr:'الأعداد',NameEn:'Numbers',TotalProblems:10,SolvedProblems:2,AttemptedProblems:3,IsLocked:false,MasteredProblems:1},
+       {CategoryId:2,NameAr:'الهندسة',NameEn:'Geometry',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:true,MasteredProblems:0}
+     ]}));
+     if(legacy)await page.route(url=>url.pathname==='/api/users/learning-track',route=>response(route,{Enabled:false,StageId:1,TrackId:null,Track:null}));
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const root=page.locator('[data-basic-journey]');
+     await root.locator('[data-journey-recommendation]').waitFor({timeout:15000});
+     const expected='/'+locale+(legacy?'/dashboard/problems?stageId=1&categoryId=1':'/dashboard/categories/1/1');
+     assert.equal(await root.locator('[data-journey-recommendation] a').getAttribute('href'),expected);
+     assert.equal(await page.getByRole('heading',{name:locale==='ar'?'خطوتك التالية':'Your next step',exact:true}).count(),1);
+     assert.equal(await root.locator('[data-locked="true"] a').count(),0);
+     await page.locator('[data-basic-journey-actions] a[href*="error-notebook"]').waitFor({timeout:15000});
+     assert.deepEqual(protectedReads,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // UX05: independent local fixtures cover daily entry/terminal/invalid/locked states.
    for(const [locale,scenario] of [['ar','new'],['en','complete'],['ar','empty'],['en','wrong-stage'],['ar','duplicate'],['en','error'],['ar','free']]){
     const tag='ux05-'+locale+'-'+scenario;
