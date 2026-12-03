@@ -1,7 +1,6 @@
 "use client";
 import studio from './ProblemStudio.module.css';
 import {journeyPresentation} from '@/lib/studentPresentation';
-import {ProblemTitle} from '@/components/problems/ProblemTitle';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -667,7 +666,6 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   }
 
   const {
-    title,
     questionText,
     categoryId,
     categoryName,
@@ -716,7 +714,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
       <div className={learnerWorkspace ? studio.context : "mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4"}>
         <div className="min-w-0 flex-1">
-          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{learnerWorkspace&&title?<ProblemTitle text={title}/>:isArabic?'نص المسألة':'Problem statement'}</h1>
+          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{isArabic?'حل المسألة':'Solve the problem'}</h1>
 
           <div
             className="flex min-w-0 flex-wrap items-center justify-start gap-2"

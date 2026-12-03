@@ -428,3 +428,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 ## Adaptive UX batch 11 — UX08 compact review cards (2026-12-03)
 - HEAD 9d491ca7 typecheck/build 47132787998 and stage typecheck 47132787733 passed; browser measurement 47132787893 pending. Earlier full browser 47131287015 pending at observation. Do not claim a new error notebook timing.
 - Mirror Flutter: remove redundant stage badge in scoped review list, retain category/mastery/attempt counts/review time and actual links. Reduce card padding, improve red/green contrast in dark mode, 48px full-width square review action. Assert category retained, stage removed and touch target size on existing real fixtures. No request or access policy change. No merge/deploy/API/DB/bank modifications.
+
+
+## Adaptive UX batch 12 — restore reading-first solve heading (2026-12-03)
+- Browser run 47131287015 confirmed topic hit-target fix and UX04 topics/practice passes; failed six existing solve regressions because batch 8 reintroduced internal Title. Restore the established invariant: visible canonical solve heading, actual question text once on page, no internal title. Keep removal of fake progress and adaptive controls. Existing duplicate-title test remains unchanged, add exact canonical H1 assertion. Separate public contact hydration #418 occurred in en-320-dark and auth-hydration en-430-dark contact; root cause not confirmed; out of student scope, not suppressed. Latest full browser acceptance remains open. No merge/deploy/API/DB/bank changes.
