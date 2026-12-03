@@ -1749,6 +1749,76 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+
+   // UX03: exercise the existing selection route with isolated, observable writes.
+   for(const [locale,scenario] of [['ar','same'],['en','different'],['ar','cancel'],['en','empty'],['ar','network'],['en','legacy'],['en','mismatch'],['ar','rejected']]){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light'});
+    const tag='ux03-'+locale+'-'+scenario;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const writes=[];
+     const nextStage=scenario==='same'||scenario==='cancel'||scenario==='mismatch'||scenario==='rejected'?1:2;
+     const nextTrack=nextStage===1?2:7;
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PUT,OPTIONS'};
+     const data=(route,value,status=200)=>route.fulfill({status,headers,json:status===200?{Success:true,Data:value}:{Success:false,Message:'Fixture request failed'}});
+     await page.route(url=>/^\/api\/(stages\/\d+\/tracks|users\/learning-(stage|track))$/.test(url.pathname),async route=>{
+      const req=route.request(),path=new URL(req.url()).pathname;
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      if(req.method()==='PUT'){
+       const body=req.postDataJSON();
+       writes.push({path,body});
+       if(scenario==='rejected')return data(route,null,503);
+       if(path.endsWith('/learning-stage'))return data(route,{StageId:body.StageId});
+       return data(route,{Enabled:true,StageId:nextStage,TrackId:scenario==='mismatch'?999:body.TrackId});
+      }
+      if(path.endsWith('/learning-stage'))return data(route,{StageId:1,HasSelectedStage:true});
+      if(path.endsWith('/learning-track'))return data(route,{Enabled:true,StageId:1,TrackId:1,Track:track});
+      const stageId=Number(path.split('/')[3]);
+      const row=(id,code)=>({...track,Id:id,StageId:stageId,Code:code,NameAr:'صف '+id,NameEn:'Grade '+id,ProblemsCount:20,FreeProblemsCount:20});
+      if(stageId===2&&scenario==='network')return data(route,null,503);
+      if(stageId===2&&scenario==='legacy')return data(route,{Enabled:false,Items:[]});
+      if(stageId===2&&scenario==='empty')return data(route,{Enabled:true,Items:[]});
+      return data(route,{Enabled:true,Items:stageId===1?[row(1,'grade-1'),row(2,'grade-2')]:[row(7,'grade-7')]});
+     });
+     await page.goto(base+'/'+locale+'/learning-stage',{waitUntil:'domcontentloaded'});
+     await page.locator('[data-stage-choice="1"]').waitFor({timeout:15000});
+     const save=page.locator('[data-stage-save]');
+     await page.locator('[data-stage-choice="'+nextStage+'"]').click();
+     if(scenario==='empty'||scenario==='network'){
+      await page.getByRole('alert').filter({hasText:scenario==='empty'?(locale==='ar'?'لا تتوفر صفوف':'No published grades'):(locale==='ar'?'تعذّر تحميل المسارات':'Could not load learning tracks')}).waitFor({timeout:15000});
+      assert(await save.isDisabled(),'Unavailable catalog must prevent save');
+      assert.deepEqual(writes,[]);
+     }else{
+      if(scenario!=='legacy'){
+       const grade=page.locator('[data-track-choice="'+nextTrack+'"]');
+       await grade.waitFor({timeout:15000});
+       await grade.click();
+       assert.equal(await grade.getAttribute('aria-pressed'),'true');
+      }
+      await page.waitForFunction(()=>!document.querySelector('[data-stage-save]')?.disabled);
+      assert.deepEqual(writes,[],'Choosing without saving must not mutate the account');
+      if(scenario==='cancel'){
+       await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
+       assert.deepEqual(writes,[]);
+      }else{
+       await save.click();
+       if(scenario==='mismatch'||scenario==='rejected'){
+        await page.locator('[role="alert"]').filter({hasText:/Fixture request failed|Could not save your stage|تعذر حفظ المرحلة/}).waitFor({timeout:15000});
+        assert(page.url().endsWith('/learning-stage'),'Invalid response must not navigate');
+       }else{
+        await page.waitForURL('**/dashboard',{timeout:15000});
+       }
+       assert.deepEqual(writes,[scenario==='legacy'?{path:'/api/users/learning-stage',body:{StageId:2}}:{path:'/api/users/learning-track',body:{TrackId:nextTrack}}]);
+      }
+     }
+     if(scenario==='empty'||scenario==='network'||scenario==='cancel')assert.deepEqual(writes,[]);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // Production-only targeted hydration gate. Reproduce the failing viewport
    // using both fresh and reused documents. No retries may erase a failure.
    for(const scheme of ['dark','light']){
