@@ -117,3 +117,11 @@
 /* Align artwork independently of translated label height. */
 .expeditionScene .examPhases{align-items:start;padding-block:0}
 .expeditionScene .examPhase{align-content:start;transform:none;margin-block-start:calc(48px - var(--expedition-rise))}
+
+/* Actual fixture review: a luminous active portal and subdued future worlds. */
+.expeditionScene .missionStep[data-state=upcoming]>[data-expedition-gate]{color:#a76b85;opacity:.78}
+.expeditionScene .missionStep[data-state=upcoming]{color:#e0c3d0}
+.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-body]{fill:#8c2342;stroke:#ffd3d9;stroke-width:2}
+.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-inner]{fill:#b72b50;stroke:#ffb4bc;stroke-opacity:1;stroke-width:1.6}
+.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-halo]{stroke:#ff9bac;stroke-opacity:1;stroke-width:2;stroke-dasharray:none}
+.expeditionScene .missionStep[data-current=true] [data-portal-current-indicator]{color:#fff}

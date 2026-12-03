@@ -9,7 +9,7 @@ import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { Link } from '@/i18n/routing';
-import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Target, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, Target, XCircle } from 'lucide-react';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { useGetDailyChallengeQuery } from '@/store/api/stagesApi';
 import { useGetStudentSubscriptionQuery } from '@/store/api/categoriesApi';
@@ -135,7 +135,7 @@ export default function DailyChallengePage() {
                 {item.IsAnswered ? item.IsSolved
                   ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   : <XCircle className="h-4 w-4" aria-hidden="true" />
-                  : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
+                  : index===nextIndex ? <Play data-portal-current-indicator className="h-4 w-4 fill-current" aria-hidden="true"/> : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
               </li>
             ))}
           </ol></div>

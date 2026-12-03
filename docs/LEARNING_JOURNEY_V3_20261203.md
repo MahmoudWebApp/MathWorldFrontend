@@ -38,3 +38,6 @@ Inspected actual fixture screenshots from Web artifact 15702766220 (1440 and 390
 
 ## Visual interaction — enter the mathematical world
 The artwork and caption form one accessible link for available topics (not a second duplicate CTA). Locked/unverified stations retain their existing noninteractive state. Hover/focus lifts the artwork briefly; reduced-motion respected. Same navigation, no new requests. Add dedicated Flutter expedition captures for actual design review.
+
+## Visual QA — focus on active daily portal
+Inspected actual Flutter fixture captures from artifact 15703687091 (Arabic dark, English light, and Arabic journey). The ascent is visible; the active daily portal lacked sufficient visual distinction from future gates. Make the active gate filled crimson with a bright continuous halo and play indicator; mute future gate outlines, preserve completed/review states and all existing navigation and entitlements. This is purely visual, with no inferred results.
