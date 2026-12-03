@@ -82,3 +82,6 @@
 .examOutcome[data-passed=true]{border-inline-start-color:#16a34a}
 .examOutcome h3{font-weight:800;font-size:clamp(16px,2vw,20px)}
 @media(prefers-reduced-motion:reduce){.missionStep[data-current=true]{animation:none}}
+
+/* Guided sessions preserve their existing correct-to-advance contract. */
+.guidedSteps{display:grid;align-items:center;gap:6px;overflow-x:auto;padding:8px 0;margin:12px 0 0;list-style:none;background:linear-gradient(var(--color-border),var(--color-border)) center/100% 2px no-repeat}.guidedSteps li{display:grid;place-items:center;justify-self:center;width:36px;height:36px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--color-muted);color:var(--color-muted-foreground);font-size:13px;font-weight:800}.guidedSteps li[data-current=true]{background:var(--color-primary);color:var(--color-primary-foreground)}[data-guided-session-route][data-kind=daily] .guidedSteps li[data-current=true]{background:#b91c1c;color:white}.guidedSteps li[data-completed=true]{background:color-mix(in srgb,#16a34a 16%,var(--color-card));color:#15803d}:global(.dark) .guidedSteps li[data-completed=true]{color:#86efac}

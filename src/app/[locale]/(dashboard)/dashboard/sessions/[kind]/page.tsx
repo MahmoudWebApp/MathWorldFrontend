@@ -1,6 +1,8 @@
 'use client';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
-import {Target,BookOpen} from 'lucide-react';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
+import studio from '@/components/dashboard/CompetitionStudio.module.css';
+import {Target,BookOpen,Check} from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {useParams} from 'next/navigation';
 import {useLocale} from 'next-intl';
@@ -117,8 +119,15 @@ function SessionFlow({scope}:{scope:SessionScope}){
       <p>{ar?'أجب عن كل مسألة بشكل صحيح لتنتقل إلى التالية. يمكنك المتابعة من جهاز آخر.':'Answer correctly to advance. Resume on another device.'}</p>
       {kind==='practice'&&<label className="flex items-center gap-3">{ar?'عدد المسائل':'Questions'}<select value={count} onChange={e=>setCount(Number(e.target.value))} disabled={busy||!!starting.current} className="rounded-lg border bg-background p-2">{[5,6,7,8,9,10].map(n=><option key={n}>{n}</option>)}</select></label>}
       <button className={button} disabled={busy||!!preview} onClick={()=>void begin()}>{ar?'ابدأ':'Start'}</button></section>:<>
-      <div className="rounded-xl border bg-card p-4"><p className="font-semibold">{ar?'التقدم':'Progress'}: {result?.Completed??view.Completed} / {view.Total}</p><progress className="mt-2 w-full" max={view.Total} value={result?.Completed??view.Completed}/></div>
-      {view.IsComplete&&!result?<section className="space-y-3 rounded-2xl border bg-card p-6 text-center"><h2 className="text-xl font-bold">{ar?'أحسنت! اكتملت الجلسة':'Well done! Session complete'}</h2><Link href="/dashboard" className={button}>{ar?'العودة للرئيسية':'Back to dashboard'}</Link>{kind==='practice'&&<button className={secondary} onClick={()=>void begin()} disabled={busy}>{ar?'جلسة جديدة':'New session'}</button>}</section>:q&&<section className="space-y-4 rounded-2xl border bg-card p-5">
+      <section className={studio.field} data-guided-session-route data-kind={kind}>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold">{ar?'محطات الجلسة':'Session stations'}</h2><bdi dir="ltr" className="font-bold">{result?.Completed??view.Completed} / {view.Total}</bdi></div>
+        <progress className="mt-2 w-full accent-primary" aria-label={ar?'تقدم الجلسة':'Session progress'} max={view.Total} value={result?.Completed??view.Completed}/>
+        {Number.isInteger(view.Total)&&view.Total>0&&view.Total<=10&&<ol className={studio.guidedSteps} aria-label={ar?'محطات الجلسة':'Session stations'} style={{gridTemplateColumns:`repeat(${view.Total}, minmax(36px,1fr))`}}>
+          {Array.from({length:view.Total},(_,i)=>{const done=i<(result?.Completed??view.Completed),current=i===(result?.Completed??view.Completed);return <li key={i} data-completed={done} data-current={current} aria-current={current?'step':undefined} aria-label={(ar?'المسألة ':'Question ')+(i+1)+': '+(done?(ar?'مكتملة':'Complete'):current?(ar?'الحالية':'Current'):(ar?'قادمة':'Upcoming'))}>{done?<Check size={18} aria-hidden="true"/>:i+1}</li>})}
+        </ol>}
+      </section>
+      <JourneyMilestone kind={kind==='daily'?'challenge':'journey'} ar={ar} scope={view.Id} complete={view.Total>0&&(view.IsComplete||result?.IsComplete===true)&&(result?.Completed??view.Completed)===view.Total}/>
+      {view.IsComplete&&!result?<section className="space-y-3 rounded-2xl border bg-card p-6 text-center"><h2 className="text-xl font-bold">{ar?'أحسنت! اكتملت الجلسة':'Well done! Session complete'}</h2><Link href="/dashboard/analytics" className={button}>{ar?'تابع رحلتك':'Continue your journey'}</Link>{kind==='practice'&&<button className={secondary} onClick={()=>void begin()} disabled={busy}>{ar?'جلسة جديدة':'New session'}</button>}</section>:q&&<section className="space-y-4 rounded-2xl border bg-card p-5">
         <RichText text={ar?q.QuestionTextAr:q.QuestionTextEn} isArabic={ar}/>
         <div className="grid gap-2">{q.Options.map(o=><button key={o.Id} type="button" aria-pressed={selected===o.Id} disabled={busy||!!preview||!!result||!!pending.current} onClick={()=>setSelected(o.Id)} className={'min-h-12 rounded-xl border p-3 text-start '+(selected===o.Id?'border-primary bg-primary/10':'')}><LatexPreview latex={o.LatexCode}/></button>)}</div>
         {!result&&<><button className={button} disabled={busy||!!preview||selected===null} onClick={()=>void submit()}>{ar?'تحقق من الإجابة':'Check answer'}</button>
