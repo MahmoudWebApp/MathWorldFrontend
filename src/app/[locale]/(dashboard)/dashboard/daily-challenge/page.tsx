@@ -1,4 +1,5 @@
 'use client';
+import {ExpeditionBackdrop,ExpeditionGate,expeditionPosition} from '@/components/dashboard/ExpeditionArt';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
@@ -112,7 +113,7 @@ export default function DailyChallengePage() {
       </div>}
 
       {isPremium && data && !loading && !isError && <>
-        <section data-challenge-progress className={studio.field}>
+        <section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               
@@ -120,24 +121,24 @@ export default function DailyChallengePage() {
             </div>
             <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
           </div>
-          <ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
+          <div className={studio.expeditionScene} data-expedition="daily"><ExpeditionBackdrop count={data.Problems.length}/><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
             {data.Problems.map((item, index) => (
               <li key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
                 (item.IsAnswered ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
                   : index === nextIndex ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
-                data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={item.IsAnswered?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
+                style={expeditionPosition(index)} data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={item.IsAnswered?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
                   (item.IsAnswered ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                     : index === nextIndex ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
-                <span className={studio.stepNumber}>{index + 1}</span>
+                <ExpeditionGate index={index}/><span className={studio.stepNumber}>{index + 1}</span>
                 {item.IsAnswered ? item.IsSolved
                   ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   : <XCircle className="h-4 w-4" aria-hidden="true" />
                   : <Circle className="h-3.5 w-3.5" aria-hidden="true" />}
               </li>
             ))}
-          </ol>
+          </ol></div>
           {isFetching && <span role="status" className="mt-2 block text-xs text-muted-foreground">
             {ar ? 'تحديث النتائج…' : 'Refreshing progress…'}
           </span>}

@@ -28,3 +28,7 @@ Read-only review confirms existing sessions already implement correct-to-advance
 
 ## Visual reset — Mathematical Worlds, 2026-12-03
 User rejected the repetitive timeline direction. Replace the station icon/text-row presentation with a continuous illustrated mathematical atlas: floating geometric structures using existing stable TopicGeometry category mappings, distinct silhouettes (peaks, steps, blocks, orbits), current portal, real completion and locks, responsive alternating composition, dark illustration surface in both themes. Keep the existing practice and entitlement logic, actual names and metrics. No generated image assets or network calls. Acceptance requires actual screenshots on both platforms, not a conceptual drawing; daily/exam visual reset follows this map. Last pre-reset commits d71eb37/c89f965 passed all recorded workflows.
+
+## Mathematical Worlds — expedition scenes
+- Daily challenge: red geometric portal landscape, actual server-provided question count/order, correct/review/current states remain explicit; same next-question action.
+- Custom exams: three ascending structures (preparation, climb, summit); preserve current/completed semantics and do not disclose correctness until finalization. Both use deterministic vector scenery, no assets or requests. Previous atlas builds and smoke passed (71db4fd / 11945b5); new scene validation pending.
