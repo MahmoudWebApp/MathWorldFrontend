@@ -453,6 +453,8 @@ if(process.argv.includes('--api')){
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
         assert.equal((await grade.locator('[data-journey-recommendation] [data-journey-continue-label]').innerText()).trim(),locale==='ar'?'استمر':'Continue');
+        const dock=await grade.locator('[data-journey-continue-label]').evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),name=el.closest('[data-journey-station]').querySelector('h3').getBoundingClientRect();return {center:Math.abs((b.left+b.right-p.left-p.right)/2),edge:Math.abs(b.top-p.bottom),clear:b.bottom<=name.top,opaque:getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'};});
+        assert(dock.center<2&&dock.edge<15&&dock.clear&&dock.opaque,'Continue must dock at the platform edge without overlapping the label');
         assert.equal(await grade.locator('[data-journey-recommendation][data-journey-station]').count(),1,'Recommendation is the station itself');
         assert.equal(await grade.locator('[data-journey-sequence]').count(),0);
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
