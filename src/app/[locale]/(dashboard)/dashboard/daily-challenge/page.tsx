@@ -88,8 +88,8 @@ export default function DailyChallengePage() {
         <LockKeyhole className="h-7 w-7 text-primary" aria-hidden="true" />
         <h2 className="text-xl font-extrabold">{ar ? 'التحدي من مزايا Premium' : 'A Premium challenge'}</h2>
         <p className="text-sm leading-7 text-muted-foreground">{ar
-          ? 'يمكنك متابعة التدريب في فئاتك المجانية المفتوحة. تحدي اليوم من مزايا Premium.'
-          : 'You can still practise freely in your unlocked topics. The guided daily challenge is a Premium feature.'}</p>
+          ? 'يمكنك التدريب مجاناً في فئاتك المفتوحة.'
+          : 'Keep practising in your free topics.'}</p>
         <LockedPremiumDialog featureName={ar ? 'تحدي اليوم' : 'Daily challenge'}>
           <button type="button" className="min-h-11 mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
             {ar ? 'عرض مميزات Premium' : 'Explore Premium benefits'}
@@ -153,8 +153,8 @@ export default function DailyChallengePage() {
           <CircleAlert className="h-8 w-8 text-primary" aria-hidden="true" />
           <h2 className="text-xl font-extrabold">{ar ? 'لا توجد مسائل جديدة لتحدي اليوم.' : 'No new eligible questions'}</h2>
           <p className="text-sm text-muted-foreground">{ar
-            ? 'يمكنك متابعة التدريب في رحلتك التعليمية.'
-            : 'You can continue practising in your learning journey.'}</p>
+            ? 'تابع التدريب في رحلتك.'
+            : 'Keep practising in your journey.'}</p>
           <Link href="/dashboard/analytics" className="inline-flex mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
             {ar ? 'تابع رحلتك' : 'Continue your journey'}
           </Link>

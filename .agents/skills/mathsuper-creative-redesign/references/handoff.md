@@ -495,3 +495,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Three-page WebGL scene — 2026-12-03
 - Owner explicitly requested WebGL for joyful UX in learning journey, custom exams and daily challenge only. Introduce one isolated GPU wireframe per existing header; preserve SVG fallback, original data and routes. Geometry: hexagonal prism / ascending steps / red bipyramid. Verified progress ring only; finite 700 ms arrival, fixed small canvas, reduced-motion fallback, no external dependency, context-loss fallback. No changes elsewhere. Visual quality and CI not yet verified; no release.
+
+
+## Owner request: concise learner copy — 2026-12-03
+- Shorten visible bilingual journey, exam and daily challenge copy only. Keep essential pass/fail, correct/review counts, permissions, export actions and destructive warnings. No unrelated page or navigation changes. Preserve test-sensitive action labels. CI and visual review pending.

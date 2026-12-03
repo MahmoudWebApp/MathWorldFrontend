@@ -191,8 +191,8 @@ export default function PremiumAnalyticsPage(){
         <DialogTrigger asChild><button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 border border-white/40 bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
           <div className={studio.exportMark} aria-hidden="true"><Compass size={42}/></div>
-          <DialogTitle className="text-center text-xl">{ar?'رحلتك تستحق التوثيق':'Your journey is worth keeping'}</DialogTitle>
-          <DialogDescription className="text-center">{ar?'احتفظ بتقدمك أو شاركه مع عائلتك ومعلمك.':'Keep your progress or share it with your family and teacher.'}</DialogDescription>
+          <DialogTitle className="text-center text-xl">{ar?'تحميل تقدمي':'Download my progress'}</DialogTitle>
+          <DialogDescription className="text-center">{ar?'اختر صيغة الملف.':'Choose a file format.'}</DialogDescription>
           {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
       </Dialog>;
@@ -228,7 +228,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
     <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'}
       kicker={m.name}
-      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، تابع التعلّم!':'Keep learning!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'كل مسألة أفق جديد':'Every problem, a new horizon')}
+      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، هيا نتعلم!':'Let’s learn!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'خطوة جديدة!':'A new step!')}
        actions={actions}
       art={<StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
@@ -247,8 +247,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
     </StudentGridHeader>
     <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
-      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your discovery stations')}</h2></div></div>
-      {m.topics.length===0?<p className="text-muted-foreground">{ar?'ستظهر المحطات عندما تتوفر المواضيع.':'Stations will appear when topics are available.'}</p>:
+      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your stations')}</h2></div></div>
+      {m.topics.length===0?<p className="text-muted-foreground">{ar?'لا توجد محطات بعد.':'No stations yet.'}</p>:
       <ul className={studio.stations}>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
@@ -268,10 +268,10 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
     </section>
     <div className={studio.highlights} data-grade-metrics={basic?undefined:true} style={basic?{gridTemplateColumns:"1fr"}:undefined}>
       {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{ar?'دقة إجاباتك':'Answer accuracy'}</span></div>}
-      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك المكتسبة':'Points earned'}</span></div>
+      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك':'Your points'}</span></div>
     </div>
 
-    {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{ar?'استكشف المزيد':'Explore more'}</h2><p>{ar?'يمكنك تصفح الفئات المتاحة في صفك.':'Browse the available topics in your grade.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'استكشف الفئات':'Explore topics'}</Link></div>}
+    {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{ar?'استكشف المزيد':'Explore more'}</h2><p>{ar?'اختر فئة وتدرّب.':'Choose a topic to practise.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'استكشف الفئات':'Explore topics'}</Link></div>}
     <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{basic?(ar?'تقدمك الأساسي حسب الفئات في مرحلتك.':'Your basic progress across topics in your stage.'):m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p><p>{ar?'ترتيب المحطات يتبع ترتيب الفئات المنشورة. إكمال مسائل المحطة لا يعني بالضرورة إتقان جميع مهاراتها.':'Stations follow the published topic order. Solving all station problems does not necessarily mean every skill is mastered.'}</p></details>
   </div>;
 }

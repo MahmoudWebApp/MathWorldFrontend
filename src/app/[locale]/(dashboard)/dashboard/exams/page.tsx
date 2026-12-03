@@ -116,7 +116,7 @@ function ExamWorkspace(){
     <JourneyMilestone kind="exam" ar={ar} scope={exam?.Id??''} complete={!!exam?.FinishedAtUtc&&!exam.AbandonedAtUtc} passed={exam?.Passed===true}/>
     {exam&&!exam.AbandonedAtUtc?<section className={`${studio.field} space-y-4`}>
       <h2 className="text-xl font-bold text-primary">{ar?exam.TitleAr:exam.TitleEn}</h2>
-      {exam.FinishedAtUtc?<><div className={studio.examOutcome} data-passed={exam.Passed}><h3>{exam.Passed?tr('أحسنت! أكملت رحلتك بنجاح.','Well done! You passed.'):tr('أنهيت رحلتك. حان وقت المراجعة.','Journey complete. Time to review.')}</h3><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p><Link className="inline-flex min-h-11 items-center font-semibold text-primary underline" href="/dashboard/analytics">{tr('تابع رحلتك','Continue your journey')}</Link></div>
+      {exam.FinishedAtUtc?<><div className={studio.examOutcome} data-passed={exam.Passed}><h3>{exam.Passed?tr('أحسنت! نجحت.','Well done!'):tr('أحسنت المحاولة! راجع إجاباتك.','Good effort! Review your answers.')}</h3><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p><Link className="inline-flex min-h-11 items-center font-semibold text-primary underline" href="/dashboard/analytics">{tr('تابع رحلتك','Continue your journey')}</Link></div>
         {exam.CertificateIssued&&<button disabled={busy} className={certificateButton} onClick={()=>download(exam.Id)}><FileDown className="h-4 w-4"/>{tr('معاينة الشهادة','Preview certificate')}</button>}
         <h3 className="font-bold">{tr('مراجعة الإجابات','Review answers')}</h3>
         {exam.Review?.slice((reviewPage-1)*5,reviewPage*5).map((r,i)=><div key={r.Question.Id} className="rounded-xl border p-3"><p>{(reviewPage-1)*5+i+1}. <MathText value={ar?r.Question.QuestionTextAr:r.Question.QuestionTextEn}/></p>{r.Question.Options.map(o=><div key={o.Id} className={'my-1 rounded-lg p-2 '+(o.Id===r.CorrectOptionId?'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300':o.Id===r.SelectedOptionId?'bg-destructive/10 text-destructive':'')}><LatexPreview latex={o.LatexCode}/>{o.Id===r.SelectedOptionId&&<span className="ms-2 text-xs">{tr('إجابتك','Your answer')}</span>}</div>)}</div>)}
@@ -129,7 +129,7 @@ function ExamWorkspace(){
         <PopoverConfirm onConfirm={()=>cancel(exam.Id)} title={tr('إلغاء الامتحان','Abandon exam')} description={tr('لن تتمكن من استئناف هذا الامتحان.','This exam cannot be resumed.')} trigger={<button className={btn+' text-destructive'} disabled={busy}>{tr('إلغاء الامتحان','Abandon exam')}</button>}/>
       </>}
     </section>:!showHistory&&premium&&historyReady&&hasUnfinished?<section data-exam-resume className={studio.field+' space-y-3'}>
-      <h2 className="text-xl font-bold">{tr('نكمل من حيث توقفنا؟','Ready to pick up where you left off?')}</h2>
+      <h2 className="text-xl font-bold">{tr('نكمل؟','Ready to continue?')}</h2>
       <button type="button" className={btn+' mw-button-primary text-white'} disabled={busy} onClick={()=>{if(unfinishedRows.length===1)void run(async()=>completeIfReady(await load(unfinishedRows[0].Id,false).unwrap()));else{setHistoryPage(1);setShowHistory(true);}}}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>
     </section>:!showHistory&&premium&&(setup.isLoading?<MathWorldLoading compact/>:setup.isError?<p className="rounded-xl border p-4">{tr('الامتحانات غير متاحة حالياً أو لم يتم اختيار صف صالح.','Exams are currently unavailable or no eligible grade is selected.')}</p>:setup.currentData&&<section data-exam-setup className={`${studio.field} ${studio.examForm}`}>
       <header className={studio.examSetupHeading}> <h2 className="text-xl font-black">{ar?setup.currentData.Track.NameAr:setup.currentData.Track.NameEn}</h2></header>
@@ -142,7 +142,7 @@ function ExamWorkspace(){
         <div className="space-y-3 pt-3">
       <label className="block">{tr('مستوى الصعوبة (اختياري)','Difficulty (optional)')}<select className="mw-filter-field mt-1 block" value={difficulty??''} disabled={busy} onChange={e=>{setDifficulty(e.target.value?Number(e.target.value):null);request.current=null;}}><option value="">{tr('جميع المستويات','All levels')}</option>{[1,2,3,4,5].map(level=><option key={level} value={level} disabled={!scoped.some(c=>c.DifficultyCounts?.some(d=>d.Level===level&&d.Count>0))}>{tr('المستوى','Level')} {level}</option>)}</select></label>
 
-          <p className="text-xs leading-relaxed text-muted-foreground">{tr('التصفية تعتمد مستويات الصعوبة المراجعة فقط.','Difficulty filters use reviewed difficulty levels only.')}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{tr('مستويات الصعوبة مراجَعة.','Only reviewed levels are used.')}</p>
           <p className="text-sm font-bold text-foreground">{tr('حد النجاح','Pass threshold')}: {setup.currentData.PassPercent}%</p>
         </div>
       </details>
