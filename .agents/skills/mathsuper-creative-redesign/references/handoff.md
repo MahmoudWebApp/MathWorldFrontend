@@ -361,3 +361,6 @@ Replaced legacy gradient h1 in category loading/error states with existing Stude
 
 ### SX01-B — legacy problem-list title continuity
 The shared public/private problem list formerly used stage/generic fallback while a category name was still being fetched. Private dashboard now uses current locale metadata, suppresses fallback text while the destination name is resolving, and reuses its real StudentGridHeader while the list/access loads. Local heading placeholder only when the name is not yet known; no extra global loader or additional API calls. Public rendering unchanged, access checks preserved. Validation pending. This does not close SX01 across all dashboard routes.
+
+### SX03-A — Web journey candidate
+Replace the long dark alternating illustration surface with a full-width compact continuous rail and mathematical hexagonal progress dials driven by actual solved/total, state and category glyph. Existing station links remain the sole interaction targets, with focus/hover/press feedback and finite progress motion; reduced motion disables animations. Preserve recommendation, existing metrics, content, route and permissions. Removed superseded CSS layers and old island artwork. Updated fixture for actual dial value and keyboard focus. Not yet browser/owner accepted; no release. Flutter counterpart pending.

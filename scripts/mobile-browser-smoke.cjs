@@ -449,6 +449,11 @@ if(process.argv.includes('--api')){
         assert.equal(await activeWorld.count(),1);
         assert.equal(await activeWorld.getAttribute('href'),'/'+locale+'/dashboard/categories/1/1');
         assert.equal(await activeWorld.locator('[data-world-art]').count(),1,'The actual world illustration is part of the navigation link');
+        const dial=activeWorld.locator('[data-world-progress]');
+        assert(Math.abs(Number(await dial.getAttribute('data-world-progress'))-7/138*100)<.01,'Dial uses actual topic completion');
+        await activeWorld.focus();
+        assert(await activeWorld.evaluate(el=>document.activeElement===el),'Actual station is keyboard focusable');
+        assert.equal(await activeWorld.evaluate(el=>el.closest('[data-journey-station]').querySelector('svg').getAttribute('viewBox')),'0 0 120 120');
         assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
