@@ -12,3 +12,6 @@ Flutter: remove exactly four analyzer-confirmed redundant cross_file imports; ke
 
 ## Next
 Inventory source, entry points and dynamic references before deleting whole components or assets. Compare route/build/APK sizes and actual screenshot fixtures. Review 63 analyzer diagnostics from main as a separate task; not all are dead code. Separate any behavior-changing performance work from mechanical cleanup.
+
+## C02 — retired analytics header styles
+The current analytics page uses shared StudentGridHeader, not its old local hero. Remove ten obsolete top-level rules and three nested narrow-screen rules for heading, hero, heroCopy, eyebrow, grade and orbit. Current page uses no direct or bracket-style access to these classes. All active station, progress, reward, layout and reduced-motion rules remain untouched. Re-run responsive visual smoke; no design changes intended.
