@@ -900,6 +900,9 @@ if(process.argv.includes('--api')){
            assert.equal(await ascent.locator('[data-expedition-gate]').count(),3);
            const heights=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
            assert(heights[0]>heights[1]&&heights[1]>heights[2],'Exam expedition must visibly ascend');
+           const structures=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>({width:el.getBoundingClientRect().width,background:getComputedStyle(el.parentElement).backgroundColor})));
+           assert(Math.max(...structures.map(s=>s.width))-Math.min(...structures.map(s=>s.width))<=1,'Exam structures have balanced widths regardless of caption length');
+           assert(structures.every(s=>s.background==='rgba(0, 0, 0, 0)'),'No inherited rectangular stepper backgrounds');
            await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){

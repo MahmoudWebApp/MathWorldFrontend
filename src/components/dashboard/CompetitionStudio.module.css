@@ -125,3 +125,8 @@
 .expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-inner]{fill:#b72b50;stroke:#ffb4bc;stroke-opacity:1;stroke-width:1.6}
 .expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-halo]{stroke:#ff9bac;stroke-opacity:1;stroke-width:2;stroke-dasharray:none}
 .expeditionScene .missionStep[data-current=true] [data-portal-current-indicator]{color:#fff}
+
+/* Actual 1440px fixture: prevent old stepper backgrounds and intrinsic caption widths
+   from changing the dimensions of the three expedition structures. */
+.expeditionScene .examPhase{grid-template-columns:minmax(0,1fr);justify-self:stretch;width:100%;box-sizing:border-box}
+.expeditionScene .examPhase .phaseNumber,.expeditionScene .examPhase[data-current=true] .phaseNumber,.expeditionScene .examPhase[data-completed=true] .phaseNumber{width:134px;max-width:100%;min-width:0;height:auto;aspect-ratio:100/106;flex:none;background:transparent}
