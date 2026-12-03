@@ -1,5 +1,6 @@
 'use client';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
+import {journeyPresentation,type StudentPresentation} from '@/lib/studentPresentation';
 import {JourneyWorld} from '@/components/dashboard/JourneyWorld';
 import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
@@ -203,12 +204,15 @@ export default function PremiumAnalyticsPage(){
     !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody ar={ar} basic trackId={basicData.TrackId} model={{name:(ar?basicData.NameAr:basicData.NameEn)||(ar?'المرحلة الحالية':'Current stage'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} ar={ar}/></>:<section className={studio.notice} role="alert"><p>{ar?'تعذّر تحميل تقدمك.':'Could not load your progress.'}</p><button onClick={()=>void basic.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{ar?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features'}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{ar?'عرض مزايا Premium':'Explore Premium'}</button></LockedPremiumDialog></section></>:
     failure?<section role="alert" className={studio.notice}><p>{ar?'تعذّر تحميل رحلتك. تقدمك محفوظ.':'Could not load your journey. Your progress is saved.'}</p><button className="inline-flex items-center gap-2 font-semibold text-primary" onClick={()=>{void selection.refetch();if(selectedGrade)void grade.refetch();else if(legacy)void advanced.refetch();}}><RefreshCw size={16}/>{ar?'إعادة المحاولة':'Retry'}</button></section>:
     waiting||!j?<MathWorldSkeleton kind="report" count={3}/>:
-    model?<JourneyBody model={model} ar={ar} actions={exportActions} trackId={selectedGrade?.trackId}/>:
+    model?<JourneyBody model={model} ar={ar} actions={exportActions} trackId={selectedGrade?.trackId} presentation={journeyPresentation(j,selectedGrade?.stageId,selectedGrade?.trackId)}/>:
     <section className={studio.notice}><p>{ar?'اختر صفك أو مستواك لبدء رحلتك.':'Choose your grade or level to start your journey.'}</p><Link className="text-primary underline" href="/dashboard/categories">{ar?'استكشف الرياضيات':'Explore mathematics'}</Link></section>}
   </main>;
 }
 
-function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null}){
+function JourneyBody({model:m,ar,basic=false,actions,trackId,presentation='standard'}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null;presentation?:StudentPresentation}){
+  const early=presentation==='early';
+  const professional=presentation==='professional'||presentation==='independent';
+  const continueLabel=early?(ar?'تدرّب':'Practise'):professional?(ar?'تابع التدريب':'Continue practising'):(ar?'تابع رحلتك':'Continue your journey');
   const progress=ratio(m.solved,m.total);
   const allDone=m.total!==undefined&&m.total>0&&m.solved>=m.total;
   // A recommendation is a practice continuation, not a curriculum/mastery claim.
@@ -220,11 +224,11 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
   const next=resumed??sequenceNext;
   const topicHref=(id:number)=>trackId&&trackId>0&&id>0?`/dashboard/categories/${trackId}/${id}`:null;
   const nextHref=next?topicHref(next.id):null;
-  return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} className={studio.journey}>
+  return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
     <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'}
       kicker={m.name}
-      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):(ar?'كل مسألة أفق جديد':'Every problem, a new horizon')}
-      description={ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}
+      subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، تابع التعلّم!':'Keep learning!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'كل مسألة أفق جديد':'Every problem, a new horizon')}
+      description={early||professional?undefined:ar?'اكتشف الأفكار، وتقدم خطوة بخطوة.':'Explore new ideas, one step at a time.'}
       actions={actions}
       art={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
@@ -243,8 +247,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
     </StudentGridHeader>
     <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
-      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{ar?'محطات رحلتك':'Your discovery stations'}</h2><p>{ar?'تابع من محطتك المقترحة، أو استكشف أي محطة متاحة.':'Continue from your suggested station or explore any available topic.'}</p></div></div>
-      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p><small className={studio.recommendationReason}>{resumed?(ar?'استكمل تدريباً بدأته ولم تنهَه بعد.':'Resume practice you have already started.'):(ar?'ابدأ أول محطة متاحة حسب ترتيب الفئات المنشورة.':'Start the first available station in the published topic order.')}</small></div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}
+      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your discovery stations')}</h2>{!early&&!professional&&<p>{ar?'تابع من محطتك المقترحة، أو استكشف أي محطة متاحة.':'Continue from your suggested station or explore any available topic.'}</p>}</div></div>
+      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p>{!early&&<small className={studio.recommendationReason}>{resumed?(ar?'استكمل تدريباً بدأته ولم تنهَه بعد.':'Resume practice you have already started.'):(ar?'ابدأ أول محطة متاحة حسب ترتيب الفئات المنشورة.':'Start the first available station in the published topic order.')}</small>}</div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{continueLabel}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}
       {sequenceNext&&sequenceNext.id!==next?.id&&topicHref(sequenceNext.id)&&<div className={studio.sequenceHint} data-journey-sequence><div><h3>{ar?'حسب ترتيب التعلّم':'Follow the topic order'}</h3><p>{sequenceNext.name}</p><small>{ar?'يمكنك العودة إلى أول محطة غير مكتملة.':'You can return to the first unfinished available station.'}</small></div><Link href={topicHref(sequenceNext.id)!} className={studio.stationAction}>{ar?'استكشف المحطة':'Explore station'}</Link></div>}
       {m.topics.length===0?<p className="text-muted-foreground">{ar?'ستظهر المحطات عندما تتوفر المواضيع.':'Stations will appear when topics are available.'}</p>:
       <ul className={studio.stations}>{m.topics.map((t,i)=>{
@@ -256,7 +260,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
         const previousComplete=done&&completed(m.topics[i-1]);
         const nextComplete=done&&completed(m.topics[i+1]);
         const worldContent=<><div className={studio.stationMark}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div>
-          <div className={studio.stationText}><span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
+          <div className={studio.stationText}>{!early&&!professional&&<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span>}<h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'مسائل مسجلة كمتقنة':'Problems recorded as mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<span className={studio.stationAction} aria-hidden="true">{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</span>}</div></>;
         return <li className={studio.station} data-journey-station key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
           <span className={studio.stationRail} aria-hidden="true">{i>0&&<span data-traversed={previousComplete}/>}<i/>{i<m.topics.length-1&&<span data-traversed={nextComplete}/>}</span>

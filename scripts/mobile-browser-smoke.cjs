@@ -436,6 +436,8 @@ if(process.argv.includes('--api')){
         const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
+        assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
+        assert.equal((await grade.locator('[data-journey-recommendation] a').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
@@ -1815,6 +1817,7 @@ if(process.argv.includes('--api')){
       const result={tag,phase,readyMs,observationTailMs:500,apiGetCount:requests.length,counts,waterfall:requests};
       performanceSamples.push(result);
       console.log('PERF',JSON.stringify(result));
+      if(name==='badges'&&phase==='warm')assert.equal(counts['/api/users/achievements']??0,0,'Warm badge revisit should reuse the existing result');
       assert(Number.isFinite(readyMs)&&readyMs>=0);
       sample=null;
      }
