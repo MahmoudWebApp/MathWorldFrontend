@@ -1045,6 +1045,8 @@ if(process.argv.includes('--api')){
       await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
       const page=await context.newPage();
       const pageErrors=[];
+      // Trace the actual failing architecture viewport, not a later replay.
+      if(locale==='en'&&width===360)await traceHydration(context,page,tag);
       page.on('pageerror',e=>pageErrors.push(e.message));
       page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
       const response=await page.goto(base+'/'+locale,{waitUntil:'domcontentloaded'});

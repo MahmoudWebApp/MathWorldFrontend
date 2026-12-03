@@ -8,9 +8,9 @@ const fs=require('node:fs');
 async function inspectProduction(browser,records){
  // Match the failing architecture-en-light-768 smoke case exactly.
  // Retain the existing phone authentication diagnostic cases.
- for(const [width,scheme] of [[390,'light'],[430,'dark'],[768,'light']]){
-  const tablet=width===768;
-  const context=await browser.newContext({viewport:{width,height:tablet?900:844},isMobile:!tablet,hasTouch:!tablet,deviceScaleFactor:1,colorScheme:scheme,...(tablet?{reducedMotion:'reduce'}:{})});
+ for(const [width,scheme] of [[360,'light'],[360,'dark'],[390,'light'],[430,'dark'],[768,'light']]){
+  const architecture=width===360||width===768;
+  const context=await browser.newContext({viewport:{width,height:architecture?900:844},isMobile:!architecture,hasTouch:!architecture,deviceScaleFactor:1,colorScheme:scheme,...(architecture?{reducedMotion:'reduce'}:{})});
   try{
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
@@ -21,7 +21,7 @@ async function inspectProduction(browser,records){
    cdp.on('Debugger.paused',async event=>{
     try{
      const description=event.data?.description||event.data?.value||'';
-     if(!/Hydration Mismatch Exception|Minified React error #418|hydration mismatch/i.test(String(description)))return;
+     if(!/Hydration Mismatch Exception|Minified React error #418|hydration mismatch/i.test(String(description))&&!event.callFrames.some(f=>f.functionName==='rD'&&f.url.includes('/_next/static/')))return;
      const found=[];
      for(const frame of event.callFrames.slice(0,6)){
       for(const scope of frame.scopeChain.filter(s=>s.type==='local')){
@@ -44,7 +44,7 @@ async function inspectProduction(browser,records){
    });
    await cdp.send('Debugger.setPauseOnExceptions',{state:'all'});
    for(let round=0;round<3;round++){
-    for(const route of (tablet?['']:['/login','/forgot-password','/stages','/premium'])){
+    for(const route of (architecture?['']:['/login','/forgot-password','/stages','/premium'])){
      try{await page.goto('http://127.0.0.1:4173/en'+route,{waitUntil:'domcontentloaded',timeout:25000});await page.waitForTimeout(600);}
      catch(error){report('Diagnostic navigation failed',{route,round,diagnosticError:error.message});}
     }
@@ -62,15 +62,15 @@ async function inspectProduction(browser,records){
  try{
   if(!developmentOnly)await inspectProduction(browser,records).catch(error=>records.push({environment:'production',message:'Diagnostic setup failed: '+error.message}));
   // Reproduce the failed tablet navigation as well as the original phone routes.
-  if(!productionOnly)for(const width of [320,390,430,768,1440]){
-   const phone=width<768;
-   const tablet=width===768;
-   const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:tablet?'light':'dark',...(tablet?{reducedMotion:'reduce'}:{})});
+  if(!productionOnly)for(const [width,scheme] of [[320,'dark'],[360,'light'],[360,'dark'],[390,'dark'],[430,'dark'],[768,'light'],[1440,'dark']]){
+   const architecture=width===360||width===768;
+   const phone=width<768&&!architecture;
+   const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:scheme,...(architecture?{reducedMotion:'reduce'}:{})});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
    page.on('pageerror',e=>records.push({width,url:page.url(),message:e.stack||e.message}));
    page.on('console',m=>{if(m.type()==='error')records.push({width,url:page.url(),message:m.text()});});
-   for(const route of (phone?['/login','/register','/contact','/premium','/stages','/forgot-password']:tablet?['','/stages','/contact']:['/stages','/contact'])){
+   for(const route of (phone?['/login','/register','/contact','/premium','/stages','/forgot-password']:architecture?['','/stages','/contact']:['/stages','/contact'])){
     try{await page.goto('http://127.0.0.1:4175/en'+route,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1000);}
     catch(e){records.push({width,route,message:e.message});}
    }
