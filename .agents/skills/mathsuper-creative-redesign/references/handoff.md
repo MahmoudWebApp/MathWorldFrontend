@@ -423,3 +423,8 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 ## Adaptive UX batch 10 — error notebook performance and settings parity (2026-12-03)
 - HEAD cd1b0add: Web stage typecheck 47131287032 and typecheck/build 47131287031 succeeded; browser 47131287015 pending. CSS compilation fixed; no claim of browser acceptance yet.
 - UX04 add error notebook cold/warm, due filter and return-to-all timings with two isolated fixture rows and actual filter membership assertions. Reuse existing endpoint and fixture semantics, no new production requests or cache changes. Measure same 500ms tail. Scope label in settings tab Stage and grade / المرحلة والصف matches Flutter; existing single selection route unchanged. No merge/deploy/API/DB/bank modifications.
+
+
+## Adaptive UX batch 11 — UX08 compact review cards (2026-12-03)
+- HEAD 9d491ca7 typecheck/build 47132787998 and stage typecheck 47132787733 passed; browser measurement 47132787893 pending. Earlier full browser 47131287015 pending at observation. Do not claim a new error notebook timing.
+- Mirror Flutter: remove redundant stage badge in scoped review list, retain category/mastery/attempt counts/review time and actual links. Reduce card padding, improve red/green contrast in dark mode, 48px full-width square review action. Assert category retained, stage removed and touch target size on existing real fixtures. No request or access policy change. No merge/deploy/API/DB/bank modifications.

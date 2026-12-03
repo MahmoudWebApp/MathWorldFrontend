@@ -579,6 +579,10 @@ if(process.argv.includes('--api')){
         const collection=page.locator('[data-practice-collection="errors"]');
         await collection.getByText('Fixture review 105',{exact:true}).waitFor({timeout:15000});
         assert.equal(await collection.locator('article').count(),2);
+        const firstReview=collection.locator('article').first();
+        assert.equal(await firstReview.getByText('Primary',{exact:true}).count(),0,'Current-stage cards should not repeat stage label');
+        assert.equal(await firstReview.getByText('Numbers',{exact:true}).count(),1,'Category must remain visible');
+        assert((await firstReview.locator('a').last().boundingBox()).height>=48,'Review CTA must be a full-size touch target');
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
         const due=collection.locator('button[aria-pressed]').first();
         await due.click();
