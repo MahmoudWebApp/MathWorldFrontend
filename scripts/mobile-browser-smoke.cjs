@@ -1829,7 +1829,7 @@ if(process.argv.includes('--api')){
      await measure('warm',()=>nav(path),ready);
      if(name==='topics'){
       const practice='[data-topic-practice] a[href*="/dashboard/problems/"]';
-      const openTopic=()=>page.locator('[data-topic-atlas-card] a[href="/en/dashboard/categories/1/1"]').first().click();
+      const openTopic=()=>page.locator('[data-topic-atlas-card] [data-topic-heading-link][href="/en/dashboard/categories/1/1"]').first().click();
       await measure('practice-first',openTopic,practice);
       await nav('/dashboard/categories');
       await page.locator(ready).first().waitFor({state:'visible',timeout:15000});

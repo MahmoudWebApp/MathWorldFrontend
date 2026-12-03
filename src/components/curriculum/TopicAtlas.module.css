@@ -35,3 +35,11 @@
 [data-student-presentation="early"] .topicActions [data-topic-primary]{order:-1;width:100%;min-height:48px}
 [data-student-presentation="professional"] .topicCard{gap:10px;padding:16px}
 @media(max-width:639px){[data-student-presentation="early"] .topicGrid{grid-template-columns:1fr}}
+
+/* The link has a real heading-sized hit box, with a stretched background
+   target behind the independently interactive skills/primary/reset controls. */
+.topicHeadingLink{display:block;min-width:0}
+.topicHeadingLink::after{content:'';position:absolute;inset:0;z-index:10}
+.topicHeadingLink:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.topicActions{pointer-events:none}
+.topicActions :is(a,button){pointer-events:auto}
