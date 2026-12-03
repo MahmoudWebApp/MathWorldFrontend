@@ -27,17 +27,3 @@
 .publicExamples{min-width:0;border-block:1px solid var(--color-border);background:var(--color-card);padding:clamp(16px,2vw,24px)}
 
 /* Journey learning goals: existing catalog metadata, no additional request. */
-.learningGuide{min-width:0;display:grid;gap:12px;padding:clamp(12px,2vw,20px);border:1px solid var(--color-border);border-inline-start:3px solid var(--stage-accent,var(--color-primary));background:var(--color-card)}
-.guideHeading{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.guideHeading>svg,.guideList svg{flex-shrink:0;color:var(--color-primary)}
-.guideHeading>div{flex:1;min-width:0}
-.guideHeading h2{font-size:clamp(16px,2vw,20px);font-weight:800}
-.guideHeading p,.guideHint,.guideList p{font-size:13px;color:var(--color-muted-foreground);line-height:1.6;overflow-wrap:anywhere}
-.guideBack{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:13px;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px}
-.guideDescription{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
-.guideDetails{border-block-start:1px solid var(--color-border)}
-.guideDetails summary{min-height:44px;padding-block:12px;cursor:pointer;font-weight:700;font-size:14px}
-.guideDetails summary:focus-visible,.guideBack:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
-.guideList{list-style:none;padding:0;display:grid;gap:10px}
-.guideList li{display:flex;align-items:flex-start;gap:10px;min-width:0;overflow-wrap:anywhere}
-.guideList li>div{min-width:0}

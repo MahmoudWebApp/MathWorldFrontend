@@ -8,7 +8,7 @@ import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { StudentCategoryLoading } from '@/components/dashboard/StudentCategoryLoading';
 import {useEffect,useState} from 'react';
 import {motion} from 'framer-motion';
-import {BookOpenText, Calculator, ListChecks, Route, LockKeyhole, RotateCcw, GraduationCap, Search, X} from 'lucide-react';
+import {BookOpenText, Calculator, ListChecks, LockKeyhole, RotateCcw, GraduationCap, Search, X} from 'lucide-react';
 import {StageTopicArtwork} from '@/components/stages/StageTopicArtwork';
 import {TopicGeometry,topicGeometryKind} from '@/components/math/TopicGeometry';
 import type {CSSProperties} from 'react';
@@ -17,7 +17,7 @@ import {LockedCategoryOverlay} from '@/components/premium/LockedCategoryOverlay'
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/Tabs';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/routing';
-import {useGetPublishedTracksQuery,useGetPublishedTrackQuery,useGetTrackProgressQuery,useGetTrackPracticeQuery,type PublishedTrackDetail} from '@/store/api/stagesApi';
+import {useGetPublishedTracksQuery,useGetPublishedTrackQuery,useGetTrackProgressQuery,useGetTrackPracticeQuery} from '@/store/api/stagesApi';
 import {useResetPracticeMutation} from '@/store/api/usersApi';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '@/components/ui/Dialog';
 import {SkillsPopover} from '@/components/curriculum/CategorySkillsDialog';
@@ -104,22 +104,6 @@ function Practice({id,categoryId,ar}:{id:number;categoryId:number;ar:boolean}){
     </>}
   </div>;
 }
-/** Use published curriculum only. Examples are titles, not worked solutions. */
-function TopicLearningGuide({data,categoryId,ar}:{data:PublishedTrackDetail;categoryId:number;ar:boolean}){
-  const topic=data.Categories.find(c=>c.Id===categoryId);
-  const skills=data.Skills.filter(s=>s.CategoryId===categoryId);
-  const examples=data.Examples.filter(e=>e.CategoryId===categoryId);
-  const description=ar?topic?.DescriptionAr:topic?.DescriptionEn;
-  return <section className={design.learningGuide} data-topic-learning-guide aria-labelledby="topic-learning-guide-title">
-    <div className={design.guideHeading}><Route size={24} aria-hidden="true"/><div><h2 id="topic-learning-guide-title">{ar?'قبل أن تبدأ التدريب':'Before you practise'}</h2><p>{ar?'تعرّف على ما ستتعلّمه في هذه المحطة.':'Discover what you will learn at this station.'}</p></div><Link href="/dashboard/analytics" className={design.guideBack}>{ar?'رحلتي التعليمية':'My Learning Journey'}</Link></div>
-    {description&&<p className={design.guideDescription}>{description}</p>}
-    <details className={design.guideDetails}><summary>{ar?'أهداف التعلّم':'Learning goals'} <bdi dir="ltr">({skills.length})</bdi></summary>
-      {skills.length?<ol className={design.guideList}>{skills.map((s,i)=><li key={s.Id} data-learning-goal><span className="shrink-0 font-bold text-primary" aria-hidden="true">{i+1}.</span><div><strong>{ar?s.NameAr:s.NameEn}</strong>{(ar?s.DescriptionAr:s.DescriptionEn)&&<p>{ar?s.DescriptionAr:s.DescriptionEn}</p>}</div></li>)}</ol>:<p>{ar?'لا توجد مهارات منشورة لهذه المحطة بعد.':'No published learning goals for this station yet.'}</p>}
-    </details>
-    {examples.length>0&&<details className={design.guideDetails}><summary>{ar?'أمثلة من عناوين المسائل':'Example problem titles'}</summary><ul className={design.guideList}>{examples.map(p=><li key={p.Id} data-learning-example><Calculator size={18} aria-hidden="true"/><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></li>)}</ul></details>}
-    <p className={design.guideHint}>{ar?'تدرّب على المسائل أدناه، ثم ارجع إلى رحلتك لاختيار الخطوة التالية.':'Practise the problems below, then return to your journey for your next step.'}</p>
-  </section>;
-}
 export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categoryId?:number}){
   const ar=useLocale()==='ar';const detail=useGetPublishedTrackQuery(trackId,{refetchOnMountOrArgChange:120});
   const progress=useGetTrackProgressQuery(trackId,{refetchOnMountOrArgChange:true});
@@ -144,7 +128,7 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     const topic=data.Categories.find(c=>c.Id===categoryId);
     const access=byId.get(categoryId);
     return <main data-topic-practice className={design.practiceWorkspace} style={{'--stage-accent':accent} as CSSProperties}>
-      {topic&&access?.IsLocked===false&&data.Track.Id===trackId&&stats.TrackId===trackId?<><StudentGridHeader tone="topics" title={ar?topic.NameAr:topic.NameEn} kicker={ar?'مساحة التدريب':'PRACTICE STUDIO'} meta={<><bdi dir="ltr">{topic.ProblemsCount}</bdi> {ar?'مسألة':'problems'}</>} art={<TopicIcon icon={topic.Icon} accent={accent} categoryId={topic.Id}/>}/><TopicLearningGuide data={data} categoryId={categoryId} ar={ar}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
+      {topic&&access?.IsLocked===false&&data.Track.Id===trackId&&stats.TrackId===trackId?<><StudentGridHeader tone="topics" title={ar?topic.NameAr:topic.NameEn} kicker={ar?'مساحة التدريب':'PRACTICE STUDIO'} meta={<><bdi dir="ltr">{topic.ProblemsCount}</bdi> {ar?'مسألة':'problems'}</>} art={<TopicIcon icon={topic.Icon} accent={accent} categoryId={topic.Id}/>}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
     </main>;
   }
   return <main data-topic-atlas className={design.workspace} style={{'--stage-accent':accent} as CSSProperties}>

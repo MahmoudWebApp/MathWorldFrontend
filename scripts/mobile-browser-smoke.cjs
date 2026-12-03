@@ -425,9 +425,10 @@ if(process.argv.includes('--api')){
         assert.equal(await gallery.locator('[data-badge-state]').first().evaluate(el=>getComputedStyle(el.parentElement.parentElement).backgroundColor),'rgba(0, 0, 0, 0)','Incomplete achievement grid must remain transparent');
        }
        if(path==='/dashboard/categories/1/1'&&role==='Student'){
-        const guide=page.locator('[data-topic-learning-guide]');
-        await guide.waitFor({timeout:15000});
-        assert.equal(await guide.locator('a').getAttribute('href'),'/'+locale+'/dashboard/analytics');
+        await page.locator('[data-topic-practice] [data-student-grid-header="topics"] h1').waitFor({timeout:15000});
+        await page.getByRole('searchbox',{name:locale==='ar'?'البحث في مسائل الفئة':'Search topic problems'}).waitFor({timeout:15000});
+        assert.equal(await page.locator('[data-topic-learning-guide]').count(),0,'Practice list must not add an unrequested learning guide');
+        assert.equal(await page.getByRole('checkbox',{name:locale==='ar'?'إخفاء المحلولة':'Hide solved'}).count(),1);
        }
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
