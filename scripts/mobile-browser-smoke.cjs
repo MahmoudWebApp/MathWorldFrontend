@@ -1848,9 +1848,14 @@ if(process.argv.includes('--api')){
      await page.route(url=>url.pathname==='/api/learning-tracks/1',route=>route.fulfill({headers,json:{Success:true,Data:{Track:{...track,Code:code,Kind:kind,StageId:stageId},Categories:topics,Skills:[],Examples:[]}}}));
      await page.route(url=>url.pathname==='/api/users/learning-track',route=>route.fulfill({headers,json:{Success:true,Data:{Enabled:true,StageId:stageId,TrackId:1,Track:{...track,Code:code,Kind:kind,StageId:stageId}}}}));
      await page.route(url=>url.pathname==='/api/users/learning-stage',route=>route.fulfill({headers,json:{Success:true,Data:{StageId:stageId}}}));
+     await page.route(url=>url.pathname==='/api/stages/'+stageId+'/tracks',route=>route.fulfill({headers,json:{Success:true,Data:{Enabled:true,Items:[{...track,StageId:stageId,Code:code,Kind:kind,ProblemsCount:60,CategoriesCount:3,SkillsCount:0,FreeProblemsCount:60}]}}}));
+     await page.route(url=>url.pathname==='/api/users/profile',route=>route.fulfill({headers,json:{Success:true,Data:{Id:1,FullName:'Responsive Fixture Student',Email:'responsive-fixture@example.invalid',Role:'Student',SubscriptionType:'Premium',CurrentStageId:stageId}}}));
      await page.route(url=>url.pathname==='/api/users/learning-tracks/1/progress',route=>route.fulfill({headers,json:{Success:true,Data:{TrackId:1,StageId:stageId,TrackPracticeIsolationEnabled:true,ProblemsCount:60,Solved:0,CompletionPercent:0,Categories:topics.map(t=>({CategoryId:t.Id,ProblemsCount:20,IsLocked:false,Solved:0,Attempted:0,Mastered:0}))}}}));
      await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
-     const cards=page.locator('[data-topic-atlas-card]');
+     const workspace=page.locator('[data-topic-atlas]');
+     await workspace.waitFor({timeout:15000});
+     assert.equal(await workspace.getAttribute('data-student-presentation'),stageId===4?'professional':code==='grade-1'?'early':code==='grade-6'?'discovery':'independent');
+     const cards=workspace.locator('[data-topic-atlas-card]');
      await cards.nth(2).waitFor({timeout:15000});
      const rects=await cards.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,overflow:n.scrollWidth>n.clientWidth+1};}));
      assert.equal(rects.length,3);
