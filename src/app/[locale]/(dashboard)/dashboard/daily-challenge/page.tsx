@@ -8,7 +8,7 @@ import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { Link } from '@/i18n/routing';
-import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, Target, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, XCircle } from 'lucide-react';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { useGetDailyChallengeQuery } from '@/store/api/stagesApi';
 import { useGetStudentSubscriptionQuery } from '@/store/api/categoriesApi';
@@ -49,7 +49,6 @@ export default function DailyChallengePage() {
       <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
         kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
         subtitle={ar?'مغامرة جديدة كل يوم':'A new adventure every day'}
-        description={ar?'خطوة واحدة في كل مرة. اكتشف الحل بعد كل إجابة.':'One step at a time. Discover the solution after each answer.'}
         meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
         art={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
@@ -114,10 +113,7 @@ export default function DailyChallengePage() {
       {isPremium && data && !loading && !isError && <>
         <section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              
-              <h2 className="mt-1 text-lg font-extrabold">{ar ? 'محطات تحديك' : 'Your challenge stations'}</h2>
-            </div>
+            <h2 className="text-lg font-extrabold">{ar ? 'محطات تحديك' : 'Your challenge stations'}</h2>
             <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
           </div>
           <div className={studio.expeditionScene} data-expedition="daily"><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
@@ -154,32 +150,18 @@ export default function DailyChallengePage() {
             {ar ? 'تابع رحلتك' : 'Continue your journey'}
           </Link>
         </section> : next ? <section data-challenge-next className={`${studio.field} ${studio.missionNext} space-y-4`}>
-          <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
-            <Target className="h-4 w-4" aria-hidden="true" />
-            {ar ? 'المسألة ' + (nextIndex + 1) + ' من ' + total : 'Question ' + (nextIndex + 1) + ' of ' + total}
-          </span>
-          <h2 className="text-xl font-extrabold leading-8"><ProblemTitle text={ar ? next.TitleAr : next.TitleEn}/></h2>
-          <p className="text-sm leading-7 text-muted-foreground">{ar
-            ? 'جاهز؟ اكتشف المسألة التالية وأكمل مغامرتك.'
-            : 'Ready? Discover your next question and continue the adventure.'}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={questionUrl} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#b91c1c] px-6 py-3 font-bold text-white hover:bg-[#991b1b]">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-              {completed ? (ar ? 'متابعة التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
-            </Link>
-            <Link href="/dashboard/analytics" className="inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold">
-              {ar ? 'رحلتي التعليمية' : 'My Learning Journey'}
-            </Link>
-          </div>
+          <h2 className="text-lg font-bold leading-7"><ProblemTitle text={ar ? next.TitleAr : next.TitleEn}/></h2>
+          <Link data-challenge-primary href={questionUrl} className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#b91c1c] px-5 py-3 font-bold text-white hover:bg-[#991b1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500">
+            <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {completed ? (ar ? 'تابع التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
+          </Link>
         </section> : <section className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
           <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold">{ar ? 'أنهيت تحدي اليوم!' : 'Challenge complete!'}</h2>
           <p className="font-bold">{ar
             ? correct + ' إجابات صحيحة · ' + (completed - correct) + ' تحتاج مراجعة'
             : correct + ' correct · ' + (completed - correct) + ' to review'}</p>
-          <p className="text-sm text-muted-foreground">{ar
-            ? 'المسائل اللي أخطأت فيها بتلاقيها بدفتر الأخطاء. تحدي جديد باليوم التالي بتوقيت UTC.'
-            : 'Review incorrect questions in your error notebook. A new challenge arrives the next UTC day.'}</p>
+          <p className="text-sm text-muted-foreground">{ar ? 'تحدٍ جديد غداً!' : 'A new challenge tomorrow!'}</p>
           <div className="flex flex-wrap gap-2">
             <Link href="/dashboard/error-notebook" className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 font-bold">
               {ar ? 'دفتر الأخطاء' : 'Error notebook'}
