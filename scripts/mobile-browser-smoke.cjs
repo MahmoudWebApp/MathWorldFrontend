@@ -672,6 +672,12 @@ if(process.argv.includes('--api')){
         assert.equal(await scene.locator('a').count(),1,'Only the actual current question is actionable');
         assert.equal(await currentLink.getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
         assert.equal(await studio.locator('[data-challenge-next] a[href*="daily="]').getAttribute('href'),await currentLink.getAttribute('href'));
+        const primary=studio.locator('[data-challenge-primary]');
+        assert.equal(await primary.count(),1,'One primary challenge CTA');
+        assert.equal((await primary.innerText()).trim(),locale==='ar'?'تابع التحدي':'Continue challenge');
+        assert.equal(await studio.locator('[data-challenge-next] a').count(),1,'No competing journey action in active challenge');
+        assert((await primary.boundingBox()).height>=48,'Accessible primary touch target');
+        assert(!/\bUTC\b/.test(await studio.innerText()),'No technical timezone jargon in the learner interface');
         await currentLink.focus();
         assert(await currentLink.evaluate(el=>document.activeElement===el));
         assert.equal(await scene.locator('[data-state="upcoming"] a,[data-state="correct"] a,[data-state="review"] a').count(),0);
