@@ -64,7 +64,7 @@ console.log(JSON.stringify({scannedSourceFiles:files.length,scannedAdditionalFil
 for(const file of [...files,...extra]){
   if(path.resolve(file)===path.resolve(root,'scripts/audit-source-references.mjs'))continue;
   const content=fs.readFileSync(file,'utf8');
-  if(/\bProblemFilters\b|home\/StatsSection(?:\b|\.)/.test(content)||(/\/components\/home\//.test('/'+rel(file))&&/\.\/StatsSection\b/.test(content))){
+  if(/\bProblemFilters\b|\bStagePremiumCard\b|home\/StatsSection(?:\b|\.)|(?:components\/ui|\/ui)\/(?:Select|Textarea)(?:\b|\.)/.test(content)||(/\/components\/home\//.test('/'+rel(file))&&/\.\/StatsSection\b/.test(content))){
     throw new Error('Retired component reference: '+rel(file));
   }
 }
