@@ -29,7 +29,7 @@ const percent=(value:number|null|undefined)=>typeof value==='number'&&Number.isF
 const gradeModel=(p:CurrentGradeReport,ar:boolean):JourneyModel=>({
   name:ar?p.Track.NameAr:p.Track.NameEn,solved:p.Solved,total:p.ProblemsCount,accuracy:p.AccuracyPercent??null,points:p.Points,
   shared:p.ProgressScope==='SharedStagePracticeCycle',permanent:false,
-  topics:p.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.Solved,total:c.ProblemsCount,attempts:c.Attempts}))
+  topics:p.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.Solved,total:c.ProblemsCount,attempts:c.Attempts,mastered:c.Mastered}))
 });
 const legacyModel=(p:StudentPremiumAnalyticsReport,ar:boolean):JourneyModel=>({
   name:p.Categories[0]?(ar?p.Categories[0].StageNameAr:p.Categories[0].StageNameEn):(ar?'المرحلة الحالية':'Current stage'),
@@ -213,7 +213,10 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
   // A recommendation is a practice continuation, not a curriculum/mastery claim.
   const available=m.topics.filter(t=>t.id>0&&(basic?t.locked===false:t.locked!==true)&&typeof t.total==='number'&&t.total>0&&t.solved<t.total);
   const completed=(t:Topic|undefined)=>!!t&&typeof t.total==='number'&&t.total>0&&t.solved>=t.total;
-  const next=available.find(t=>t.attempts>0||t.solved>0)??available[0];
+  // The API already orders categories by published Category.Order. Preserve it.
+  const sequenceNext=available[0];
+  const resumed=available.find(t=>t.attempts>0||t.solved>0);
+  const next=resumed??sequenceNext;
   const topicHref=(id:number)=>trackId&&trackId>0&&id>0?`/dashboard/categories/${trackId}/${id}`:null;
   const nextHref=next?topicHref(next.id):null;
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} className={studio.journey}>
@@ -240,7 +243,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
     <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
       <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{ar?'محطات رحلتك':'Your discovery stations'}</h2><p>{ar?'تابع من محطتك المقترحة، أو استكشف أي محطة متاحة.':'Continue from your suggested station or explore any available topic.'}</p></div></div>
-      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p></div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}
+      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p><small className={studio.recommendationReason}>{resumed?(ar?'استكمل تدريباً بدأته ولم تنهَه بعد.':'Resume practice you have already started.'):(ar?'ابدأ أول محطة متاحة حسب ترتيب الفئات المنشورة.':'Start the first available station in the published topic order.')}</small></div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}
+      {sequenceNext&&sequenceNext.id!==next?.id&&topicHref(sequenceNext.id)&&<div className={studio.sequenceHint} data-journey-sequence><div><h3>{ar?'حسب ترتيب التعلّم':'Follow the topic order'}</h3><p>{sequenceNext.name}</p><small>{ar?'يمكنك العودة إلى أول محطة غير مكتملة.':'You can return to the first unfinished available station.'}</small></div><Link href={topicHref(sequenceNext.id)!} className={studio.stationAction}>{ar?'استكشف المحطة':'Explore station'}</Link></div>}
       {m.topics.length===0?<p className="text-muted-foreground">{ar?'ستظهر المحطات عندما تتوفر المواضيع.':'Stations will appear when topics are available.'}</p>:
       <ul className={studio.stations}>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
@@ -268,7 +272,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
             {t.locked===true?<><rect x="24" y="29" width="16" height="13" rx="2" stroke="currentColor" fill="none" strokeWidth="2"/><path d="M27 29v-5a5 5 0 0 1 10 0v5" stroke="currentColor" fill="none" strokeWidth="2"/></>:done?<path d="M21 32l8 8 15-17" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>:<><path d="M32 13 48 22 48 42 32 51 16 42 16 22Z" stroke="currentColor" fill="none" opacity=".45"/><text x="32" y="39" textAnchor="middle" fontSize="22" fontWeight="bold" fill="currentColor">{['π','ƒ','%','△','∑','±','≤','∞'][i%8]}</text></>}
           </svg></div>
           <div className={studio.stationText}><span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{String(i+1).padStart(2,'0')}</bdi></span><h3>{t.name}</h3><span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):current?(ar?'أنت هنا · المحطة المقترحة':'You are here · Suggested station'):done?(ar?'محطة مكتملة':'Station complete'):started?(ar?'رحلتك مستمرة':'Exploration underway'):(ar?'بانتظار اكتشافك':'Ready to explore')}</span>
-            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{basic&&t.mastered!==undefined&&<small>{ar?'متقنة':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<Link href={href} className={studio.stationAction}>{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</Link>}</div>
+            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&<small data-recorded-mastery>{ar?'مسائل مسجلة كمتقنة':'Problems recorded as mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&<Link href={href} className={studio.stationAction}>{current?(ar?'تابع التدريب':'Continue practising'):(ar?'استكشف المحطة':'Explore station')}</Link>}</div>
         </li>
       })}</ul>}
     </section>
@@ -278,7 +282,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
     </div>
 
     {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{ar?'استكشف المزيد':'Explore more'}</h2><p>{ar?'يمكنك تصفح الفئات المتاحة في صفك.':'Browse the available topics in your grade.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'استكشف الفئات':'Explore topics'}</Link></div>}
-    <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{basic?(ar?'تقدمك الأساسي حسب الفئات في مرحلتك.':'Your basic progress across topics in your stage.'):m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p></details>
+    <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{basic?(ar?'تقدمك الأساسي حسب الفئات في مرحلتك.':'Your basic progress across topics in your stage.'):m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p><p>{ar?'ترتيب المحطات يتبع ترتيب الفئات المنشورة. إكمال مسائل المحطة لا يعني بالضرورة إتقان جميع مهاراتها.':'Stations follow the published topic order. Solving all station problems does not necessarily mean every skill is mastered.'}</p></details>
   </div>;
 }
 

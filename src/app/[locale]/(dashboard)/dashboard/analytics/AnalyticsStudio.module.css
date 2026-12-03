@@ -95,3 +95,7 @@
 @keyframes journey-arrive{from{transform:scale(.88);opacity:.7}to{transform:scale(1);opacity:1}}
 @media(max-width:700px){.station{grid-template-columns:76px minmax(0,1fr);min-height:130px;padding:12px 0}.stationPath{display:none}.stationPathNarrow{display:block;width:76px;inset-inline-end:auto}.stationMark,.station:nth-child(even) .stationMark{width:52px;grid-column:1;justify-self:start}.station:nth-child(even) .stationMark{justify-self:end}.stationText,.station:nth-child(even) .stationText{grid-column:2;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.station[data-current=true] .stationMark{animation:none}}
+
+.recommendationReason,.sequenceHint small{display:block;color:var(--color-muted-foreground);font-size:12px;line-height:1.6;margin-block-start:5px;overflow-wrap:anywhere}
+.sequenceHint{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-inline-start:2px solid var(--color-border);background:var(--color-card);margin-block:12px}
+.sequenceHint h3{font-size:13px;font-weight:800}.sequenceHint p{font-size:14px;overflow-wrap:anywhere}
