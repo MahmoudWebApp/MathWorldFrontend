@@ -1781,9 +1781,10 @@ if(process.argv.includes('--api')){
      assert.equal(await atlas.getAttribute('data-student-presentation'),profile);
      const action=atlas.locator('[data-topic-primary]').first();
      assert.equal(await action.getAttribute('href'),'/en/dashboard/categories/1/1');
-     assert.equal((await action.innerText()).trim(),profile==='early'?'Practise':'View problems');
+     assert.equal((await action.innerText()).trim(),({early:'Practise',discovery:'Explore topic',independent:'Start practice'})[profile]??'View problems');
      assert(await atlas.getByRole('button',{name:'View skills',exact:true}).isVisible());
-     if(profile==='early')assert((await action.boundingBox()).height>=48);
+     if(['early','discovery','independent'].includes(profile))assert((await action.boundingBox()).height>=48);
+     if(profile==='discovery'||profile==='independent')assert(await atlas.getByText(topic.DescriptionEn,{exact:true}).isVisible());
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}

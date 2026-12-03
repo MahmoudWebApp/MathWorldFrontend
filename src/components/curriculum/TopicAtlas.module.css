@@ -43,3 +43,8 @@
 .topicHeadingLink:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
 .topicActions{pointer-events:none}
 .topicActions :is(a,button){pointer-events:auto}
+
+/* UX02: discovery keeps the numbered map and description; independent practice prioritizes the action. */
+[data-student-presentation="discovery"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
+[data-student-presentation="independent"] .topicCard{gap:10px}
+[data-student-presentation="independent"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
