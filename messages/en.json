@@ -122,7 +122,8 @@
     "viewsTooltip": "Total views",
     "pointsTooltip": "Points earned on correct answer",
     "filters": {
-      "all": "All"
+      "all": "All",
+      "allDifficulties": "All Levels"
     }
   },
   "problem": {

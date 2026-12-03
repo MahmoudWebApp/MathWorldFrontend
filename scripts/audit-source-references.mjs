@@ -1,6 +1,7 @@
 // Read-only candidate inventory. No deletions and no new dependencies.
 import ts from 'typescript';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 
 const root=process.cwd();
@@ -70,6 +71,35 @@ console.log(JSON.stringify({
   directDependencyImportCounts:Object.fromEntries([...dependencies].map(([name,uses])=>[name,uses.size])),
   noStaticDirectImports:[...dependencies].filter(([,uses])=>uses.size===0).map(([name])=>name),
   warning:'No static JS/TS import is only a candidate, not proof a package is unused.'
+},null,2));
+
+ // Public assets may be linked from email, manifests, generated URLs or external clients.
+ // Exact duplicates are evidence for review only, never automatic deletion.
+const publicRoot=path.join(root,'public');
+function allAssets(dir){
+  if(!fs.existsSync(dir))return [];
+  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>{
+    const f=path.join(dir,e.name);
+    return e.isDirectory()?allAssets(f):e.isFile()?[f]:[];
+  });
+}
+const assets=allAssets(publicRoot);
+const assetGroups=new Map();
+for(const file of assets){
+  const hash=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const group=assetGroups.get(hash)??[];
+  group.push(rel(file));assetGroups.set(hash,group);
+}
+const flattenKeys=(obj,prefix='')=>Object.entries(obj).flatMap(([k,v])=>
+  v&&typeof v==='object'&&!Array.isArray(v)?flattenKeys(v,prefix+k+'.'):[prefix+k]);
+const localeKeys=locale=>new Set(flattenKeys(JSON.parse(fs.readFileSync(path.join(root,'messages',locale+'.json'),'utf8'))));
+const ar=localeKeys('ar'),en=localeKeys('en');
+console.log(JSON.stringify({
+  publicAssetCount:assets.length,
+  publicAssetBytes:assets.reduce((sum,f)=>sum+fs.statSync(f).size,0),
+  exactDuplicateAssetGroups:[...assetGroups.values()].filter(g=>g.length>1),
+  translationKeys:{ar:ar.size,en:en.size,arOnly:[...ar].filter(k=>!en.has(k)),enOnly:[...en].filter(k=>!ar.has(k))},
+  warning:'Preserve public URLs, generated assets, dynamic translations and externally referenced files until consumers are verified.'
 },null,2));
 
 // Guard retired modules against real identifier and string-literal references.
