@@ -127,7 +127,7 @@ export function HeroSection() {
             <div className={styles.actions}>
               <Link className={`${styles.primaryAction} mw-button-primary mw-button-standard mw-hero-action`} href="/stages">
                 <span>{t("hero.browseStages")}</span>
-                <motion.span className={styles.actionIcon} whileTap={reduced?undefined:{scale:.88}}><Arrow aria-hidden="true" /></motion.span>
+                <span className={styles.actionIcon} data-hero-action-icon aria-hidden="true"><Arrow aria-hidden="true" /></span>
               </Link>
               <Link className={`${styles.secondaryAction} mw-button-secondary mw-button-standard mw-hero-action`} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
                 {isAuthenticated ? t("nav.dashboard") : (ar ? "انضم لنا" : "Join us")}

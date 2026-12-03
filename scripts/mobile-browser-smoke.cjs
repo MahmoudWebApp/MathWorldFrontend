@@ -148,7 +148,22 @@ if(process.argv.includes('--api')){
      }
      if(ancestry.length>=3)break;
     }
-    const record={tag,url:page.url(),ancestry,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
+    // Inspect only DOM node structure from the first throw frames. A host
+    // mismatch needs the actual neighbouring server tags, not component props.
+    const hostCandidates=[];
+    for(const frame of event.callFrames.slice(0,2)){
+     for(const scope of frame.scopeChain.filter(s=>s.type==='local'||s.type==='closure').slice(0,4)){
+      if(!scope.object.objectId)continue;
+      const props=await cdp.send('Runtime.getProperties',{objectId:scope.object.objectId,ownProperties:true});
+      for(const entry of props.result.filter(p=>p.value?.subtype==='node').slice(0,6)){
+       if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(entry.name))continue;
+       const expression='(()=>{try{const n='+entry.name+';const shape=x=>x?{type:x.nodeType,name:x.nodeName}:null;return {node:shape(n),parent:shape(n.parentNode),previous:shape(n.previousSibling),next:shape(n.nextSibling)};}catch{return null;}})()';
+       const v=await cdp.send('Debugger.evaluateOnCallFrame',{callFrameId:frame.callFrameId,expression,returnByValue:true,silent:true});
+       if(v.result.value)hostCandidates.push({frame:frame.functionName,...v.result.value});
+      }
+     }
+    }
+    const record={tag,url:page.url(),ancestry,hostCandidates,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
     fs.appendFileSync('mobile-browser-results/hydration-live.jsonl',JSON.stringify(record)+'\n');
     console.error('HYDRATION_FIBER_TRACE',JSON.stringify(record));
    }catch(error){console.error('HYDRATION_TRACE_UNAVAILABLE',String(error.message||error));}
@@ -1031,6 +1046,7 @@ if(process.argv.includes('--api')){
       const page=await context.newPage();
       const pageErrors=[];
       page.on('pageerror',e=>pageErrors.push(e.message));
+      page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
       const response=await page.goto(base+'/'+locale,{waitUntil:'domcontentloaded'});
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
@@ -1043,6 +1059,10 @@ if(process.argv.includes('--api')){
       console.log('Hero spacing',tag,JSON.stringify(spacing));
       const join=hero.locator('a.mw-button-secondary');
       const fill=hero.locator('a.mw-button-primary');
+      const decorativeIcon=fill.locator('[data-hero-action-icon]');
+      assert.equal(await decorativeIcon.count(),1);
+      assert.equal(await decorativeIcon.getAttribute('tabindex'),null,'Decorative icon must not create another keyboard stop');
+      assert.equal(await decorativeIcon.getAttribute('aria-hidden'),'true');
       assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');
       assert((await join.getAttribute('href')).endsWith('/login'),'Guest auth route must remain unchanged');
       for(const action of [join,fill]){

@@ -28,7 +28,7 @@ async function inspectProduction(browser,records){
        if(!scope.object.objectId)continue;
        const props=await cdp.send('Runtime.getProperties',{objectId:scope.object.objectId,ownProperties:true});
        for(const entry of props.result.slice(0,50)){
-        if(!/^[A-Za-z_$][\\w$]*$/.test(entry.name)||entry.value?.type!=='object'||!entry.value.objectId)continue;
+        if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(entry.name)||entry.value?.type!=='object'||!entry.value.objectId)continue;
         const expression='(()=>{try{let f='+entry.name+';if(!f||typeof f.tag!=="number"||!("return" in f)||!("pendingProps" in f))return null;const p=[];for(let i=0;f&&i<12;i++,f=f.return){const t=f.elementType||f.type;let name=typeof t==="string"?t:(t&&(t.displayName||t.name))||null;p.push({tag:f.tag,name:typeof name==="string"?name:null});}return p;}catch{return null;}})()';
         const value=await cdp.send('Debugger.evaluateOnCallFrame',{callFrameId:frame.callFrameId,expression,returnByValue:true,silent:true});
         if(Array.isArray(value.result.value))found.push({frame:frame.functionName,ancestry:value.result.value});
