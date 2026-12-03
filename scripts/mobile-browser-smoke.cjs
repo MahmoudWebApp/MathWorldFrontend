@@ -444,6 +444,10 @@ if(process.argv.includes('--api')){
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
         assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
         assert.equal(await grade.locator('[data-world-current=true]').count(),1);
+        const activeWorld=grade.locator('[data-journey-station][data-current=true] [data-world-entry]');
+        assert.equal(await activeWorld.count(),1);
+        assert.equal(await activeWorld.getAttribute('href'),'/'+locale+'/dashboard/categories/1/1');
+        assert.equal(await activeWorld.locator('[data-world-art]').count(),1,'The actual world illustration is part of the navigation link');
         assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
