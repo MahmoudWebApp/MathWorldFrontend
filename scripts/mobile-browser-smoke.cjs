@@ -448,17 +448,40 @@ if(process.argv.includes('--api')){
        if(path==='/dashboard/analytics'){
         const grade=page.locator('[data-current-grade-report]');
         await grade.waitFor({timeout:15000});
-        const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
+        const reportTitle=page.locator('[data-report-header][data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
-        assert.equal((await grade.locator('[data-journey-recommendation] a').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
+        assert.equal((await grade.locator('[data-journey-recommendation] [data-journey-continue-label]').innerText()).trim(),locale==='ar'?'استمر':'Continue');
+        const dock=await grade.locator('[data-journey-continue-label]').evaluate(el=>{const b=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect(),name=el.closest('[data-journey-station]').querySelector('h3').getBoundingClientRect();return {center:Math.abs((b.left+b.right-p.left-p.right)/2),edge:Math.abs(b.top-p.bottom),clear:b.bottom<=name.top,opaque:getComputedStyle(el).backgroundColor!=='rgba(0, 0, 0, 0)'};});
+        assert(dock.center<2&&dock.edge<15&&dock.clear&&dock.opaque,'Continue must dock at the platform edge without overlapping the label');
+        assert.equal(await grade.locator('[data-journey-recommendation][data-journey-station]').count(),1,'Recommendation is the station itself');
+        assert.equal(await grade.locator('[data-journey-sequence]').count(),0);
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
+        assert.equal(await grade.locator('[data-journey-summary] [data-grade-metrics]').count(),1,'Metrics must be inside the summary');
+        assert.equal(await grade.locator('[data-journey-summary] [data-report-export-actions]').count(),1,'Premium download remains inside summary');
+        assert.equal(await grade.locator('[data-journey-summary]').evaluate(el=>getComputedStyle(el).backgroundImage),'none','Summary does not repeat the page header grid');
+        const map=grade.locator('[data-journey-map]');
+        assert.equal(await map.locator('svg[data-map-rail]').count(),4);
+        const locations=await map.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}));
+        assert(Math.abs(locations[0].x-locations[1].x)>30,'Map worlds alternate sides');
+        assert(Math.abs(locations[0].x-locations[2].x)<2,'Map returns to original side');
+        assert(locale==='ar'?locations[0].x>locations[1].x:locations[0].x<locations[1].x,'Logical trail direction mirrors RTL');
+        const aligned=await map.locator('[data-journey-station]').evaluateAll(nodes=>nodes.map(n=>{
+          const art=n.querySelector('[data-world-art]'), name=n.querySelector('h3'), ratio=n.querySelector('strong bdi');
+          const center=el=>{const r=el.getBoundingClientRect();return r.x+r.width/2;};
+          return {name:Math.abs(center(art)-center(name)),ratio:Math.abs(center(name)-center(ratio)),direction:getComputedStyle(ratio).direction,aligned:getComputedStyle(name).textAlign};
+        }));
+        assert(aligned.every(n=>n.name<3&&n.ratio<45&&n.direction==='ltr'&&n.aligned==='center'),'Topic label and mathematical ratio must remain grouped in both reading directions');
+        assert.equal(await grade.locator('[data-map-start]').count(),1);
+        assert.equal(await grade.locator('[data-map-finish]').count(),1);
+        assert(await map.locator('[data-journey-station] h3').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n.parentElement).backgroundColor==='rgba(0, 0, 0, 0)')),'Station labels must have no dark rectangular background');
+
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
         assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
         assert.equal(await grade.locator('[data-world-current=true]').count(),1);
@@ -470,7 +493,7 @@ if(process.argv.includes('--api')){
         assert(Math.abs(Number(await dial.getAttribute('data-world-progress'))-7/138*100)<.01,'Dial uses actual topic completion');
         await activeWorld.focus();
         assert(await activeWorld.evaluate(el=>document.activeElement===el),'Actual station is keyboard focusable');
-        assert.equal(await activeWorld.evaluate(el=>el.closest('[data-journey-station]').querySelector('svg').getAttribute('viewBox')),'0 0 120 120');
+        assert.equal(await activeWorld.evaluate(el=>el.querySelector('[data-world-art] svg').getAttribute('viewBox')),'0 0 120 120');
         assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
@@ -782,9 +805,14 @@ if(process.argv.includes('--api')){
         await setup.waitFor({timeout:15000});
         assert.equal(await setup.locator('select').count(),3);
         assert(await setup.locator('label').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Exam configuration label overflow');
-        assert(await setup.locator('select').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
-        assert.equal(await setup.locator('select').last().inputValue(),'10');
+        assert(await setup.locator('select:visible').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Exam controls must retain touch targets');
+        assert.equal(await setup.locator('.mw-filter-field').nth(1).inputValue(),'10');
+        const options=setup.locator('[data-exam-options]');
+        assert.equal(await options.getAttribute('open'),null,'Optional controls are initially collapsed');
+        await options.locator('summary').click();
         assert(await setup.getByText(locale==='ar'?'حد النجاح: 70%':'Pass threshold: 70%',{exact:true}).isVisible());
+        await options.locator('summary').click();
+        assert.equal(await page.locator('[data-expedition="exam"]').count(),0,'No decorative path before a real exam starts');
         await page.getByRole('button',{name:locale==='ar'?'امتحاناتي وشهاداتي':'My exams and certificates',exact:true}).click();
         await page.getByText(locale==='ar'?'لا توجد امتحانات سابقة.':'No previous exams.',{exact:true}).waitFor({timeout:10000});
        }
@@ -945,14 +973,11 @@ if(process.argv.includes('--api')){
            assert.equal(await steps.count(),5);
           }else if(role==='Student'&&path==='/dashboard/exams'){
            await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
-           const ascent=page.locator('[data-expedition="exam"]');
-           await ascent.waitFor({timeout:15000});
-           assert.equal(await ascent.locator('li').count(),3);
-           assert.equal(await ascent.locator('[aria-current="step"]').count(),1);
-           assert.equal(await ascent.locator('[aria-current="step"]').getAttribute('data-completed'),'false');
-           assert.equal(await ascent.locator('button,a').count(),0,'Exam phase display cannot skip or disclose answers');
-           assert.equal(await ascent.locator('progress').count(),0,'No answering progress before an exam starts');
-           await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
+           const setup=page.locator('[data-exam-setup]');
+           await setup.waitFor({timeout:15000});
+           assert.equal(await page.locator('[data-expedition="exam"]').count(),0,'Only a started exam has a phase path');
+           assert.equal(await setup.locator('[data-exam-options]').getAttribute('open'),null);
+           await setup.screenshot({path:'mobile-browser-results/'+tag+'-exam-setup.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
@@ -1821,6 +1846,44 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+
+   // Owner acceptance: actual paired category cards, not just a grid helper.
+   for(const [locale,width,code,kind,stageId] of [
+    ['ar',360,'grade-1','Grade',1],['en',390,'grade-6','Grade',1],
+    ['ar',430,'grade-12','Grade',1],['en',390,'course-fixture','Course',4]
+   ]){
+    const tag='paired-categories-'+locale+'-'+code;
+    const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',colorScheme:locale==='ar'?'dark':'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     const topics=[topic,{...lockedTopic,IsFree:true},{...lockedTopic2,IsFree:true}];
+     await page.route(url=>url.pathname==='/api/learning-tracks/1',route=>route.fulfill({headers,json:{Success:true,Data:{Track:{...track,Code:code,Kind:kind,StageId:stageId},Categories:topics,Skills:[],Examples:[]}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-track',route=>route.fulfill({headers,json:{Success:true,Data:{Enabled:true,StageId:stageId,TrackId:1,Track:{...track,Code:code,Kind:kind,StageId:stageId}}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-stage',route=>route.fulfill({headers,json:{Success:true,Data:{StageId:stageId}}}));
+     await page.route(url=>url.pathname==='/api/stages/'+stageId+'/tracks',route=>route.fulfill({headers,json:{Success:true,Data:{Enabled:true,Items:[{...track,StageId:stageId,Code:code,Kind:kind,ProblemsCount:60,CategoriesCount:3,SkillsCount:0,FreeProblemsCount:60}]}}}));
+     await page.route(url=>url.pathname==='/api/users/profile',route=>route.fulfill({headers,json:{Success:true,Data:{Id:1,FullName:'Responsive Fixture Student',Email:'responsive-fixture@example.invalid',Role:'Student',SubscriptionType:'Premium',CurrentStageId:stageId}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-tracks/1/progress',route=>route.fulfill({headers,json:{Success:true,Data:{TrackId:1,StageId:stageId,TrackPracticeIsolationEnabled:true,ProblemsCount:60,Solved:0,CompletionPercent:0,Categories:topics.map(t=>({CategoryId:t.Id,ProblemsCount:20,IsLocked:false,Solved:0,Attempted:0,Mastered:0}))}}}));
+     await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const workspace=page.locator('[data-topic-atlas]');
+     await workspace.waitFor({timeout:15000});
+     assert.equal(await workspace.getAttribute('data-student-presentation'),stageId===4?'professional':code==='grade-1'?'early':code==='grade-6'?'discovery':'independent');
+     const cards=workspace.locator('[data-topic-atlas-card]');
+     await cards.nth(2).waitFor({timeout:15000});
+     const rects=await cards.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,overflow:n.scrollWidth>n.clientWidth+1};}));
+     assert.equal(rects.length,3);
+     assert(Math.abs(rects[0].y-rects[1].y)<2,'First two categories share a row');
+     assert(Math.abs(rects[0].x-rects[1].x)>rects[0].w-1,'Separate side-by-side cards');
+     assert(rects[2].y>rects[0].y,'Third category wraps');
+     assert(rects.every(r=>!r.overflow),'No category content overflow');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+
    // UX07: hints are explicit Premium actions, before any answer submission.
    for(const tier of ['Premium','Free']){
     const tag='ux07-hints-'+tier;
@@ -1872,9 +1935,9 @@ if(process.argv.includes('--api')){
     finally{await context.close();}
    }
    // UX06: one basic recommendation, direct existing practice route, no protected report reads.
-   for(const [locale,legacy] of [['ar',false],['en',true]]){
-    const tag='ux06-basic-'+locale+(legacy?'-legacy':'-track');
-    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+   for(const [locale,legacy] of [['ar',false],['en',true]])for(const scheme of ['light','dark'])for(const width of [390,768,1440]){
+    const tag='ux06-basic-'+locale+(legacy?'-legacy':'-track')+'-'+scheme+'-'+width;
+    const context=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce'});
     try{
      await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
      await context.addCookies([{name:'token',value:token('Student','Free'),url:base}]);
@@ -1883,9 +1946,11 @@ if(process.argv.includes('--api')){
      page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))protectedReads.push(req.url());});
      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
      const response=(route,Data)=>route.fulfill({headers,json:{Success:true,Data}});
-     await page.route(url=>url.pathname==='/api/users/journey',route=>response(route,{StageId:1,TrackId:legacy?null:1,NameAr:track.NameAr,NameEn:track.NameEn,TotalProblems:20,SolvedProblems:2,TotalPoints:20,Categories:[
+     await page.route(url=>url.pathname==='/api/users/journey',route=>response(route,{StageId:1,TrackId:legacy?null:1,NameAr:track.NameAr,NameEn:track.NameEn,TotalProblems:40,SolvedProblems:2,TotalPoints:20,Categories:[
        {CategoryId:1,NameAr:'الأعداد',NameEn:'Numbers',TotalProblems:10,SolvedProblems:2,AttemptedProblems:3,IsLocked:false,MasteredProblems:1},
-       {CategoryId:2,NameAr:'الهندسة',NameEn:'Geometry',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:true,MasteredProblems:0}
+       {CategoryId:2,NameAr:'الجبر',NameEn:'Algebra',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:false,MasteredProblems:0},
+       {CategoryId:3,NameAr:'الهندسة',NameEn:'Geometry',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:true,MasteredProblems:0},
+       {CategoryId:4,NameAr:'القياس',NameEn:'Measurement',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:true,MasteredProblems:0}
      ]}));
      if(legacy)await page.route(url=>url.pathname==='/api/users/learning-track',route=>response(route,{Enabled:false,StageId:1,TrackId:null,Track:null}));
      await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
@@ -1893,10 +1958,16 @@ if(process.argv.includes('--api')){
      await root.locator('[data-journey-recommendation]').waitFor({timeout:15000});
      const expected='/'+locale+(legacy?'/dashboard/problems?stageId=1&categoryId=1':'/dashboard/categories/1/1');
      assert.equal(await root.locator('[data-journey-recommendation] a').getAttribute('href'),expected);
-     assert.equal(await page.getByRole('heading',{name:locale==='ar'?'خطوتك التالية':'Your next step',exact:true}).count(),1);
+     assert.equal(await root.locator('[data-journey-recommendation]').getByText(locale==='ar'?'أنت هنا':'You are here',{exact:true}).count(),1,'Exactly one current station marker');
+     assert.equal(await root.locator('[data-report-export-actions],[data-grade-metrics]').count(),0,'Basic journey must not display protected export or accuracy');
+     assert.equal(await root.locator('[data-journey-station]').count(),4);
+     assert.equal(await root.locator('[data-locked="true"]').count(),2);
      assert.equal(await root.locator('[data-locked="true"] a').count(),0);
+     assert.equal(await root.locator('[data-journey-station] a').count(),2);
+     assert.equal(await root.locator('[data-journey-continue-label]').count(),1);
      await page.locator('[data-basic-journey-actions] a[href*="error-notebook"]').waitFor({timeout:15000});
      assert.deepEqual(protectedReads,[]);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',fullPage:true,animations:'disabled'});
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
@@ -1949,6 +2020,75 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+
+   // Verify actual rendered WebGL pixels in isolated Chromium software GPU,
+   // plus both accessible fallback paths. No changes to other browser fixtures.
+   {
+    const sceneBrowser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+    try{
+     for(const mode of ['webgl','reduced','unavailable']){
+      const context=await sceneBrowser.newContext({viewport:{width:390,height:844},colorScheme:'dark',reducedMotion:mode==='reduced'?'reduce':'no-preference'});
+      try{
+       await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+       await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+       if(mode==='unavailable')await context.addInitScript(()=>{
+        const original=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return /^webgl/.test(type)?null:original.call(this,type,...args);};
+       });
+       const page=await context.newPage();
+       for(const [kind,path,ready] of [
+        ['journey','/dashboard/analytics','[data-current-grade-report] [data-journey-station]'],
+        ['challenge','/dashboard/daily-challenge','[data-challenge-primary]'],
+        ['exam','/dashboard/exams','[data-exam-setup]'],
+       ]){
+        const tag='math-scene-'+kind+'-'+mode;
+        try{
+         await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded'});
+         await page.locator(ready).first().waitFor({timeout:15000});
+         const scene=page.locator('[data-student-math-scene="'+kind+'"]');
+         await scene.waitFor({timeout:15000});
+         assert.equal(await scene.count(),1);
+         assert.equal(await scene.getAttribute('aria-hidden'),'true');
+         if(mode==='webgl'){
+          await scene.locator('canvas').waitFor({state:'visible',timeout:15000});
+          await page.waitForFunction(kind=>{const el=document.querySelector('[data-student-math-scene="'+kind+'"]');return el?.dataset.renderer==='webgl'&&el?.dataset.motion==='idle';},kind,{timeout:15000});
+          const pixels=()=>scene.locator('canvas').evaluate(canvas=>{
+           const gl=canvas.getContext('webgl');
+           if(!gl||gl.isContextLost())throw new Error('WebGL unavailable');
+           const bytes=new Uint8Array(canvas.width*canvas.height*4);
+           gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+           let ink=0,hash=2166136261;
+           for(let i=0;i<bytes.length;i++){hash=Math.imul(hash^bytes[i],16777619);if(i%4===3&&bytes[i]>0)ink++;}
+           return {ink,hash};
+          });
+          if(kind==='journey'){
+           await page.waitForFunction(()=>document.querySelector('[data-map-renderer]')?.getAttribute('data-map-renderer')==='webgl');
+           const mapInk=await page.locator('[data-journey-map-light]').evaluate(c=>{const gl=c.getContext('webgl');const bytes=new Uint8Array(c.width*c.height*4);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes.some((v,i)=>i%4===3&&v>0);});
+           assert(mapInk,'GPU map highlights actual current world');
+          }
+          const resting=await pixels();
+          assert(resting.ink>100,'Actual nontransparent GPU output');
+          await page.waitForTimeout(200);
+          assert.deepEqual(await pixels(),resting,'Finished scene must remain stable');
+          const box=await scene.boundingBox();
+          await page.mouse.move(box.x+box.width*.85,box.y+box.height*.25);
+          assert.notEqual((await pixels()).hash,resting.hash,'Pointer must change the rendered projection');
+          await page.mouse.move(0,0);
+          assert.deepEqual(await pixels(),resting,'Pointer exit restores pose');
+         }else{
+          assert.equal(await scene.getAttribute('data-renderer'),'svg');
+          assert(await scene.locator('svg').isVisible(),'Original vector fallback remains visible');
+          assert.equal(await scene.locator('canvas').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+         }
+         await scene.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+         console.log('PASS',tag);
+        }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+       }
+      }finally{await context.close();}
+     }
+    }finally{await sceneBrowser.close();}
+   }
+
    // UX04 baseline: cold document entry vs same-session client navigation.
    // Fixed fixture data, no production requests, no auth headers or payloads in the report.
    for(const [name,path,ready] of [

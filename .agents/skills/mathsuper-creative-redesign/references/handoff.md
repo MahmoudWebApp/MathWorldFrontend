@@ -482,3 +482,32 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 ## Adaptive UX batch 23 — match actual fatal hydration viewport (2026-12-03)
 - HEAD b71cfb08 build 47157647555 and stage 47157647559 green. Browser 47157647566 failed on exactly two reported architecture cases EN 360px light/dark (React #418). Prior decorative-arrow fix did not close fatal mismatch. Actual downloaded artifact 15752797327: both hydration-dev.json and hydration-production.json contain []; neither reproduction loop covered 360px desktop context with 900px height/reduced-motion. No root cause established.
 - Attach existing live CDP host/ancestry trace to actual EN 360 architecture runs; preserve all failure assertions. Align production/development diagnostics with exact failing viewport, theme, reduced-motion and nonmobile context, retaining old cases; handle opaque production sentinel via existing observed rD frame heuristic. No runtime source change, no suppression or retries of failed assertions. New CI pending. No merge/deploy/backend/Aiven/bank edit.
+
+
+## Reopened UX — real Android feedback, Web correction (2026-12-03)
+- Owner prioritizes only student home/journey/topics/exams/daily UX across all ages, one joyful identity acceptable; Flutter-only bottom label remains separate. Main 404633c9, no open Web PR at start. Preserve accepted public routes, controls, auth, metrics, stage/plan boundaries; no backend/Aiven/bank or release.
+- Web home: existing scoped journey inventory supplies direct verified unlocked topic link (started incomplete first, then published order; fallback existing journey or stage selection; no next-problem request, existing sessions path retained). Reuse selection API for age-aware presentation. Practice-first mobile grid and compact progress; keep exact data and reward colors. No changes to Web shortcut labels. Journey: existing suggested station is the sole recommendation, no duplicate panel or sequence card, real world and scope preserved, concise status, different mastery counts retained. Daily: remove duplicated question preview/card, primary CTA inside red progress path; current station remains same existing route, preserve empty/error/complete/access. Exams: compact setup, optional difficulty details incl grading threshold, resume confirmed existing open exam directly when history row is known, history fallback otherwise. Phase path only for actual exam. Topic density and action row corrected. Browser assertions updated to test actual direct route and one recommendation, optional controls and mobile ordering. Existing CI pending; no visual/physical acceptance or production deploy. Repository design and quality guidance read; package-local Next docs not available through GitHub connector, changes are existing React markup/CSS and existing hooks, no framework API changes.
+
+
+## Owner scope correction — 2026-12-03
+- Only learning journey, custom exams and daily challenge may change. Restore home source and styles exactly from pre-PR main, including Continue learning -> journey; restore original home regression assertions. Keep the explicitly requested phone two-column category grid only; revert other category style edits. No unrelated changes or release without approval.
+
+
+## Three-page WebGL scene — 2026-12-03
+- Owner explicitly requested WebGL for joyful UX in learning journey, custom exams and daily challenge only. Introduce one isolated GPU wireframe per existing header; preserve SVG fallback, original data and routes. Geometry: hexagonal prism / ascending steps / red bipyramid. Verified progress ring only; finite 700 ms arrival, fixed small canvas, reduced-motion fallback, no external dependency, context-loss fallback. No changes elsewhere. Visual quality and CI not yet verified; no release.
+
+
+## Owner request: concise learner copy — 2026-12-03
+- Shorten visible bilingual journey, exam and daily challenge copy only. Keep essential pass/fail, correct/review counts, permissions, export actions and destructive warnings. No unrelated page or navigation changes. Preserve test-sensitive action labels. CI and visual review pending.
+
+
+## Scoped interaction polish — 2026-12-03
+- Make the actual recommended station's existing link visibly playable; larger early-grade touch surface and readable title, calm professional styling. Exam selection gets a neutral selection indicator only (no correctness). Daily current node emphasis. No additional links, routes, rewards, API or unrelated UI. CI and visual review pending.
+
+
+## WebGL depth and optional interaction — 2026-12-03
+- Only the three requested headers use StudentMathScene. Add translucent triangle faces to mathematical prisms, bipyramid and stair blocks. Pointer movement over the art changes projection within a small bounded angle after arrival; no animation loop, no new controls or route interception, touch scroll retained. Reduced-motion/unsupported GPU still shows the original SVG. Exclude invalid daily responses from the progress arc. Expose renderer/motion state for real browser checks. CI and visual review pending.
+
+
+## Owner correction: actual journey map and title preservation — 2026-12-03
+- Stable existing StudentGridHeader route icon/title outside journey body; summary contains grade, progress, accuracy and points plus original export. Alternating actual topic worlds with curved route, logical RTL mirror and completed segments only. Single non-intercepting WebGL overlay highlights completed route and current world, static SVG always remains. Browser tests assert title, top metrics, alternating positions, actual GPU output. No change to other page titles, categories, API or access rules. Visual review and CI pending.

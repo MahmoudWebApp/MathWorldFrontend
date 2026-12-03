@@ -78,3 +78,144 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 @media(min-width:900px){.stationText{grid-template-columns:minmax(0,1fr) auto;column-gap:24px}.stationText h3,.stationText .stationIndex,.stationText>span:not(.stationAction),.stationText .worldMastery{grid-column:1}.stationText strong{grid-column:2;grid-row:2;align-self:center}.stationText .stationAction{grid-column:2;grid-row:3/5;justify-self:end}}
 @media(max-width:600px){.stationMark{width:78px}.stationText{padding-inline-end:6px}.worldEntry{min-height:100px}.stationText h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.stationMark{transition:none}a.worldEntry:hover .stationMark,a.worldEntry:focus-visible .stationMark,a.worldEntry:active .stationMark{transform:none}}
+
+/* One interactive station per topic, including the suggested next step. */
+.journey{gap:14px}.atlas{gap:10px}
+.station,.worldEntry{grid-template-columns:clamp(68px,10vw,100px) minmax(0,1fr)}
+.worldEntry{min-height:88px;padding-block:5px}
+.stationMark{width:min(100%,78px)}
+.stationText{gap:3px;padding:8px 12px;align-content:center}
+.stationText h3{font-size:clamp(15px,1.5vw,19px)}
+.stationText .stationIndex{font-size:12px;font-weight:800}
+.stationText .stationAction{min-height:0;text-decoration:none;font-weight:800}
+.station[data-current=true] .stationText{border-inline-start:3px solid var(--station-accent);background:color-mix(in srgb,var(--station-accent) 8%,var(--color-card))}
+@media(min-width:900px){.stationText{grid-template-columns:minmax(0,1fr) auto;align-items:center}.stationText strong{grid-row:auto}.stationText .stationAction{grid-row:auto}.stationText h2{grid-column:1/-1}}
+@media(max-width:600px){.stationMark{width:66px}.worldEntry{min-height:82px}.stationText{padding-inline:8px}}
+
+/* Give the real next station a clear playable affordance, not another card. */
+.station[data-current=true] .stationText .stationAction{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 14px;background:var(--color-primary);
+  color:var(--color-primary-foreground);text-decoration:none;
+}
+.station[data-current=true] .stationMark{filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--station-accent) 24%,transparent))}
+[data-journey-presentation=early] .stationText h3{font-size:clamp(17px,1.8vw,22px)}
+[data-journey-presentation=early] .worldEntry{min-height:100px}
+[data-journey-presentation=discovery] .stationRail span[data-traversed=true]{width:3px}
+[data-journey-presentation=professional] .stationMark{filter:none}
+
+/* Owner-approved map: alternating mathematical worlds, not a vertical list. */
+.journeySummary{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(80px,18vw,160px);gap:14px;padding:clamp(14px,3vw,26px);color:#fff;background-color:#251747;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:28px 28px}
+.summaryCopy{min-width:0}.summaryCopy h2{font-size:clamp(17px,2vw,23px);font-weight:800}.summaryCopy p{font-size:14px;color:#e7d9ff}.summaryArt{align-self:center;display:grid;place-items:center}.summaryActions{grid-column:1/-1}
+.journeySummary .highlights{grid-column:1/-1;border-color:#ffffff30}.journeySummary .highlights>div{color:#e6d9ff;padding:10px 6px;gap:4px 8px}.journeySummary .highlights>div+div{border-color:#ffffff30}.journeySummary .highlights span{color:#e6d9ff}.journeySummary .highlights .gold strong,.journeySummary .highlights .gold svg{color:#ffd700;-webkit-text-stroke:0}
+.stations[data-journey-map]{position:relative;max-width:840px;width:100%;margin-inline:auto;isolation:isolate;padding:12px 0;background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--color-primary) 12%,transparent) 1px,transparent 0);background-size:20px 20px;border:1px solid var(--color-border)}
+.stations[data-journey-map] .station{display:block;min-height:0}
+.stations[data-journey-map] .worldEntry{display:grid;grid-template-columns:42% minmax(0,58%);min-height:144px;padding:10px 0;align-items:center}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{grid-template-columns:minmax(0,58%) 42%}
+.stations[data-journey-map] .station:nth-child(even) .stationMark{grid-column:2}
+.stations[data-journey-map] .station:nth-child(even) .stationText{grid-column:1}
+.stations[data-journey-map] .stationMark{width:clamp(72px,18vw,116px);max-width:85%;z-index:2}
+.stations[data-journey-map] .stationText{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;align-self:center;padding:10px 12px;border:none;gap:4px;margin-inline:6px;background:var(--color-card);min-width:0}
+.stations[data-journey-map] .station[data-current=true] .stationText{border:1px solid var(--station-accent);background:color-mix(in srgb,var(--station-accent) 8%,var(--color-card))}
+.stations[data-journey-map] .stationAction{width:100%;min-width:0;white-space:normal;text-align:center}
+.mapRail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:-1}
+.mapRail path{fill:none;stroke:color-mix(in srgb,var(--color-primary) 30%,var(--color-border));stroke-width:5;stroke-linecap:round;stroke-dasharray:4 9}
+.mapRail path[data-traversed=true]{stroke:#38b976;stroke-width:5;stroke-dasharray:none}
+[dir=rtl] .mapRail{transform:scaleX(-1)}
+@media(max-width:400px){.stations[data-journey-map] .stationText{padding:8px;margin-inline:4px}.stations[data-journey-map] .worldEntry{min-height:128px}.stations[data-journey-map] .stationAction{padding:8px 5px;font-size:12px}.journeySummary .highlights svg{width:18px;height:18px}}
+[data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:158px}
+[data-journey-presentation=professional] .stations[data-journey-map]{background-size:28px 28px}
+
+.mapHost{position:relative;max-width:840px;width:100%;margin-inline:auto;isolation:isolate}
+.mapHost .stations[data-journey-map]{z-index:1;background-color:transparent}
+.mapHost canvas{border-radius:inherit}
+
+/* Journey landscape: the road and worlds are the visual hierarchy. */
+.mapHost{--road-edge:color-mix(in srgb,var(--color-primary) 36%,var(--color-border));--road-surface:color-mix(in srgb,var(--color-primary) 13%,var(--color-card));--road-center:color-mix(in srgb,var(--color-primary) 43%,var(--color-muted-foreground));max-width:880px;padding:20px 0 16px;background:radial-gradient(ellipse at 16% 25%,#5c24ff12,transparent 42%),radial-gradient(ellipse at 86% 65%,#ff239910,transparent 38%);border:0}
+.mapHost .stations[data-journey-map]{border:0;padding:0;background-size:24px 24px;background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--color-primary) 16%,transparent) 1px,transparent 0)}
+.mapEndpoint{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--color-muted-foreground);font-size:12px;font-weight:750}
+.mapEndpoint .endpointIcon{width:44px;height:44px;display:grid;place-items:center;background:var(--color-card);border:2px solid var(--road-edge);color:var(--color-primary);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.mapEndpoint[data-map-start]{flex-direction:column-reverse;padding-bottom:0}.mapEndpoint[data-map-finish]{padding-top:0}
+.mapEndpoint[data-map-finish][data-complete=true] .endpointIcon{color:#16803c;border-color:#16803c}
+.stations[data-journey-map] .worldEntry{grid-template-columns:46% minmax(0,54%);min-height:190px;padding-block:20px}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{grid-template-columns:minmax(0,54%) 46%}
+.stations[data-journey-map] .stationMark{width:clamp(98px,21vw,148px);max-width:90%}
+.worldPlatform{position:relative;display:grid;place-items:center;padding:8px;isolation:isolate}
+.worldPlatform::before{content:"";position:absolute;inset:7%;z-index:-1;background:var(--color-card);border:1px solid color-mix(in srgb,var(--station-accent) 38%,transparent);clip-path:polygon(50% 0,94% 25%,94% 75%,50% 100%,6% 75%,6% 25%);box-shadow:0 8px 20px #0002}
+.station[data-current=true] .worldPlatform::before{background:color-mix(in srgb,var(--station-accent) 16%,var(--color-card))}
+.stations[data-journey-map] .station[data-current=true] .stationMark{filter:drop-shadow(0 0 14px #ff239955)}
+.stations[data-journey-map] .stationText{background:none;border:none;margin-inline:8px;padding:8px 6px;gap:5px}
+.stations[data-journey-map] .station[data-current=true] .stationText{border:0;background:transparent}
+.stations[data-journey-map] .stationText h3{font-size:clamp(16px,2.3vw,23px);line-height:1.25}
+.stations[data-journey-map] .stationText .stationAction{width:fit-content;max-width:100%;border-radius:6px;padding:8px 12px}
+.mapRail path.roadEdge{stroke:var(--road-edge);stroke-width:22;stroke-dasharray:none}
+.mapRail path.roadSurface{stroke:var(--road-surface);stroke-width:16;stroke-dasharray:none}
+.mapRail path.roadSurface[data-traversed=true]{stroke:#259e66;stroke-width:16}
+.mapRail path.roadCenter{stroke:var(--road-center);stroke-width:2;stroke-dasharray:4 9}
+@media(max-width:400px){.stations[data-journey-map] .worldEntry{min-height:176px}.stations[data-journey-map] .stationMark{max-width:96%;width:110px}.stations[data-journey-map] .stationText{margin-inline:3px;padding:4px}.stations[data-journey-map] .stationText .stationAction{padding:8px 6px}.mapRail path.roadEdge{stroke-width:18}.mapRail path.roadSurface{stroke-width:13}}
+[data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:202px}
+[data-journey-presentation=professional] .stations[data-journey-map] .station[data-current=true] .stationMark{filter:none}
+
+/* Stepping-stone trail, inspired by learning games: one compact interactive world,
+   its name and progress kept together. No sideways labels or roadway behind text. */
+.mapHost{max-width:620px;background:radial-gradient(ellipse at 32% 24%,#5c24ff0b,transparent 50%),radial-gradient(ellipse at 68% 62%,#ff23990a,transparent 48%);padding:12px 0}
+.mapHost .stations[data-journey-map]{background:none}
+.stations[data-journey-map] .worldEntry,.stations[data-journey-map] .station:nth-child(even) .worldEntry{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:min(64%,260px);min-height:0;padding:12px 0 20px;gap:6px;
+  left:auto;transform:none;margin-left:calc(36% - min(32%,130px));margin-right:auto;text-align:center;position:relative;z-index:2
+}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{margin-left:calc(64% - min(32%,130px))}
+[dir=rtl] .stations[data-journey-map] .station:nth-child(odd) .worldEntry{margin-left:calc(64% - min(32%,130px))}
+[dir=rtl] .stations[data-journey-map] .station:nth-child(even) .worldEntry{margin-left:calc(36% - min(32%,130px))}
+.stations[data-journey-map] .station{padding:14px 0 32px}
+.stations[data-journey-map] .stationMark{width:104px;max-width:100%;filter:none}
+.stations[data-journey-map] .worldPlatform{width:100%;aspect-ratio:1.12;border-radius:50%;padding:10px;background:color-mix(in srgb,var(--station-accent) 13%,var(--color-card));border:2px solid color-mix(in srgb,var(--station-accent) 55%,var(--color-border));box-shadow:0 7px 0 color-mix(in srgb,var(--station-accent) 44%,var(--color-card))}
+.stations[data-journey-map] .worldPlatform::before{display:none}
+.stations[data-journey-map] .worldPlatform>*{width:100%}
+.stations[data-journey-map] .station[data-complete=true] .worldPlatform{background:color-mix(in srgb,#28ba77 21%,var(--color-card));border-color:#259e66;box-shadow:0 7px 0 #16803c}
+.stations[data-journey-map] .station[data-current=true] .worldPlatform{background:color-mix(in srgb,#ff2399 19%,var(--color-card));border-color:#e947a5;box-shadow:0 7px 0 #ac2475,0 0 0 7px #ff23991c}
+.stations[data-journey-map] .station[data-locked=true] .worldPlatform{opacity:.72}
+.stations[data-journey-map] .stationText,.stations[data-journey-map] .station[data-current=true] .stationText{display:flex;flex-direction:column;align-items:center;text-align:center;align-self:stretch;margin:0;padding:0 4px;gap:3px;background:transparent;border:0;overflow-wrap:anywhere}
+.stations[data-journey-map] .stationText h3{font-size:clamp(15px,2vw,20px);line-height:1.35;text-align:center}
+.stations[data-journey-map] .stationText strong{display:inline-flex;gap:5px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.stations[data-journey-map] .stationText .stationAction{width:100%;justify-content:center;margin-top:4px}
+.stations[data-journey-map] .station[data-current=true] .stationMark{filter:none}
+.mapRail path.roadEdge,.mapRail path.roadCenter{display:none}
+.mapRail path.roadSurface{stroke:color-mix(in srgb,var(--color-primary) 35%,var(--color-border));stroke-width:3;stroke-dasharray:2 9}
+.mapRail path.roadSurface[data-traversed=true]{stroke:#259e66;stroke-width:4;stroke-dasharray:none}
+.mapRail{opacity:.75}
+[data-journey-presentation=early] .stations[data-journey-map] .stationMark{width:118px}
+[data-journey-presentation=professional] .stations[data-journey-map] .worldPlatform{border-radius:30%;box-shadow:0 4px 0 color-mix(in srgb,var(--station-accent) 35%,var(--color-card))}
+@media(max-width:400px){.stations[data-journey-map] .stationMark{width:94px}.stations[data-journey-map] .worldEntry,.stations[data-journey-map] .station:nth-child(even) .worldEntry{min-height:0}.stations[data-journey-map] .stationText .stationAction{padding:8px 4px}}
+
+/* Owner correction: calm, theme-native progress surface, separate from the page header. */
+.journeySummary{background:var(--color-card);background-image:none;color:var(--color-foreground);border:1px solid var(--color-border);border-radius:12px;grid-template-columns:minmax(0,1fr) 72px;gap:12px;padding:14px 16px;align-items:center}
+.summaryCopy h2{font-size:15px;font-weight:700;color:var(--color-foreground)}
+.journeySummary .progressCopy{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:8px}
+.journeySummary .progressCopy strong{font-size:clamp(19px,3vw,27px);line-height:1.2;letter-spacing:0}
+.journeySummary .progressCopy span{color:var(--color-muted-foreground);font-size:12px}
+.journeySummary .progressCopy .solvedGroup{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.journeySummary .solvedGroup strong{color:var(--color-foreground)}
+.journeySummary .progressCopy .summaryPercent{color:var(--color-primary);font-size:14px;font-weight:800;flex-shrink:0}
+.journeySummary .progressTrack{height:5px;background:var(--color-border);max-width:none;border-radius:20px}
+.journeySummary .summaryArt{width:72px;align-self:center;background:color-mix(in srgb,var(--color-primary) 8%,var(--color-card));border-radius:50%;padding:5px;box-sizing:border-box}
+.journeySummary .highlights{border:0;border-block-start:1px solid var(--color-border);gap:0}
+.journeySummary .highlights>div{padding:8px 3px 0;gap:2px 7px;color:var(--color-primary)}
+.journeySummary .highlights>div+div{border-color:var(--color-border);padding-inline-start:12px}
+.journeySummary .highlights strong{color:var(--color-foreground);font-size:19px;line-height:1.2}
+.journeySummary .highlights span{font-size:12px;color:var(--color-muted-foreground)}
+.journeySummary .highlights svg{width:19px;height:19px}
+.journeySummary .highlights .gold strong,.journeySummary .highlights .gold svg{color:var(--color-reward-gold)}
+:global(.dark) .journeySummary .highlights .gold strong,:global(.dark) .journeySummary .highlights .gold svg{color:#ffd700}
+.journeySummary .highlights .gold strong{-webkit-text-stroke:.45px #594500;paint-order:stroke fill}
+:global(.dark) .journeySummary .highlights .gold strong{-webkit-text-stroke:0}
+.summaryActions{display:flex;justify-content:flex-end;border-block-start:1px solid var(--color-border);padding-top:6px}
+.reportDownload{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;padding:7px 10px;font-size:13px;font-weight:700;color:var(--color-primary);border:1px solid transparent;border-radius:6px;background:transparent}
+.reportDownload:hover,.reportDownload:focus-visible{background:color-mix(in srgb,var(--color-primary) 9%,transparent);border-color:var(--color-primary)}
+.reportDownload:disabled{opacity:.55}
+.stations[data-journey-map] .station[data-current=true] .stationMark:has([data-journey-continue-label]){position:relative;margin-bottom:22px;overflow:visible}
+.stations[data-journey-map] .station[data-current=true] .stationMark .stationAction{position:absolute;z-index:3;inset-inline-start:50%;top:calc(100% - 8px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;width:max-content;min-width:0;min-height:30px;padding:4px 10px;border-radius:6px;background:color-mix(in srgb,var(--station-accent) 10%,var(--color-card));color:var(--color-foreground);border:1px solid var(--station-accent);font-size:12px;font-weight:700;text-align:center;gap:5px;line-height:1.3;box-shadow:0 3px 0 color-mix(in srgb,var(--station-accent) 35%,var(--color-card))}
+[dir=rtl] .stations[data-journey-map] .station[data-current=true] .stationMark .stationAction{transform:translateX(50%)}
+.stations[data-journey-map] .station[data-current=true] .stationMark .stationAction svg{flex:none;width:13px;height:13px;color:var(--station-accent)}
+@media(max-width:360px){.journeySummary{padding:12px;grid-template-columns:minmax(0,1fr) 60px;gap:10px}.journeySummary .summaryArt{width:60px}.journeySummary .highlights>div+div{padding-inline-start:8px}}

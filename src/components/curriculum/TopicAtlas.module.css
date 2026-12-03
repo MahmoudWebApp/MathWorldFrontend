@@ -65,3 +65,16 @@
 
 /* Allow short and long early titles to use the whole dedicated text column. */
 @media(max-width:639px){[data-student-presentation="early"] .topicHeadingMain h3{flex:1}}
+
+/* Student phone catalog: compact paired cards, without changing public or desktop layouts. */
+@media(min-width:360px) and (max-width:639px){
+ [data-student-presentation] .topicGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ [data-student-presentation] .topicCard{padding:10px;gap:8px;overflow-wrap:anywhere}
+ [data-student-presentation] .topicHeadingMain{flex:1 0 100%;flex-direction:column;gap:6px}
+ [data-student-presentation] .topicHeading{justify-content:flex-start;gap:6px}
+ [data-student-presentation] .topicHeadingMain h3{font-size:15px;line-height:1.35}
+ [data-student-presentation] .topicProgress{flex-direction:column;align-items:stretch;gap:4px}
+ [data-student-presentation] .topicProgress progress{width:100%}
+ [data-student-presentation] .topicActions :is(a,button){width:100%;justify-content:center;padding-inline:6px;white-space:normal;text-align:center}
+ [data-student-presentation] .topicCard [data-category-locked] button{padding-inline:6px;white-space:normal}
+}

@@ -113,3 +113,29 @@ a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
 .expeditionScene .examPhase[data-current=true] .phaseNumber{animation:mission-arrive .35s ease-out both}
 .phaseProgress{width:100%;max-width:90px;height:5px;accent-color:var(--color-primary)}
 @media(prefers-reduced-motion:reduce){a.missionNode{transition:none}a.missionNode:hover,a.missionNode:active{transform:none}.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:none}}
+
+/* Compact setup: scope and count first, technical difficulty on demand. */
+.examForm{gap:12px}.examControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.examOptions{border-block:1px solid var(--color-border);padding:8px 0}
+.examOptions summary{cursor:pointer;font-weight:750;color:var(--color-primary);min-height:44px;align-content:center}
+.examOptions label{display:block;font-size:13px;font-weight:700}
+.examOptions summary:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.examActionRail{border-block-start:0;padding-block-start:0}
+.examActionRail>button{min-height:48px}
+[data-challenge-progress] .missionSteps{margin-block:6px}
+[data-challenge-progress] .expeditionScene{padding-block:6px}
+@container(max-width:500px){.examControls{grid-template-columns:1fr}.examActionRail>button{width:100%}}
+
+/* Only the active exam's selection is emphasized; never reveal correctness. */
+[data-competition-studio=exams] .answerChoice{display:flex;align-items:center;gap:10px;min-height:52px;text-align:start;min-width:0;transition:border-color .15s,background .15s}
+.answerMark{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid var(--color-border);border-radius:50%}
+.answerChoice[aria-pressed=true] .answerMark{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-primary-foreground)}
+[data-challenge-progress] .missionStep[data-current=true] .missionNode{filter:drop-shadow(0 3px 5px #b91c1c35)}
+@media(prefers-reduced-motion:reduce){[data-competition-studio=exams] .answerChoice{transition:none}}
+
+/* GPU art belongs to the activity content, not the approved page title. */
+.sceneTile{width:76px;flex:0 0 76px;min-width:0;background:#392064;display:grid;place-items:center;padding:5px;box-sizing:border-box}
+[data-competition-studio=challenge] .sceneTile{background:#991b1b}
+.sceneTile svg{max-width:100%;max-height:100%}
+.sceneHeading,.examSetupHeading:has(.sceneTile){display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sceneHeading h2,.examSetupHeading:has(.sceneTile) h2{min-width:0;overflow-wrap:anywhere}
