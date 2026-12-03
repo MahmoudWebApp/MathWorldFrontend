@@ -1790,6 +1790,56 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+   // UX07: hints are explicit Premium actions, before any answer submission.
+   for(const tier of ['Premium','Free']){
+    const tag='ux07-hints-'+tier;
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student',tier),url:base}]);
+     const page=await context.newPage();
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+     let posts=0,submissions=0,solutionReads=0;
+     page.on('request',req=>{const p=new URL(req.url()).pathname;if(p==='/api/problems/submit')submissions++;if(p.endsWith('/premium-solution'))solutionReads++;});
+     await page.route(url=>url.pathname==='/api/problems/1',async route=>{
+      const req=route.request();
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      return route.fulfill({headers,json:{Success:true,Data:{...fixture({url:req.url(),headers:req.headers()}),IsSolved:false,HasAttempted:false,WasCorrect:null,SelectedOptionId:null,CorrectOptionId:null,DetailedSolution:null,AttemptCount:0,CanRetry:false,PracticeScopeId:1,PracticeCycleVersion:'fixture-cycle'}}});
+     });
+     await page.route(url=>url.pathname==='/api/problems/1/hints',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      assert.equal(route.request().method(),'POST');
+      const body=route.request().postDataJSON();posts++;
+      assert.equal(body.Level,posts);
+      assert.equal(body.PracticeScopeId,1);
+      assert.equal(body.PracticeCycleVersion,'fixture-cycle');
+      return route.fulfill({headers,json:{Success:true,Data:{ProblemId:1,Available:true,HintCount:2,RevealedCount:posts,Hints:Array.from({length:posts},(_,i)=>({Level:i+1,Text:'Fixture hint '+(i+1)}))}}});
+     });
+     await page.goto(base+'/en/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+     const panel=page.locator('[data-problem-hints]');
+     await panel.waitFor({timeout:15000});
+     assert.equal(posts,0,'No automatic hint reveal');
+     if(tier==='Premium'){
+      const reveal=panel.locator('[data-reveal-hint]');
+      await reveal.click();
+      await panel.getByText('Fixture hint 1',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await panel.getByText('Fixture hint 2',{exact:true}).count(),0);
+      await reveal.click();
+      await panel.getByText('Fixture hint 2',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await reveal.count(),0);
+      assert.equal(posts,2);
+     }else{
+      assert.equal(await panel.locator('[data-reveal-hint]').count(),0);
+      await panel.getByRole('button',{name:'Premium hints'}).click();
+      await page.getByRole('dialog').waitFor();
+      assert.equal(posts,0);
+     }
+     assert.equal(submissions,0);
+     assert.equal(solutionReads,0);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // UX06: one basic recommendation, direct existing practice route, no protected report reads.
    for(const [locale,legacy] of [['ar',false],['en',true]]){
     const tag='ux06-basic-'+locale+(legacy?'-legacy':'-track');

@@ -455,3 +455,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 ## Adaptive UX batch 17 — distinct topic actions for discovery and independent profiles (2026-12-03)
 - HEAD a64d477f all workflows passed, including full browser 47138570710 (both UX06 Free cases, six UX02 profiles, seven UX05 states and all UX04 measurements), build 47138570983, stage 47138570801.
 - Discovery retains numbered map and topic description, with Explore topic primary action; independent drops decorative index and prioritizes Start practice; 48px primary target for both. Early and professional behavior unchanged. Existing skill content, endpoints, routes and access unchanged. Extend six-profile browser fixture assertions. CI pending. No merge/deploy/API/DB/bank change.
+
+
+## Adaptive UX batch 18 — explicit hint during solving (2026-12-03)
+- HEAD 4d18aea4 build/stage passed, full browser pending. Read existing Backend ProblemHintsController contract only: Premium, problem access, scope/cycle, not already solved; no prerequisite wrong attempt. Reuse existing reveal panel before submission and in wrong-result dialog; no auto reveal or new solution query, no backend changes. Use current entitlement data, fail closed on entitlement error; block reveal during submission or solved state. Two local browser scenarios verify explicit levels 1/2, exact scope/cycle, zero automatic POST and zero solution/submission requests, Free gate. Existing wrong-answer/result flow unchanged. CI pending, no merge/deploy/data edits.
