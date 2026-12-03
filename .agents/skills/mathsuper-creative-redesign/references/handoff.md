@@ -358,3 +358,6 @@ Active plan: student-experience-correction-20261203.md. Web SX02 removes TopicLe
 
 ### SX01-A — Web category title continuity
 Replaced legacy gradient h1 in category loading/error states with existing StudentGridHeader and category workspace layout; same category icon in settled track and legacy views. Nested route loading does not render the parent Topics title when category name is unknown. Added two held-selection browser fixtures (AR/light and EN/dark) checking actual title and color before/after response, screenshots and one final h1. This addresses concrete category cases only, not every dashboard transition. CI and visual acceptance pending; no API or release changes.
+
+### SX01-B — legacy problem-list title continuity
+The shared public/private problem list formerly used stage/generic fallback while a category name was still being fetched. Private dashboard now uses current locale metadata, suppresses fallback text while the destination name is resolving, and reuses its real StudentGridHeader while the list/access loads. Local heading placeholder only when the name is not yet known; no extra global loader or additional API calls. Public rendering unchanged, access checks preserved. Validation pending. This does not close SX01 across all dashboard routes.
