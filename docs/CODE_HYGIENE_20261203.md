@@ -15,3 +15,9 @@ Inventory source, entry points and dynamic references before deleting whole comp
 
 ## C02 — retired analytics header styles
 The current analytics page uses shared StudentGridHeader, not its old local hero. Remove ten obsolete top-level rules and three nested narrow-screen rules for heading, hero, heroCopy, eyebrow, grade and orbit. Current page uses no direct or bracket-style access to these classes. All active station, progress, reward, layout and reduced-motion rules remain untouched. Re-run responsive visual smoke; no design changes intended.
+
+## C02b — competition cascade hygiene
+Remove four declarations overridden unconditionally by later identical selectors (.expeditionScene .examPhases: padding-block/align-items; .expeditionScene .examPhase: transform/align-content). Preserve the effective cascade, scene artwork, responsive behavior and all state selectors. Shared module has four verified consumer pages (daily, exams, leaderboard, guided sessions); repository code search returned no matches and is not sufficient evidence for deleting whole shared selectors, so defer broader shared CSS deletion until full reference inventory. 
+
+## Backend audit only
+Baseline main c67272b6e52a673851c76efa6d47ce3b43df5129; complete tree has 238 C# files; target net10.0, nullable and implicit usings enabled. Existing Release build, policy smoke and config safety CI use a dummy database with startup migrations disabled. Inventory analyzers, unused private members and dependency references separately; never remove EF migrations, reflection/DI registrations, public DTOs/controllers, embedded bank resources or security/health paths based on a lexical reference count. No backend changes or deploys; any cleanup PR needs separately agreed scope and offline verification. Do not mix with bank work.
