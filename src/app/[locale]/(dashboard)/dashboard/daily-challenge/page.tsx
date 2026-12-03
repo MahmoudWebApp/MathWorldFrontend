@@ -55,7 +55,7 @@ export default function DailyChallengePage() {
       <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
         kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
          meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
-        art={<StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
+        art={<StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&!invalidResponse&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
           <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>

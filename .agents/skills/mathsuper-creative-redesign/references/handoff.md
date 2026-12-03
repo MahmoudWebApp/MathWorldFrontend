@@ -503,3 +503,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Scoped interaction polish — 2026-12-03
 - Make the actual recommended station's existing link visibly playable; larger early-grade touch surface and readable title, calm professional styling. Exam selection gets a neutral selection indicator only (no correctness). Daily current node emphasis. No additional links, routes, rewards, API or unrelated UI. CI and visual review pending.
+
+
+## WebGL depth and optional interaction — 2026-12-03
+- Only the three requested headers use StudentMathScene. Add translucent triangle faces to mathematical prisms, bipyramid and stair blocks. Pointer movement over the art changes projection within a small bounded angle after arrival; no animation loop, no new controls or route interception, touch scroll retained. Reduced-motion/unsupported GPU still shows the original SVG. Exclude invalid daily responses from the progress arc. Expose renderer/motion state for real browser checks. CI and visual review pending.
