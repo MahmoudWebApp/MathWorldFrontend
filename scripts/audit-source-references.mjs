@@ -40,6 +40,14 @@ function scan(file){
       if(arg&&ts.isStringLiteralLike(arg))add(arg.text);
       else dynamic.push(rel(file)+':'+(source.getLineAndCharacterOfPosition(n.getStart(source)).line+1));
     }
+    // Test scripts may read a literal source path and transpile it rather than import it.
+    if(ts.isCallExpression(n)&&((ts.isPropertyAccessExpression(n.expression)&&n.expression.name.text==='readFileSync')||(ts.isIdentifier(n.expression)&&n.expression.text==='readFileSync'))){
+      const arg=n.arguments[0];
+      if(arg&&ts.isStringLiteralLike(arg)){
+        const target=path.resolve(root,arg.text);
+        if(known.has(target)&&target!==path.resolve(file))inbound.get(target).add(rel(file));
+      }
+    }
     ts.forEachChild(n,visit);
   }
   visit(source);
@@ -50,3 +58,13 @@ for(const file of [...files,...extra])scan(file);
 const eligible=files.filter(f=>/^src\/(components|hooks|lib|utils|store)\//.test(rel(f)));
 const candidates=eligible.filter(f=>inbound.get(path.resolve(f)).size===0).map(rel).sort();
 console.log(JSON.stringify({scannedSourceFiles:files.length,scannedAdditionalFiles:extra.length,eligibleFiles:eligible.length,noStaticInboundCandidates:candidates,unresolvedDynamicCalls:[...new Set(dynamic)].sort(),warning:'Candidates only. Next.js conventions, generated references, string-based lookup, asset loading, tests and external consumers require manual verification. Do not delete automatically.'},null,2));
+
+// Guard the two retired implementations against overlooked string-based consumers.
+// StatsSection in components/about is deliberately retained.
+for(const file of [...files,...extra]){
+  if(path.resolve(file)===path.resolve(root,'scripts/audit-source-references.mjs'))continue;
+  const content=fs.readFileSync(file,'utf8');
+  if(/\bProblemFilters\b|home\/StatsSection(?:\b|\.)/.test(content)||(/\/components\/home\//.test('/'+rel(file))&&/\.\/StatsSection\b/.test(content))){
+    throw new Error('Retired component reference: '+rel(file));
+  }
+}
