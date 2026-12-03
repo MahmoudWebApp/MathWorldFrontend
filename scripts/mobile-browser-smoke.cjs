@@ -442,6 +442,8 @@ if(process.argv.includes('--api')){
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
+        assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
+        assert.equal(await grade.locator('[data-world-current=true]').count(),1);
         assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
@@ -653,6 +655,12 @@ if(process.argv.includes('--api')){
         const first=await progress.locator('[data-current]').first().boundingBox(),last=await progress.locator('[data-current]').last().boundingBox();
         assert(locale==='ar'?first.x>last.x:first.x<last.x,'Mission station order follows locale');
         assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
+        const scene=progress.locator('[data-expedition="daily"]');
+        assert.equal(await scene.locator('[data-expedition-gate]').count(),5,'All real questions have a geometric portal');
+        assert.equal(await scene.locator('[data-expedition-art]').count(),1);
+        const gates=await scene.locator('[data-current]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
+        assert(gates[0].top>gates[1].top,'Daily route must alternate elevation, not form a flat stepper');
+        assert(gates.every(g=>g.width>20),'Portal art remains visible');
         assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
        if(path==='/dashboard/leaderboard'){
@@ -878,6 +886,11 @@ if(process.argv.includes('--api')){
            assert.equal(await steps.count(),5);
           }else if(role==='Student'&&path==='/dashboard/exams'){
            await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
+           const ascent=page.locator('[data-expedition="exam"]');
+           await ascent.waitFor({timeout:15000});
+           assert.equal(await ascent.locator('[data-expedition-gate]').count(),3);
+           const heights=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
+           assert(heights[0]>heights[1]&&heights[1]>heights[2],'Exam expedition must visibly ascend');
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
