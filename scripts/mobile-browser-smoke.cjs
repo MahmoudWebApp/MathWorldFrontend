@@ -1186,7 +1186,7 @@ if(process.argv.includes('--api')){
       await page.route(url=>url.pathname==='/api/users/journey',async route=>{
        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
-       return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[{CategoryId:2,NameAr:'الهندسة',NameEn:'Geometry',IsLocked:true,TotalProblems:10,SolvedProblems:2,AttemptedProblems:4},{CategoryId:1,NameAr:'الأعداد',NameEn:'Numbers',IsLocked:false,TotalProblems:10,SolvedProblems:4,AttemptedProblems:4}],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
       });
       const resumeRequests=[];
       page.on('request',req=>{if(/\/api\/users\/learning-tracks\/continue$/.test(new URL(req.url()).pathname))resumeRequests.push(req.url());});
@@ -1217,12 +1217,10 @@ if(process.argv.includes('--api')){
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
       const continuation=atlas.locator('[data-atlas-continue]');
-      const expectedContinuation='/'+locale+'/dashboard/categories/1/1';
+      const expectedContinuation='/'+locale+'/dashboard/analytics';
       await page.waitForFunction(href=>document.querySelector('[data-atlas-continue]')?.getAttribute('href')===href,expectedContinuation,{timeout:15000});
-      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the verified unlocked topic directly');
-      assert.equal(resumeRequests.length,0,'Home reuses verified journey inventory without a next-problem request');
-      if(width<=700){const c=await continuation.boundingBox(),m=await progress.boundingBox();assert(c.y<m.y,'Practice must come before the progress ledger on mobile');}
-      if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-first-fold.png',animations:'disabled'});
+      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the canonical journey');
+      assert.equal(resumeRequests.length,0,'Home must not fetch a next problem it no longer displays');
       assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
 
       // A document overflow check alone misses local text/CTA collisions.

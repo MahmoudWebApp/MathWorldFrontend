@@ -30,9 +30,9 @@
 
 /* UX02: adaptive presentation is local to the authenticated track workspace. */
 [data-student-presentation="early"] .topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-[data-student-presentation="early"] .topicCard{gap:9px;padding:clamp(12px,1.4vw,18px)}
-[data-student-presentation="early"] .topicCard h3{font-size:clamp(16px,1.6vw,19px)}
-[data-student-presentation="early"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
+[data-student-presentation="early"] .topicCard{gap:12px}
+[data-student-presentation="early"] .topicCard h3{font-size:clamp(18px,2vw,22px)}
+[data-student-presentation="early"] .topicActions [data-topic-primary]{order:-1;width:100%;min-height:48px}
 [data-student-presentation="professional"] .topicCard{gap:10px;padding:16px}
 @media(max-width:639px){[data-student-presentation="early"] .topicGrid{grid-template-columns:1fr}}
 
@@ -65,8 +65,6 @@
 
 /* Allow short and long early titles to use the whole dedicated text column. */
 @media(max-width:639px){[data-student-presentation="early"] .topicHeadingMain h3{flex:1}}
-
-[data-student-presentation] .topicActions{padding-top:8px;gap:6px}
 
 /* Student phone catalog: compact paired cards, without changing public or desktop layouts. */
 @media(min-width:360px) and (max-width:639px){
