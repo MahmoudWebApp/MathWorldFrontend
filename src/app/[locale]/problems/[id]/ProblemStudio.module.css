@@ -52,5 +52,5 @@
 [data-solve-presentation="early"] .statement{font-size:clamp(20px,2.4vw,26px)}
 [data-solve-presentation="early"] .option{min-height:72px}
 [data-solve-presentation="early"] .submitBar>div{width:100%}
-[data-solve-presentation="early"] [data-answer-submit]{min-height:48px;flex:1}
-[data-problem-studio] [data-answer-submit]{min-height:48px}
+.workspace[data-solve-presentation="early"] [data-answer-submit]{min-height:48px;flex:1}
+.workspace[data-problem-studio] [data-answer-submit]{min-height:48px}

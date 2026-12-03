@@ -414,3 +414,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Adaptive UX batch 8 — UX07 solve presentation (2026-12-03)
 - Actual loaded problem title now visible in student H1 using existing ProblemTitle; no fabricated 03 / infinity progress. Existing selection metadata only if scope matches; early profile single-column larger question and answer choices, 48px primary Check my answer with shorter instruction. All profiles retain actual options, hint access, result/export, retry and continuation logic; daily challenge with no loaded track metadata standard. No new request. Added title/no-fake-progress smoke assertions. Latest CI and real-device validation pending. No merge/deploy/API/DB/bank changes.
+
+
+## Adaptive UX batch 9 — solve stylesheet build correction (2026-12-03)
+- Exact HEAD 21064456 failed all three Web workflows at CSS Modules pure-selector compilation (ProblemStudio.module.css:55). Scope both new attribute-only rules to local .workspace; retain early CTA and 48px dimensions. No tests bypassed. Re-run full CI before acceptance; earlier card click correction still awaiting full browser confirmation.
