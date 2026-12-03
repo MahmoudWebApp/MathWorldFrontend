@@ -648,6 +648,18 @@ if(process.argv.includes('--api')){
         assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
         if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
        }
+       if(path==='/dashboard'){
+        const shortcuts=page.locator('[data-student-shortcuts]');
+        await shortcuts.waitFor({timeout:15000});
+        const journey=shortcuts.locator('a[href$="/dashboard/analytics"]');
+        const favorites=shortcuts.locator('a[href$="/dashboard/favorites"]');
+        assert.equal(await favorites.count(),1,'Favorites remains in shortcuts');
+        const label=journey.locator('[data-shortcut-label]');
+        assert.equal(await label.innerText(),locale==='ar'?'رحلتي':'My journey');
+        assert(await label.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth+1;}),'Journey shortcut fits one line');
+        const boxes=await shortcuts.locator('[data-shortcut-label]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,cardTop:el.closest('a,button').getBoundingClientRect().top})));
+        assert(boxes.every(b=>Math.abs((b.top-b.cardTop)-(boxes[0].top-boxes[0].cardTop))<=1),'Shortcut icons and labels align');
+       }
        if(path==='/dashboard/daily-challenge'){
         const studio=page.locator('[data-competition-studio="challenge"]');
         const progress=studio.locator('[data-challenge-progress]');
