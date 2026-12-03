@@ -59,7 +59,7 @@ export default function UserDashboardPage() {
   const nextTrackProblem = trackId && !trackNextFetching && !trackNextError && trackNext?.TrackId===trackId ? trackNext.Problem : null;
   const nextStageProblem = !trackId && !nextUnsolvedError ? nextUnsolved?.Results?.find(problem=>problem.StageId===stageId) : undefined;
   const nextProblemId = coreReady && isPremium ? (nextTrackProblem?.Id ?? nextStageProblem?.Id) : undefined;
-  const nextProblemHref = nextProblemId ? `/dashboard/problems/${nextProblemId}${nextTrackProblem&&trackId?'?trackId='+trackId+'&categoryId='+nextTrackProblem.CategoryId:''}` : stageId>0?'/dashboard/categories':'/learning-stage';
+  const nextProblemHref = stageId>0?'/dashboard/analytics':'/learning-stage';
 
   useEffect(() => {
     if (!isLoading && !isError && dashboard && user?.Role === 'Student' && !dashboard.CurrentStageId) {
@@ -74,7 +74,7 @@ export default function UserDashboardPage() {
           <h1 className="text-xl font-extrabold">{ar ? 'تعذّر تحميل الرئيسية' : 'Dashboard unavailable'}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{ar ? 'تعذّر الاتصال بالخادم.' : 'Could not connect to the server.'}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/dashboard/categories" className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground">{ar ? 'ابدأ التعلم' : 'Start learning'}</Link>
+            <Link href="/dashboard/analytics" className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground">{ar ? 'ابدأ رحلتك' : 'Start your journey'}</Link>
             <button type="button" onClick={() => void refetch()} className="rounded-xl border px-4 py-3 font-semibold">{ar ? 'إعادة المحاولة' : 'Retry'}</button>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function UserDashboardPage() {
           <Link href={nextProblemHref}
             className={`${styles.continue} mw-button-standard mw-button-primary`} data-atlas-continue>
             <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
-              <strong>{nextProblemId?(ar?'تابع التعلم':'Continue learning'):stageId>0?(ar?'ابدأ التعلم':'Start learning'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
+              <strong>{nextProblemId?(ar?'تابع رحلتك':'Continue your journey'):stageId>0?(ar?'ابدأ رحلتك':'Start your journey'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
             <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>
           </Link>
         </div>
@@ -206,7 +206,7 @@ export default function UserDashboardPage() {
           { href: '/dashboard/favorites', label: ar ? 'المفضلة' : 'Favorites', icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:ar?'مسائلك المحفوظة':'Saved problems' },
           { href: '/dashboard/error-notebook', label: ar ? 'دفتر الأخطاء' : 'Error notebook', icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:ar?'راجع أخطاءك':'Review your mistakes' },
           { href: '/dashboard/leaderboard', label: ar ? 'المتفوقون' : 'Leaderboard', icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:ar?'تقدّمك بين الطلاب':'Your standing among students' },
-          { href: '/dashboard/analytics', label: ar ? 'تقدم رحلتك' : 'Your journey progress', icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
+          { href: '/dashboard/analytics', label: ar ? 'رحلتي التعليمية' : 'My Learning Journey', icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
         ].map(item => {
           const cardClass = styles.shortcut;
           const content = <>

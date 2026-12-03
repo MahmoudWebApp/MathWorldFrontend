@@ -1,0 +1,9 @@
+# MathSuper — Learning Journey V3
+Owner direction 2026-12-03: guided learning, not an analytics card grid. Canonical label رحلتي التعليمية / My Learning Journey; CTA تابع رحلتك / Continue your journey. Place before topics in Learning paths. Free/Premium rules, route compatibility, scope/export isolation unchanged.
+## Execution gates
+1. Navigation + connected, responsive category stations (this batch). Recommendation uses existing real practice state, not inferred mastery or prerequisites; prefer started unfinished then an available topic. Track links only with valid track scope. Legacy/no-scope fallback stays existing category explorer.
+2. Align mobile navigation and screen; preserve account/grade scope, test 320px, RTL/LTR, light/dark, keyboard/tap access.
+3. Curriculum contract: separately review teacher-authored grade-specific skill sequence, existing learning sessions and prerequisite evidence. Do not equate solving all questions with mastery; no fabricated milestones. Define discover/explain/worked example/practice/review/transfer, measure actual learning. Any backend schema/API change needs separate review, no bank/Aiven work in this batch.
+4. Red daily mission and custom exam journey: use existing actual server state, preserve grading, time, entitlement, certificate and attempt rules; no new streak or rewards without support.
+5. Cross-platform verification: no duplicated analytics or requests on mount; scope invalidation, reset, Free first two categories, Premium access, completed/empty/error/unknown, grade switching, exports, responsive screenshots, reduced motion, actual devices.
+6. Merge/deploy/APK only after review/approval; no production changes in this branch.

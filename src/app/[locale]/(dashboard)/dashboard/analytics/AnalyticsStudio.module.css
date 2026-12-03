@@ -63,3 +63,18 @@
 @media(prefers-reduced-motion:reduce){.progressTrack span{transition:none}}
 
 .ratio{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums;max-width:100%}
+
+/* V3: a responsive, logical-direction journey, not a card grid. */
+.stations{display:flex;flex-direction:column;position:relative;gap:22px;padding:12px clamp(8px,2vw,24px);isolation:isolate;background-image:linear-gradient(to right,color-mix(in srgb,var(--color-primary) 6%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--color-primary) 6%,transparent) 1px,transparent 1px);background-size:28px 28px}
+.stations::before{content:"";position:absolute;inset-block:24px;inset-inline-start:50%;border-inline-start:2px dashed color-mix(in srgb,var(--color-primary) 55%,var(--color-border));z-index:-1}
+.station{width:calc(50% - 24px);min-height:110px;align-self:flex-start;border-block-start:1px solid var(--color-border);padding:16px;scroll-margin-top:100px}
+.station:nth-child(even){align-self:flex-end}
+.station::after{content:"";position:absolute;inset-inline-start:100%;inset-block-start:50%;width:26px;border-block-start:2px dashed color-mix(in srgb,var(--color-primary) 55%,var(--color-border))}
+.station:nth-child(even)::after{inset-inline-start:auto;inset-inline-end:100%}
+.station[data-current=true]{border:2px solid var(--color-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--color-primary) 12%,transparent)}
+.station[data-complete=true] .stationMark{color:#16803c}
+:global(.dark) .station[data-complete=true] .stationMark{color:#4ade80}
+.station[data-locked=true]{--station-accent:var(--color-muted-foreground)}
+.stationAction{font-size:13px;font-weight:750;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;width:fit-content}
+.stationAction:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+@media(max-width:700px){.stations{padding-inline-start:30px;padding-inline-end:0;gap:16px}.stations::before{inset-inline-start:12px}.station,.station:nth-child(even){width:100%;align-self:stretch}.station::after,.station:nth-child(even)::after{inset-inline-start:auto;inset-inline-end:100%;width:19px}}
