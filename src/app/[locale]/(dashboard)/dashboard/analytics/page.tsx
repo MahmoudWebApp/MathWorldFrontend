@@ -213,7 +213,7 @@ export default function PremiumAnalyticsPage(){
 function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentation='standard'}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null;stageId?:number;presentation?:StudentPresentation}){
   const early=presentation==='early';
   const professional=presentation==='professional'||presentation==='independent';
-  const continueLabel=early?(ar?'تدرّب':'Practise'):professional?(ar?'تابع التدريب':'Continue practising'):(ar?'تابع رحلتك':'Continue your journey');
+  const continueLabel=ar?'استمر':'Continue';
   const progress=ratio(m.solved,m.total);
   const allDone=m.total!==undefined&&m.total>0&&m.solved>=m.total;
   // A recommendation is a practice continuation, not a curriculum/mastery claim.

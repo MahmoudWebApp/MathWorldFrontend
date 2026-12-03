@@ -176,7 +176,7 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 .stations[data-journey-map] .station[data-complete=true] .worldPlatform{background:color-mix(in srgb,#28ba77 21%,var(--color-card));border-color:#259e66;box-shadow:0 7px 0 #16803c}
 .stations[data-journey-map] .station[data-current=true] .worldPlatform{background:color-mix(in srgb,#ff2399 19%,var(--color-card));border-color:#e947a5;box-shadow:0 7px 0 #ac2475,0 0 0 7px #ff23991c}
 .stations[data-journey-map] .station[data-locked=true] .worldPlatform{opacity:.72}
-.stations[data-journey-map] .stationText,.stations[data-journey-map] .station[data-current=true] .stationText{display:flex;flex-direction:column;align-items:center;text-align:center;align-self:stretch;margin:0;padding:8px 4px 4px;gap:4px;background:var(--color-background);border:0;overflow-wrap:anywhere}
+.stations[data-journey-map] .stationText,.stations[data-journey-map] .station[data-current=true] .stationText{display:flex;flex-direction:column;align-items:center;text-align:center;align-self:stretch;margin:0;padding:0 4px;gap:3px;background:transparent;border:0;overflow-wrap:anywhere}
 .stations[data-journey-map] .stationText h3{font-size:clamp(15px,2vw,20px);line-height:1.35;text-align:center}
 .stations[data-journey-map] .stationText strong{display:inline-flex;gap:5px;align-items:baseline;justify-content:center;flex-wrap:wrap}
 .stations[data-journey-map] .stationText .stationAction{width:100%;justify-content:center;margin-top:4px}
@@ -214,6 +214,6 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 .reportDownload{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;padding:7px 10px;font-size:13px;font-weight:700;color:var(--color-primary);border:1px solid transparent;border-radius:6px;background:transparent}
 .reportDownload:hover,.reportDownload:focus-visible{background:color-mix(in srgb,var(--color-primary) 9%,transparent);border-color:var(--color-primary)}
 .reportDownload:disabled{opacity:.55}
-.stations[data-journey-map] .station[data-current=true] .stationText .stationAction{width:fit-content;max-width:100%;align-self:center;min-height:44px;padding:6px 12px;border-radius:8px;background:color-mix(in srgb,var(--station-accent) 10%,var(--color-card));color:var(--color-foreground);border:1px solid var(--station-accent);font-size:12px;text-align:center;gap:5px;line-height:1.3}
+.stations[data-journey-map] .station[data-current=true] .stationText .stationAction{width:fit-content;max-width:100%;align-self:center;min-height:30px;padding:4px 10px;border-radius:6px;background:color-mix(in srgb,var(--station-accent) 10%,transparent);color:var(--color-foreground);border:1px solid var(--station-accent);font-size:12px;text-align:center;gap:5px;line-height:1.3}
 .stations[data-journey-map] .station[data-current=true] .stationText .stationAction svg{flex:none;width:13px;height:13px;color:var(--station-accent)}
 @media(max-width:360px){.journeySummary{padding:12px;grid-template-columns:minmax(0,1fr) 60px;gap:10px}.journeySummary .summaryArt{width:60px}.journeySummary .highlights>div+div{padding-inline-start:8px}}

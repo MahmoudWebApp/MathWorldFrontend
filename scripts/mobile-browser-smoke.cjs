@@ -452,7 +452,7 @@ if(process.argv.includes('--api')){
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
-        assert.equal((await grade.locator('[data-journey-recommendation] [data-journey-continue-label]').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
+        assert.equal((await grade.locator('[data-journey-recommendation] [data-journey-continue-label]').innerText()).trim(),locale==='ar'?'استمر':'Continue');
         assert.equal(await grade.locator('[data-journey-recommendation][data-journey-station]').count(),1,'Recommendation is the station itself');
         assert.equal(await grade.locator('[data-journey-sequence]').count(),0);
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
@@ -478,6 +478,7 @@ if(process.argv.includes('--api')){
         assert(aligned.every(n=>n.name<3&&n.ratio<45&&n.direction==='ltr'&&n.aligned==='center'),'Topic label and mathematical ratio must remain grouped in both reading directions');
         assert.equal(await grade.locator('[data-map-start]').count(),1);
         assert.equal(await grade.locator('[data-map-finish]').count(),1);
+        assert(await map.locator('[data-journey-station] h3').evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n.parentElement).backgroundColor==='rgba(0, 0, 0, 0)')),'Station labels must have no dark rectangular background');
 
         assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
         assert.equal(await grade.locator('[data-world-art]').count(),4,'Actual topic worlds must render');
