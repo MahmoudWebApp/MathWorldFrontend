@@ -261,11 +261,11 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         const href=accessible?topicHref(t.id):null;
         const previousComplete=done&&(i===0||completed(m.topics[i-1]));
         const nextComplete=done&&(i===m.topics.length-1?allDone:completed(m.topics[i+1]));
-        const x=i%2===0?23:77;
-        const incoming=`M50 0 C50 18 ${x} 26 ${x} 50`;
-        const outgoing=`M${x} 50 C${x} 74 50 82 50 100`;
+        const x=i%2===0?36:64;
+        const incoming=`M50 0 C50 15 ${x} 20 ${x} 32`;
+        const outgoing=`M${x} 68 C${x} 80 50 85 50 100`;
         const worldContent=<><div className={studio.stationMark}><div className={studio.worldPlatform}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div></div>
-          <div className={studio.stationText}>{current?<h2 className={studio.stationIndex}>{ar?'خطوتك التالية':'Your next step'}</h2>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
+          <div className={studio.stationText}>{current?<span className={studio.stationIndex}>{ar?'أنت هنا':'You are here'}</span>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
             <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true"><Play size={16} fill="currentColor" aria-hidden="true"/>{continueLabel}</span>}</div></>;
         return <li className={studio.station} data-journey-station data-journey-recommendation={current?true:undefined} key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
           <svg data-map-rail className={studio.mapRail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">

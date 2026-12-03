@@ -155,3 +155,36 @@ a.worldEntry:focus-visible{outline:2px solid var(--color-primary);outline-offset
 @media(max-width:400px){.stations[data-journey-map] .worldEntry{min-height:176px}.stations[data-journey-map] .stationMark{max-width:96%;width:110px}.stations[data-journey-map] .stationText{margin-inline:3px;padding:4px}.stations[data-journey-map] .stationText .stationAction{padding:8px 6px}.mapRail path.roadEdge{stroke-width:18}.mapRail path.roadSurface{stroke-width:13}}
 [data-journey-presentation=early] .stations[data-journey-map] .worldEntry{min-height:202px}
 [data-journey-presentation=professional] .stations[data-journey-map] .station[data-current=true] .stationMark{filter:none}
+
+/* Stepping-stone trail, inspired by learning games: one compact interactive world,
+   its name and progress kept together. No sideways labels or roadway behind text. */
+.mapHost{max-width:620px;background:radial-gradient(ellipse at 32% 24%,#5c24ff0b,transparent 50%),radial-gradient(ellipse at 68% 62%,#ff23990a,transparent 48%);padding:12px 0}
+.mapHost .stations[data-journey-map]{background:none}
+.stations[data-journey-map] .worldEntry,.stations[data-journey-map] .station:nth-child(even) .worldEntry{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:min(64%,260px);min-height:0;padding:12px 0 20px;gap:6px;
+  left:36%;transform:translateX(-50%);text-align:center;position:relative;z-index:2
+}
+.stations[data-journey-map] .station:nth-child(even) .worldEntry{left:64%}
+[dir=rtl] .stations[data-journey-map] .station:nth-child(odd) .worldEntry{left:64%}
+[dir=rtl] .stations[data-journey-map] .station:nth-child(even) .worldEntry{left:36%}
+.stations[data-journey-map] .station{padding:14px 0 32px}
+.stations[data-journey-map] .stationMark{width:104px;max-width:100%;filter:none}
+.stations[data-journey-map] .worldPlatform{width:100%;aspect-ratio:1.12;border-radius:50%;padding:10px;background:color-mix(in srgb,var(--station-accent) 13%,var(--color-card));border:2px solid color-mix(in srgb,var(--station-accent) 55%,var(--color-border));box-shadow:0 7px 0 color-mix(in srgb,var(--station-accent) 44%,var(--color-card))}
+.stations[data-journey-map] .worldPlatform::before{display:none}
+.stations[data-journey-map] .worldPlatform>*{width:100%}
+.stations[data-journey-map] .station[data-complete=true] .worldPlatform{background:color-mix(in srgb,#28ba77 21%,var(--color-card));border-color:#259e66;box-shadow:0 7px 0 #16803c}
+.stations[data-journey-map] .station[data-current=true] .worldPlatform{background:color-mix(in srgb,#ff2399 19%,var(--color-card));border-color:#e947a5;box-shadow:0 7px 0 #ac2475,0 0 0 7px #ff23991c}
+.stations[data-journey-map] .station[data-locked=true] .worldPlatform{opacity:.72}
+.stations[data-journey-map] .stationText,.stations[data-journey-map] .station[data-current=true] .stationText{display:flex;flex-direction:column;align-items:center;text-align:center;align-self:stretch;margin:0;padding:8px 4px 4px;gap:4px;background:var(--color-background);border:0;overflow-wrap:anywhere}
+.stations[data-journey-map] .stationText h3{font-size:clamp(15px,2vw,20px);line-height:1.35;text-align:center}
+.stations[data-journey-map] .stationText strong{display:inline-flex;gap:5px;align-items:baseline;justify-content:center;flex-wrap:wrap}
+.stations[data-journey-map] .stationText .stationAction{width:100%;justify-content:center;margin-top:4px}
+.stations[data-journey-map] .station[data-current=true] .stationMark{filter:none}
+.mapRail path.roadEdge,.mapRail path.roadCenter{display:none}
+.mapRail path.roadSurface{stroke:color-mix(in srgb,var(--color-primary) 35%,var(--color-border));stroke-width:3;stroke-dasharray:2 9}
+.mapRail path.roadSurface[data-traversed=true]{stroke:#259e66;stroke-width:4;stroke-dasharray:none}
+.mapRail{opacity:.75}
+[data-journey-presentation=early] .stations[data-journey-map] .stationMark{width:118px}
+[data-journey-presentation=professional] .stations[data-journey-map] .worldPlatform{border-radius:30%;box-shadow:0 4px 0 color-mix(in srgb,var(--station-accent) 35%,var(--color-card))}
+@media(max-width:400px){.stations[data-journey-map] .stationMark{width:94px}.stations[data-journey-map] .worldEntry,.stations[data-journey-map] .station:nth-child(even) .worldEntry{min-height:0}.stations[data-journey-map] .stationText .stationAction{padding:8px 4px}}
