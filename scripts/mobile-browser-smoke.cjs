@@ -462,6 +462,8 @@ if(process.argv.includes('--api')){
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
         assert.equal(await grade.locator('[data-journey-summary] [data-grade-metrics]').count(),1,'Metrics must be inside the summary');
+        assert.equal(await grade.locator('[data-journey-summary] [data-report-export-actions]').count(),1,'Premium download remains inside summary');
+        assert.equal(await grade.locator('[data-journey-summary]').evaluate(el=>getComputedStyle(el).backgroundImage),'none','Summary does not repeat the page header grid');
         const map=grade.locator('[data-journey-map]');
         assert.equal(await map.locator('svg[data-map-rail]').count(),4);
         const locations=await map.locator('[data-world-art]').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};}));

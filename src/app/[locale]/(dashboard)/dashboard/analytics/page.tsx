@@ -189,7 +189,7 @@ export default function PremiumAnalyticsPage(){
   const failure=selection.isError||(Boolean(selectedGrade)&&grade.isError)||(legacy&&advanced.isError);
   const waiting=selection.isLoading||selection.isFetching&&!j||Boolean(selectedGrade)&&grade.isLoading||legacy&&advanced.isLoading;
   const exportActions=model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
-        <DialogTrigger asChild><button type="button" disabled={busy} className="inline-flex min-h-11 items-center gap-2 border border-white/40 bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20" data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
+        <DialogTrigger asChild><button type="button" disabled={busy} className={studio.reportDownload} data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
           <div className={studio.exportMark} aria-hidden="true"><Compass size={42}/></div>
           <DialogTitle className="text-center text-xl">{ar?'تحميل تقدمي':'Download my progress'}</DialogTitle>
@@ -227,9 +227,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
   const nextHref=next?topicHref(next.id):null;
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
     <section className={studio.journeySummary} data-journey-summary>
-      <div className={studio.summaryCopy}><h2>{m.name}</h2><p>{allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، هيا نتعلم!':'Let’s learn!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'خطوة جديدة!':'A new step!')}</p>
-
-        <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
+      <div className={studio.summaryCopy}><h2>{m.name}</h2>
+        <div className={studio.progressCopy}><span className={studio.solvedGroup}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة منجزة':'problems solved'}</span></span>{progress!==null&&<span data-journey-percent className={studio.summaryPercent}><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
       </div><div className={studio.summaryArt}><StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
