@@ -1,6 +1,7 @@
 'use client';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import {StudentMathScene} from '@/components/dashboard/StudentMathScene';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
@@ -54,14 +55,14 @@ export default function DailyChallengePage() {
       <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
         kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
          meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
-        art={<svg viewBox="0 0 180 148" aria-hidden="true">
+        art={<StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
           <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <path d="M90 13 143 44 143 104 90 135 37 104 37 44Z" fill="none" stroke="#fecaca" strokeOpacity=".5"/>
           <path d="M64 96 114 46 M97 46H114V63" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
           <circle cx="90" cy="74" r="6" fill="#fff"/><circle cx="151" cy="31" r="4" fill="#F5C518"/>
-        </svg>}/>
+        </svg>}/> }/>
 
       {!student && <div className="rounded-2xl border bg-card p-6 text-sm">
         {ar ? 'سجّل الدخول بحساب طالب لتبدأ التحدي.' : 'Sign in as a learner to start the challenge.'}

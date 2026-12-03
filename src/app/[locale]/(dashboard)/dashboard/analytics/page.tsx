@@ -5,6 +5,7 @@ import {JourneyWorld} from '@/components/dashboard/JourneyWorld';
 import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
+import {StudentMathScene} from '@/components/dashboard/StudentMathScene';
 import type {ReactNode} from 'react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription,DialogTrigger} from '@/components/ui/Dialog';
 import {useLocale} from 'next-intl';
@@ -229,7 +230,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
       kicker={m.name}
       subtitle={allDone?(ar?'أكملت رحلتك!':'Journey complete!'):early?(ar?'أحسنت، تابع التعلّم!':'Keep learning!'):professional?(ar?'تقدمك الدراسي':'Your learning progress'):(ar?'كل مسألة أفق جديد':'Every problem, a new horizon')}
        actions={actions}
-      art={<svg viewBox="0 0 260 240" aria-hidden="true">
+      art={<StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
         <circle cx="130" cy="120" r="95" fill="none" stroke="#fff" strokeOpacity=".13" strokeDasharray="2 7"/>
         <ellipse cx="130" cy="120" rx="117" ry="51" transform="rotate(-32 130 120)" stroke="#c7afff" strokeOpacity=".65" fill="none"/>
@@ -240,7 +241,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         <text x="105" y="146" fontSize="27" fill="white" textAnchor="middle">π</text><text x="155" y="146" fontSize="25" fill="white" textAnchor="middle">∑</text>
         <circle cx="227" cy="64" r="6" fill="#ff2399"/><circle cx="33" cy="172" r="5" fill="#f3cf82"/>
         <path d="M24 35h15m-7.5-7.5v15 M220 199h16m-8-8v16" stroke="#d7c2ff" strokeWidth="2"/>
-      </svg>}>
+      </svg>}/> }>
         <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
     </StudentGridHeader>

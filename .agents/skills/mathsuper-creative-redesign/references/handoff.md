@@ -491,3 +491,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Owner scope correction — 2026-12-03
 - Only learning journey, custom exams and daily challenge may change. Restore home source and styles exactly from pre-PR main, including Continue learning -> journey; restore original home regression assertions. Keep the explicitly requested phone two-column category grid only; revert other category style edits. No unrelated changes or release without approval.
+
+
+## Three-page WebGL scene — 2026-12-03
+- Owner explicitly requested WebGL for joyful UX in learning journey, custom exams and daily challenge only. Introduce one isolated GPU wireframe per existing header; preserve SVG fallback, original data and routes. Geometry: hexagonal prism / ascending steps / red bipyramid. Verified progress ring only; finite 700 ms arrival, fixed small canvas, reduced-motion fallback, no external dependency, context-loss fallback. No changes elsewhere. Visual quality and CI not yet verified; no release.
