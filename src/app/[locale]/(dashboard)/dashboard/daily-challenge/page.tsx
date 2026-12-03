@@ -54,15 +54,16 @@ export default function DailyChallengePage() {
     <main data-competition-studio="challenge" className={`${studio.workspace} ${studio.challenge}`} dir={ar ? 'rtl' : 'ltr'}>
       <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
         kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
-         meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
-        art={<StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&!invalidResponse&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
+        subtitle={ar?'مغامرة جديدة كل يوم':'A new adventure every day'}
+        meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
+        art={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
           <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
           <path d="M90 13 143 44 143 104 90 135 37 104 37 44Z" fill="none" stroke="#fecaca" strokeOpacity=".5"/>
           <path d="M64 96 114 46 M97 46H114V63" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
           <circle cx="90" cy="74" r="6" fill="#fff"/><circle cx="151" cy="31" r="4" fill="#F5C518"/>
-        </svg>}/> }/>
+        </svg>}/>
 
       {!student && <div className="rounded-2xl border bg-card p-6 text-sm">
         {ar ? 'سجّل الدخول بحساب طالب لتبدأ التحدي.' : 'Sign in as a learner to start the challenge.'}
@@ -119,7 +120,14 @@ export default function DailyChallengePage() {
         {total>0&&<section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-extrabold">{ar ? 'تقدمك اليوم' : 'Today’s progress'}</h2>
-            <strong className={`text-xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
+            <strong className={`text-xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong><div className={studio.sceneTile}><StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&!invalidResponse&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
+          <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
+          <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
+          <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
+          <path d="M90 13 143 44 143 104 90 135 37 104 37 44Z" fill="none" stroke="#fecaca" strokeOpacity=".5"/>
+          <path d="M64 96 114 46 M97 46H114V63" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+          <circle cx="90" cy="74" r="6" fill="#fff"/><circle cx="151" cy="31" r="4" fill="#F5C518"/>
+        </svg>}/></div>
           </div>
           <div className={studio.expeditionScene} data-expedition="daily"><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
             {data.Problems.map((item, index) => (
