@@ -429,13 +429,15 @@ if(process.argv.includes('--api')){
         await grade.waitFor({timeout:15000});
         const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
-        assert.equal(await reportTitle.textContent(),locale==='ar'?'تقدم رحلتك':'Your journey progress');
+        assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
         assert.equal(await grade.locator('[data-journey-solved]').innerText(),'7 / 142');
         assert.equal(await grade.locator('[data-journey-percent]').innerText(),'4.9%');
         assert.equal(await grade.locator('[data-journey-station]').count(),4);
+        assert.equal(await grade.locator('[data-journey-station][data-current=true]').count(),1);
+        assert.equal(await grade.locator('[data-journey-recommendation] a').getAttribute('href'),'/'+locale+'/dashboard/categories/1/1','Continuation stays in the selected track and suggested topic');
         assert.equal(await grade.locator('table,time').count(),0,'No table or recent activity in journey');
         assert.equal(await page.locator('[data-report-view]').count(),0,'One journey, no duplicate tab');
         const zero=grade.locator('[data-journey-station]').filter({hasText:locale==='ar'?'فئة بدقة صفرية':'Zero accuracy topic'});
@@ -1095,14 +1097,8 @@ if(process.argv.includes('--api')){
        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
        return route.fulfill({status:200,headers,json:{Success:true,Data:{StageId:1,TrackId:1,NameAr:'الابتدائية',NameEn:'Primary',StageNameAr:'الابتدائية',StageNameEn:'Primary',Categories:[],SolvedProblems:6,TotalProblems:20,TotalPoints:60,AttemptedProblems:8,CompletionPercent:30,LearningSessionsEnabled:false}}});
       });
-      const resumeFixture=width===390?(scheme==='light'?'matching':'mismatch'):null;
-      if(resumeFixture){
-       await page.route(url=>url.pathname==='/api/users/learning-tracks/continue',async route=>{
-        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
-        if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
-        return route.fulfill({status:200,headers,json:{Success:true,Data:{TrackId:resumeFixture==='matching'?1:9,Problem:{Id:2,CategoryId:1,TitleAr:'مسألة',TitleEn:'Question'}}}});
-       });
-      }
+      const resumeRequests=[];
+      page.on('request',req=>{if(/\/api\/users\/learning-tracks\/continue$/.test(new URL(req.url()).pathname))resumeRequests.push(req.url());});
       const response=await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
       assert(response?.ok(),'HTTP '+response?.status());
       const atlas=page.locator('[data-learning-atlas]');
@@ -1129,11 +1125,11 @@ if(process.argv.includes('--api')){
         assert(cells.every((cell,i)=>i===0||Math.abs(cell.left-cells[0].left)<=1&&Math.abs(cell.width-cells[0].width)<=1&&cell.top>=cells[i-1].bottom-1),'Narrow metric ledger must stack without overlap');
       }
       assert(await metricBand.evaluate(el=>Array.from(el.children).every(cell=>cell.scrollWidth<=cell.clientWidth+1)),'Metric ribbon contains overflowing values');
-      if(resumeFixture)await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/api/users/learning-tracks/continue'),{},{timeout:15000});
       const continuation=atlas.locator('[data-atlas-continue]');
-      const expectedContinuation='/'+locale+(resumeFixture==='matching'?'/dashboard/problems/2?trackId=1&categoryId=1':'/dashboard/categories');
+      const expectedContinuation='/'+locale+'/dashboard/analytics';
       await page.waitForFunction(href=>document.querySelector('[data-atlas-continue]')?.getAttribute('href')===href,expectedContinuation,{timeout:15000});
-      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Resume must use server-returned track and category, never another grade');
+      assert.equal(await continuation.getAttribute('href'),expectedContinuation,'Home continuation opens the canonical journey');
+      assert.equal(resumeRequests.length,0,'Home must not fetch a next problem it no longer displays');
       assert.equal(await atlas.locator('[data-atlas-continue]').evaluate(el=>getComputedStyle(el).borderRadius),'0px','Learning continuation uses canonical square geometry');
 
       // A document overflow check alone misses local text/CTA collisions.

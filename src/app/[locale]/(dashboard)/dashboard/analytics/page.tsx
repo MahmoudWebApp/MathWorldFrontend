@@ -237,7 +237,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
     </StudentGridHeader>
     <section className={studio.atlas}>
       <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{ar?'محطات رحلتك':'Your discovery stations'}</h2><p>{ar?'تابع من محطتك المقترحة، أو استكشف أي محطة متاحة.':'Continue from your suggested station or explore any available topic.'}</p></div></div>
-      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p></div><a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</a></div>}
+      {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p></div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}
       {m.topics.length===0?<p className="text-muted-foreground">{ar?'ستظهر المحطات عندما تتوفر المواضيع.':'Stations will appear when topics are available.'}</p>:
       <ul className={studio.stations}>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
