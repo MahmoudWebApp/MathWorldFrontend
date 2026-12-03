@@ -6,8 +6,11 @@ const fs=require('node:fs');
 // pageerror fires. Inspect just the paused component ancestry; never log props,
 // tokens, or arbitrary DOM text. This runs only after a failed smoke suite.
 async function inspectProduction(browser,records){
- for(const [width,scheme] of [[390,'light'],[430,'dark']]){
-  const context=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,colorScheme:scheme});
+ // Match the failing architecture-en-light-768 smoke case exactly.
+ // Retain the existing phone authentication diagnostic cases.
+ for(const [width,scheme] of [[390,'light'],[430,'dark'],[768,'light']]){
+  const tablet=width===768;
+  const context=await browser.newContext({viewport:{width,height:tablet?900:844},isMobile:!tablet,hasTouch:!tablet,deviceScaleFactor:1,colorScheme:scheme,...(tablet?{reducedMotion:'reduce'}:{})});
   try{
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
@@ -41,7 +44,7 @@ async function inspectProduction(browser,records){
    });
    await cdp.send('Debugger.setPauseOnExceptions',{state:'all'});
    for(let round=0;round<3;round++){
-    for(const route of ['/login','/forgot-password','/stages','/premium']){
+    for(const route of (tablet?['']:['/login','/forgot-password','/stages','/premium'])){
      try{await page.goto('http://127.0.0.1:4173/en'+route,{waitUntil:'domcontentloaded',timeout:25000});await page.waitForTimeout(600);}
      catch(error){report('Diagnostic navigation failed',{route,round,diagnosticError:error.message});}
     }
@@ -61,12 +64,13 @@ async function inspectProduction(browser,records){
   // Reproduce the failed tablet navigation as well as the original phone routes.
   if(!productionOnly)for(const width of [320,390,430,768,1440]){
    const phone=width<768;
-   const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:'dark'});
+   const tablet=width===768;
+   const context=await browser.newContext({viewport:{width,height:phone?844:900},isMobile:phone,hasTouch:phone,deviceScaleFactor:1,colorScheme:tablet?'light':'dark',...(tablet?{reducedMotion:'reduce'}:{})});
    await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
    const page=await context.newPage();
    page.on('pageerror',e=>records.push({width,url:page.url(),message:e.stack||e.message}));
    page.on('console',m=>{if(m.type()==='error')records.push({width,url:page.url(),message:m.text()});});
-   for(const route of (phone?['/login','/register','/contact','/premium','/stages','/forgot-password']:['/stages','/contact'])){
+   for(const route of (phone?['/login','/register','/contact','/premium','/stages','/forgot-password']:tablet?['','/stages','/contact']:['/stages','/contact'])){
     try{await page.goto('http://127.0.0.1:4175/en'+route,{waitUntil:'domcontentloaded',timeout:45000});await page.waitForTimeout(1000);}
     catch(e){records.push({width,route,message:e.message});}
    }
