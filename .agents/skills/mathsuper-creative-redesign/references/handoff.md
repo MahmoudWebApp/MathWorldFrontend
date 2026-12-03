@@ -364,3 +364,6 @@ The shared public/private problem list formerly used stage/generic fallback whil
 
 ### SX03-A — Web journey candidate
 Replace the long dark alternating illustration surface with a full-width compact continuous rail and mathematical hexagonal progress dials driven by actual solved/total, state and category glyph. Existing station links remain the sole interaction targets, with focus/hover/press feedback and finite progress motion; reduced motion disables animations. Preserve recommendation, existing metrics, content, route and permissions. Removed superseded CSS layers and old island artwork. Updated fixture for actual dial value and keyboard focus. Not yet browser/owner accepted; no release. Flutter counterpart pending.
+
+### SX04–05-A Web
+Current daily station is an actual keyboard/touch link to the same already allowed next question. Correct/review/upcoming stay noninteractive. Replaced scenic backdrop with compact connected hexagonal nodes; exam phases show actual phase and answered fraction only during solving, never score early and no phase skipping. Updated fixture assertions to match the intended functional contract, not the rejected decorative art. Prior SX03 typecheck/build passed; browser pending at observation. New CI and visual acceptance pending. No release.

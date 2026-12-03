@@ -666,17 +666,16 @@ if(process.argv.includes('--api')){
         assert(locale==='ar'?first.x>last.x:first.x<last.x,'Mission station order follows locale');
         assert.equal(await progress.locator('[data-current]').count(),5,'Mission stations follow the actual daily questions');
         const scene=progress.locator('[data-expedition="daily"]');
-        assert.equal(await scene.locator('[data-expedition-gate]').count(),5,'All real questions have a geometric portal');
-        assert.equal(await scene.locator('[data-expedition-art]').count(),1);
         const activePortal=scene.locator('[data-current="true"]');
-        assert.equal(await activePortal.locator('[data-portal-current-indicator]').count(),1);
-        assert.equal(await activePortal.locator('[data-portal-body]').evaluate(el=>getComputedStyle(el).fill),'rgb(140, 35, 66)','Active portal uses the distinct crimson fill');
-        assert.equal(await scene.locator('[data-state="upcoming"] [data-portal-current-indicator]').count(),0);
+        const currentLink=activePortal.locator('[data-current-question-link]');
+        assert.equal(await currentLink.count(),1);
+        assert.equal(await scene.locator('a').count(),1,'Only the actual current question is actionable');
+        assert.equal(await currentLink.getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
+        assert.equal(await studio.locator('[data-challenge-next] a[href*="daily="]').getAttribute('href'),await currentLink.getAttribute('href'));
+        await currentLink.focus();
+        assert(await currentLink.evaluate(el=>document.activeElement===el));
+        assert.equal(await scene.locator('[data-state="upcoming"] a,[data-state="correct"] a,[data-state="review"] a').count(),0);
         if(width===390)await scene.screenshot({path:'mobile-browser-results/'+tag+'-daily-expedition.png',animations:'disabled'});
-        const gates=await scene.locator('[data-current]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
-        assert(gates[0].top>gates[1].top,'Daily route must alternate elevation, not form a flat stepper');
-        assert(gates.every(g=>g.width>20),'Portal art remains visible');
-        assert.equal(await studio.locator('a[href*="daily="]').getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
        }
        if(path==='/dashboard/leaderboard'){
         const studio=page.locator('[data-competition-studio="leaderboard"]');
@@ -903,12 +902,11 @@ if(process.argv.includes('--api')){
            await page.locator('[data-competition-studio="exams"] [data-student-grid-header]').waitFor({timeout:15000});
            const ascent=page.locator('[data-expedition="exam"]');
            await ascent.waitFor({timeout:15000});
-           assert.equal(await ascent.locator('[data-expedition-gate]').count(),3);
-           const heights=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
-           assert(heights[0]>heights[1]&&heights[1]>heights[2],'Exam expedition must visibly ascend');
-           const structures=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>({width:el.getBoundingClientRect().width,background:getComputedStyle(el.parentElement).backgroundColor})));
-           assert(Math.max(...structures.map(s=>s.width))-Math.min(...structures.map(s=>s.width))<=1,'Exam structures have balanced widths regardless of caption length');
-           assert(structures.every(s=>s.background==='rgba(0, 0, 0, 0)'),'No inherited rectangular stepper backgrounds');
+           assert.equal(await ascent.locator('li').count(),3);
+           assert.equal(await ascent.locator('[aria-current="step"]').count(),1);
+           assert.equal(await ascent.locator('[aria-current="step"]').getAttribute('data-completed'),'false');
+           assert.equal(await ascent.locator('button,a').count(),0,'Exam phase display cannot skip or disclose answers');
+           assert.equal(await ascent.locator('progress').count(),0,'No answering progress before an exam starts');
            await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
