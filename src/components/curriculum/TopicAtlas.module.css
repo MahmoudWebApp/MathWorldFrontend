@@ -48,3 +48,17 @@
 [data-student-presentation="discovery"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
 [data-student-presentation="independent"] .topicCard{gap:10px}
 [data-student-presentation="independent"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
+
+/* Actual 390px fixture screenshots showed the decorative plot consuming
+   the first-topic viewport and the count chip squeezing the early title.
+   Keep the real progress and full title, with logical alignment in RTL. */
+.topicHeading{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.topicHeadingMain{display:flex;min-width:0;flex:1;align-items:flex-start;gap:12px}
+@media(max-width:639px){
+ .workspace .trackSummary{grid-template-columns:1fr;padding:12px 16px;gap:8px}
+ .workspace .summaryPlot svg{display:none}
+ .workspace .percent{font-size:clamp(28px,8vw,40px)}
+ .workspace .kicker{margin-bottom:4px}
+ [data-student-presentation="early"] .topicHeadingMain{flex:1 0 100%;min-width:0}
+ [data-student-presentation="early"] .topicHeading{justify-content:flex-start}
+}

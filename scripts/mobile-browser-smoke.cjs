@@ -1785,6 +1785,15 @@ if(process.argv.includes('--api')){
      assert(await atlas.getByRole('button',{name:'View skills',exact:true}).isVisible());
      if(['early','discovery','independent'].includes(profile))assert((await action.boundingBox()).height>=48);
      if(profile==='discovery'||profile==='independent')assert(await atlas.getByText(topic.DescriptionEn,{exact:true}).isVisible());
+     const summary=atlas.locator('[data-topic-summary]');
+     const firstCard=atlas.locator('[data-topic-atlas-card]').first();
+     assert((await summary.boundingBox()).height<160,'Mobile summary must not push practice below the first viewport');
+     assert(await summary.getByRole('progressbar').isVisible(),'Keep actual track progress');
+     if(profile==='early'){
+      const title=firstCard.getByRole('heading',{name:topic.NameEn,exact:true});
+      const headingBox=await title.boundingBox(),cardBox=await firstCard.boundingBox();
+      assert(headingBox.width>cardBox.width*.60,'Early title has a dedicated wide row');
+     }
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}

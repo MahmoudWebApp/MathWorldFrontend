@@ -41,7 +41,7 @@ function TopicCount({count,ar,accent}:{count:number;ar:boolean;accent:string}){
  return <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`,backgroundColor:accent+'16'}}><Calculator size={15} aria-hidden="true"/><span className="tabular-nums">{count}</span>{ar?'مسألة':'problems'}</span>;
 }
 function TopicHeading({name,icon,count,accent,ar,categoryId}:{name:string;icon:string;count:number;accent:string;ar:boolean;categoryId:number}){
- return <div className="flex flex-wrap items-start justify-between gap-2"><div className="flex min-w-0 flex-1 items-start gap-3"><TopicIcon icon={icon} accent={accent} categoryId={categoryId}/><h3 className="min-w-0 break-words self-center [overflow-wrap:anywhere] text-base font-extrabold sm:text-lg" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{name}</h3></div><TopicCount count={count} accent={accent} ar={ar}/></div>;
+ return <div className={design.topicHeading}><div className={design.topicHeadingMain}><TopicIcon icon={icon} accent={accent} categoryId={categoryId}/><h3 className="min-w-0 break-words self-center [overflow-wrap:anywhere] text-base font-extrabold sm:text-lg" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}}>{name}</h3></div><TopicCount count={count} accent={accent} ar={ar}/></div>;
 }
 function PublicTrackDetails({id,ar}:{id:number;ar:boolean}){
  const {currentData:data,isFetching,isError,refetch}=useGetPublishedTrackQuery(id,{refetchOnMountOrArgChange:120});
