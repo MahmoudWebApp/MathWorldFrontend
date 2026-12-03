@@ -662,6 +662,11 @@ if(process.argv.includes('--api')){
         const scene=progress.locator('[data-expedition="daily"]');
         assert.equal(await scene.locator('[data-expedition-gate]').count(),5,'All real questions have a geometric portal');
         assert.equal(await scene.locator('[data-expedition-art]').count(),1);
+        const activePortal=scene.locator('[data-current="true"]');
+        assert.equal(await activePortal.locator('[data-portal-current-indicator]').count(),1);
+        assert.equal(await activePortal.locator('[data-portal-body]').evaluate(el=>getComputedStyle(el).fill),'rgb(140, 35, 66)','Active portal uses the distinct crimson fill');
+        assert.equal(await scene.locator('[data-state="upcoming"] [data-portal-current-indicator]').count(),0);
+        if(width===390)await scene.screenshot({path:'mobile-browser-results/'+tag+'-daily-expedition.png',animations:'disabled'});
         const gates=await scene.locator('[data-current]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,width:el.getBoundingClientRect().width})));
         assert(gates[0].top>gates[1].top,'Daily route must alternate elevation, not form a flat stepper');
         assert(gates.every(g=>g.width>20),'Portal art remains visible');
@@ -895,6 +900,7 @@ if(process.argv.includes('--api')){
            assert.equal(await ascent.locator('[data-expedition-gate]').count(),3);
            const heights=await ascent.locator('[data-expedition-gate]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));
            assert(heights[0]>heights[1]&&heights[1]>heights[2],'Exam expedition must visibly ascend');
+           await ascent.screenshot({path:'mobile-browser-results/'+tag+'-exam-expedition.png',animations:'disabled'});
           }else if(role==='Admin'){
            if(path==='/admin/users'){
             await page.locator('a[href="/'+locale+'/admin/users/101"]:visible').filter({hasText:'Fixture Premium Learner'}).waitFor({timeout:15000});
