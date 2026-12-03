@@ -1,4 +1,5 @@
 'use client';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 import {ProblemTitle} from '@/components/problems/ProblemTitle';
@@ -142,6 +143,7 @@ export default function DailyChallengePage() {
           </span>}
         </section>
 
+        <JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered)}/>
         {total === 0 ? <section className="space-y-4 rounded-2xl border bg-card p-6">
           <CircleAlert className="h-8 w-8 text-primary" aria-hidden="true" />
           <h2 className="text-xl font-extrabold">{ar ? 'ما في مسائل جديدة للتحدي' : 'No new eligible questions'}</h2>

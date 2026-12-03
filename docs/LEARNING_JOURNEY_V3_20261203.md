@@ -16,3 +16,6 @@ Owner direction 2026-12-03: guided learning, not an analytics card grid. Canonic
 
 ## Batch J05 — daily challenge and custom exam expedition
 - Align red daily mission and purple exam phases with geometric station vocabulary. Return to canonical learning journey from daily and finished exams. Preserve server question order, answer submission, completion, result, exam grading and certificate policy. No new scores or inferred mastery. Web responsive smoke currently has a React hydration failure outside the validated typecheck/build; investigate before release.
+
+## Batch J06 — milestone presentation
+- Reuse finite mathematical seal language for actual grade completion, answered daily challenge and finalized exam. Neutral assessment completion for non-pass. No points, badges or certificates fabricated or awarded, no automatic sound. Revisit static, finite motion only on same-scope completion transition; respect reduced motion. Verify exact state, scope, and RTL/LTR on both clients. Android debug compatibility previously failed on Maven 429; signed build and regression passed. Web hydration investigation remains open.

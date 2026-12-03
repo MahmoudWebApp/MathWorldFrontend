@@ -1,4 +1,5 @@
 'use client';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import studio from './AnalyticsStudio.module.css';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
@@ -236,6 +237,7 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId}:{model:JourneyMode
         <div className={studio.progressCopy}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة أنجزتها':'problems solved'}</span>{progress!==null&&<span data-journey-percent><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
         {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
     </StudentGridHeader>
+    <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
       <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{ar?'محطات رحلتك':'Your discovery stations'}</h2><p>{ar?'تابع من محطتك المقترحة، أو استكشف أي محطة متاحة.':'Continue from your suggested station or explore any available topic.'}</p></div></div>
       {next&&<div className={studio.next} data-journey-recommendation><div><h2>{ar?'خطوتك التالية':'Your next step'}</h2><p>{next.name}</p></div>{nextHref?<Link href={nextHref} className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'تابع رحلتك':'Continue your journey'}</Link>:<a href="#journey-current" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'عرض محطتك':'View your station'}</a>}</div>}

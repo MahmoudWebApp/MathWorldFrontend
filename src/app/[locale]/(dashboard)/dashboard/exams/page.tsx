@@ -1,4 +1,5 @@
 'use client';
+import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 import { useEffect,useRef,useState } from 'react';
 import { useLocale } from 'next-intl';
@@ -112,6 +113,7 @@ function ExamWorkspace(){
       <button type="button" aria-pressed={showHistory} className={btn+(showHistory?' bg-primary text-primary-foreground':'')} onClick={()=>setShowHistory(true)}>{tr('امتحاناتي وشهاداتي','My exams and certificates')}</button>
     </div>}
     {entitlement.isLoading?<MathWorldLoading compact/>:!premium&&!showHistory&&!exam?<div className="rounded-2xl border bg-card p-5"><p>{tr('الامتحانات الجديدة متاحة لحساب Premium. تبقى شهاداتك السابقة متاحة.','New exams require Premium. Your previous certificates remain available.')}</p><Link href="/dashboard/upgrade" className="mt-3 inline-block font-bold text-primary">{tr('ترقية الحساب','Upgrade account')}</Link></div>:null}
+    <JourneyMilestone kind="exam" ar={ar} scope={exam?.Id??''} complete={!!exam?.FinishedAtUtc&&!exam.AbandonedAtUtc} passed={exam?.Passed===true}/>
     {exam&&!exam.AbandonedAtUtc?<section className={`${studio.field} space-y-4`}>
       <h2 className="text-xl font-bold text-primary">{ar?exam.TitleAr:exam.TitleEn}</h2>
       {exam.FinishedAtUtc?<><div className={studio.examOutcome} data-passed={exam.Passed}><h3>{exam.Passed?tr('أحسنت! أكملت رحلتك بنجاح.','Well done! You passed.'):tr('أنهيت رحلتك. حان وقت المراجعة.','Journey complete. Time to review.')}</h3><p className="text-xl font-bold">{exam.Score}/{exam.Total} — {exam.Passed?tr('ناجح','Passed'):tr('لم تجتز','Not passed')}</p><Link className="inline-flex min-h-11 items-center font-semibold text-primary underline" href="/dashboard/analytics">{tr('تابع رحلتك','Continue your journey')}</Link></div>
