@@ -1951,10 +1951,11 @@ if(process.argv.includes('--api')){
      page.on('response',res=>{const row=inflight.get(res.request());if(row)row.item.status=res.status();});
      page.on('requestfinished',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);inflight.delete(req);}});
      page.on('requestfailed',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);row.item.failed=true;inflight.delete(req);}});
-     async function measure(phase,navigate,selector){
+     async function measure(phase,navigate,selector,waitForState){
       sample={start:performance.now(),requests:[]};
       await navigate();
       await page.locator(selector).first().waitFor({state:'visible',timeout:15000});
+      if(waitForState)await waitForState();
       const readyMs=Math.round(performance.now()-sample.start);
       // Fixed observation tail includes immediate background refetches, not periodic polling.
       await page.waitForTimeout(500);
@@ -1965,6 +1966,7 @@ if(process.argv.includes('--api')){
       performanceSamples.push(result);
       console.log('PERF',JSON.stringify(result));
       if(name==='badges'&&phase==='warm')assert.equal(counts['/api/users/achievements']??0,0,'Warm badge revisit should reuse the existing result');
+      if(name==='errors'&&['warm','due-filter','all-filter'].includes(phase))assert.equal(counts['/api/users/error-notebook']??0,phase==='due-filter'?1:0,'Notebook reuses successful scoped pages; only the first due filter needs a read');
       assert(Number.isFinite(readyMs)&&readyMs>=0);
       sample=null;
      }
@@ -1977,11 +1979,17 @@ if(process.argv.includes('--api')){
      if(name==='errors'){
       const collection=page.locator('[data-practice-collection="errors"]');
       const due=collection.locator('button[aria-pressed]').first();
-      await measure('due-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 104")');
-      await collection.getByText('Fixture review 105',{exact:true}).waitFor({state:'hidden',timeout:15000});
-      assert.equal(await collection.locator('article').count(),1);
-      await measure('all-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 105")');
-      assert.equal(await collection.locator('article').count(),2);
+      const waitForReviewState=async(dueOnly)=>{
+       await page.waitForFunction(expected=>{
+        const root=document.querySelector('[data-practice-collection="errors"]');
+        if(!root)return false;
+        const rows=Array.from(root.querySelectorAll('article')).filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+        const pressed=root.querySelector('button[aria-pressed]')?.getAttribute('aria-pressed');
+        return pressed===String(expected)&&rows.length===(expected?1:2)&&rows.some(el=>el.textContent.includes('Fixture review 104'))&&rows.some(el=>el.textContent.includes('Fixture review 105'))===!expected;
+       },dueOnly,{timeout:15000});
+      };
+      await measure('due-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 104")',()=>waitForReviewState(true));
+      await measure('all-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 105")',()=>waitForReviewState(false));
      }
      if(name==='topics'){
       const practice='[data-topic-practice] a[href*="/dashboard/problems/"]';
