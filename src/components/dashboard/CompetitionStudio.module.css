@@ -113,3 +113,7 @@
 .expeditionScene .examPhase[data-completed=true] .phaseNumber>[data-expedition-gate]{color:#4ade80}
 .expeditionScene .examPhase[data-completed=true] .phaseEmblem{color:#86efac;background:#16382b;border-color:#4ade80}
 @media(max-width:400px){.expeditionScene .missionSteps{gap:1px;padding-block:22px 10px}.expeditionScene .missionStep{gap:0}.expeditionScene .missionStep>svg:not([data-expedition-gate]){width:12px;height:12px}.expeditionScene .examPhase{font-size:11px}}
+
+/* Align artwork independently of translated label height. */
+.expeditionScene .examPhases{align-items:start;padding-block:0}
+.expeditionScene .examPhase{align-content:start;transform:none;margin-block-start:calc(48px - var(--expedition-rise))}
