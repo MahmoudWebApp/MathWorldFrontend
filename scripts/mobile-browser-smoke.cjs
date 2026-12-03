@@ -1268,17 +1268,25 @@ if(process.argv.includes('--api')){
       return route.fulfill({status:200,headers,json:{Success:true,Data:{Enabled:true,StageId:1,TrackId:1,Track:track}}});
      });
      await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
-     const pending=page.locator('main[aria-busy="true"] [data-student-grid-header="topics"] h1');
-     await pending.waitFor({timeout:15000});
+     // Read text and computed style atomically from a connected visible node.
+     // A detached element can return an empty computed style during hydration.
+     // Never wait for the expected color/text: assert the first valid snapshot.
+     async function readHeading(selector){
+      const handle=await page.waitForFunction(selector=>{
+       const el=document.querySelector(selector);
+       if(!el||!el.isConnected||!el.getClientRects().length)return false;
+       return {text:el.innerText,color:getComputedStyle(el).color};
+      },selector,{timeout:15000});
+      try{return await handle.jsonValue();}finally{await handle.dispose();}
+     }
+     const pendingSelector='main[aria-busy="true"] [data-student-grid-header="topics"] h1';
      const expected=locale==='ar'?'الفئات':'Topics';
-     assert.equal(await pending.innerText(),expected);
-     assert.equal(await pending.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+     assert.deepEqual(await readHeading(pendingSelector),{text:expected,color:'rgb(255, 255, 255)'},'Loading heading must already be canonical');
      await page.screenshot({path:'mobile-browser-results/'+tag+'-pending.png',animations:'disabled'});
      releaseSelection();
-     const ready=page.locator('[data-topic-atlas] [data-student-grid-header="topics"] h1');
-     await ready.waitFor({timeout:15000});
-     assert.equal(await ready.innerText(),expected);
-     assert.equal(await ready.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+     const readySelector='[data-topic-atlas] [data-student-grid-header="topics"] h1';
+     const ready=page.locator(readySelector);
+     assert.deepEqual(await readHeading(readySelector),{text:expected,color:'rgb(255, 255, 255)'},'Loaded heading must remain canonical');
      assert.equal(await page.locator('main h1').count(),1);
      await page.screenshot({path:'mobile-browser-results/'+tag+'-ready.png',animations:'disabled'});
      // Real client navigation, then browser history. Observe the committed
@@ -1309,7 +1317,14 @@ if(process.argv.includes('--api')){
      await page.waitForFunction(()=>window.__sxTitleFrames.some(f=>f.route==='practice'&&f.headings.length>0));
      await page.goBack({waitUntil:'domcontentloaded'});
      await ready.waitFor({timeout:15000});
-     assert.equal(await ready.innerText(),expected);
+     assert.deepEqual(await readHeading(readySelector),{text:expected,color:'rgb(255, 255, 255)'},'Back navigation must restore the canonical heading');
+     // Observe the intermediate route before forwarding; otherwise two equal
+     // practice snapshots could be deduplicated without a recorded back frame.
+     await page.waitForFunction(()=>{
+      const frames=window.__sxTitleFrames;
+      const firstPractice=frames.findIndex(f=>f.route==='practice'&&f.headings.length>0);
+      return firstPractice>=0&&frames.slice(firstPractice+1).some(f=>f.route==='topics'&&f.headings.length>0);
+     });
      await page.goForward({waitUntil:'domcontentloaded'});
      await practiceHeading.waitFor({timeout:15000});
      assert.equal(await practiceHeading.innerText(),topicTitle);
