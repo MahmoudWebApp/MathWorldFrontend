@@ -1953,7 +1953,8 @@ if(process.argv.includes('--api')){
      await root.locator('[data-journey-recommendation]').waitFor({timeout:15000});
      const expected='/'+locale+(legacy?'/dashboard/problems?stageId=1&categoryId=1':'/dashboard/categories/1/1');
      assert.equal(await root.locator('[data-journey-recommendation] a').getAttribute('href'),expected);
-     assert.equal(await page.getByRole('heading',{name:locale==='ar'?'خطوتك التالية':'Your next step',exact:true}).count(),1);
+     assert.equal(await root.locator('[data-journey-recommendation]').getByText(locale==='ar'?'أنت هنا':'You are here',{exact:true}).count(),1,'Exactly one current station marker');
+     assert.equal(await root.locator('[data-report-export-actions],[data-grade-metrics]').count(),0,'Basic journey must not display protected export or accuracy');
      assert.equal(await root.locator('[data-locked="true"] a').count(),0);
      await page.locator('[data-basic-journey-actions] a[href*="error-notebook"]').waitFor({timeout:15000});
      assert.deepEqual(protectedReads,[]);
