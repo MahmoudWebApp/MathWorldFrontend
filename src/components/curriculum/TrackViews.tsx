@@ -8,7 +8,7 @@ import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { StudentCategoryLoading } from '@/components/dashboard/StudentCategoryLoading';
 import {useEffect,useState} from 'react';
 import {motion} from 'framer-motion';
-import {BookOpenText, Calculator, ListChecks, Route, LockKeyhole, RotateCcw, GraduationCap, Search, X} from 'lucide-react';
+import {BookOpen, BookOpenText, Calculator, ListChecks, LockKeyhole, RotateCcw, GraduationCap, Search, X} from 'lucide-react';
 import {StageTopicArtwork} from '@/components/stages/StageTopicArtwork';
 import {TopicGeometry,topicGeometryKind} from '@/components/math/TopicGeometry';
 import type {CSSProperties} from 'react';
@@ -17,7 +17,7 @@ import {LockedCategoryOverlay} from '@/components/premium/LockedCategoryOverlay'
 import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/Tabs';
 import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/routing';
-import {useGetPublishedTracksQuery,useGetPublishedTrackQuery,useGetTrackProgressQuery,useGetTrackPracticeQuery,type PublishedTrackDetail} from '@/store/api/stagesApi';
+import {useGetPublishedTracksQuery,useGetPublishedTrackQuery,useGetTrackProgressQuery,useGetTrackPracticeQuery} from '@/store/api/stagesApi';
 import {useResetPracticeMutation} from '@/store/api/usersApi';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter} from '@/components/ui/Dialog';
 import {SkillsPopover} from '@/components/curriculum/CategorySkillsDialog';
@@ -104,22 +104,6 @@ function Practice({id,categoryId,ar}:{id:number;categoryId:number;ar:boolean}){
     </>}
   </div>;
 }
-/** Use published curriculum only. Examples are titles, not worked solutions. */
-function TopicLearningGuide({data,categoryId,ar}:{data:PublishedTrackDetail;categoryId:number;ar:boolean}){
-  const topic=data.Categories.find(c=>c.Id===categoryId);
-  const skills=data.Skills.filter(s=>s.CategoryId===categoryId);
-  const examples=data.Examples.filter(e=>e.CategoryId===categoryId);
-  const description=ar?topic?.DescriptionAr:topic?.DescriptionEn;
-  return <section className={design.learningGuide} data-topic-learning-guide aria-labelledby="topic-learning-guide-title">
-    <div className={design.guideHeading}><Route size={24} aria-hidden="true"/><div><h2 id="topic-learning-guide-title">{ar?'قبل أن تبدأ التدريب':'Before you practise'}</h2><p>{ar?'تعرّف على ما ستتعلّمه في هذه المحطة.':'Discover what you will learn at this station.'}</p></div><Link href="/dashboard/analytics" className={design.guideBack}>{ar?'رحلتي التعليمية':'My Learning Journey'}</Link></div>
-    {description&&<p className={design.guideDescription}>{description}</p>}
-    <details className={design.guideDetails}><summary>{ar?'أهداف التعلّم':'Learning goals'} <bdi dir="ltr">({skills.length})</bdi></summary>
-      {skills.length?<ol className={design.guideList}>{skills.map((s,i)=><li key={s.Id} data-learning-goal><span className="shrink-0 font-bold text-primary" aria-hidden="true">{i+1}.</span><div><strong>{ar?s.NameAr:s.NameEn}</strong>{(ar?s.DescriptionAr:s.DescriptionEn)&&<p>{ar?s.DescriptionAr:s.DescriptionEn}</p>}</div></li>)}</ol>:<p>{ar?'لا توجد مهارات منشورة لهذه المحطة بعد.':'No published learning goals for this station yet.'}</p>}
-    </details>
-    {examples.length>0&&<details className={design.guideDetails}><summary>{ar?'أمثلة من عناوين المسائل':'Example problem titles'}</summary><ul className={design.guideList}>{examples.map(p=><li key={p.Id} data-learning-example><Calculator size={18} aria-hidden="true"/><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></li>)}</ul></details>}
-    <p className={design.guideHint}>{ar?'تدرّب على المسائل أدناه، ثم ارجع إلى رحلتك لاختيار الخطوة التالية.':'Practise the problems below, then return to your journey for your next step.'}</p>
-  </section>;
-}
 export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categoryId?:number}){
   const ar=useLocale()==='ar';const detail=useGetPublishedTrackQuery(trackId,{refetchOnMountOrArgChange:120});
   const progress=useGetTrackProgressQuery(trackId,{refetchOnMountOrArgChange:true});
@@ -144,11 +128,11 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
     const topic=data.Categories.find(c=>c.Id===categoryId);
     const access=byId.get(categoryId);
     return <main data-topic-practice className={design.practiceWorkspace} style={{'--stage-accent':accent} as CSSProperties}>
-      {topic&&access?.IsLocked===false&&data.Track.Id===trackId&&stats.TrackId===trackId?<><StudentGridHeader tone="topics" title={ar?topic.NameAr:topic.NameEn} kicker={ar?'مساحة التدريب':'PRACTICE STUDIO'} meta={<><bdi dir="ltr">{topic.ProblemsCount}</bdi> {ar?'مسألة':'problems'}</>} art={<TopicIcon icon={topic.Icon} accent={accent} categoryId={topic.Id}/>}/><TopicLearningGuide data={data} categoryId={categoryId} ar={ar}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
+      {topic&&access?.IsLocked===false&&data.Track.Id===trackId&&stats.TrackId===trackId?<><StudentGridHeader tone="topics" title={ar?topic.NameAr:topic.NameEn} kicker={ar?'مساحة التدريب':'PRACTICE STUDIO'} meta={<><bdi dir="ltr">{topic.ProblemsCount}</bdi> {ar?'مسألة':'problems'}</>} art={<TopicIcon icon={topic.Icon} accent={accent} categoryId={topic.Id}/>}/><Practice key={categoryId} id={trackId} categoryId={categoryId} ar={ar}/></>:<p role="alert">{ar?'هذه الفئة غير متاحة لحسابك.':'This topic is unavailable for your account.'}</p>}
     </main>;
   }
   return <main data-topic-atlas className={design.workspace} style={{'--stage-accent':accent} as CSSProperties}>
-    <StudentGridHeader tone="topics" icon={GraduationCap} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'} subtitle={ar?data.Track.NameAr:data.Track.NameEn}/>
+    <StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'} subtitle={ar?data.Track.NameAr:data.Track.NameEn}/>
     <Dialog open={!!target} onOpenChange={open=>{if(!open&&!resetState.isLoading)setTarget(null)}}><DialogContent><DialogHeader><DialogTitle>{ar?'تأكيد إعادة التدريب':'Confirm practice restart'}</DialogTitle><DialogDescription>{target?.name}</DialogDescription></DialogHeader><p>{ar?'يعود تقدم التدريب ودفتر الأخطاء في هذا النطاق فقط إلى البداية. النقاط الدائمة والمفضلة والشهادات وتقدم الصفوف الأخرى محفوظة.':'Only practice progress and review errors in this scope reset. Lifetime points, favorites, certificates and other tracks remain.'}</p>{error&&<p role="alert" className="text-destructive">{error}</p>}<DialogFooter><button className={btn} disabled={resetState.isLoading} onClick={()=>setTarget(null)}>{ar?'إلغاء':'Cancel'}</button><button className={btn+' mw-button-primary text-white'} disabled={resetState.isLoading||!target||!canRestart(target.categoryId)} onClick={()=>void confirm()}>{ar?'تأكيد':'Confirm'}</button></DialogFooter></DialogContent></Dialog>
     {notice&&<p role="status" className="text-primary">{notice}</p>}
     <section className={design.trackSummary} data-topic-summary><div className={design.summaryCopy}><p className={design.kicker}>{ar?'التقدم':'PROGRESS'}</p><strong dir="ltr" className={design.percent}>{stats.CompletionPercent}%</strong><p className="text-sm text-muted-foreground"><b dir="ltr">{stats.Solved} / {stats.ProblemsCount}</b> {ar?'مسألة محلولة':'problems solved'}</p></div><div className={design.summaryPlot}><svg viewBox="0 0 300 94" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" opacity=".3">{Array.from({length:7},(_,i)=><path key={i} d={`M${10+i*12} 83 Q150 ${-55+i*20} ${290-i*12} 83`}/>)}</g><path d="M10 83H290" stroke="currentColor" opacity=".3"/><g stroke="currentColor" opacity=".5">{Array.from({length:11},(_,i)=><path key={i} d={`M${10+i*28} 76v7`}/>)}</g></svg><progress aria-label={ar?'تقدم المسار':'Track progress'} className="mw-stage-progress w-full" max={100} value={stats.CompletionPercent}/></div>{canRestart()&&<button className={btn} disabled={resetState.isLoading} onClick={()=>{setError('');setNotice('');setTarget({name:ar?data.Track.NameAr:data.Track.NameEn})}}>{ar?'إعادة تدريب الصف أو المستوى':'Restart grade or level'}</button>}</section>

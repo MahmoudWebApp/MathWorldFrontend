@@ -17,7 +17,7 @@ import {
   BookMarked,
    CircleCheckBig,
   Heart,
-  Layers3,
+  Route,
   Menu,
   NotebookTabs,
   Sun,
@@ -305,8 +305,8 @@ function NavbarContent() {
                           {locale === 'ar' ? 'تحدي اليوم' : 'Daily challenge'}
                         </Link>}
                         <Link href="/dashboard/analytics" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors" onClick={() => setUserMenuOpen(false)}>
-                          <Layers3 className="h-4 w-4" />
-                          {locale === 'ar' ? 'رحلتي في الرياضيات' : 'My learning journey'}
+                          <Route className="h-4 w-4" />
+                          {locale === 'ar' ? 'رحلتي التعليمية' : 'My Learning Journey'}
                         </Link>
                         <Link href="/dashboard/upgrade" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors" onClick={() => setUserMenuOpen(false)}>
                           <BookMarked className="h-4 w-4" />

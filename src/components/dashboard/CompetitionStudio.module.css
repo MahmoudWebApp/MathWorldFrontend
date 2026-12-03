@@ -86,47 +86,30 @@
 /* Guided sessions preserve their existing correct-to-advance contract. */
 .guidedSteps{display:grid;align-items:center;gap:6px;overflow-x:auto;padding:8px 0;margin:12px 0 0;list-style:none;background:linear-gradient(var(--color-border),var(--color-border)) center/100% 2px no-repeat}.guidedSteps li{display:grid;place-items:center;justify-self:center;width:36px;height:36px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--color-muted);color:var(--color-muted-foreground);font-size:13px;font-weight:800}.guidedSteps li[data-current=true]{background:var(--color-primary);color:var(--color-primary-foreground)}[data-guided-session-route][data-kind=daily] .guidedSteps li[data-current=true]{background:#b91c1c;color:white}.guidedSteps li[data-completed=true]{background:color-mix(in srgb,#16a34a 16%,var(--color-card));color:#15803d}:global(.dark) .guidedSteps li[data-completed=true]{color:#86efac}
 
-/* Mathematical Worlds: a red portal expedition and a violet ascent. */
+
+/* SX04–05: real challenge entry and assessment state, no scenic backdrop. */
 .expedition{padding:clamp(12px,2vw,24px)}
-.expeditionScene{position:relative;isolation:isolate;overflow:hidden;padding:clamp(10px,2vw,24px) 6px;background-color:#251426;color:#ff9aa7;background-image:radial-gradient(ellipse at 65% 20%,#74233c88,transparent 65%),linear-gradient(#ffbdc50d 1px,transparent 1px),linear-gradient(90deg,#ffbdc50d 1px,transparent 1px);background-size:auto,24px 24px,24px 24px;border:1px solid #ff8e9d45}
-.expeditionScene[data-expedition=exam]{background-color:#201433;color:#c5a6ff;background-image:radial-gradient(ellipse at 75% 15%,#633b9a88,transparent 65%),linear-gradient(#c4a8ff0b 1px,transparent 1px),linear-gradient(90deg,#c4a8ff0b 1px,transparent 1px);border-color:#b18cfb45}
-.expeditionScene>[data-expedition-art]{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-:global([dir=rtl]) .expeditionScene>[data-expedition-art]{transform:scaleX(-1)}
-.expeditionScene .missionSteps{max-width:920px;margin:0 auto;gap:4px;padding-block:22px;align-items:center}
-.expeditionScene .missionSteps::before,.expeditionScene .examPhases::before{display:none}
-.expeditionScene .missionStep{width:100%;max-width:136px;aspect-ratio:100/106;clip-path:none;display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;gap:2px;transform:translateY(calc(-1 * var(--expedition-rise)));border:0;outline:0;background:none;color:#f5dbe6;padding-block-end:12%;animation:none}
-.expeditionScene .missionStep>[data-expedition-gate],.phaseNumber>[data-expedition-gate]{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:#e2899d}
-.expeditionScene .missionStep[data-state=correct]{color:#86efac}
-.expeditionScene .missionStep[data-state=correct]>[data-expedition-gate]{color:#4ade80}
-.expeditionScene .missionStep[data-state=review]{color:#fcd34d}
-.expeditionScene .missionStep[data-state=review]>[data-expedition-gate]{color:#fcd34d}
-.expeditionScene .missionStep[data-current=true]{color:white;filter:drop-shadow(0 0 9px #ff5769)}
-.expeditionScene .missionStep[data-current=true]>[data-expedition-gate]{color:#ffb4bc}
-.expeditionScene .missionStep[data-current=true] .stepNumber{font-size:clamp(17px,3vw,26px)}
-.expeditionScene .examPhases{max-width:750px;margin:auto;gap:6px}
-.expeditionScene .examPhase{color:#e7d8ff;position:relative;display:grid;justify-items:center;gap:4px}
-.expeditionScene .phaseNumber{width:min(100%,134px);height:auto;aspect-ratio:100/106;clip-path:none;position:relative;isolation:isolate;background:none;color:#e7d8ff}
-.expeditionScene .phaseNumber>[data-expedition-gate]{color:#b79af7}
-.expeditionScene .phaseEmblem{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:25px;height:25px;border:1px solid #c5a6ff88;background:#2c1e49;color:white;font-size:13px;border-radius:50%}
-.expeditionScene .examPhase[data-current=true] .phaseNumber{filter:drop-shadow(0 0 9px #b17cff);color:white}
-.expeditionScene .examPhase[data-current=true] .phaseEmblem{background:#5c24ff;border-color:#f0d7ff}
-.expeditionScene .examPhase[data-completed=true] .phaseNumber>[data-expedition-gate]{color:#4ade80}
-.expeditionScene .examPhase[data-completed=true] .phaseEmblem{color:#86efac;background:#16382b;border-color:#4ade80}
-@media(max-width:400px){.expeditionScene .missionSteps{gap:1px;padding-block:22px 10px}.expeditionScene .missionStep{gap:0}.expeditionScene .missionStep>svg:not([data-expedition-gate]){width:12px;height:12px}.expeditionScene .examPhase{font-size:11px}}
-
-/* Align artwork independently of translated label height. */
-.expeditionScene .examPhases{align-items:start;padding-block:0}
-.expeditionScene .examPhase{align-content:start;transform:none;margin-block-start:calc(48px - var(--expedition-rise))}
-
-/* Actual fixture review: a luminous active portal and subdued future worlds. */
-.expeditionScene .missionStep[data-state=upcoming]>[data-expedition-gate]{color:#a76b85;opacity:.78}
-.expeditionScene .missionStep[data-state=upcoming]{color:#e0c3d0}
-.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-body]{fill:#8c2342;stroke:#ffd3d9;stroke-width:2}
-.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-inner]{fill:#b72b50;stroke:#ffb4bc;stroke-opacity:1;stroke-width:1.6}
-.expeditionScene .missionStep[data-current=true]>[data-expedition-gate] [data-portal-halo]{stroke:#ff9bac;stroke-opacity:1;stroke-width:2;stroke-dasharray:none}
-.expeditionScene .missionStep[data-current=true] [data-portal-current-indicator]{color:#fff}
-
-/* Actual 1440px fixture: prevent old stepper backgrounds and intrinsic caption widths
-   from changing the dimensions of the three expedition structures. */
-.expeditionScene .examPhase{grid-template-columns:minmax(0,1fr);justify-self:stretch;width:100%;box-sizing:border-box}
-.expeditionScene .examPhase .phaseNumber,.expeditionScene .examPhase[data-current=true] .phaseNumber,.expeditionScene .examPhase[data-completed=true] .phaseNumber{width:134px;max-width:100%;min-width:0;height:auto;aspect-ratio:100/106;flex:none;background:transparent}
+.expeditionScene{padding-block:12px;min-width:0}
+.expeditionScene .missionSteps{max-width:none;margin:12px 0;gap:4px}
+.expeditionScene .missionStep{width:100%;max-width:86px;aspect-ratio:auto;clip-path:none;background:none;border:0;outline:0;animation:none;color:var(--color-muted-foreground)}
+.expeditionScene .missionStep[data-state=correct]{color:#15803d}
+.expeditionScene .missionStep[data-state=review]{color:#b45309}
+:global(.dark) .expeditionScene .missionStep[data-state=correct]{color:#86efac}
+:global(.dark) .expeditionScene .missionStep[data-state=review]{color:#fcd34d}
+.missionNode{display:grid;place-content:center;justify-items:center;gap:4px;width:100%;min-width:0;min-height:48px;aspect-ratio:1;position:relative;isolation:isolate;color:inherit;text-decoration:none}
+.missionNode::before{content:"";position:absolute;inset:2px;background:var(--color-border);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);z-index:-2}
+.missionNode::after{content:"";position:absolute;inset:4px;background:var(--color-card);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);z-index:-1}
+.missionStep[data-state=correct] .missionNode::before,.missionStep[data-state=review] .missionNode::before{background:currentColor}
+.expeditionScene .missionStep[data-current=true]{color:#fff}
+.missionStep[data-current=true] .missionNode::before{background:#ef4444}
+.missionStep[data-current=true] .missionNode::after{background:#b91c1c}
+a.missionNode{transition:transform .18s ease}
+a.missionNode:hover{transform:scale(1.06)}
+a.missionNode:active{transform:scale(.94)}
+a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
+.expeditionScene .examPhases{margin:0;padding-block:8px}
+.expeditionScene .examPhase{border:0;padding:0 4px;gap:8px}
+.expeditionScene .phaseNumber{width:56px;height:56px;flex:0 0 56px;font-size:20px}
+.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:mission-arrive .35s ease-out both}
+.phaseProgress{width:100%;max-width:90px;height:5px;accent-color:var(--color-primary)}
+@media(prefers-reduced-motion:reduce){a.missionNode{transition:none}a.missionNode:hover,a.missionNode:active{transform:none}.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:none}}

@@ -41,10 +41,10 @@ function useDebounce<T>(value: T, delay: number): T {
 
 // Reuse the same shape on route transitions and API requests. The previous
 // spinner left a nearly empty page during slow category/problem fetches.
-function ProblemsCardsSkeleton({ label }: { label: string }) {
+function ProblemsCardsSkeleton({ label, showHeading = true }: { label: string; showHeading?: boolean }) {
   return (
     <section role="status" aria-busy="true" aria-label={label} className="mx-auto w-full max-w-5xl animate-pulse space-y-4 px-4 py-6 sm:px-6">
-      <div className="h-9 w-52 rounded-xl bg-muted/70" />
+      {showHeading && <div className="h-9 w-52 rounded-xl bg-muted/70" />}
       <div className="h-12 rounded-2xl border border-border/60 bg-card/70" />
       {Array.from({ length: 5 }, (_, index) => (
         <div key={index} className="flex min-h-28 items-start gap-4 rounded-3xl border border-border/60 bg-card/70 p-5">
@@ -124,8 +124,10 @@ function ProblemsPageClient() {
     !access.FreeCategoryIds.includes(Number(categoryId)));
 
   // ── API queries ─────────────────────────────────────────
-  const { data: categories } = useGetCategoriesQuery(locale, { refetchOnMountOrArgChange: 120 });
-  const { data: stages } = useGetStagesQuery(locale, { refetchOnMountOrArgChange: 120 });
+  const categoryMetadata = useGetCategoriesQuery(locale, { refetchOnMountOrArgChange: 120 });
+  const stageMetadata = useGetStagesQuery(locale, { refetchOnMountOrArgChange: 120 });
+  const categories = learnerWorkspace ? categoryMetadata.currentData : categoryMetadata.data;
+  const stages = learnerWorkspace ? stageMetadata.currentData : stageMetadata.data;
 
   const {
     currentData: searchResults,
@@ -208,6 +210,15 @@ function ProblemsPageClient() {
       ? t("problems.stageSubtitle", { stage: stageName })
       : t("search.subtitle");
 
+  // Never show the parent stage or the generic legacy title while a more
+  // specific destination title is still being resolved. Do not delay the list.
+  const titlePending = learnerWorkspace && (categoryId
+    ? !categoryName && (categoryMetadata.isLoading || categoryMetadata.isFetching)
+    : Boolean(stageId && !stageName && (stageMetadata.isLoading || stageMetadata.isFetching)));
+  const workspaceTitle = titlePending
+    ? <div aria-hidden="true" className="mb-6 h-24 rounded-xl bg-muted motion-safe:animate-pulse"/>
+    : <StudentGridHeader tone="topics" icon={BookOpen} title={pageTitle} description={pageSubtitle} className="mb-6"/>;
+
   // Search placeholder based on context
   const searchPlaceholder = categoryName
     ? t("search.searchInCategory", { category: categoryName })
@@ -260,7 +271,9 @@ function ProblemsPageClient() {
   // Never expose a previously cached category result while access or
   // subscription status for the newly selected topic is unresolved.
   if (accessPending || isLoading) {
-    return <ProblemsCardsSkeleton label={t('common.loading')} />;
+    return learnerWorkspace
+      ? <div className="mw-student-page-frame relative">{workspaceTitle}<ProblemsCardsSkeleton label={t('common.loading')} showHeading={false}/></div>
+      : <ProblemsCardsSkeleton label={t('common.loading')} />;
   }
 
   // ── Main render ─────────────────────────────────────────
@@ -289,7 +302,7 @@ function ProblemsPageClient() {
       </div>}
 
       {/* Page header */}
-      {learnerWorkspace?<StudentGridHeader tone="topics" icon={BookOpen} title={pageTitle} description={pageSubtitle} className="mb-6"/>:<div className="mb-4 text-start">
+      {learnerWorkspace?workspaceTitle:<div className="mb-4 text-start">
         <h1 className="brand-display-title text-2xl sm:text-3xl font-extrabold mb-1" style={stageAccent ? { color: stageAccent } : undefined}>
           {pageTitle}
         </h1>
