@@ -1825,6 +1825,39 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+
+   // Owner acceptance: actual paired category cards, not just a grid helper.
+   for(const [locale,width,code,kind,stageId] of [
+    ['ar',360,'grade-1','Grade',1],['en',390,'grade-6','Grade',1],
+    ['ar',430,'grade-12','Grade',1],['en',390,'course-fixture','Course',4]
+   ]){
+    const tag='paired-categories-'+locale+'-'+code;
+    const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce',colorScheme:locale==='ar'?'dark':'light'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     const topics=[topic,{...lockedTopic,IsFree:true},{...lockedTopic2,IsFree:true}];
+     await page.route(url=>url.pathname==='/api/learning-tracks/1',route=>route.fulfill({headers,json:{Success:true,Data:{Track:{...track,Code:code,Kind:kind,StageId:stageId},Categories:topics,Skills:[],Examples:[]}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-track',route=>route.fulfill({headers,json:{Success:true,Data:{Enabled:true,StageId:stageId,TrackId:1,Track:{...track,Code:code,Kind:kind,StageId:stageId}}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-stage',route=>route.fulfill({headers,json:{Success:true,Data:{StageId:stageId}}}));
+     await page.route(url=>url.pathname==='/api/users/learning-tracks/1/progress',route=>route.fulfill({headers,json:{Success:true,Data:{TrackId:1,StageId:stageId,TrackPracticeIsolationEnabled:true,ProblemsCount:60,Solved:0,CompletionPercent:0,Categories:topics.map(t=>({CategoryId:t.Id,ProblemsCount:20,IsLocked:false,Solved:0,Attempted:0,Mastered:0}))}}}));
+     await page.goto(base+'/'+locale+'/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const cards=page.locator('[data-topic-atlas-card]');
+     await cards.nth(2).waitFor({timeout:15000});
+     const rects=await cards.evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,overflow:n.scrollWidth>n.clientWidth+1};}));
+     assert.equal(rects.length,3);
+     assert(Math.abs(rects[0].y-rects[1].y)<2,'First two categories share a row');
+     assert(Math.abs(rects[0].x-rects[1].x)>rects[0].w-1,'Separate side-by-side cards');
+     assert(rects[2].y>rects[0].y,'Third category wraps');
+     assert(rects.every(r=>!r.overflow),'No category content overflow');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+
    // UX07: hints are explicit Premium actions, before any answer submission.
    for(const tier of ['Premium','Free']){
     const tag='ux07-hints-'+tier;
