@@ -25,3 +25,6 @@ Read-only source verification: LearningTracksController.Detail orders category r
 
 ## Batch J08 — existing guided sessions
 Read-only review confirms existing sessions already implement correct-to-advance, reviewed hints and structured solutions after successful answers. Align their progress and confirmed completion with Journey V3 and canonical journey return; do not duplicate or change session endpoints, feature flags, answer, retry or reward semantics. This is post-answer worked-solution learning, not a new pre-practice lesson. Prerequisite/skill-level mastery remains unimplemented.
+
+## Visual reset — Mathematical Worlds, 2026-12-03
+User rejected the repetitive timeline direction. Replace the station icon/text-row presentation with a continuous illustrated mathematical atlas: floating geometric structures using existing stable TopicGeometry category mappings, distinct silhouettes (peaks, steps, blocks, orbits), current portal, real completion and locks, responsive alternating composition, dark illustration surface in both themes. Keep the existing practice and entitlement logic, actual names and metrics. No generated image assets or network calls. Acceptance requires actual screenshots on both platforms, not a conceptual drawing; daily/exam visual reset follows this map. Last pre-reset commits d71eb37/c89f965 passed all recorded workflows.

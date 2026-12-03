@@ -99,3 +99,30 @@
 .recommendationReason,.sequenceHint small{display:block;color:var(--color-muted-foreground);font-size:12px;line-height:1.6;margin-block-start:5px;overflow-wrap:anywhere}
 .sequenceHint{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-inline-start:2px solid var(--color-border);background:var(--color-card);margin-block:12px}
 .sequenceHint h3{font-size:13px;font-weight:800}.sequenceHint p{font-size:14px;overflow-wrap:anywhere}
+
+/* Mathematical Worlds: a coherent atlas, not rows of dashboard cards.
+   The dark map is an intentional illustration surface in both app themes. */
+.stations{max-width:1080px;overflow:hidden;padding:32px 0;isolation:isolate;background-color:#1b1230;background-image:radial-gradient(ellipse at 75% 12%,#54277866,transparent 42%),radial-gradient(ellipse at 15% 65%,#40216e88,transparent 45%),linear-gradient(#c4a8ff0b 1px,transparent 1px),linear-gradient(90deg,#c4a8ff0b 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px;border:1px solid #9a75d839}
+.station{grid-template-columns:repeat(2,minmax(0,1fr));min-height:294px;grid-template-rows:auto auto;align-content:center;padding:20px 14px;gap:0;--station-accent:#d3bcff;color:#fff}
+.station:nth-child(n){--station-accent:#d3bcff}
+.station[data-current=true]{--station-accent:#ff9bd0}
+.stationPath,.stationPathNarrow{z-index:-1}
+.stationPath path,.stationPathNarrow path{stroke:#bb8bff8c;stroke-width:3;stroke-dasharray:3 10}
+.stationPath path[data-traversed=true],.stationPathNarrow path[data-traversed=true]{stroke:#4ade80}
+.stationMark,.station:nth-child(even) .stationMark{width:min(100%,240px);grid-row:1;justify-self:center;background:none;clip-path:none;animation:none;color:inherit}
+.stationText,.station:nth-child(even) .stationText{grid-column:1;grid-row:2;justify-self:center;text-align:center;align-items:center;justify-items:center;max-width:100%;width:min(100%,300px);border:0;background:#1b1230e8;padding:8px 12px 12px;gap:5px}
+.station:nth-child(even) .stationText{grid-column:2}
+.station[data-current=true] .stationText{background:#28183ce8;border:0}
+.stationText h3{font-size:clamp(18px,2.4vw,25px);color:#fff;font-weight:850}
+.stationText span,.stationText small{color:#d0c0e8}
+.stationText .stationIndex{color:#c4a8ff;letter-spacing:.08em}
+.stationText strong{color:#f5efff;font-size:15px}
+.stationText .worldMastery{font-size:11px;color:#c5b7df}
+.stationAction{color:#e5ccff;text-decoration:none;border:1px solid #be9dfc66;min-height:44px;padding:8px 16px;justify-content:center;transition:background .16s}
+.stationAction:hover{background:#b08cff26}
+.station[data-current=true] .stationAction{color:white;background:linear-gradient(100deg,#5c24ff,#bc237c);border-color:#f6b8eb}
+.station[data-current=true] .stationIndex{color:#ff9bd0}
+.stationAction:focus-visible{outline-color:#fff}
+.sequenceHint .stationAction{color:var(--color-primary);border-color:var(--color-border)}
+@media(max-width:700px){.stations{padding:18px 0}.station{grid-template-columns:repeat(10,minmax(0,1fr));min-height:245px;padding:12px 8px}.stationPathNarrow{width:100%;inset:0}.stationMark,.station:nth-child(even) .stationMark{grid-column:1/8;grid-row:1;width:min(100%,182px);justify-self:center}.station:nth-child(even) .stationMark{grid-column:4/11}.stationText,.station:nth-child(even) .stationText{grid-column:1/8;grid-row:2;width:100%;padding:6px;max-width:100%}.station:nth-child(even) .stationText{grid-column:4/11}.stationText h3{font-size:18px}.stationText .stationIndex{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.stationAction{transition:none}}
