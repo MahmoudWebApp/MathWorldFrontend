@@ -1785,6 +1785,51 @@ if(process.argv.includes('--api')){
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}
    }
+   // UX05: independent local fixtures cover daily entry/terminal/invalid/locked states.
+   for(const [locale,scenario] of [['ar','new'],['en','complete'],['ar','empty'],['en','wrong-stage'],['ar','duplicate'],['en','error'],['ar','free']]){
+    const tag='ux05-'+locale+'-'+scenario;
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light',reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student',scenario==='free'?'Free':'Premium'),url:base}]);
+     const page=await context.newPage();
+     let reads=0;
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     await page.route(url=>url.pathname==='/api/users/daily-challenge',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      reads++;
+      if(scenario==='error')return route.fulfill({status:503,headers,json:{Success:false,Message:'Fixture unavailable'}});
+      const Problems=scenario==='empty'?[]:[0,1,2].map((i)=>({Id:scenario==='duplicate'?201:201+i,CategoryId:1,TitleAr:'مسألة '+i,TitleEn:'Question '+i,Points:10,IsAnswered:scenario==='complete',IsSolved:scenario==='complete'&&i<2}));
+      return route.fulfill({headers,json:{Success:true,Data:{DateUtc:'2026-12-03',StageId:scenario==='wrong-stage'?2:1,TrackId:1,Total:5,Completed:0,Correct:0,Problems}}});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/daily-challenge',{waitUntil:'domcontentloaded'});
+     const root=page.locator('[data-competition-studio="challenge"]');
+     await root.waitFor({timeout:15000});
+     const primary=root.locator('[data-challenge-primary]');
+     if(scenario==='new'){
+      await primary.waitFor({timeout:15000});
+      assert.equal((await primary.innerText()).trim(),'ابدأ التحدي');
+      assert.equal(await root.locator('[data-current="true"]').count(),1);
+      assert.equal(await root.locator('[data-challenge-progress]').getByText('0 / 3',{exact:true}).count(),1);
+      assert.equal(await primary.getAttribute('href'),'/ar/dashboard/problems/201?daily=2026-12-03&stageId=1&step=0');
+     }else if(scenario==='complete'){
+      await root.getByText('Challenge complete!',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await root.getByText('2 correct · 1 to review',{exact:true}).count(),1);
+      assert.equal(await root.locator('[data-challenge-progress]').getByText('3 / 3',{exact:true}).count(),1);
+     }else if(scenario==='empty'){
+      await root.getByText('ما في مسائل جديدة للتحدي',{exact:true}).waitFor({timeout:15000});
+     }else if(scenario==='free'){
+      await root.getByText('التحدي من مزايا Premium',{exact:true}).waitFor({timeout:15000});
+      assert.equal(reads,0,'Free account must not request the Premium challenge');
+     }else{
+      await root.getByRole('alert').filter({hasText:locale==='ar'?'تعذر تحميل تحدي اليوم.':'Daily challenge could not load.'}).waitFor({timeout:15000});
+     }
+     if(scenario!=='new')assert.equal(await primary.count(),0,'No playable CTA for terminal or unverified state');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
    // UX04 baseline: cold document entry vs same-session client navigation.
    // Fixed fixture data, no production requests, no auth headers or payloads in the report.
    for(const [name,path,ready] of [

@@ -432,3 +432,7 @@ Owner requested usability from age 7 through university, reduced copy, one stage
 
 ## Adaptive UX batch 12 — restore reading-first solve heading (2026-12-03)
 - Browser run 47131287015 confirmed topic hit-target fix and UX04 topics/practice passes; failed six existing solve regressions because batch 8 reintroduced internal Title. Restore the established invariant: visible canonical solve heading, actual question text once on page, no internal title. Keep removal of fake progress and adaptive controls. Existing duplicate-title test remains unchanged, add exact canonical H1 assertion. Separate public contact hydration #418 occurred in en-320-dark and auth-hydration en-430-dark contact; root cause not confirmed; out of student scope, not suppressed. Latest full browser acceptance remains open. No merge/deploy/API/DB/bank changes.
+
+
+## Adaptive UX batch 13 — UX05 daily challenge state parity (2026-12-03)
+- HEAD 8958d31f stage/build passed; responsive CI pending. Keep existing primary CTA and interactive current portal. Reject mismatched stage, invalid date shape, duplicate or invalid problem IDs; don't show cached challenge on membership/stage error. Derive displayed totals from actual authorized inventory like Flutter, solved implies answered. No changed server access or date policy. Seven new fixture cases: new, complete with errors, empty, wrong stage, duplicate inventory, network error, Free (zero daily endpoint reads). Existing resume scenario retained. Await CI, no merge/deploy/API/DB/bank changes.
