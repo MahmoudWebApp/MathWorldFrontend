@@ -140,3 +140,20 @@
  [data-home-presentation] .continue{padding:12px;min-height:64px}
  [data-home-presentation] .continueArrow{width:36px;height:36px}
 }
+
+/* Age-appropriate visual emphasis, with the same routes and real progress. */
+[data-home-presentation="early"] .atlasRight{background:radial-gradient(ellipse at 85% 15%,color-mix(in srgb,#ff2399 15%,transparent),transparent 65%),color-mix(in srgb,#5c24ff 6%,var(--color-card))}
+[data-home-presentation="early"] .destinationGeometry{opacity:.55}
+[data-home-presentation="early"] .continue{min-height:76px}
+[data-home-presentation="discovery"] .atlasRight{background:linear-gradient(135deg,color-mix(in srgb,#5c24ff 10%,var(--color-card)),color-mix(in srgb,#ff2399 7%,var(--color-card)))}
+[data-home-presentation="independent"] .atlasRight{background:color-mix(in srgb,var(--color-primary) 5%,var(--color-card))}
+[data-home-presentation="professional"] .destinationGeometry{opacity:.18}
+[data-home-presentation="professional"] .destination h2{max-width:22ch;font-weight:750}
+@media(max-width:700px){
+ [data-home-presentation] .mapBody{grid-template-columns:72px minmax(0,1fr)}
+ [data-home-presentation] .metrics .metric{display:grid;align-items:center}
+}
+@media(min-width:421px) and (max-width:700px){
+ [data-home-presentation] .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ [data-home-presentation] .metrics .metric{grid-template-columns:minmax(0,1fr);align-content:start}
+}
