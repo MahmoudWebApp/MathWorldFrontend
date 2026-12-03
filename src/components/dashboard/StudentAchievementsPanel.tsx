@@ -25,7 +25,8 @@ export function StudentAchievementsPanel({ compact = false }: { compact?: boolea
   const ar = useLocale() === 'ar';
   const reduced = useReducedMotion();
   const { data, isLoading, isError, refetch } = useGetAchievementsQuery(undefined, {
-    refetchOnMountOrArgChange: true,
+    // Match the short revisit window; mutations and auth resets still invalidate.
+    refetchOnMountOrArgChange: 30,
   });
   // The API sends all badges. Availability is an entitlement, not visibility:
   // Free learners must still see Premium milestones, but cannot earn them.

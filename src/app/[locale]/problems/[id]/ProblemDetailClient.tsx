@@ -1,5 +1,6 @@
 "use client";
 import studio from './ProblemStudio.module.css';
+import {journeyPresentation} from '@/lib/studentPresentation';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -220,9 +221,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   // The detail response already contains the authoritative favorite state.
   const [favoriteBusy,setFavoriteBusy]=useState(false);
 
-  const { data: entitlement } = useGetStudentEntitlementQuery(undefined, {
+  const entitlementQuery = useGetStudentEntitlementQuery(undefined, {
     skip: !isAuthenticated || !studentProblem,
   });
+  const entitlement=entitlementQuery.isError?undefined:entitlementQuery.currentData;
   const [revealHint,{isLoading:hintBusy}]=useRevealProblemHintMutation();
   const [hintError,setHintError]=useState(false);
   const [resultDialog,setResultDialog]=useState(false);
@@ -420,7 +422,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const canRetry = localAnswerResult?.CanRetry ?? studentProblem?.CanRetry ?? false;
   const hints=hintData?.ProblemId===problemId?hintData:null;
   async function showNextHint(){
-    if(hintBusy||!studentProblem||!entitlement?.IsPremium||isCorrect)return;
+    if(hintBusy||isSubmitting||!studentProblem||studentProblem.IsSolved||!entitlement?.IsPremium||isCorrect)return;
     setHintError(false);
     try{const value=await revealHint({problemId,Level:(hints?.RevealedCount??0)+1,locale,scope:studentProblem.PracticeScopeId,cycle:studentProblem.PracticeCycleVersion}).unwrap();setHintData(value);}
     catch{setHintError(true);}
@@ -673,13 +675,27 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     points,
   } = problemData;
   const stageAccent = getStageAccent({ Id: stageId, Name: stageName });
+  const presentation=learnerWorkspace&&!selectedTrack.isError&&studentProblem?.PracticeScopeId===trackId?journeyPresentation(selectedTrack.currentData,stageId??undefined,trackId):'standard';
+  const early=presentation==='early';
   if (isAuthenticated && user?.Role === "Student" &&
       (user.CurrentStageId == null || stageId !== user.CurrentStageId)) {
     return <StudentStageAccessNotice selectedStageId={user.CurrentStageId} requestedStageId={stageId} />;
   }
 
+  const hintPanel=studentProblem&&!isCorrect&&!studentProblem.IsSolved&&entitlement?(
+<section data-problem-hints className="mb-5 space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+          <h2 className="font-semibold">{isArabic ? 'تلميحات تساعدك على الحل' : 'Hints to help you solve'}</h2>
+          {!entitlement?.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{isArabic?'تلميحات Premium':'Premium hints'}</button></LockedPremiumDialog> : <>
+            {hints?.Available===false&&<p className="text-sm text-muted-foreground">{isArabic?'لا توجد تلميحات لهذه المسألة بعد.':'Hints are not yet available for this problem.'}</p>}
+            {hints?.Hints.map(h=><div key={h.Level} className="rounded-xl border bg-background p-3"><p className="mb-1 text-sm font-semibold">{isArabic?'التلميح':'Hint'} {h.Level}</p><RichText text={h.Text} isArabic={isArabic} className="text-sm leading-relaxed"/></div>)}
+            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" data-reveal-hint disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?(isArabic?'جارٍ التحميل…':'Loading…'):(isArabic?'عرض التلميح':'Reveal hint')+' '+((hints?.RevealedCount??0)+1)}</button>}
+            {hintError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر عرض التلميح. حاول مجدداً.':'Could not reveal hint. Please retry.'}</p>}
+          </>}
+          <p className="text-xs text-muted-foreground">{isArabic?'الإجابة وطريقة الحل تظهران بعد الحل الصحيح لجميع الطلاب.':'The answer and solution appear after a correct solve for all learners.'}</p>
+        </section>
+  ):null;
   return (
-    <div data-problem-studio={learnerWorkspace ? "student" : undefined} className={learnerWorkspace ? studio.workspace : "container mx-auto px-4 py-8 md:px-16 lg:px-24"} style={learnerWorkspace ? { "--problem-stage-accent": stageAccent } as React.CSSProperties : undefined}>{fileProgress.modal}
+    <div data-problem-studio={learnerWorkspace ? "student" : undefined} data-solve-presentation={learnerWorkspace?presentation:undefined} className={learnerWorkspace ? studio.workspace : "container mx-auto px-4 py-8 md:px-16 lg:px-24"} style={learnerWorkspace ? { "--problem-stage-accent": stageAccent } as React.CSSProperties : undefined}>{fileProgress.modal}
       <Breadcrumbs
         surface
         className="mb-6"
@@ -711,7 +727,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
       <div className={learnerWorkspace ? studio.context : "mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4"}>
         <div className="min-w-0 flex-1">
-          <h1 className={learnerWorkspace ? studio.kicker : "sr-only"}>{isArabic ? 'نص المسألة' : 'Problem statement'}</h1>
+          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{isArabic?'حل المسألة':'Solve the problem'}</h1>
 
           <div
             className="flex min-w-0 flex-wrap items-center justify-start gap-2"
@@ -820,7 +836,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
           {activeTab === "question" && (
             <div className={learnerWorkspace ? studio.questionBody : "p-6"}>
-              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span dir="ltr">03 / ∞</span></div>}
+              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span>{isArabic?'نص المسألة':'Problem statement'}</span></div>}
               <RichText
                 text={questionText}
                 isArabic={isArabic}
@@ -922,9 +938,10 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     </div>
                   )}
 
+                  {learnerWorkspace&&canAnswer&&hintPanel}
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
-                      {learnerWorkspace && <p className={studio.answerHint}>{isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking."}</p>}
+                      {learnerWorkspace && <p className={studio.answerHint}>{early?(isArabic?'اختر الإجابة الصحيحة':'Choose the correct answer'):(isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking.")}</p>}
                       <div className="flex flex-wrap items-center justify-end gap-2">
                       <CelebrationSoundToggle ar={isArabic} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={isSubmitting}/>
                       <Button
@@ -947,7 +964,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             <Send className="h-4 w-4 rtl:rotate-180" />
                             {retryMode
                               ? t("problem.submitTrainingAttempt")
-                              : t("problem.submit")}
+                              : early?(isArabic?'تحقق من إجابتي':'Check my answer'):t("problem.submit")}
                           </>
                         )}
                       </Button>
@@ -1020,18 +1037,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           {exportError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.':'Could not prepare the document. Check your access and connection, then retry.'}</p>}
                         </div>}
                       </div>}
-                      {studentProblem && !isCorrect && !studentProblem.IsSolved && entitlement && (
-        <section className="mb-5 space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
-          <h2 className="font-semibold">{isArabic ? 'تلميحات تساعدك على الحل' : 'Hints to help you solve'}</h2>
-          {!entitlement.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{isArabic?'تلميحات Premium':'Premium hints'}</button></LockedPremiumDialog> : <>
-            {hints?.Available===false&&<p className="text-sm text-muted-foreground">{isArabic?'لا توجد تلميحات لهذه المسألة بعد.':'Hints are not yet available for this problem.'}</p>}
-            {hints?.Hints.map(h=><div key={h.Level} className="rounded-xl border bg-background p-3"><p className="mb-1 text-sm font-semibold">{isArabic?'التلميح':'Hint'} {h.Level}</p><RichText text={h.Text} isArabic={isArabic} className="text-sm leading-relaxed"/></div>)}
-            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?(isArabic?'جارٍ التحميل…':'Loading…'):(isArabic?'عرض التلميح':'Reveal hint')+' '+((hints?.RevealedCount??0)+1)}</button>}
-            {hintError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر عرض التلميح. حاول مجدداً.':'Could not reveal hint. Please retry.'}</p>}
-          </>}
-          <p className="text-xs text-muted-foreground">{isArabic?'الإجابة وطريقة الحل تظهران بعد الحل الصحيح لجميع الطلاب.':'The answer and solution appear after a correct solve for all learners.'}</p>
-        </section>
-      )}
+                      {!isCorrect&&hintPanel}
+
                       {inDailyChallenge && (
                         <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
                           <div className="min-w-0 flex-1">

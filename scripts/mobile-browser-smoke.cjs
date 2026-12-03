@@ -148,7 +148,22 @@ if(process.argv.includes('--api')){
      }
      if(ancestry.length>=3)break;
     }
-    const record={tag,url:page.url(),ancestry,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
+    // Inspect only DOM node structure from the first throw frames. A host
+    // mismatch needs the actual neighbouring server tags, not component props.
+    const hostCandidates=[];
+    for(const frame of event.callFrames.slice(0,2)){
+     for(const scope of frame.scopeChain.filter(s=>s.type==='local'||s.type==='closure').slice(0,4)){
+      if(!scope.object.objectId)continue;
+      const props=await cdp.send('Runtime.getProperties',{objectId:scope.object.objectId,ownProperties:true});
+      for(const entry of props.result.filter(p=>p.value?.subtype==='node').slice(0,6)){
+       if(!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(entry.name))continue;
+       const expression='(()=>{try{const n='+entry.name+';const shape=x=>x?{type:x.nodeType,name:x.nodeName}:null;return {node:shape(n),parent:shape(n.parentNode),previous:shape(n.previousSibling),next:shape(n.nextSibling)};}catch{return null;}})()';
+       const v=await cdp.send('Debugger.evaluateOnCallFrame',{callFrameId:frame.callFrameId,expression,returnByValue:true,silent:true});
+       if(v.result.value)hostCandidates.push({frame:frame.functionName,...v.result.value});
+      }
+     }
+    }
+    const record={tag,url:page.url(),ancestry,hostCandidates,frames:event.callFrames.slice(0,5).map(f=>({function:f.functionName,url:f.url,line:f.location.lineNumber,column:f.location.columnNumber}))};
     fs.appendFileSync('mobile-browser-results/hydration-live.jsonl',JSON.stringify(record)+'\n');
     console.error('HYDRATION_FIBER_TRACE',JSON.stringify(record));
    }catch(error){console.error('HYDRATION_TRACE_UNAVAILABLE',String(error.message||error));}
@@ -436,6 +451,8 @@ if(process.argv.includes('--api')){
         const reportTitle=grade.locator('[data-student-grid-header="journey"] h1');
         await reportTitle.waitFor({timeout:15000});
         assert.equal(await reportTitle.textContent(),locale==='ar'?'رحلتي التعليمية':'My Learning Journey');
+        assert.equal(await grade.getAttribute('data-journey-presentation'),'early');
+        assert.equal((await grade.locator('[data-journey-recommendation] a').innerText()).trim(),locale==='ar'?'تدرّب':'Practise');
         assert.equal(await reportTitle.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
         const gradeMetrics=grade.locator('[data-grade-metrics]');
         assert.deepEqual(await gradeMetrics.locator('strong').allTextContents(),['72.7%','70']);
@@ -577,6 +594,10 @@ if(process.argv.includes('--api')){
         const collection=page.locator('[data-practice-collection="errors"]');
         await collection.getByText('Fixture review 105',{exact:true}).waitFor({timeout:15000});
         assert.equal(await collection.locator('article').count(),2);
+        const firstReview=collection.locator('article').first();
+        assert.equal(await firstReview.getByText('Primary',{exact:true}).count(),0,'Current-stage cards should not repeat stage label');
+        assert.equal(await firstReview.getByText('Numbers',{exact:true}).count(),1,'Category must remain visible');
+        assert((await firstReview.locator('a').last().boundingBox()).height>=48,'Review CTA must be a full-size touch target');
         if(width===390)await page.screenshot({path:'mobile-browser-results/'+tag+'-collection.png',fullPage:true,animations:'disabled'});
         const due=collection.locator('button[aria-pressed]').first();
         await due.click();
@@ -648,6 +669,18 @@ if(process.argv.includes('--api')){
         assert.equal(await page.locator('footer').count(),0,'No marketing footer inside dashboard');
         if(width>=1024)assert(await page.locator('[data-student-sidebar]').isVisible(),'Desktop student sidebar');
        }
+       if(path==='/dashboard'){
+        const shortcuts=page.locator('[data-student-shortcuts]');
+        await shortcuts.waitFor({timeout:15000});
+        const journey=shortcuts.locator('a[href$="/dashboard/analytics"]');
+        const favorites=shortcuts.locator('a[href$="/dashboard/favorites"]');
+        assert.equal(await favorites.count(),1,'Favorites remains in shortcuts');
+        const label=journey.locator('[data-shortcut-label]');
+        assert.equal(await label.innerText(),locale==='ar'?'رحلتي':'My journey');
+        assert(await label.evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);return range.getClientRects().length===1&&el.scrollWidth<=el.clientWidth+1;}),'Journey shortcut fits one line');
+        const boxes=await shortcuts.locator('[data-shortcut-label]').evaluateAll(nodes=>nodes.map(el=>({top:el.getBoundingClientRect().top,cardTop:el.closest('a,button').getBoundingClientRect().top})));
+        assert(boxes.every(b=>Math.abs((b.top-b.cardTop)-(boxes[0].top-boxes[0].cardTop))<=1),'Shortcut icons and labels align');
+       }
        if(path==='/dashboard/daily-challenge'){
         const studio=page.locator('[data-competition-studio="challenge"]');
         const progress=studio.locator('[data-challenge-progress]');
@@ -672,6 +705,12 @@ if(process.argv.includes('--api')){
         assert.equal(await scene.locator('a').count(),1,'Only the actual current question is actionable');
         assert.equal(await currentLink.getAttribute('href'),'/'+locale+'/dashboard/problems/203?daily=2026-12-01&stageId=1&step=2');
         assert.equal(await studio.locator('[data-challenge-next] a[href*="daily="]').getAttribute('href'),await currentLink.getAttribute('href'));
+        const primary=studio.locator('[data-challenge-primary]');
+        assert.equal(await primary.count(),1,'One primary challenge CTA');
+        assert.equal((await primary.innerText()).trim(),locale==='ar'?'تابع التحدي':'Continue challenge');
+        assert.equal(await studio.locator('[data-challenge-next] a').count(),1,'No competing journey action in active challenge');
+        assert((await primary.boundingBox()).height>=48,'Accessible primary touch target');
+        assert(!/\bUTC\b/.test(await studio.innerText()),'No technical timezone jargon in the learner interface');
         await currentLink.focus();
         assert(await currentLink.evaluate(el=>document.activeElement===el));
         assert.equal(await scene.locator('[data-state="upcoming"] a,[data-state="correct"] a,[data-state="review"] a').count(),0);
@@ -772,6 +811,8 @@ if(process.argv.includes('--api')){
         await resultButton.waitFor({timeout:15000});
         const studio=page.locator('[data-problem-studio="student"]');
         await studio.waitFor();
+        assert(!((await studio.innerText()).includes('03 / ∞')),'Decorative progress must not imply a real question index');
+        assert.equal((await studio.locator('h1').innerText()).trim(),locale==='ar'?'حل المسألة':'Solve the problem','Canonical solve heading, not internal title');
         const options=studio.locator('[data-problem-options] label');
         assert.equal(await options.count(),2,'Historical problem fixture retains two answer options');
         assert.equal(await options.filter({has:page.locator('input[type="radio"]')}).count(),0,'Solved problem cannot be re-answered');
@@ -832,7 +873,11 @@ if(process.argv.includes('--api')){
      assert.equal(await page.getByRole('link',{name:locale==='ar'?lockedTopic.NameAr:lockedTopic.NameEn,exact:true}).count(),0,'Locked card must not expose a practice link');
      if(width>=1280){
       const columns=await locks.first().evaluate(el=>getComputedStyle(el.closest('article').parentElement).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,3,'Wide category grid must have three columns');
+      // This Free fixture is explicitly grade-1. The adaptive early profile
+      // uses two larger columns; access restrictions remain identical.
+      const presentation=page.locator('[data-student-presentation="early"]');
+      assert.equal(await presentation.count(),1,'Grade-one fixture must use early presentation');
+      assert.equal(columns,2,'Wide early-grade grid must have two columns');
      }
      await locks.first().getByRole('button').click();
      await page.getByRole('dialog').waitFor({timeout:10000});
@@ -1000,7 +1045,10 @@ if(process.argv.includes('--api')){
       await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
       const page=await context.newPage();
       const pageErrors=[];
+      // Trace the actual failing architecture viewport, not a later replay.
+      if(locale==='en'&&width===360)await traceHydration(context,page,tag);
       page.on('pageerror',e=>pageErrors.push(e.message));
+      page.on('console',m=>{if(m.type()==='error'&&/hydration|server rendered|Minified React error #418/i.test(m.text()))pageErrors.push(m.text());});
       const response=await page.goto(base+'/'+locale,{waitUntil:'domcontentloaded'});
       assert(response?.ok(),'HTTP '+response?.status());
       const hero=page.locator('[data-architecture-hero]');
@@ -1013,6 +1061,10 @@ if(process.argv.includes('--api')){
       console.log('Hero spacing',tag,JSON.stringify(spacing));
       const join=hero.locator('a.mw-button-secondary');
       const fill=hero.locator('a.mw-button-primary');
+      const decorativeIcon=fill.locator('[data-hero-action-icon]');
+      assert.equal(await decorativeIcon.count(),1);
+      assert.equal(await decorativeIcon.getAttribute('tabindex'),null,'Decorative icon must not create another keyboard stop');
+      assert.equal(await decorativeIcon.getAttribute('aria-hidden'),'true');
       assert.equal(await join.innerText(),locale==='ar'?'انضم لنا':'Join us','Marketing entry copy');
       assert((await join.getAttribute('href')).endsWith('/login'),'Guest auth route must remain unchanged');
       for(const action of [join,fill]){
@@ -1727,6 +1779,329 @@ if(process.argv.includes('--api')){
       if(expected)assert.deepEqual(await page.evaluate(()=>window.__celebrationAudio.starts),kind==='answer'?[523.25,659.25,783.99,1046.5]:[261.63,392,523.25,659.25,783.99,1046.5]);
      if(enabled)await page.waitForFunction(()=>window.__celebrationAudio.closed===1);
      assert.deepEqual(incidents,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+
+
+   // UX02: display profiles use only existing track detail; preserve practice access.
+   for(const [code,kind,stageId,profile] of [['grade-1','Grade',1,'early'],['grade-6','grade',1,'discovery'],['grade-12','grade',1,'independent'],['course-fixture','course',4,'professional'],['grade-99','grade',1,'standard'],['unknown','grade',1,'standard']]){
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    const tag='ux02-'+profile+'-'+code;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     await page.route(url=>url.pathname==='/api/learning-tracks/1',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*'}});
+      return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{Success:true,Data:{Track:{...track,Code:code,Kind:kind,StageId:stageId},Categories:[topic],Skills:[],Examples:[]}}});
+     });
+     await page.goto(base+'/en/dashboard/categories',{waitUntil:'domcontentloaded'});
+     const atlas=page.locator('[data-topic-atlas]');
+     await atlas.waitFor({timeout:15000});
+     assert.equal(await atlas.getAttribute('data-student-presentation'),profile);
+     const action=atlas.locator('[data-topic-primary]').first();
+     assert.equal(await action.getAttribute('href'),'/en/dashboard/categories/1/1');
+     assert.equal((await action.innerText()).trim(),({early:'Practise',discovery:'Explore topic',independent:'Start practice'})[profile]??'View problems');
+     assert(await atlas.getByRole('button',{name:'View skills',exact:true}).isVisible());
+     if(['early','discovery','independent'].includes(profile))assert((await action.boundingBox()).height>=48);
+     if(profile==='discovery'||profile==='independent')assert(await atlas.getByText(topic.DescriptionEn,{exact:true}).isVisible());
+     const summary=atlas.locator('[data-topic-summary]');
+     const firstCard=atlas.locator('[data-topic-atlas-card]').first();
+     assert((await summary.boundingBox()).height<160,'Mobile summary must not push practice below the first viewport');
+     assert(await summary.getByRole('progressbar').isVisible(),'Keep actual track progress');
+     if(profile==='early'){
+      const title=firstCard.getByRole('heading',{name:topic.NameEn,exact:true});
+      const headingBox=await title.boundingBox(),cardBox=await firstCard.boundingBox();
+      assert(headingBox.width>cardBox.width*.60,'Early title has a dedicated wide row');
+     }
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // UX07: hints are explicit Premium actions, before any answer submission.
+   for(const tier of ['Premium','Free']){
+    const tag='ux07-hints-'+tier;
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student',tier),url:base}]);
+     const page=await context.newPage();
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+     let posts=0,submissions=0,solutionReads=0;
+     page.on('request',req=>{const p=new URL(req.url()).pathname;if(p==='/api/problems/submit')submissions++;if(p.endsWith('/premium-solution'))solutionReads++;});
+     await page.route(url=>url.pathname==='/api/problems/1',async route=>{
+      const req=route.request();
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      return route.fulfill({headers,json:{Success:true,Data:{...fixture({url:req.url(),headers:req.headers()}),IsSolved:false,HasAttempted:false,WasCorrect:null,SelectedOptionId:null,CorrectOptionId:null,DetailedSolution:null,AttemptCount:0,CanRetry:false,PracticeScopeId:1,PracticeCycleVersion:'fixture-cycle'}}});
+     });
+     await page.route(url=>url.pathname==='/api/problems/1/hints',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      assert.equal(route.request().method(),'POST');
+      const body=route.request().postDataJSON();posts++;
+      assert.equal(body.Level,posts);
+      assert.equal(body.PracticeScopeId,1);
+      assert.equal(body.PracticeCycleVersion,'fixture-cycle');
+      return route.fulfill({headers,json:{Success:true,Data:{ProblemId:1,Available:true,HintCount:2,RevealedCount:posts,Hints:Array.from({length:posts},(_,i)=>({Level:i+1,Text:'Fixture hint '+(i+1)}))}}});
+     });
+     await page.goto(base+'/en/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+     const panel=page.locator('[data-problem-hints]');
+     await panel.waitFor({timeout:15000});
+     assert.equal(posts,0,'No automatic hint reveal');
+     if(tier==='Premium'){
+      const reveal=panel.locator('[data-reveal-hint]');
+      await reveal.click();
+      await panel.getByText('Fixture hint 1',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await panel.getByText('Fixture hint 2',{exact:true}).count(),0);
+      await reveal.click();
+      await panel.getByText('Fixture hint 2',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await reveal.count(),0);
+      assert.equal(posts,2);
+     }else{
+      assert.equal(await panel.locator('[data-reveal-hint]').count(),0);
+      await panel.getByRole('button',{name:'Premium hints'}).click();
+      await page.getByRole('dialog').waitFor();
+      assert.equal(posts,0);
+     }
+     assert.equal(submissions,0);
+     assert.equal(solutionReads,0);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // UX06: one basic recommendation, direct existing practice route, no protected report reads.
+   for(const [locale,legacy] of [['ar',false],['en',true]]){
+    const tag='ux06-basic-'+locale+(legacy?'-legacy':'-track');
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student','Free'),url:base}]);
+     const page=await context.newPage();
+     const protectedReads=[];
+     page.on('request',req=>{if(/\/api\/users\/(current-grade-report|premium-analytics)/.test(new URL(req.url()).pathname))protectedReads.push(req.url());});
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     const response=(route,Data)=>route.fulfill({headers,json:{Success:true,Data}});
+     await page.route(url=>url.pathname==='/api/users/journey',route=>response(route,{StageId:1,TrackId:legacy?null:1,NameAr:track.NameAr,NameEn:track.NameEn,TotalProblems:20,SolvedProblems:2,TotalPoints:20,Categories:[
+       {CategoryId:1,NameAr:'الأعداد',NameEn:'Numbers',TotalProblems:10,SolvedProblems:2,AttemptedProblems:3,IsLocked:false,MasteredProblems:1},
+       {CategoryId:2,NameAr:'الهندسة',NameEn:'Geometry',TotalProblems:10,SolvedProblems:0,AttemptedProblems:0,IsLocked:true,MasteredProblems:0}
+     ]}));
+     if(legacy)await page.route(url=>url.pathname==='/api/users/learning-track',route=>response(route,{Enabled:false,StageId:1,TrackId:null,Track:null}));
+     await page.goto(base+'/'+locale+'/dashboard/analytics',{waitUntil:'domcontentloaded'});
+     const root=page.locator('[data-basic-journey]');
+     await root.locator('[data-journey-recommendation]').waitFor({timeout:15000});
+     const expected='/'+locale+(legacy?'/dashboard/problems?stageId=1&categoryId=1':'/dashboard/categories/1/1');
+     assert.equal(await root.locator('[data-journey-recommendation] a').getAttribute('href'),expected);
+     assert.equal(await page.getByRole('heading',{name:locale==='ar'?'خطوتك التالية':'Your next step',exact:true}).count(),1);
+     assert.equal(await root.locator('[data-locked="true"] a').count(),0);
+     await page.locator('[data-basic-journey-actions] a[href*="error-notebook"]').waitFor({timeout:15000});
+     assert.deepEqual(protectedReads,[]);
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // UX05: independent local fixtures cover daily entry/terminal/invalid/locked states.
+   for(const [locale,scenario] of [['ar','new'],['en','complete'],['ar','empty'],['en','wrong-stage'],['ar','duplicate'],['en','error'],['ar','free']]){
+    const tag='ux05-'+locale+'-'+scenario;
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light',reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student',scenario==='free'?'Free':'Premium'),url:base}]);
+     const page=await context.newPage();
+     let reads=0;
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'};
+     await page.route(url=>url.pathname==='/api/users/daily-challenge',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+      reads++;
+      if(scenario==='error')return route.fulfill({status:503,headers,json:{Success:false,Message:'Fixture unavailable'}});
+      const Problems=scenario==='empty'?[]:[0,1,2].map((i)=>({Id:scenario==='duplicate'?201:201+i,CategoryId:1,TitleAr:'مسألة '+i,TitleEn:'Question '+i,Points:10,IsAnswered:scenario==='complete',IsSolved:scenario==='complete'&&i<2}));
+      return route.fulfill({headers,json:{Success:true,Data:{DateUtc:'2026-12-03',StageId:scenario==='wrong-stage'?2:1,TrackId:1,Total:5,Completed:0,Correct:0,Problems}}});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/daily-challenge',{waitUntil:'domcontentloaded'});
+     const root=page.locator('[data-competition-studio="challenge"]');
+     await root.waitFor({timeout:15000});
+     const primary=root.locator('[data-challenge-primary]');
+     if(scenario==='new'){
+      await primary.waitFor({timeout:15000});
+      assert.equal((await primary.innerText()).trim(),'ابدأ التحدي');
+      assert.equal(await root.locator('[data-current="true"]').count(),1);
+      assert.equal(await root.locator('[data-challenge-progress]').getByText('0 / 3',{exact:true}).count(),1);
+      assert.equal(await primary.getAttribute('href'),'/ar/dashboard/problems/201?daily=2026-12-03&stageId=1&step=0');
+     }else if(scenario==='complete'){
+      await root.getByText('Challenge complete!',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await root.getByText('2 correct · 1 to review',{exact:true}).count(),1);
+      assert.equal(await root.locator('[data-challenge-progress]').getByText('3 / 3',{exact:true}).count(),1);
+     }else if(scenario==='empty'){
+      const empty=root.locator('[data-challenge-empty]');
+      await empty.getByText('لا توجد مسائل جديدة لتحدي اليوم.',{exact:true}).waitFor({timeout:15000});
+      assert.equal(await root.locator('[data-challenge-progress],[data-expedition="daily"]').count(),0,'Empty inventory must not show a 0/0 progress rail');
+      assert.equal(await empty.locator('a').getAttribute('href'),'/ar/dashboard/analytics');
+     }else if(scenario==='free'){
+      await root.getByText('التحدي من مزايا Premium',{exact:true}).waitFor({timeout:15000});
+      assert.equal(reads,0,'Free account must not request the Premium challenge');
+     }else{
+      await root.getByRole('alert').filter({hasText:locale==='ar'?'تعذر تحميل تحدي اليوم.':'Daily challenge could not load.'}).waitFor({timeout:15000});
+     }
+     if(scenario!=='new')assert.equal(await primary.count(),0,'No playable CTA for terminal or unverified state');
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // UX04 baseline: cold document entry vs same-session client navigation.
+   // Fixed fixture data, no production requests, no auth headers or payloads in the report.
+   for(const [name,path,ready] of [
+     ['badges','/dashboard/achievements','[data-achievement-gallery="full"] [data-badge-state]'],
+     ['errors','/dashboard/error-notebook','[data-practice-collection="errors"] article'],
+     ['topics','/dashboard/categories','[data-topic-atlas-card]'],
+     ['journey','/dashboard/analytics','[data-current-grade-report] [data-journey-station]'],
+     ['daily','/dashboard/daily-challenge','[data-challenge-primary]'],
+   ]){
+    const tag='ux04-'+name;
+    const context=await browser.newContext({viewport:{width:1440,height:900},colorScheme:'light',reducedMotion:'reduce'});
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     if(name==='errors'){
+      const items=[104,105].map((Id,index)=>({Id,Title:'Fixture review '+Id,StageId:1,StageName:'Primary',CategoryId:1,CategoryName:'Numbers',AttemptCount:3,IncorrectAttempts:2,CorrectAttempts:1,MasteryStatus:'NeedsReview',IsArchived:false,NextReviewAt:index===0?'2026-01-01T10:00:00Z':'2027-01-01T10:00:00Z',LastAttemptAt:'2026-01-01T09:00:00Z'}));
+      await page.route(url=>url.pathname==='/api/users/error-notebook',async route=>{
+       const dueOnly=new URL(route.request().url()).searchParams.get('dueOnly')==='true';
+       const rows=dueOnly?items.slice(0,1):items;
+       const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,OPTIONS','access-control-expose-headers':'X-Total-Count,X-Due-Count','x-total-count':String(rows.length),'x-due-count':'1'};
+       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:rows}});
+      });
+     }
+     let sample=null;
+     const inflight=new Map();
+     page.on('request',req=>{
+      const url=new URL(req.url());
+      if(!sample||url.hostname!=='127.0.0.1'||!url.pathname.startsWith('/api/')||req.method()!=='GET')return;
+      const item={path:url.pathname,startMs:Math.round(performance.now()-sample.start),endMs:null,status:null};
+      sample.requests.push(item);inflight.set(req,{item,start:sample.start});
+     });
+     page.on('response',res=>{const row=inflight.get(res.request());if(row)row.item.status=res.status();});
+     page.on('requestfinished',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);inflight.delete(req);}});
+     page.on('requestfailed',req=>{const row=inflight.get(req);if(row){row.item.endMs=Math.round(performance.now()-row.start);row.item.failed=true;inflight.delete(req);}});
+     async function measure(phase,navigate,selector,waitForState){
+      sample={start:performance.now(),requests:[]};
+      await navigate();
+      await page.locator(selector).first().waitFor({state:'visible',timeout:15000});
+      if(waitForState)await waitForState();
+      const readyMs=Math.round(performance.now()-sample.start);
+      // Fixed observation tail includes immediate background refetches, not periodic polling.
+      await page.waitForTimeout(500);
+      const requests=sample.requests.map(row=>({...row}));
+      const counts={};
+      for(const row of requests)counts[row.path]=(counts[row.path]||0)+1;
+      const result={tag,phase,readyMs,observationTailMs:500,apiGetCount:requests.length,counts,waterfall:requests};
+      performanceSamples.push(result);
+      console.log('PERF',JSON.stringify(result));
+      if(name==='badges'&&phase==='warm')assert.equal(counts['/api/users/achievements']??0,0,'Warm badge revisit should reuse the existing result');
+      if(name==='errors'&&['warm','due-filter','all-filter'].includes(phase))assert.equal(counts['/api/users/error-notebook']??0,phase==='due-filter'?1:0,'Notebook reuses successful scoped pages; only the first due filter needs a read');
+      assert(Number.isFinite(readyMs)&&readyMs>=0);
+      sample=null;
+     }
+     const nav=href=>page.locator('[data-student-sidebar] a[href="/en'+href+'"]').click();
+     await measure('cold',()=>page.goto(base+'/en'+path,{waitUntil:'domcontentloaded'}),ready);
+     await nav('/dashboard/settings');
+     await page.waitForURL('**/dashboard/settings');
+     await page.locator('[data-student-grid-header]').first().waitFor({state:'visible'});
+     await measure('warm',()=>nav(path),ready);
+     if(name==='errors'){
+      const collection=page.locator('[data-practice-collection="errors"]');
+      const due=collection.locator('button[aria-pressed]').first();
+      const waitForReviewState=async(dueOnly)=>{
+       await page.waitForFunction(expected=>{
+        const root=document.querySelector('[data-practice-collection="errors"]');
+        if(!root)return false;
+        const rows=Array.from(root.querySelectorAll('article')).filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+        const pressed=root.querySelector('button[aria-pressed]')?.getAttribute('aria-pressed');
+        return pressed===String(expected)&&rows.length===(expected?1:2)&&rows.some(el=>el.textContent.includes('Fixture review 104'))&&rows.some(el=>el.textContent.includes('Fixture review 105'))===!expected;
+       },dueOnly,{timeout:15000});
+      };
+      await measure('due-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 104")',()=>waitForReviewState(true));
+      await measure('all-filter',()=>due.click(),'[data-practice-collection="errors"] article:has-text("Fixture review 105")',()=>waitForReviewState(false));
+     }
+     if(name==='topics'){
+      const practice='[data-topic-practice] a[href*="/dashboard/problems/"]';
+      const openTopic=()=>page.locator('[data-topic-atlas-card] [data-topic-heading-link][href="/en/dashboard/categories/1/1"]').first().click();
+      await measure('practice-first',openTopic,practice);
+      await nav('/dashboard/categories');
+      await page.locator(ready).first().waitFor({state:'visible',timeout:15000});
+      await measure('practice-revisit',openTopic,practice);
+     }
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+   // UX03: exercise the existing selection route with isolated, observable writes.
+   for(const [locale,scenario] of [['ar','same'],['en','different'],['ar','cancel'],['en','empty'],['ar','network'],['en','legacy'],['en','mismatch'],['ar','rejected']]){
+    const context=await browser.newContext({viewport:{width:390,height:844},colorScheme:locale==='ar'?'dark':'light'});
+    const tag='ux03-'+locale+'-'+scenario;
+    try{
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student'),url:base}]);
+     const page=await context.newPage();
+     const writes=[];
+     const nextStage=scenario==='same'||scenario==='cancel'||scenario==='mismatch'||scenario==='rejected'?1:2;
+     const nextTrack=nextStage===1?2:7;
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PUT,OPTIONS'};
+     const data=(route,value,status=200)=>route.fulfill({status,headers,json:status===200?{Success:true,Data:value}:{Success:false,Message:'Fixture request failed'}});
+     await page.route(url=>/^\/api\/(stages\/\d+\/tracks|users\/learning-(stage|track))$/.test(url.pathname),async route=>{
+      const req=route.request(),path=new URL(req.url()).pathname;
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      if(req.method()==='PUT'){
+       const body=req.postDataJSON();
+       writes.push({path,body});
+       if(scenario==='rejected')return data(route,null,503);
+       if(path.endsWith('/learning-stage'))return data(route,{StageId:body.StageId});
+       return data(route,{Enabled:true,StageId:nextStage,TrackId:scenario==='mismatch'?999:body.TrackId});
+      }
+      if(path.endsWith('/learning-stage'))return data(route,{StageId:1,HasSelectedStage:true});
+      if(path.endsWith('/learning-track'))return data(route,{Enabled:true,StageId:1,TrackId:1,Track:track});
+      const stageId=Number(path.split('/')[3]);
+      const row=(id,code)=>({...track,Id:id,StageId:stageId,Code:code,NameAr:'صف '+id,NameEn:'Grade '+id,ProblemsCount:20,FreeProblemsCount:20});
+      if(stageId===2&&scenario==='network')return data(route,null,503);
+      if(stageId===2&&scenario==='legacy')return data(route,{Enabled:false,Items:[]});
+      if(stageId===2&&scenario==='empty')return data(route,{Enabled:true,Items:[]});
+      return data(route,{Enabled:true,Items:stageId===1?[row(1,'grade-1'),row(2,'grade-2')]:[row(7,'grade-7')]});
+     });
+     await page.goto(base+'/'+locale+'/learning-stage',{waitUntil:'domcontentloaded'});
+     await page.locator('[data-stage-choice="1"]').waitFor({timeout:15000});
+     const save=page.locator('[data-stage-save]');
+     await page.locator('[data-stage-choice="'+nextStage+'"]').click();
+     if(scenario==='empty'||scenario==='network'){
+      await page.getByRole('alert').filter({hasText:scenario==='empty'?(locale==='ar'?'لا تتوفر صفوف':'No published grades'):(locale==='ar'?'تعذّر تحميل المسارات':'Could not load learning tracks')}).waitFor({timeout:15000});
+      assert(await save.isDisabled(),'Unavailable catalog must prevent save');
+      assert.deepEqual(writes,[]);
+     }else{
+      if(scenario!=='legacy'){
+       const grade=page.locator('[data-track-choice="'+nextTrack+'"]');
+       await grade.waitFor({timeout:15000});
+       await grade.click();
+       assert.equal(await grade.getAttribute('aria-pressed'),'true');
+      }
+      await page.waitForFunction(()=>!document.querySelector('[data-stage-save]')?.disabled);
+      assert.deepEqual(writes,[],'Choosing without saving must not mutate the account');
+      if(scenario==='cancel'){
+       await page.goto(base+'/'+locale+'/dashboard',{waitUntil:'domcontentloaded'});
+       assert.deepEqual(writes,[]);
+      }else{
+       await save.click();
+       if(scenario==='mismatch'||scenario==='rejected'){
+        await page.locator('[role="alert"]').filter({hasText:/Fixture request failed|Could not save your stage|تعذر حفظ المرحلة/}).waitFor({timeout:15000});
+        assert(page.url().endsWith('/learning-stage'),'Invalid response must not navigate');
+       }else{
+        await page.waitForURL('**/dashboard',{timeout:15000});
+       }
+       assert.deepEqual(writes,[scenario==='legacy'?{path:'/api/users/learning-stage',body:{StageId:2}}:{path:'/api/users/learning-track',body:{TrackId:nextTrack}}]);
+      }
+     }
+     if(scenario==='empty'||scenario==='network'||scenario==='cancel')assert.deepEqual(writes,[]);
+     await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
      console.log('PASS',tag);
     }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
     finally{await context.close();}

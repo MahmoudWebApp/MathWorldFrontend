@@ -69,9 +69,9 @@ export default function LearningStagePage() {
   const catalog=useGetPublishedTracksQuery(effectiveId??0,{skip:effectiveId==null,refetchOnMountOrArgChange:true});
   const previous=useGetTrackSelectionQuery(undefined,{refetchOnMountOrArgChange:true});
   const options=catalog.currentData?.Items??[];
-  const requiresTrack=mandatoryTrack||(catalog.currentData?.Enabled===true&&options.length>0);
+  const requiresTrack=mandatoryTrack||catalog.currentData?.Enabled===true;
   const effectiveTrack=options.find(x=>x.Id===(trackChoice??previous.data?.TrackId))?.Id??null;
-  const checkingTracks=effectiveId!=null&&(catalog.isLoading||catalog.isFetching);
+  const checkingTracks=effectiveId!=null&&(catalog.isLoading||catalog.isFetching||(!catalog.currentData&&!catalog.isError));
   // A 404 from the old API is the only permitted compatibility fallback.
   const catalogUnavailable=catalog.isError&&(mandatoryTrack||(catalog.error as {status?:number})?.status!==404);
 
@@ -81,8 +81,14 @@ export default function LearningStagePage() {
     }
     setError('');
     try {
-      if(requiresTrack&&effectiveTrack!=null) await selectTrack({TrackId:effectiveTrack}).unwrap();
-      else await setLearningStage({ StageId: effectiveId }).unwrap();
+      if(requiresTrack&&effectiveTrack!=null) {
+        const result=await selectTrack({TrackId:effectiveTrack}).unwrap();
+        if(result.TrackId!==effectiveTrack||result.StageId!==effectiveId) throw new Error(copy.submitError);
+      }
+      else {
+        const result=await setLearningStage({ StageId: effectiveId }).unwrap();
+        if(result.StageId!==effectiveId) throw new Error(copy.submitError);
+      }
       // Keep the learner in the private workspace after onboarding or switching stages.
       window.location.assign(`/${locale}/dashboard`);
     } catch (reason) {
@@ -117,6 +123,8 @@ export default function LearningStagePage() {
                     key={stage.Id}
                     type="button"
                     aria-pressed={selected}
+                    disabled={saving||savingTrack}
+                    data-stage-choice={stage.Id}
                     style={{'--stage-accent':getStageAccent(stage)} as import('react').CSSProperties}
                     onClick={() => {setSelectedId(stage.Id);setTrackChoice(null);}}
                     className={[
@@ -148,9 +156,9 @@ export default function LearningStagePage() {
 
             {checkingTracks&&<p className="mt-4 text-sm text-muted-foreground" role="status">{isArabic?'جارٍ تحميل الصفوف والمستويات…':'Loading grades and levels…'}</p>}
             {catalogUnavailable&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'تعذّر تحميل المسارات.':'Could not load learning tracks.'} <button className="underline" onClick={()=>void catalog.refetch()}>{isArabic?'إعادة المحاولة':'Retry'}</button></p>}
-            {mandatoryTrack&&effectiveId!=null&&!checkingTracks&&!catalogUnavailable&&options.length===0&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'لا تتوفر صفوف أو مستويات منشورة لهذه المرحلة حالياً.':'No published grades or levels are available for this stage yet.'}</p>}
+            {requiresTrack&&effectiveId!=null&&!checkingTracks&&!catalogUnavailable&&options.length===0&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'لا تتوفر صفوف أو مستويات منشورة لهذه المرحلة حالياً.':'No published grades or levels are available for this stage yet.'}</p>}
             {requiresTrack&&options.length>0&&<fieldset className="mt-6 space-y-2"><legend className="font-bold">{isArabic?'اختر الصف أو المستوى':'Choose grade or level'}</legend>
-              <div className="grid gap-2 sm:grid-cols-2">{options.map(track=><button type="button" key={track.Id} aria-pressed={effectiveTrack===track.Id} onClick={()=>setTrackChoice(track.Id)} className={'rounded-xl border p-3 text-start '+(effectiveTrack===track.Id?'border-primary bg-primary/10':'bg-card')}><span className="font-semibold">{isArabic?track.NameAr:track.NameEn}</span><GradeAge code={track.Code} ar={isArabic}/><span className="ms-2 text-xs text-muted-foreground">{track.ProblemsCount} {isArabic?'مسألة':'problems'}</span>{track.FreeProblemsCount===0&&<span className="block mt-1 text-xs text-muted-foreground">{isArabic?'التدريب لمشتركي Premium':'Premium practice only'}</span>}</button>)}</div>
+              <div className="grid gap-2 sm:grid-cols-2">{options.map(track=><button type="button" key={track.Id} data-track-choice={track.Id} disabled={saving||savingTrack} aria-pressed={effectiveTrack===track.Id} onClick={()=>setTrackChoice(track.Id)} className={'rounded-xl border p-3 text-start '+(effectiveTrack===track.Id?'border-primary bg-primary/10':'bg-card')}><span className="font-semibold">{isArabic?track.NameAr:track.NameEn}</span><GradeAge code={track.Code} ar={isArabic}/><span className="ms-2 text-xs text-muted-foreground">{track.ProblemsCount} {isArabic?'مسألة':'problems'}</span>{track.FreeProblemsCount===0&&<span className="block mt-1 text-xs text-muted-foreground">{isArabic?'التدريب لمشتركي Premium':'Premium practice only'}</span>}</button>)}</div>
             </fieldset>}
             {error && (
               <p role="alert" className="mt-6 text-center text-sm text-destructive">
@@ -161,6 +169,7 @@ export default function LearningStagePage() {
               <button
                 type="button"
                 onClick={save}
+                data-stage-save
                 disabled={effectiveId == null || saving || savingTrack || checkingTracks || catalogUnavailable || (requiresTrack&&effectiveTrack==null)}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-7 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >

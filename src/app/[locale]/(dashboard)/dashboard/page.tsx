@@ -191,17 +191,17 @@ export default function UserDashboardPage() {
         </section>
       </div>
 
-      <section aria-label={ar ? 'اختصارات' : 'Quick links'} className={styles.shortcuts}>
+      <section aria-label={ar ? 'اختصارات' : 'Quick links'} className={styles.shortcuts} data-student-shortcuts>
         {[
           { href: '/dashboard/favorites', label: ar ? 'المفضلة' : 'Favorites', icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:ar?'مسائلك المحفوظة':'Saved problems' },
           { href: '/dashboard/error-notebook', label: ar ? 'دفتر الأخطاء' : 'Error notebook', icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:ar?'راجع أخطاءك':'Review your mistakes' },
           { href: '/dashboard/leaderboard', label: ar ? 'المتفوقون' : 'Leaderboard', icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:ar?'تقدّمك بين الطلاب':'Your standing among students' },
-          { href: '/dashboard/analytics', label: ar ? 'رحلتي التعليمية' : 'My Learning Journey', icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
+          { href: '/dashboard/analytics', label: ar ? 'رحلتي' : 'My journey', icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
         ].map(item => {
           const cardClass = styles.shortcut;
           const content = <>
             <span className={styles.shortcutIcon+" "+item.tint}><item.icon className="h-6 w-6" aria-hidden="true" /></span>
-            <span className="flex items-center gap-2 text-sm font-bold">
+            <span data-shortcut-label className="flex items-center gap-2 text-sm font-bold">
               {item.label}
               {item.premium && !isPremium && <LockKeyhole className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
             </span>

@@ -8,7 +8,7 @@ import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { Link } from '@/i18n/routing';
-import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, Target, XCircle } from 'lucide-react';
+import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, XCircle } from 'lucide-react';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { useGetDailyChallengeQuery } from '@/store/api/stagesApi';
 import { useGetStudentSubscriptionQuery } from '@/store/api/categoriesApi';
@@ -25,15 +25,21 @@ export default function DailyChallengePage() {
   const { data: selectedStage, isLoading: stageLoading, isError: stageError, refetch: retryStage } =
     useGetLearningStageQuery(undefined, { skip: !student || !isPremium });
   const stageId = selectedStage?.StageId ?? 0;
-  const { currentData: data, isLoading, isFetching, isError, refetch } = useGetDailyChallengeQuery(stageId, {
+  const { currentData: response, isLoading, isFetching, isError, refetch } = useGetDailyChallengeQuery(stageId, {
     skip: !student || !isPremium || stageId <= 0,
     refetchOnMountOrArgChange: 30,
   });
+  // A stale or inconsistent response must not offer a playable destination.
+  const invalidResponse=!!response&&(response.StageId!==stageId||!/^\d{4}-\d{2}-\d{2}$/.test(response.DateUtc)||!Array.isArray(response.Problems)||response.Problems.some(p=>!Number.isSafeInteger(p.Id)||p.Id<=0)||new Set(response.Problems.map(p=>p.Id)).size!==response.Problems.length);
+  const data=!invalidResponse&&!membershipError&&!stageError&&response
+    ? {...response,Problems:response.Problems.map(problem=>({...problem,IsAnswered:problem.IsAnswered||problem.IsSolved}))}
+    : undefined;
   const nextIndex = data?.Problems.findIndex(problem => !problem.IsAnswered) ?? -1;
   const next = nextIndex >= 0 ? data?.Problems[nextIndex] : undefined;
-  const total = data?.Total ?? 0;
-  const completed = data?.Completed ?? 0;
-  const correct = data?.Correct ?? 0;
+  // Match Flutter: counts reflect the actual server-authorized question inventory.
+  const total = data?.Problems.length ?? 0;
+  const completed = data?.Problems.filter(p=>p.IsAnswered||p.IsSolved).length ?? 0;
+  const correct = data?.Problems.filter(p=>p.IsSolved).length ?? 0;
   const challengeDate = data?.DateUtc
     ? new Date(data.DateUtc + 'T12:00:00Z').toLocaleDateString(ar ? 'ar-SY-u-nu-latn' : 'en-GB', {
       day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
@@ -49,7 +55,6 @@ export default function DailyChallengePage() {
       <StudentGridHeader tone="challenge" data-daily-mission title={ar?'تحدي اليوم':'Daily challenge'}
         kicker={<><Crown className="h-4 w-4 mw-reward-icon" aria-hidden="true"/> Premium</>}
         subtitle={ar?'مغامرة جديدة كل يوم':'A new adventure every day'}
-        description={ar?'خطوة واحدة في كل مرة. اكتشف الحل بعد كل إجابة.':'One step at a time. Discover the solution after each answer.'}
         meta={isPremium&&data&&!loading&&!isError?challengeDate:undefined}
         art={<svg viewBox="0 0 180 148" aria-hidden="true">
           <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
@@ -84,7 +89,7 @@ export default function DailyChallengePage() {
         <LockKeyhole className="h-7 w-7 text-primary" aria-hidden="true" />
         <h2 className="text-xl font-extrabold">{ar ? 'التحدي من مزايا Premium' : 'A Premium challenge'}</h2>
         <p className="text-sm leading-7 text-muted-foreground">{ar
-          ? 'التدريب في فئات Free المفتوحة بيضل متاح، والتحدي المتسلسل ميزة للحساب المدفوع.'
+          ? 'يمكنك متابعة التدريب في فئاتك المجانية المفتوحة. تحدي اليوم من مزايا Premium.'
           : 'You can still practise freely in your unlocked topics. The guided daily challenge is a Premium feature.'}</p>
         <LockedPremiumDialog featureName={ar ? 'تحدي اليوم' : 'Daily challenge'}>
           <button type="button" className="min-h-11 mw-button-standard mw-button-primary px-5 py-2.5 font-bold text-primary-foreground">
@@ -104,36 +109,33 @@ export default function DailyChallengePage() {
           {ar ? 'اختيار مرحلتي' : 'Choose my stage'}
         </Link>}
 
-      {isPremium && stageId > 0 && isError && !loading && <div role="alert" className="rounded-2xl border border-destructive/30 p-5">
+      {isPremium && stageId > 0 && (isError||invalidResponse) && !loading && <div role="alert" className="rounded-2xl border border-destructive/30 p-5">
         <p>{ar ? 'تعذر تحميل تحدي اليوم.' : 'Daily challenge could not load.'}</p>
         <button type="button" onClick={() => void refetch()} className="mt-3 mw-button-standard mw-button-secondary border px-4 py-2 font-bold text-primary">
           {ar ? 'إعادة المحاولة' : 'Retry'}
         </button>
       </div>}
 
-      {isPremium && data && !loading && !isError && <>
-        <section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
+      {isPremium && data && !loading && !isError && !invalidResponse && <>
+        {total>0&&<section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              
-              <h2 className="mt-1 text-lg font-extrabold">{ar ? 'محطات تحديك' : 'Your challenge stations'}</h2>
-            </div>
+            <h2 className="text-lg font-extrabold">{ar ? 'محطات تحديك' : 'Your challenge stations'}</h2>
             <strong className={`text-3xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong>
           </div>
           <div className={studio.expeditionScene} data-expedition="daily"><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
             {data.Problems.map((item, index) => (
               <li key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
-                (item.IsAnswered ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
+                ((item.IsAnswered||item.IsSolved) ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
                   : index === nextIndex ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
-                data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={item.IsAnswered?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
-                  (item.IsAnswered ? item.IsSolved
+                data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={(item.IsAnswered||item.IsSolved)?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
+                  ((item.IsAnswered||item.IsSolved) ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
                     : index === nextIndex ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
-                {index===nextIndex&&!item.IsAnswered?<Link href={questionUrl} className={studio.missionNode} data-current-question-link aria-label={ar?'متابعة المسألة '+(index+1):'Continue question '+(index+1)}>
+                {index===nextIndex&&!(item.IsAnswered||item.IsSolved)?<Link href={questionUrl} className={studio.missionNode} data-current-question-link aria-label={ar?'متابعة المسألة '+(index+1):'Continue question '+(index+1)}>
                   <span className={studio.stepNumber}>{index+1}</span><Play data-portal-current-indicator className="h-4 w-4 fill-current" aria-hidden="true"/>
                 </Link>:<span className={studio.missionNode} aria-hidden="true"><span className={studio.stepNumber}>{index+1}</span>
-                  {item.IsAnswered?item.IsSolved?<CheckCircle2 size={16}/>:<XCircle size={16}/>:<Circle size={14}/>}
+                  {(item.IsAnswered||item.IsSolved)?item.IsSolved?<CheckCircle2 size={16}/>:<XCircle size={16}/>:<Circle size={14}/>}
                 </span>}
               </li>
             ))}
@@ -141,12 +143,12 @@ export default function DailyChallengePage() {
           {isFetching && <span role="status" className="mt-2 block text-xs text-muted-foreground">
             {ar ? 'تحديث النتائج…' : 'Refreshing progress…'}
           </span>}
-        </section>
+        </section>}
 
-        <JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered)}/>
-        {total === 0 ? <section className="space-y-4 rounded-2xl border bg-card p-6">
+        {total>0&&<JourneyMilestone kind="challenge" ar={ar} scope={data.DateUtc+':'+stageId+':'+(data.TrackId??0)} complete={total>0&&completed===total&&data.Problems.length===total&&data.Problems.every(p=>p.IsAnswered||p.IsSolved)}/>}
+        {total === 0 ? <section data-challenge-empty className="space-y-4 rounded-2xl border bg-card p-6">
           <CircleAlert className="h-8 w-8 text-primary" aria-hidden="true" />
-          <h2 className="text-xl font-extrabold">{ar ? 'ما في مسائل جديدة للتحدي' : 'No new eligible questions'}</h2>
+          <h2 className="text-xl font-extrabold">{ar ? 'لا توجد مسائل جديدة لتحدي اليوم.' : 'No new eligible questions'}</h2>
           <p className="text-sm text-muted-foreground">{ar
             ? 'يمكنك متابعة التدريب في رحلتك التعليمية.'
             : 'You can continue practising in your learning journey.'}</p>
@@ -154,32 +156,18 @@ export default function DailyChallengePage() {
             {ar ? 'تابع رحلتك' : 'Continue your journey'}
           </Link>
         </section> : next ? <section data-challenge-next className={`${studio.field} ${studio.missionNext} space-y-4`}>
-          <span className="inline-flex items-center gap-2 text-sm font-bold text-primary">
-            <Target className="h-4 w-4" aria-hidden="true" />
-            {ar ? 'المسألة ' + (nextIndex + 1) + ' من ' + total : 'Question ' + (nextIndex + 1) + ' of ' + total}
-          </span>
-          <h2 className="text-xl font-extrabold leading-8"><ProblemTitle text={ar ? next.TitleAr : next.TitleEn}/></h2>
-          <p className="text-sm leading-7 text-muted-foreground">{ar
-            ? 'جاهز؟ اكتشف المسألة التالية وأكمل مغامرتك.'
-            : 'Ready? Discover your next question and continue the adventure.'}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={questionUrl} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#b91c1c] px-6 py-3 font-bold text-white hover:bg-[#991b1b]">
-              <BookOpen className="h-5 w-5" aria-hidden="true" />
-              {completed ? (ar ? 'متابعة التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
-            </Link>
-            <Link href="/dashboard/analytics" className="inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 py-3 text-sm font-bold">
-              {ar ? 'رحلتي التعليمية' : 'My Learning Journey'}
-            </Link>
-          </div>
+          <h2 className="text-lg font-bold leading-7"><ProblemTitle text={ar ? next.TitleAr : next.TitleEn}/></h2>
+          <Link data-challenge-primary href={questionUrl} className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#b91c1c] px-5 py-3 font-bold text-white hover:bg-[#991b1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500">
+            <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {completed ? (ar ? 'تابع التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
+          </Link>
         </section> : <section className="space-y-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
           <CheckCircle2 className="h-10 w-10 text-emerald-600" aria-hidden="true" />
           <h2 className="text-2xl font-extrabold">{ar ? 'أنهيت تحدي اليوم!' : 'Challenge complete!'}</h2>
           <p className="font-bold">{ar
             ? correct + ' إجابات صحيحة · ' + (completed - correct) + ' تحتاج مراجعة'
             : correct + ' correct · ' + (completed - correct) + ' to review'}</p>
-          <p className="text-sm text-muted-foreground">{ar
-            ? 'المسائل اللي أخطأت فيها بتلاقيها بدفتر الأخطاء. تحدي جديد باليوم التالي بتوقيت UTC.'
-            : 'Review incorrect questions in your error notebook. A new challenge arrives the next UTC day.'}</p>
+          <p className="text-sm text-muted-foreground">{ar ? 'تحدٍ جديد غداً!' : 'A new challenge tomorrow!'}</p>
           <div className="flex flex-wrap gap-2">
             <Link href="/dashboard/error-notebook" className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 font-bold">
               {ar ? 'دفتر الأخطاء' : 'Error notebook'}

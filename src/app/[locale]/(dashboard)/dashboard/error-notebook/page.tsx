@@ -20,7 +20,6 @@ import { Link } from '@/i18n/routing';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
-import { StageIconBadge } from '@/components/stages/StageIconBadge';
 import {
   type ErrorNotebookProblem,
   useGetErrorNotebookPageQuery,
@@ -124,16 +123,8 @@ export default function ErrorNotebookPage() {
         <div className={design.reviewGrid}>
           {visibleProblems.map((problem) => (
             <article key={problem.Id} className={design.reviewEntry}>
-                <div className="p-5">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary" className="gap-1.5">
-                      <StageIconBadge
-                        stage={{ Id: problem.StageId, Name: problem.StageName }}
-                        size="xs"
-                        className="border-0 bg-background/35 shadow-none"
-                      />
-                      {problem.StageName}
-                    </Badge>
+                <div className={design.reviewBody}>
+                  <div className="mb-2 flex flex-wrap items-center gap-2">
                     <Badge variant="outline">{problem.CategoryName}</Badge>
                     <Badge
                       className={
@@ -161,7 +152,7 @@ export default function ErrorNotebookPage() {
                       </p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-xl font-bold text-red-600">
+                      <p className="text-xl font-bold text-red-700 dark:text-red-300">
                         {problem.IncorrectAttempts}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -169,7 +160,7 @@ export default function ErrorNotebookPage() {
                       </p>
                     </div>
                     <div className="text-sm">
-                      <p className="text-xl font-bold text-green-600">
+                      <p className="text-xl font-bold text-green-700 dark:text-green-300">
                         {problem.CorrectAttempts}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -178,7 +169,7 @@ export default function ErrorNotebookPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-start gap-2 rounded-lg bg-muted/40 p-3 text-sm">
+                  <div className="mt-3 flex items-start gap-2 rounded-lg bg-muted/40 p-2.5 text-sm">
                     <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <div>
                       <p className="font-medium">{t('errorNotebook.nextReview')}</p>
@@ -190,7 +181,7 @@ export default function ErrorNotebookPage() {
                 </div>
 
                 <div className={design.reviewFooter}>
-                  <Button variant="outline" size="sm" className="border-rose-500/30 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300" asChild>
+                  <Button variant="outline" size="sm" className="min-h-12 w-full rounded-none border-rose-500/30 text-rose-700 hover:bg-rose-500/10 dark:text-rose-300" asChild>
                     <Link href={`/dashboard/problems/${problem.Id}?review=1`}>
                       <BookOpen className="me-2 h-4 w-4" />
                       {t('errorNotebook.practiceNow')}

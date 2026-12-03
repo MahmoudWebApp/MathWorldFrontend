@@ -31,3 +31,9 @@
 
 .workspace[data-practice-collection=favorites] .entry{padding-block:0}
 .list :global(.atlas-problem-card[data-compact-collection=true]){padding-block:8px}
+
+/* UX08 compact review card, retaining all real progress and review metadata. */
+.reviewBody{padding:14px 16px}
+.reviewMetrics{margin-top:12px}
+.reviewMetrics>div{padding:8px 4px}
+.reviewFooter{padding:8px 16px 12px}
