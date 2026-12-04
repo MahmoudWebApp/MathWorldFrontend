@@ -15,15 +15,20 @@ import {useGetCertificatePageQuery,useGetCertificateEligibilityQuery,useIssueCer
 
 export default function CertificatesPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
-  return owner?<CertificateWorkspace key={owner}/>:null;
+  const journey=useGetLearningJourneyQuery(undefined,{skip:!owner,refetchOnMountOrArgChange:true});
+  const j=journey.currentData;
+  if(!owner)return null;
+  if(journey.isFetching||!j)return <MathWorldLoading compact/>;
+  const scope=`${owner}:${j.StageId}:${j.TrackId??0}`;
+  return <CertificateWorkspace key={scope} scope={scope}/>;
 }
-function CertificateWorkspace(){
+function CertificateWorkspace({scope}:{scope:string}){
   const ar=useLocale()==='ar';
   const journey=useGetLearningJourneyQuery(undefined,{refetchOnMountOrArgChange:true});
   const plan=useGetStudentEntitlementQuery(undefined,{refetchOnMountOrArgChange:true});
   const active=journey.currentData?.CertificatesEnabled===true;
   const [page,setPage]=useState(1);
-  const list=useGetCertificatePageQuery(page,{skip:!active,refetchOnMountOrArgChange:true});
+  const list=useGetCertificatePageQuery({page,scope},{skip:!active,refetchOnMountOrArgChange:true});
   const last=Math.max(1,Math.ceil((list.currentData?.Total??0)/5));
   useEffect(()=>{if(list.currentData&&page>last)setPage(last);},[list.currentData,page,last]);
   const j=journey.currentData;
