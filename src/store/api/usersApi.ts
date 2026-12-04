@@ -677,9 +677,9 @@ export const usersApi = createApi({
       query: ({preferences}) => ({url:'/users/email-preferences',method:'PUT',body:preferences}),
     }),
     getCustomExamAvailability: builder.query<{Enabled:boolean},void>({query:()=>'/users/custom-exams/availability',providesTags:['Subscription'],keepUnusedDataFor:0}),
-    getCustomExamSetup: builder.query<CustomExamSetup,string|void>({query:()=>'/users/custom-exams/setup',providesTags:['Subscription'],keepUnusedDataFor:0}),
-    getCustomExams: builder.query<{Items:CustomExamSummary[]},void>({query:()=>'/users/custom-exams',providesTags:['Subscription'],keepUnusedDataFor:0}),
-    getCustomExamPage: builder.query<{Items:CustomExamSummary[];Total:number;Page:number;PageSize:number;HasUnfinished:boolean},number|{page:number;scope:string}>({query:arg=>({url:'/users/custom-exams',params:{page:typeof arg==='number'?arg:arg.page,pageSize:5}}),providesTags:['Subscription'],keepUnusedDataFor:0}),
+    getCustomExamSetup: builder.query<CustomExamSetup,string|void>({query:()=>'/users/custom-exams/setup',providesTags:['Subscription','LearningJourney'],keepUnusedDataFor:0}),
+    getCustomExams: builder.query<{Items:CustomExamSummary[]},void>({query:()=>'/users/custom-exams',providesTags:['Subscription','LearningJourney'],keepUnusedDataFor:0}),
+    getCustomExamPage: builder.query<{Items:CustomExamSummary[];Total:number;Page:number;PageSize:number;HasUnfinished:boolean},number|{page:number;scope:string}>({query:arg=>({url:'/users/custom-exams',params:{page:typeof arg==='number'?arg:arg.page,pageSize:5}}),providesTags:['Subscription','LearningJourney'],keepUnusedDataFor:0}),
     getCustomExam: builder.query<CustomExam,string>({query:id=>'/users/custom-exams/'+encodeURIComponent(id),providesTags:['Subscription'],keepUnusedDataFor:0}),
     startCustomExam: builder.mutation<CustomExam,{RequestId:string;CategoryId:number|null;Count:number;DifficultyLevel:number|null}>({query:body=>({url:'/users/custom-exams/start',method:'POST',body})}),
     answerCustomExam: builder.mutation<CustomExam,{id:string;Position:number;OptionId:number}>({query:({id,...body})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/answer',method:'POST',body})}),
@@ -688,10 +688,10 @@ export const usersApi = createApi({
     deleteCustomExam: builder.mutation<void,string>({query:id=>({url:'/users/custom-exams/'+encodeURIComponent(id),method:'DELETE'})}),
     downloadExamCertificate: builder.mutation<Blob,{id:string;lang:'ar'|'en'}>({query:({id,lang})=>({url:'/users/custom-exams/'+encodeURIComponent(id)+'/certificate',params:{lang},responseHandler:(r:Response)=>r.blob()})}),
     getCertificates: builder.query<CertificateList,void>({
-      query:()=>'/users/certificates',providesTags:['Certificates'],keepUnusedDataFor:0,
+      query:()=>'/users/certificates',providesTags:['Certificates','LearningJourney'],keepUnusedDataFor:0,
     }),
     getCertificatePage: builder.query<CertificateList & {Total:number;Page:number;PageSize:number},number|{page:number;scope:string}>({
-      query:arg=>({url:'/users/certificates',params:{page:typeof arg==='number'?arg:arg.page,pageSize:5}}),providesTags:['Certificates'],keepUnusedDataFor:0,
+      query:arg=>({url:'/users/certificates',params:{page:typeof arg==='number'?arg:arg.page,pageSize:5}}),providesTags:['Certificates','LearningJourney'],keepUnusedDataFor:0,
     }),
     getCertificateEligibility: builder.query<CertificateEligibility,CertificateScope>({
       query:({StageId,TrackId,CategoryId})=>({url:'/users/certificates/eligibility',params:{stageId:StageId,...(TrackId?{trackId:TrackId}:{}),...(CategoryId?{categoryId:CategoryId}:{})}}),
