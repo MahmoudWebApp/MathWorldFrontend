@@ -173,6 +173,12 @@ export default function StudentCategoriesPage() {
               const solvedCount = progress?.SolvedProblems ?? 0;
               const totalCount = progress?.TotalProblems ?? category.ProblemsCount ?? 0;
               const completion = totalCount > 0 ? Math.min(100, Math.round(100 * solvedCount / totalCount)) : 0;
+              const skillsButton = (
+                <CategorySkillsPopover stageId={stageId} category={category} trigger={<button type="button" className="inline-flex min-h-11 min-w-0 w-full items-center justify-center gap-1 rounded-xl border mw-topic-action px-1 py-2 text-xs font-bold" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
+                  <ListChecks className="h-4 w-4" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }} aria-hidden="true" />
+                  {ar ? 'مهارات' : 'Skills'}
+                </button>}/>
+              );
               const card = (
                 <div data-topic-atlas-card className={`${design.topicCard} flex-1`} style={{ "--stage-accent": accent } as import("react").CSSProperties}>
                   <div className={design.cardIndex} aria-hidden="true"><span dir="ltr">{String(index+1).padStart(2,"0")}</span><span className={design.indexRule}/></div>
@@ -183,7 +189,7 @@ export default function StudentCategoriesPage() {
                         ? <StageTopicArtwork src={iconUrl} size={36} accent={accent}/>
                         : <BookOpen className="h-6 w-6" style={{color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))`}} />}
                     </div>
-                    <h2 className="min-w-0 flex-1 self-center break-words text-base font-bold [overflow-wrap:anywhere]" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }}>{name}</h2>
+                    <h2 className="min-w-0 flex-1 self-center break-words text-base leading-[1.4] min-h-[4.2em] font-bold [overflow-wrap:anywhere]" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }}>{name}</h2>
                     {locked && <LockKeyhole className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                   </div>
                   {description && <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground">{description}</p>}
@@ -211,24 +217,25 @@ export default function StudentCategoriesPage() {
                       </span>}
                   </div>
                   {!locked && (
-                    <div className="mt-3 grid grid-cols-1 gap-2 border-t border-border/60 pt-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border/60 pt-3">
                       {empty ? (
                         <span aria-disabled="true" className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-muted px-2 py-2 text-center text-xs font-bold text-muted-foreground">
                           <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          {ar ? 'عرض المسائل' : 'View questions'}
+                          {ar ? 'تدرّب' : 'Practice'}
                         </span>
                       ) : (
                         <Link href={`/dashboard/problems?categoryId=${category.Id}&stageId=${stageId}`}
                           className="flex min-h-11 items-center justify-center gap-1 rounded-xl mw-topic-action-solid px-2 py-2 text-center text-xs font-bold transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                           <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          {ar ? 'عرض المسائل' : 'View questions'}
+                          {ar ? 'تدرّب' : 'Practice'}
                         </Link>
                       )}
+                      {skillsButton}
                       <button type="button" disabled={resetting || !canRestart(category.Id)}
                         title={!canRestart(category.Id)
                           ? (ar ? 'أكمل جميع مسائل الفئة أولاً' : 'Complete every question in the topic first') : undefined}
                         onClick={() => { setResetError(''); setTarget({ scope: 'category', categoryId: category.Id, name, attempted: progress?.AttemptedProblems ?? 0 }); }}
-                        className="flex min-h-11 items-center justify-center gap-1 rounded-xl border mw-topic-action px-2 py-2 text-center text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40">
+                        className="col-span-2 justify-self-end flex min-h-11 items-center justify-center gap-1 rounded-xl border mw-topic-action px-2 py-2 text-center text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40">
                         <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {ar ? 'إعادة التدريب' : 'Restart practice'}
                       </button>
@@ -236,21 +243,13 @@ export default function StudentCategoriesPage() {
                   )}
                 </div>
               );
-              // Skills stay public even when actual problems are Premium
-              // locked. Keep this button outside the paywall trigger.
-              const skillsButton = (
-                <CategorySkillsPopover stageId={stageId} category={category} trigger={<button type="button" className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border mw-topic-action px-3 py-2 text-xs font-bold" style={{ "--stage-accent": accent } as import("react").CSSProperties}>
-                  <ListChecks className="h-4 w-4" style={{ color: `color-mix(in srgb, ${accent} var(--atlas-stage-ink-weight, 100%), var(--color-foreground))` }} aria-hidden="true" />
-                  {ar ? 'عرض المهارات' : 'View skills'}
-                </button>}/>
-              );
               if (locked) return (
                 <article key={category.Id} className="relative isolate flex h-full min-h-52 flex-col overflow-hidden bg-card">
                   <div inert className="flex flex-1 flex-col gap-2">{card}{skillsButton}</div>
                   <LockedCategoryOverlay name={name} accent={accent}/>
                 </article>
               );
-              return <div key={category.Id} className={empty ? 'flex h-full min-w-0 flex-col bg-card opacity-75' : 'flex h-full min-w-0 flex-col bg-card'}>{card}{skillsButton}</div>;
+              return <div key={category.Id} className={empty ? 'flex h-full min-w-0 flex-col bg-card opacity-75' : 'flex h-full min-w-0 flex-col bg-card'}>{card}</div>;
             })}
           </div>
         </>
