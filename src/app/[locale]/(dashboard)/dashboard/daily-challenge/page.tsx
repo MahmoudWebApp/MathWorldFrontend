@@ -1,14 +1,13 @@
 'use client';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
-import {StudentMathScene} from '@/components/dashboard/StudentMathScene';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
 
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { useLocale } from 'next-intl';
 import { useSelector } from 'react-redux';
 import { Link } from '@/i18n/routing';
-import { BookOpen, CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, XCircle } from 'lucide-react';
+import { CheckCircle2, CircleAlert, Circle, Crown, LockKeyhole, Play, XCircle } from 'lucide-react';
 import { LockedPremiumDialog } from '@/components/premium/LockedPremiumDialog';
 import { useGetDailyChallengeQuery } from '@/store/api/stagesApi';
 import { useGetStudentSubscriptionQuery } from '@/store/api/categoriesApi';
@@ -118,18 +117,18 @@ export default function DailyChallengePage() {
 
       {isPremium && data && !loading && !isError && !invalidResponse && <>
         {total>0&&<section data-challenge-progress className={`${studio.field} ${studio.expedition}`}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">{ar ? 'تقدمك اليوم' : 'Today’s progress'}</h2>
-            <strong className={`text-xl font-extrabold tabular-nums ${studio.challengeTitle}`} dir="ltr">{completed} / {total}</strong><div className={studio.sceneTile}><StudentMathScene scene="challenge" progress={isPremium&&!loading&&!isError&&!invalidResponse&&total>0?completed/total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
-          <circle cx="90" cy="74" r="61" fill="none" stroke="#fff" strokeOpacity=".2" strokeDasharray="3 5"/>
-          <circle cx="90" cy="74" r="43" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
-          <circle cx="90" cy="74" r="28" fill="none" stroke="#fca5a5" strokeWidth="1.5"/>
-          <path d="M90 13 143 44 143 104 90 135 37 104 37 44Z" fill="none" stroke="#fecaca" strokeOpacity=".5"/>
-          <path d="M64 96 114 46 M97 46H114V63" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
-          <circle cx="90" cy="74" r="6" fill="#fff"/><circle cx="151" cy="31" r="4" fill="#F5C518"/>
-        </svg>}/></div>
+          <div className={studio.dailyProgressHeading}>
+            <div className="min-w-0">
+              <h2 className="text-lg font-extrabold">{ar ? 'تقدمك اليوم' : 'Today’s progress'}</h2>
+              <p className="text-sm text-muted-foreground">{completed===total?(ar?'أحسنت!':'Well done!'):completed===0?(ar?'جاهز للمغامرة؟':'Ready for an adventure?'):(ar?'خطوة أقرب إلى الهدف!':'One step closer!')}</p>
+            </div>
+            <strong className={studio.dailyProgressCount} dir="ltr">{completed} / {total}</strong>
           </div>
-          <div className={studio.expeditionScene} data-expedition="daily"><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
+          <progress className={studio.dailyProgressBar} value={completed} max={total} aria-label={ar?'تقدمك اليوم':'Today’s progress'}/>
+          <div className={studio.expeditionScene} data-expedition="daily"><div className={studio.dailyTrail}>
+          <svg className={studio.dailyTrailLine} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={data.Problems.map((_,i)=>((i+.5)*1000/total)+','+(i%2===0?36:64)).join(' ')} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
             {data.Problems.map((item, index) => (
               <li key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
                 ((item.IsAnswered||item.IsSolved) ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
@@ -146,9 +145,9 @@ export default function DailyChallengePage() {
                 </span>}
               </li>
             ))}
-          </ol></div>
-          {next&&<div data-challenge-next className="pt-2"><Link data-challenge-primary href={questionUrl} className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#b91c1c] px-5 py-3 font-bold text-white hover:bg-[#991b1b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-500">
-            <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+          </ol></div></div>
+          {next&&<div data-challenge-next className="pt-2"><Link data-challenge-primary href={questionUrl} className={studio.dailyStart}>
+            <Play className="h-5 w-5 shrink-0 fill-current" aria-hidden="true" />
             {completed ? (ar ? 'تابع التحدي' : 'Continue challenge') : (ar ? 'ابدأ التحدي' : 'Start challenge')}
           </Link></div>}
           {isFetching && <span role="status" className="mt-2 block text-xs text-muted-foreground">
