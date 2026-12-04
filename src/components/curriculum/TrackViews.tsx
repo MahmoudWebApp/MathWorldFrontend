@@ -126,7 +126,6 @@ export function StudentTrackWorkspace({trackId,categoryId}:{trackId:number;categ
   const presentation=studentPresentation(data.Track);
   const early=presentation==='early';
   const professional=presentation==='professional';
-  const discovery=presentation==='discovery';
   const independent=presentation==='independent';
   const topicAction=ar?'تدرّب':'Practice';
   const byId=new Map(stats.Categories.map(c=>[c.CategoryId,c]));
