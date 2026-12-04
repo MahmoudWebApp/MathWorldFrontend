@@ -183,7 +183,7 @@ if(process.argv.includes('--api')){
      if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
      const page=await context.newPage();
      const pageErrors=[];
-     if(role==='public'&&locale==='en')await traceHydration(context,page,[locale,width,scheme,role].join('-'));
+     if(locale==='en'&&(role==='public'||(role==='Student'&&width===390&&scheme==='light')))await traceHydration(context,page,[locale,width,scheme,role].join('-'));
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
      const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
@@ -1828,9 +1828,12 @@ if(process.argv.includes('--api')){
      assert.equal(await atlas.getAttribute('data-student-presentation'),profile);
      const action=atlas.locator('[data-topic-primary]').first();
      assert.equal(await action.getAttribute('href'),'/en/dashboard/categories/1/1');
-     assert.equal((await action.innerText()).trim(),({early:'Practise',discovery:'Explore topic',independent:'Start practice'})[profile]??'View problems');
-     assert(await atlas.getByRole('button',{name:'View skills',exact:true}).isVisible());
-     if(['early','discovery','independent'].includes(profile))assert((await action.boundingBox()).height>=48);
+     assert.equal((await action.innerText()).trim(),'Practice','Unified practice label on paired category cards');
+     const skills=atlas.locator('[data-topic-skills]').first();
+     assert.equal((await skills.innerText()).trim(),'Skills');
+     const actionBox=await action.boundingBox(),skillsBox=await skills.boundingBox();
+     assert(actionBox.height>=48&&skillsBox.height>=48,'Both topic actions retain accessible touch targets');
+     assert(Math.abs(actionBox.y-skillsBox.y)<2&&Math.abs(actionBox.width-skillsBox.width)<2,'Paired controls align and have equal width');
      if(profile==='discovery'||profile==='independent')assert(await atlas.getByText(topic.DescriptionEn,{exact:true}).isVisible());
      const summary=atlas.locator('[data-topic-summary]');
      const firstCard=atlas.locator('[data-topic-atlas-card]').first();
@@ -1839,7 +1842,8 @@ if(process.argv.includes('--api')){
      if(profile==='early'){
       const title=firstCard.getByRole('heading',{name:topic.NameEn,exact:true});
       const headingBox=await title.boundingBox(),cardBox=await firstCard.boundingBox();
-      assert(headingBox.width>cardBox.width*.60,'Early title has a dedicated wide row');
+      assert(headingBox.width<=cardBox.width&&headingBox.height>0,'Early title remains visible inside its card');
+      assert(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Early title does not overflow its dedicated row');
      }
      await page.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
      console.log('PASS',tag);
@@ -2045,6 +2049,24 @@ if(process.argv.includes('--api')){
         try{
          await page.goto(base+'/en'+path,{waitUntil:'domcontentloaded'});
          await page.locator(ready).first().waitFor({timeout:15000});
+         if(kind==='challenge'){
+          const progress=page.locator('[data-challenge-progress]');
+          const trail=progress.locator('[data-expedition="daily"]');
+          assert.equal(await progress.locator('[data-student-math-scene]').count(),0,'Removed separate decorative tile must not return');
+          const meter=progress.getByRole('progressbar');
+          assert(await meter.isVisible());
+          assert.equal(await meter.evaluate(el=>el.value),2);
+          assert.equal(await meter.evaluate(el=>el.max),5);
+          assert.equal(await trail.locator('li').count(),5);
+          assert.equal(await trail.locator('svg polyline').count(),1);
+          const rects=await trail.locator('li').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y};}));
+          assert(rects[0].y<rects[1].y&&rects[1].y>rects[2].y,'Stations form a staggered adventure path');
+          assert.equal(await trail.locator('a').count(),1,'Only current station navigates');
+          assert((await progress.locator('[data-challenge-primary]').boundingBox()).height>=48);
+          await progress.screenshot({path:'mobile-browser-results/'+tag+'.png',animations:'disabled'});
+          console.log('PASS',tag);
+          continue;
+         }
          const scene=page.locator('[data-student-math-scene="'+kind+'"]');
          await scene.waitFor({timeout:15000});
          assert.equal(await scene.count(),1);

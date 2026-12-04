@@ -36,9 +36,13 @@ assert.match(card, /<DirectionalArrow direction="forward"/, 'Problem open action
 assert.match(card, /problem\.IsSolved\s*\?\s*\(/, 'Solved status must use server-owned progress');
 
 const categoryCard = categories.slice(categories.indexOf('const card = ('));
-assert.match(categoryCard, /'عرض المسائل'/, 'Category card must show View questions');
+assert.match(categoryCard,/grid-cols-2[^\n]*[\s\S]*?\{skillsButton\}/,'Practice and skills share the card action grid');
+const trackTopics=read('src/components/curriculum/TrackViews.tsx');
+assert.match(trackTopics,/studentTopicActions/);
+assert.match(trackTopics,/data-topic-skills/);
+assert.match(categoryCard, /'تدرّب'/, 'Category card must show Practice');
 assert.match(categoryCard, /'إعادة التدريب'/, 'Category card must show Restart practice');
-assert.ok(categoryCard.indexOf("'عرض المسائل'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
+assert.ok(categoryCard.indexOf("'تدرّب'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
 assert.match(categoryCard, /disabled=\{resetting \|\| !canRestart\(category.Id\)\}/, 'Restart must be disabled until topic completion');
 assert.match(categories, /p\?\.TotalProblems===total&&p\.SolvedProblems===total/, 'Require completion of every problem, not just an attempt');
 assert.match(categories, /<Dialog open=\{!!target\}/, 'Restart must require confirmation');
@@ -199,7 +203,11 @@ assert.match(examPage,/<Pagination page=\{historyPage\} pageSize=\{5\}/);
 assert.match(certPage,/<Pagination page=\{page\} pageSize=\{5\}/);
 assert.match(certPage,/const lang=ar\?'ar':'en'/);
 assert.doesNotMatch(certPage,/PDF العربية|PDF English|\(\['ar','en'\] as const\)/);
-assert.match(certPage,/return owner\?<CertificateWorkspace key=\{owner\}/);
+assert.match(certPage,/const scope=\x60\$\{owner\}:\$\{j\.StageId\}:\$\{j\.TrackId\?\?0\}\x60/);
+assert.match(certPage,/CertificateWorkspace key=\{scope\} scope=\{scope\}/);
+assert.match(certPage,/useGetCertificatePageQuery\(\{page,scope\}/);
+assert.match(examPage,/ExamWorkspace key=\{scope\} scope=\{scope\}/);
+assert.match(examPage,/useGetCustomExamPageQuery\(\{page:historyPage,scope\}/);
 assert.match(certPage,/URL\.revokeObjectURL\(preview\.url\)/);
 console.log('PASS: server-paged exams and certificates, account-keyed previews and current-locale export.');
 

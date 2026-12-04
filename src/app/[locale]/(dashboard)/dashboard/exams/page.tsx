@@ -16,7 +16,7 @@ import { PopoverConfirm } from '@/components/ui/PopoverConfirm';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/Dialog';
 import { LatexPreview } from '@/components/ui/LatexPreview';
 import { RichText } from '@/components/ui/RichText';
-import { useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamPageQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDeleteCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
+import { useGetLearningJourneyQuery,useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamPageQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDeleteCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
 
 function MathText({value}:{value:string}) {
   const ar=useLocale()==='ar';
@@ -27,16 +27,24 @@ const deleteButton='mw-button-standard mw-button-semantic inline-flex min-h-12 i
 const btn='mw-button-standard mw-button-semantic min-h-11 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 export default function ExamsPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
-  return owner?<ExamWorkspace key={owner}/>:null;
+  const stage=useSelector((s:RootState)=>s.auth.user?.CurrentStageId);
+  const ar=useLocale()==='ar';
+  const journey=useGetLearningJourneyQuery(undefined,{skip:!owner,refetchOnMountOrArgChange:true});
+  const j=journey.currentData;
+  if(!owner)return null;
+  if(journey.isError)return <button type="button" onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>;
+  if(!j||(stage!=null&&j.StageId!==stage))return <MathWorldLoading compact/>;
+  const scope=`${owner}:${j.StageId}:${j.TrackId??0}`;
+  return <ExamWorkspace key={scope} scope={scope}/>;
 }
-function ExamWorkspace(){
+function ExamWorkspace({scope}:{scope:string}){
   const ar=useLocale()==='ar';
   const tr=(a:string,e:string)=>ar?a:e;
   const entitlement=useGetStudentEntitlementQuery();
   const premium=entitlement.currentData?.IsPremium===true;
-  const setup=useGetCustomExamSetupQuery(undefined,{skip:!premium,refetchOnMountOrArgChange:true});
+  const setup=useGetCustomExamSetupQuery(scope,{skip:!premium,refetchOnMountOrArgChange:true});
   const [historyPage,setHistoryPage]=useState(1);
-  const history=useGetCustomExamPageQuery(historyPage,{refetchOnMountOrArgChange:true});
+  const history=useGetCustomExamPageQuery({page:historyPage,scope},{refetchOnMountOrArgChange:true});
   const lastHistoryPage=Math.max(1,Math.ceil((history.currentData?.Total??0)/5));
   useEffect(()=>{if(history.currentData&&historyPage>lastHistoryPage)setHistoryPage(lastHistoryPage);},[history.currentData,historyPage,lastHistoryPage]);
   const [load]=useLazyGetCustomExamQuery();
@@ -64,7 +72,7 @@ function ExamWorkspace(){
   async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await action();}catch(e){
     const data=(e as {data?:{Message?:string;message?:string}})?.data;
     const code=data?.Message??data?.message;
-    setError(code==='InsufficientExamProblems'?tr('لا توجد مسائل كافية لهذا العدد.','Not enough questions for this count.'):code==='ActiveExamExists'?tr('استأنف أو ألغِ الامتحان المفتوح أولاً.','Resume or abandon the active exam first.'):code==='ExamScopeChanged'?tr('تغيّر الصف؛ يمكنك إلغاء الامتحان القديم.','Your grade changed; abandon the old exam.'):code==='ExamActive'?tr('لا يمكن حذف امتحان مفتوح.','An active exam cannot be deleted.'):tr('تعذر إكمال الطلب. حاول مجدداً.','Request failed. Please retry.'));
+    setError(code==='InsufficientExamProblems'?tr('لا توجد مسائل كافية لهذا العدد.','Not enough questions for this count.'):code==='ActiveExamExists'?tr('استأنف أو ألغِ الامتحان المفتوح أولاً.','Resume or abandon the active exam first.'):code==='ExamScopeChanged'?tr('هذا الامتحان من مسار آخر. ارجع إلى صفّه أو ألغِه لتبدأ امتحاناً جديداً.','This exam belongs to another learning scope. Return to its grade or abandon it to start a new exam.'):code==='ExamActive'?tr('لا يمكن حذف امتحان مفتوح.','An active exam cannot be deleted.'):tr('تعذر إكمال الطلب. حاول مجدداً.','Request failed. Please retry.'));
   }finally{lock.current=false;setBusy(false);}}
   function selectExam(e:CustomExam){setExam(e);setChosen(null);setReviewPage(1);setShowHistory(true);}
   async function completeIfReady(e:CustomExam){
@@ -72,6 +80,14 @@ function ExamWorkspace(){
     if(e.FinishedAtUtc||e.AbandonedAtUtc||e.Total<=0||e.Answered!==e.Total)return;
     selectExam(await finish(e.Id).unwrap());
     await history.refetch();
+  }
+  async function resume(id:string){
+    let value:CustomExam;
+    try{value=await load(id,false).unwrap();}catch(e){
+      if((e as {status?:number})?.status===409)throw {data:{Message:'ExamScopeChanged'}};
+      throw e;
+    }
+    await completeIfReady(value);
   }
   const hasUnfinished=history.currentData?.HasUnfinished;
   const unfinishedRows=history.currentData?.Items.filter(e=>!e.FinishedAtUtc&&!e.AbandonedAtUtc)??[];
@@ -138,7 +154,8 @@ function ExamWorkspace(){
       </>}
     </section>:!showHistory&&premium&&historyReady&&hasUnfinished?<section data-exam-resume className={studio.field+' space-y-3'}>
       <h2 className="text-xl font-bold">{tr('نكمل؟','Ready to continue?')}</h2>
-      <button type="button" className={btn+' mw-button-primary text-white'} disabled={busy} onClick={()=>{if(unfinishedRows.length===1)void run(async()=>completeIfReady(await load(unfinishedRows[0].Id,false).unwrap()));else{setHistoryPage(1);setShowHistory(true);}}}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>
+      <button type="button" className={btn+' mw-button-primary text-white'} disabled={busy} onClick={()=>{if(unfinishedRows.length===1)void run(async()=>resume(unfinishedRows[0].Id));else{setHistoryPage(1);setShowHistory(true);}}}>{tr('استئناف الامتحان السابق','Resume previous exam')}</button>
+      {unfinishedRows.length===1?<PopoverConfirm onConfirm={()=>cancel(unfinishedRows[0].Id)} title={tr('إلغاء الامتحان السابق','Abandon previous exam')} description={tr('لن تستطيع استئنافه بعد الإلغاء. يمكنك بعدها إنشاء امتحان جديد.','You cannot resume it after abandoning. You can then start a new exam.')} trigger={<button type="button" className={btn+' text-destructive'} disabled={busy}>{tr('إلغاء الامتحان السابق','Abandon previous exam')}</button>}/>:<button type="button" className={btn} disabled={busy} onClick={()=>{setHistoryPage(1);setShowHistory(true);}}>{tr('إدارة الامتحان السابق','Manage previous exam')}</button>}
     </section>:!showHistory&&premium&&(setup.isLoading?<MathWorldLoading compact/>:setup.isError?<p className="rounded-xl border p-4">{tr('الامتحانات غير متاحة حالياً أو لم يتم اختيار صف صالح.','Exams are currently unavailable or no eligible grade is selected.')}</p>:setup.currentData&&<section data-exam-setup className={`${studio.field} ${studio.examForm}`}>
       <header className={studio.examSetupHeading}> <h2 className="text-xl font-black">{ar?setup.currentData.Track.NameAr:setup.currentData.Track.NameEn}</h2><div className={studio.sceneTile}><StudentMathScene scene="exam" progress={exam&&premium&&!exam.AbandonedAtUtc&&exam.Total>0?exam.Answered/exam.Total*100:null} fallback={<svg viewBox="0 0 180 148" aria-hidden="true">
         <path d="M22 116 90 14 158 116Z" stroke="#d8c6ff" strokeOpacity=".4" fill="none" strokeDasharray="4 5"/>
@@ -167,7 +184,7 @@ function ExamWorkspace(){
     </section>)}
     {!exam&&showHistory&&<section className={`${studio.field} space-y-3`}><h2 className="font-bold">{tr('امتحاناتي وشهاداتي','My exams and certificates')}</h2>
       {history.isFetching&&!history.currentData?<MathWorldSkeleton kind="exam" count={5}/>:history.isError?<p>{tr('السجل غير متاح حالياً.','History is currently unavailable.')} <button className={btn} onClick={()=>void history.refetch()}>{tr('إعادة المحاولة','Retry')}</button></p>:history.currentData?.Items.map(e=><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3" key={e.Id}><div><p className="font-semibold">{ar?e.TitleAr:e.TitleEn}</p><p className="text-sm text-muted-foreground">{e.FinishedAtUtc?e.Score+'/'+e.Total:e.AbandonedAtUtc?tr('ملغى','Abandoned'):tr('قيد التنفيذ','In progress')}</p></div><div className="flex flex-wrap gap-2">
-      {!e.AbandonedAtUtc&&(premium||!!e.FinishedAtUtc)&&<button className={btn} disabled={busy} onClick={()=>void run(async()=>completeIfReady(await load(e.Id,false).unwrap()))}>{e.FinishedAtUtc?tr('النتيجة','Result'):tr('استئناف','Resume')}</button>}
+      {!e.AbandonedAtUtc&&(premium||!!e.FinishedAtUtc)&&<button className={btn} disabled={busy} onClick={()=>void run(async()=>resume(e.Id))}>{e.FinishedAtUtc?tr('النتيجة','Result'):tr('استئناف','Resume')}</button>}
       {!e.FinishedAtUtc&&!e.AbandonedAtUtc&&<PopoverConfirm onConfirm={()=>cancel(e.Id)} trigger={<button disabled={busy} className={btn+' text-destructive'}>{tr('إلغاء','Abandon')}</button>}/>}
       {e.CertificateIssued&&<button className={certificateButton} disabled={busy} onClick={()=>download(e.Id)}><FileDown className="h-4 w-4"/>{tr('الشهادة','Certificate')}</button>}
       {(e.FinishedAtUtc||e.AbandonedAtUtc)&&deleteControl(e.Id,e.CertificateIssued)}

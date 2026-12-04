@@ -139,3 +139,26 @@ a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
 .sceneTile svg{max-width:100%;max-height:100%}
 .sceneHeading,.examSetupHeading:has(.sceneTile){display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sceneHeading h2,.examSetupHeading:has(.sceneTile) h2{min-width:0;overflow-wrap:anywhere}
+
+/* Daily progress only: compact adventure, distinct from assessment and practice. */
+.expedition[data-challenge-progress]{--daily-accent:#b91c1c;display:grid;gap:12px;border:1px solid color-mix(in srgb,var(--daily-accent) 18%,var(--color-border));border-radius:16px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--daily-accent) 6%,transparent),transparent 65%),var(--color-card);padding:clamp(16px,2.4vw,24px)}
+.dailyProgressHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dailyProgressCount{white-space:nowrap;font-size:clamp(16px,2vw,20px);color:var(--daily-accent);background:color-mix(in srgb,var(--daily-accent) 9%,var(--color-card));padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+:global(.dark) .dailyProgressCount{color:#fca5a5}
+.dailyProgressBar{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:99px;background:var(--color-muted);overflow:hidden;accent-color:var(--daily-accent)}
+.dailyProgressBar::-webkit-progress-bar{background:var(--color-muted)}.dailyProgressBar::-webkit-progress-value{background:var(--daily-accent);border-radius:99px}.dailyProgressBar::-moz-progress-bar{background:var(--daily-accent);border-radius:99px}
+.dailyTrail{position:relative;max-width:640px;margin-inline:auto;isolation:isolate}
+.dailyTrailLine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:color-mix(in srgb,var(--daily-accent) 48%,var(--color-border))}
+[dir=rtl] .dailyTrailLine{transform:scaleX(-1)}
+.expedition[data-challenge-progress] .missionSteps{height:100px;margin:0;gap:0;align-items:center}
+.expedition[data-challenge-progress] .missionSteps::before{display:none}
+.expedition[data-challenge-progress] .missionStep{max-width:64px;width:calc(100% - 4px);transform:translateY(-14px)}
+.expedition[data-challenge-progress] .missionStep:nth-child(even){transform:translateY(14px)}
+.expedition[data-challenge-progress] .missionNode{min-height:44px;gap:2px}
+.expedition[data-challenge-progress] .missionStep[data-state=correct] .missionNode::after{background:color-mix(in srgb,#16a34a 12%,var(--color-card))}
+.expedition[data-challenge-progress] .missionStep[data-state=review] .missionNode::after{background:color-mix(in srgb,#d97706 12%,var(--color-card))}
+.expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:mission-arrive .35s ease-out both}
+.expedition[data-challenge-progress] [data-challenge-next]{display:flex;justify-content:center;padding:0}
+.dailyStart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:min(100%,260px);padding:10px 24px;border-radius:10px;background:#b91c1c;color:white;font-weight:800;text-decoration:none}
+.dailyStart:hover{background:#991b1b}.dailyStart:focus-visible{outline:2px solid #dc2626;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:none}}
