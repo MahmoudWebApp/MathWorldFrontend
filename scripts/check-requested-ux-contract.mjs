@@ -36,9 +36,13 @@ assert.match(card, /<DirectionalArrow direction="forward"/, 'Problem open action
 assert.match(card, /problem\.IsSolved\s*\?\s*\(/, 'Solved status must use server-owned progress');
 
 const categoryCard = categories.slice(categories.indexOf('const card = ('));
-assert.match(categoryCard, /'عرض المسائل'/, 'Category card must show View questions');
+assert.match(categoryCard,/grid-cols-2[^\n]*[\s\S]*?\{skillsButton\}/,'Practice and skills share the card action grid');
+const trackTopics=read('src/components/curriculum/TrackViews.tsx');
+assert.match(trackTopics,/studentTopicActions/);
+assert.match(trackTopics,/data-topic-skills/);
+assert.match(categoryCard, /'تدرّب'/, 'Category card must show Practice');
 assert.match(categoryCard, /'إعادة التدريب'/, 'Category card must show Restart practice');
-assert.ok(categoryCard.indexOf("'عرض المسائل'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
+assert.ok(categoryCard.indexOf("'تدرّب'") < categoryCard.indexOf("'إعادة التدريب'"), 'Both actions belong in one category card');
 assert.match(categoryCard, /disabled=\{resetting \|\| !canRestart\(category.Id\)\}/, 'Restart must be disabled until topic completion');
 assert.match(categories, /p\?\.TotalProblems===total&&p\.SolvedProblems===total/, 'Require completion of every problem, not just an attempt');
 assert.match(categories, /<Dialog open=\{!!target\}/, 'Restart must require confirmation');
