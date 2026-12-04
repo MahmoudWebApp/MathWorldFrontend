@@ -3,7 +3,7 @@
 import { useLocale } from 'next-intl';
 import { usePathname, Link } from '@/i18n/routing';
 import {
-  BookOpen, Route, Heart, House, LockKeyhole,
+  BookOpen, Route, Heart, House,
   Medal, NotebookPen, Settings, Trophy, CheckCheck, Crown, CalendarCheck, GraduationCap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -53,7 +53,7 @@ export function StudentWorkspaceNavigation({ onNavigate, isPremium = false, coll
           <>
             <item.icon className="h-5 w-5 shrink-0 transition-transform group-hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none" aria-hidden="true" />
             <span className={collapsed ? "sr-only" : "min-w-0 flex-1 break-words"}>{title}</span>
-            {locked && !collapsed && (item.href === '/dashboard/exams' ? <Crown className="h-4 w-4 shrink-0 text-amber-500" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />)}
+            {locked && !collapsed && <Crown className="h-4 w-4 shrink-0 mw-reward-icon" aria-hidden="true" />}
           </>
         );
         return locked ? (
