@@ -15,16 +15,19 @@ import {useGetCertificatePageQuery,useGetCertificateEligibilityQuery,useIssueCer
 
 export default function CertificatesPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
+  const stage=useSelector((s:RootState)=>s.auth.user?.CurrentStageId);
+  const ar=useLocale()==='ar';
   const journey=useGetLearningJourneyQuery(undefined,{skip:!owner,refetchOnMountOrArgChange:true});
   const j=journey.currentData;
   if(!owner)return null;
-  if(journey.isFetching||!j)return <MathWorldLoading compact/>;
+  if(journey.isError)return <button type="button" onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>;
+  if(!j||(stage!=null&&j.StageId!==stage))return <MathWorldLoading compact/>;
   const scope=`${owner}:${j.StageId}:${j.TrackId??0}`;
   return <CertificateWorkspace key={scope} scope={scope}/>;
 }
 function CertificateWorkspace({scope}:{scope:string}){
   const ar=useLocale()==='ar';
-  const journey=useGetLearningJourneyQuery(undefined,{refetchOnMountOrArgChange:true});
+  const journey=useGetLearningJourneyQuery();
   const plan=useGetStudentEntitlementQuery(undefined,{refetchOnMountOrArgChange:true});
   const active=journey.currentData?.CertificatesEnabled===true;
   const [page,setPage]=useState(1);
