@@ -199,7 +199,11 @@ assert.match(examPage,/<Pagination page=\{historyPage\} pageSize=\{5\}/);
 assert.match(certPage,/<Pagination page=\{page\} pageSize=\{5\}/);
 assert.match(certPage,/const lang=ar\?'ar':'en'/);
 assert.doesNotMatch(certPage,/PDF العربية|PDF English|\(\['ar','en'\] as const\)/);
-assert.match(certPage,/return owner\?<CertificateWorkspace key=\{owner\}/);
+assert.match(certPage,/const scope=\x60\$\{owner\}:\$\{j\.StageId\}:\$\{j\.TrackId\?\?0\}\x60/);
+assert.match(certPage,/CertificateWorkspace key=\{scope\} scope=\{scope\}/);
+assert.match(certPage,/useGetCertificatePageQuery\(\{page,scope\}/);
+assert.match(examPage,/ExamWorkspace key=\{scope\} scope=\{scope\}/);
+assert.match(examPage,/useGetCustomExamPageQuery\(\{page:historyPage,scope\}/);
 assert.match(certPage,/URL\.revokeObjectURL\(preview\.url\)/);
 console.log('PASS: server-paged exams and certificates, account-keyed previews and current-locale export.');
 
