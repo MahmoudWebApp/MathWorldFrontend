@@ -183,7 +183,7 @@ if(process.argv.includes('--api')){
      if(role!=='public')await context.addCookies([{name:'token',value:token(role),url:base}]);
      const page=await context.newPage();
      const pageErrors=[];
-     if(role==='public'&&locale==='en')await traceHydration(context,page,[locale,width,scheme,role].join('-'));
+     if(locale==='en'&&(role==='public'||(role==='Student'&&width===390&&scheme==='light')))await traceHydration(context,page,[locale,width,scheme,role].join('-'));
      page.on('pageerror',error=>{pageErrors.push(error.message);console.error('BROWSER_PAGE_ERROR',page.url(),error.stack||error.message);});
      page.on('console',message=>{if(message.type()==='error'&&/hydration|Hydration|server rendered|Minified React error #418/.test(message.text())){pageErrors.push(message.text());console.error('HYDRATION_CONSOLE',page.url(),message.text());}});
      const paths=role==='public'?['/','/login','/register','/stages','/contact','/premium','/about','/privacy','/forgot-password']:role==='Student'?['/dashboard','/dashboard/categories','/dashboard/categories/1/1','/dashboard/problems','/dashboard/favorites','/dashboard/solved','/dashboard/error-notebook','/dashboard/achievements','/dashboard/daily-challenge','/dashboard/exams','/dashboard/certificates','/dashboard/analytics','/dashboard/leaderboard','/dashboard/settings','/dashboard/upgrade','/premium']:['/admin','/admin/stages','/admin/users','/admin/supervisors','/admin/premium-codes','/admin/categories','/admin/problems','/admin/learning-tracks','/admin/editorial','/admin/analytics','/admin/engagement/students','/admin/activity','/admin/settings','/admin/notifications'];
