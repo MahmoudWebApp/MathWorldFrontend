@@ -27,10 +27,13 @@ const deleteButton='mw-button-standard mw-button-semantic inline-flex min-h-12 i
 const btn='mw-button-standard mw-button-semantic min-h-11 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 export default function ExamsPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
+  const stage=useSelector((s:RootState)=>s.auth.user?.CurrentStageId);
+  const ar=useLocale()==='ar';
   const journey=useGetLearningJourneyQuery(undefined,{skip:!owner,refetchOnMountOrArgChange:true});
   const j=journey.currentData;
   if(!owner)return null;
-  if(journey.isFetching||!j)return <MathWorldLoading compact/>;
+  if(journey.isError)return <button type="button" onClick={()=>void journey.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button>;
+  if(!j||(stage!=null&&j.StageId!==stage))return <MathWorldLoading compact/>;
   const scope=`${owner}:${j.StageId}:${j.TrackId??0}`;
   return <ExamWorkspace key={scope} scope={scope}/>;
 }
