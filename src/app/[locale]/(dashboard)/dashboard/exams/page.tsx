@@ -16,7 +16,7 @@ import { PopoverConfirm } from '@/components/ui/PopoverConfirm';
 import { Dialog,DialogContent,DialogHeader,DialogTitle } from '@/components/ui/Dialog';
 import { LatexPreview } from '@/components/ui/LatexPreview';
 import { RichText } from '@/components/ui/RichText';
-import { useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamPageQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDeleteCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
+import { useGetLearningJourneyQuery,useGetStudentEntitlementQuery,useGetCustomExamSetupQuery,useGetCustomExamPageQuery,useLazyGetCustomExamQuery,useStartCustomExamMutation,useAnswerCustomExamMutation,useFinishCustomExamMutation,useAbandonCustomExamMutation,useDeleteCustomExamMutation,useDownloadExamCertificateMutation,type CustomExam } from '@/store/api/usersApi';
 
 function MathText({value}:{value:string}) {
   const ar=useLocale()==='ar';
@@ -27,16 +27,21 @@ const deleteButton='mw-button-standard mw-button-semantic inline-flex min-h-12 i
 const btn='mw-button-standard mw-button-semantic min-h-11 border px-3 py-2 text-sm font-semibold disabled:opacity-50';
 export default function ExamsPage(){
   const owner=useSelector((s:RootState)=>s.auth.user?.Id);
-  return owner?<ExamWorkspace key={owner}/>:null;
+  const journey=useGetLearningJourneyQuery(undefined,{skip:!owner,refetchOnMountOrArgChange:true});
+  const j=journey.currentData;
+  if(!owner)return null;
+  if(journey.isFetching||!j)return <MathWorldLoading compact/>;
+  const scope=`${owner}:${j.StageId}:${j.TrackId??0}`;
+  return <ExamWorkspace key={scope} scope={scope}/>;
 }
-function ExamWorkspace(){
+function ExamWorkspace({scope}:{scope:string}){
   const ar=useLocale()==='ar';
   const tr=(a:string,e:string)=>ar?a:e;
   const entitlement=useGetStudentEntitlementQuery();
   const premium=entitlement.currentData?.IsPremium===true;
-  const setup=useGetCustomExamSetupQuery(undefined,{skip:!premium,refetchOnMountOrArgChange:true});
+  const setup=useGetCustomExamSetupQuery(scope,{skip:!premium,refetchOnMountOrArgChange:true});
   const [historyPage,setHistoryPage]=useState(1);
-  const history=useGetCustomExamPageQuery(historyPage,{refetchOnMountOrArgChange:true});
+  const history=useGetCustomExamPageQuery({page:historyPage,scope},{refetchOnMountOrArgChange:true});
   const lastHistoryPage=Math.max(1,Math.ceil((history.currentData?.Total??0)/5));
   useEffect(()=>{if(history.currentData&&historyPage>lastHistoryPage)setHistoryPage(lastHistoryPage);},[history.currentData,historyPage,lastHistoryPage]);
   const [load]=useLazyGetCustomExamQuery();
