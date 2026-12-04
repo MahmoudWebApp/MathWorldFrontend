@@ -159,6 +159,6 @@ a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
 .expedition[data-challenge-progress] .missionStep[data-state=review] .missionNode::after{background:color-mix(in srgb,#d97706 12%,var(--color-card))}
 .expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:mission-arrive .35s ease-out both}
 .expedition[data-challenge-progress] [data-challenge-next]{display:flex;justify-content:center;padding:0}
-.dailyStart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:min(100%,260px);padding:10px 24px;border-radius:10px;background:#b91c1c;color:white;font-weight:800;text-decoration:none}
+.dailyStart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:min(100%,260px);padding:10px 24px;border-radius:10px;background:#b91c1c;color:white;font-weight:800;text-decoration:none}
 .dailyStart:hover{background:#991b1b}.dailyStart:focus-visible{outline:2px solid #dc2626;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:none}}
