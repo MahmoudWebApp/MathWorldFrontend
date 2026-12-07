@@ -1724,6 +1724,7 @@ if(process.argv.includes('--api')){
      const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
      let confirmed=false,posts=0;
      const profileTiers=[];
+     const visualFixture=scope=>({ProblemId:1,Scope:scope,Locale:locale,AltText:'Synthetic '+scope+' '+locale,Width:80,Height:40,PngBase64:scope==='question'?'iVBORw0KGgoAAAANSUhEUgAAAFAAAAAoCAIAAADmAupWAAAAS0lEQVR4nO3PAQkAIBDAQOMYzMQmMoawP1iA3drnjmp9PwAGBgYGBgYeE3A94HrA9YDrAdcDrgdcD7gecD3gesD1gOsB1wOuB1zvAb/JGAB1wBwIAAAAAElFTkSuQmCC':'iVBORw0KGgoAAAANSUhEUgAAAFAAAAAoCAIAAADmAupWAAAAS0lEQVR4nO3PAQkAIBDAQOMYzOzmMIawP1iA3bpnj2p9PwAGBgYGBgYeE3A94HrA9YDrAdcDrgdcD7gecD3gesD1gOsB1wOuB1zvAXCzEg84hhGXAAAAAElFTkSuQmCC'});
      if(kind==='answer'){
       await page.route(url=>url.pathname==='/api/problems/1'||url.pathname==='/api/problems/submit',async route=>{
        const req=route.request();
@@ -1734,13 +1735,17 @@ if(process.argv.includes('--api')){
         assert.equal(body.SelectedOptionId,10);
         assert.equal((await page.evaluate(()=>window.__celebrationAudio.starts)).length,0,'No sound before server confirmation');
         confirmed=true;
-        return route.fulfill({status:200,headers,json:{Success:true,Data:{IsCorrect:success,IsSolved:success,SelectedOptionId:10,CorrectOptionId:success?10:null,PointsEarned:success?10:0,DetailedSolution:success?'$1+1=2$':null,AttemptId:1,AttemptNumber:1,IsOfficialAttempt:true,FirstAttemptCorrect:success,AttemptTimeSeconds:2,TotalAttempts:1,CanRetry:!success,MasteryStatus:success?'Mastered':'NeedsReview',IsInErrorNotebook:!success}}});
+        return route.fulfill({status:200,headers,json:{Success:true,Data:{SolutionVisual:visualFixture('solution'),IsCorrect:success,IsSolved:success,SelectedOptionId:10,CorrectOptionId:success?10:null,PointsEarned:success?10:0,DetailedSolution:success?'$1+1=2$':null,AttemptId:1,AttemptNumber:1,IsOfficialAttempt:true,FirstAttemptCorrect:success,AttemptTimeSeconds:2,TotalAttempts:1,CanRetry:!success,MasteryStatus:success?'Mastered':'NeedsReview',IsInErrorNotebook:!success}}});
        }
        const data=fixture({url:req.url(),headers:req.headers()});
-       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,IsSolved:confirmed&&success,HasAttempted:confirmed,WasCorrect:confirmed?success:null,SelectedOptionId:confirmed?10:null,CorrectOptionId:confirmed&&success?10:null,DetailedSolution:confirmed&&success?'$1+1=2$':null,AttemptCount:confirmed?1:0,CanRetry:confirmed&&!success,IsInErrorNotebook:confirmed&&!success,MasteryStatus:confirmed&&success?'Mastered':'NeedsReview'}}});
+       return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,HasDiagram:false,QuestionVisual:visualFixture('question'),SolutionVisual:confirmed&&success?visualFixture('solution'):null,IsSolved:confirmed&&success,HasAttempted:confirmed,WasCorrect:confirmed?success:null,SelectedOptionId:confirmed?10:null,CorrectOptionId:confirmed&&success?10:null,DetailedSolution:confirmed&&success?'$1+1=2$':null,AttemptCount:confirmed?1:0,CanRetry:confirmed&&!success,IsInErrorNotebook:confirmed&&!success,MasteryStatus:confirmed&&success?'Mastered':'NeedsReview'}}});
       });
       await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
       await page.locator('[data-answer-submit]').waitFor({timeout:15000});
+      const qimg=page.getByAltText('Synthetic question '+locale,{exact:true});
+      await qimg.waitFor({state:'visible',timeout:10000});
+      await page.waitForFunction(alt=>Array.from(document.images).some(i=>i.alt===alt&&i.complete&&i.naturalWidth===80),'Synthetic question '+locale);
+      assert.equal(await page.getByAltText('Synthetic solution '+locale,{exact:true}).count(),0,'No solution image before answer');
      }else{
       await page.route(url=>url.pathname==='/api/users/profile'||url.pathname==='/api/users/premium-codes/redeem',async route=>{
        const req=route.request();
@@ -1775,6 +1780,12 @@ if(process.argv.includes('--api')){
       await page.locator('[data-answer-dialog-heading]').waitFor({timeout:15000});
       assert.equal(await page.locator('[data-answer-celebration]').count(),0);
       assert.match(await page.locator('[data-answer-dialog-heading]').innerText(),success?(locale==='ar'?/إجابة صحيحة/:/Correct answer/):/Try again|حاول مرة أخرى/);
+      const simg=page.getByAltText('Synthetic solution '+locale,{exact:true});
+      if(success){
+        await simg.waitFor({state:'visible',timeout:10000});
+        await page.waitForFunction(alt=>Array.from(document.images).some(i=>i.alt===alt&&i.complete&&i.naturalWidth===80),'Synthetic solution '+locale);
+        await page.screenshot({path:'mobile-browser-results/'+tag+'-original-visual.png',animations:'disabled'});
+      }else assert.equal(await simg.count(),0,'Wrong answer must not display solution visual even with an invalid server payload');
      }else{
       await page.locator('#premium-free-code').fill('FIXTURE-ONLY');
       await page.locator('[data-premium-redeem]').click();
