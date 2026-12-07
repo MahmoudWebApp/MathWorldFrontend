@@ -9,6 +9,7 @@ import {useLocale} from 'next-intl';
 import {Link} from '@/i18n/routing';
 import {LatexPreview} from '@/components/ui/LatexPreview';
 import {RichText} from '@/components/ui/RichText';
+import { OriginalProblemVisual } from '@/components/math/OriginalProblemVisual';
 import {useGetLearningJourneyQuery,useGetCurrentLearningSessionQuery,useLazyGetLearningSessionByIdQuery,useLazyPreviewSessionRestartQuery,useConfirmSessionRestartMutation,useStartLearningSessionMutation,useAnswerLearningSessionMutation,useRevealLearningSessionHintMutation,type SessionKind,type SessionScope,type LearningSessionState,type SessionAnswerBody,type SessionAnswerResult,type SessionHints,type SessionRestartPreview} from '@/store/api/usersApi';
 
 const button='rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50';
@@ -129,6 +130,7 @@ function SessionFlow({scope}:{scope:SessionScope}){
       <JourneyMilestone kind={kind==='daily'?'challenge':'journey'} ar={ar} scope={view.Id} complete={view.Total>0&&(view.IsComplete||result?.IsComplete===true)&&(result?.Completed??view.Completed)===view.Total}/>
       {view.IsComplete&&!result?<section className="space-y-3 rounded-2xl border bg-card p-6 text-center"><h2 className="text-xl font-bold">{ar?'أحسنت! اكتملت الجلسة':'Well done! Session complete'}</h2><Link href="/dashboard/analytics" className={button}>{ar?'تابع رحلتك':'Continue your journey'}</Link>{kind==='practice'&&<button className={secondary} onClick={()=>void begin()} disabled={busy}>{ar?'جلسة جديدة':'New session'}</button>}</section>:q&&<section className="space-y-4 rounded-2xl border bg-card p-5">
         <RichText text={ar?q.QuestionTextAr:q.QuestionTextEn} isArabic={ar}/>
+        <OriginalProblemVisual value={q.QuestionVisual} problemId={q.Id} scope="question" locale={ar?'ar':'en'}/>
         <div className="grid gap-2">{q.Options.map(o=><button key={o.Id} type="button" aria-pressed={selected===o.Id} disabled={busy||!!preview||!!result||!!pending.current} onClick={()=>setSelected(o.Id)} className={'min-h-12 rounded-xl border p-3 text-start '+(selected===o.Id?'border-primary bg-primary/10':'')}><LatexPreview latex={o.LatexCode}/></button>)}</div>
         {!result&&<><button className={button} disabled={busy||!!preview||selected===null} onClick={()=>void submit()}>{ar?'تحقق من الإجابة':'Check answer'}</button>
           {view.CanUseHints&&<div className="space-y-2">{(hints?.Hints??[]).map(h=><div className="rounded-lg bg-muted p-3" key={h.Level}><RichText text={h.Text} isArabic={ar}/></div>)}
@@ -136,6 +138,7 @@ function SessionFlow({scope}:{scope:SessionScope}){
         {result&&!result.IsCorrect&&<div role="status" className="space-y-3"><p className="font-semibold">{ar?'حاول مرة أخرى، يمكنك الوصول للحل.':'Try again. You can solve this.'}</p><button className={button} onClick={()=>{setResult(null);setSelected(null)}}>{ar?'حاول مرة أخرى':'Try again'}</button></div>}
         {result?.IsCorrect&&<div role="status" className="space-y-3 rounded-xl border p-4"><p className="font-bold text-emerald-600">{ar?'إجابة صحيحة':'Correct answer'} · +{result.PointsEarned}</p>
           {result.SolutionStructure?<div className="space-y-3"><RichText text={result.SolutionStructure.Idea} isArabic={ar}/><LatexPreview latex={result.SolutionStructure.FormulaLatex} block/><ol className="list-decimal space-y-2 ps-5">{result.SolutionStructure.Steps.map((s,i)=><li key={i}><RichText text={s} isArabic={ar}/></li>)}</ol>{[result.SolutionStructure.Substitution,result.SolutionStructure.Result+' '+result.SolutionStructure.Unit,result.SolutionStructure.Verification,result.SolutionStructure.CommonError].map((s,i)=><RichText key={i} text={s} isArabic={ar}/>)}</div>:<RichText text={(ar?result.DetailedSolutionAr:result.DetailedSolutionEn)??''} isArabic={ar}/>}
+          {result.ProblemId===q.Id&&<OriginalProblemVisual value={result.SolutionVisual} problemId={q.Id} scope="solution" locale={ar?'ar':'en'}/>}
           <button className={button} onClick={()=>void reload()} disabled={busy}>{result.IsComplete?(ar?'عرض النتيجة':'View result'):(ar?'المسألة التالية':'Next question')}</button></div>}
       </section>}
     </>}

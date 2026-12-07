@@ -1,6 +1,7 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import type { PremiumSolution } from '@/lib/premium-api';
 import type { GeometryScene } from '@/components/math/GeometryDiagram';
+import type { ProblemVisual } from '@/components/math/problemVisual';
 import { baseQuery } from './baseQuery';
 import { usersApi } from './usersApi';
 import { stagesApi } from './stagesApi';
@@ -31,6 +32,8 @@ export type MasteryStatus = 'New' | 'NeedsReview' | 'Practicing' | 'Mastered';
 
 export interface SolutionStructure {Idea:string;FormulaLatex:string;Steps:string[];Substitution:string;Result:string;Unit:string;Verification:string;CommonError:string}
 export interface ProblemForStudent {
+  QuestionVisual?: ProblemVisual | null;
+  SolutionVisual?: ProblemVisual | null;
   PracticeCycleVersion?: string | null;
   HasDiagram?: boolean;
   PracticeScopeId?: number|null;
@@ -156,6 +159,7 @@ export interface ProblemSolutionPreview {
 }
 
 export interface AnswerResult {
+  SolutionVisual?: ProblemVisual | null;
   SolutionStructure?:SolutionStructure|null;
   UsedHint?:boolean;
   IsCorrect: boolean;

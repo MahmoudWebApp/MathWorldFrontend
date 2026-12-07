@@ -4,6 +4,7 @@ import { baseQuery } from './baseQuery';
 import { stagesApi } from './stagesApi';
 import type { DashboardData, ProblemPreview } from './types';
 import type { MasteryStatus } from './problemsApi';
+import type { ProblemVisual } from '@/components/math/problemVisual';
 
 export interface StudentOnboardingState { EmailRequired:boolean; StageRequired:boolean; TrackRequired:boolean; NextStep:'VerifyEmail'|'SelectStage'|'SelectTrack'|'Complete' }
 
@@ -21,16 +22,16 @@ export interface EmailPreferences extends EmailPreferenceInput {
 
 export type SessionKind = 'practice' | 'daily';
 export interface SessionScope { Kind: SessionKind; StageId: number; TrackId?: number | null; CategoryId?: number }
-export interface SessionQuestion { Id:number; CategoryId:number; TitleAr:string; TitleEn:string; QuestionTextAr:string; QuestionTextEn:string; Options:{Id:number; LatexCode:string; Order:number}[] }
+export interface SessionQuestion { QuestionVisual?:ProblemVisual|null; Id:number; CategoryId:number; TitleAr:string; TitleEn:string; QuestionTextAr:string; QuestionTextEn:string; Options:{Id:number; LatexCode:string; Order:number}[] }
 export interface LearningSessionState { Id:string; Kind:SessionKind; StageId:number; TrackId?:number|null; CategoryId?:number|null; Total:number; Completed:number; IsComplete:boolean; CurrentQuestion?:SessionQuestion|null; CanUseHints:boolean; HintsRevealed:number }
 export interface SessionSolution { Idea:string; FormulaLatex:string; Steps:string[]; Substitution:string; Result:string; Unit:string; Verification:string; CommonError:string }
 export interface SessionAnswerBody { RequestId:string; Position:number; ProblemId:number; SelectedOptionId:number }
-export interface SessionAnswerResult { SessionId:string; Position:number; ProblemId:number; RequestId:string; IsCorrect:boolean; AttemptNumber:number; PointsEarned:number; Completed:number; Total:number; IsComplete:boolean; UsedHint:boolean; IndependentFirstCorrect:boolean; CorrectOptionId?:number; DetailedSolutionAr?:string; DetailedSolutionEn?:string; SolutionStructure?:SessionSolution|null }
+export interface SessionAnswerResult { SolutionVisual?:ProblemVisual|null; SessionId:string; Position:number; ProblemId:number; RequestId:string; IsCorrect:boolean; AttemptNumber:number; PointsEarned:number; Completed:number; Total:number; IsComplete:boolean; UsedHint:boolean; IndependentFirstCorrect:boolean; CorrectOptionId?:number; DetailedSolutionAr?:string; DetailedSolutionEn?:string; SolutionStructure?:SessionSolution|null }
 export interface SessionRestartPreview { StageId:number; TrackId?:number|null; CategoryId?:number|null; SessionIds:string[] }
 export interface SessionHints { Available:boolean; HintCount?:number; RevealedCount:number; Hints:{Level:number;Text:string}[] }
 export interface SessionAchievements { PermanentSolvedProblems:number; PermanentPoints:number; CompletedPracticeSessions:number; CompletedDailyChallenges:number; CorrectSessionAnswers:number; UniqueSolvedProblems:number; IndependentFirstCorrect:number; AssistedCorrect:number; Badges:{Key:string;TitleAr:string;TitleEn:string;EarnedAtUtc:string}[] }
 
-export interface CustomExamQuestion {Id:number;CategoryId:number;TitleAr:string;TitleEn:string;QuestionTextAr:string;QuestionTextEn:string;Options:{Id:number;LatexCode:string}[]}
+export interface CustomExamQuestion {QuestionVisual?:ProblemVisual|null;Id:number;CategoryId:number;TitleAr:string;TitleEn:string;QuestionTextAr:string;QuestionTextEn:string;Options:{Id:number;LatexCode:string}[]}
 export interface CustomExamSummary {Id:string;TitleAr:string;TitleEn:string;Total:number;Score:number|null;PassPercent:number;CreatedAtUtc:string;FinishedAtUtc:string|null;AbandonedAtUtc:string|null;CertificateIssued:boolean}
 export interface CustomExam extends CustomExamSummary {Answered:number;Passed:boolean|null;CurrentQuestion:CustomExamQuestion|null;Review:{Question:CustomExamQuestion;SelectedOptionId:number;CorrectOptionId:number}[]|null}
 export interface CustomExamSetup {Track:{Id:number;StageId:number;NameAr:string;NameEn:string};Categories:{Id:number;NameAr:string;NameEn:string;Count:number;DifficultyCounts:{Level:number;Count:number}[]}[];Counts:number[];PassPercent:number}
