@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "review-visual-acceptance-20261201": false
+      "review-visual-acceptance-20261201": false,
+      "test/bank-visual-v040-20261207": false
     }
   }
 }

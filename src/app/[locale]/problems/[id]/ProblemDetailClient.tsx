@@ -63,6 +63,7 @@ import { RichText } from "@/components/ui/RichText";
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 import { getStageAccent } from "@/lib/stageVisuals";
 import { GeometryDiagram, isGeometryScene } from "@/components/math/GeometryDiagram";
+import { OriginalProblemVisual } from "@/components/math/OriginalProblemVisual";
 import { AdminGeometryEditor } from "@/components/admin/AdminGeometryEditor";
 
 function isStudentProblem(
@@ -843,6 +844,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                 className={learnerWorkspace ? studio.statement : "mb-6 text-lg"}
               />
               {diagram && <GeometryDiagram scene={diagram} locale={locale} />}
+              {isAuthenticated && studentProblem && <OriginalProblemVisual value={studentProblem.QuestionVisual} problemId={problemId} scope="question" locale={locale} />}
 
               {!isAuthenticated && isPublicProblem(problem) && (
                 <div className="border-t py-8 text-center">
@@ -1023,7 +1025,9 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       {isCorrect && <div className="mt-3 min-w-0 space-y-2 rounded-xl border bg-card p-3">
                         <h3 className="font-bold">{isArabic?'السؤال':'Question'}</h3>
                         <RichText text={questionText} isArabic={isArabic}/>
+                        {isAuthenticated && studentProblem && <OriginalProblemVisual value={studentProblem.QuestionVisual} problemId={problemId} scope="question" locale={locale} />}
                         <h3 className="font-bold text-green-700 dark:text-green-300">{t("problem.solution")}</h3>
+                        {isAuthenticated && studentProblem && isCorrect && !retryMode && <OriginalProblemVisual value={localAnswerResult ? localAnswerResult.SolutionVisual : studentProblem.SolutionVisual} problemId={problemId} scope="solution" locale={locale} />}
                         {solutionText ? <RichText text={solutionText} isArabic={isArabic} className="text-sm leading-relaxed"/> : structuredSolution ? <div className="space-y-3">
                           <RichText text={structuredSolution.Idea} isArabic={isArabic}/><LatexPreview latex={structuredSolution.FormulaLatex} block/>
                           <ol className="list-decimal space-y-2 ps-6">{structuredSolution.Steps.map((step,i)=><li key={i}><RichText text={step} isArabic={isArabic}/></li>)}</ol>
