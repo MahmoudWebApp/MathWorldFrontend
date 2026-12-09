@@ -272,6 +272,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
   const [toggleFavorite] = useToggleFavoriteMutation();
   const [submitAnswer, { isLoading: isSubmitting }] = useSubmitAnswerMutation();
+  const submissionGate = useRef(false);
 
 
   const [selectedOptionId, setSelectedOptionId] = useState<number | null>(null);
@@ -552,11 +553,13 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       !studentProblem ||
       !canAnswer ||
       isSubmitting ||
+      submissionGate.current ||
       effectiveSelectedOptionId === null
     ) {
       return;
     }
 
+    submissionGate.current = true;
     setSubmitError("");
     const owner=exportOwner.current;
     celebrationSound.prepare();
@@ -590,7 +593,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       celebrationSound.finish(null);
       if(exportOwner.current!==owner)return;
       const normalized = submitFailure as {
-        status?: number;
+        status?: number | string;
         data?: { Message?: string; message?: string };
       };
       if(normalized.status===409&&["PracticeScopeChanged","PracticeCycleChanged"].includes(normalized.data?.Message??normalized.data?.message??"")){
@@ -603,6 +606,36 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         await refetchProblem();
         return;
       }
+      const message = normalized.data?.Message ?? normalized.data?.message ?? "";
+      const finalizedConflict = normalized.status === 409 &&
+        ["AlreadySolvedResetTopicOrStage", "ProblemNotAvailableForReview"].includes(message);
+      const uncertainResponse = ["FETCH_ERROR", "TIMEOUT_ERROR", "PARSING_ERROR"].includes(String(normalized.status)) ||
+        (typeof normalized.status === "number" && normalized.status >= 500);
+      if (finalizedConflict || uncertainResponse) {
+        // A write may already be committed. Read the authoritative state;
+        // never replay an answer automatically or award local points.
+        try {
+          const fresh = await refetchProblem().unwrap();
+          if (exportOwner.current !== owner) return;
+          if (isStudentProblem(fresh) && fresh.Id === studentProblem.Id &&
+              fresh.PracticeScopeId === studentProblem.PracticeScopeId &&
+              fresh.PracticeCycleVersion === studentProblem.PracticeCycleVersion &&
+              fresh.HasAttempted && (fresh.AttemptCount > studentProblem.AttemptCount ||
+                (finalizedConflict && !fresh.CanRetry))) {
+            setLocalAnswerResult(null);
+            setSelectedOptionId(fresh.SelectedOptionId ?? null);
+            setSubmissionDone(true);
+            setRetryMode(false);
+            setHintError(false);
+            setResultDialog(true);
+            if (scopedPractice) void nextQuery.refetch();
+            return;
+          }
+        } catch {
+          // Keep the original failure visible if reconciliation also fails.
+        }
+        if (exportOwner.current !== owner) return;
+      }
       setSubmitError(
         normalized.data?.Message || normalized.data?.message ||
         (normalized.status === 429
@@ -611,6 +644,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
             : "Too many requests. Please try again shortly."
           : t("common.error")),
       );
+    } finally {
+      submissionGate.current = false;
     }
   }
 

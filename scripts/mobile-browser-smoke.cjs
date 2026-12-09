@@ -1821,6 +1821,45 @@ if(process.argv.includes('--api')){
    }
 
 
+   // A lost response or already-finalized conflict must not require another POST.
+   for (const [locale, status] of [['ar',409],['en',500]]) {
+    const tag='practice-answer-recovery-'+locale+'-'+status;
+    const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try {
+     await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+     await context.addCookies([{name:'token',value:token('Student','Premium'),url:base}]);
+     const page=await context.newPage();
+     const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+     let confirmed=false,posts=0;
+     await page.route(url=>url.pathname==='/api/problems/1'||url.pathname==='/api/problems/submit',async route=>{
+      const req=route.request();
+      if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+      if(req.method()==='POST'){
+       posts++;
+       confirmed=true;
+       return route.fulfill({status,headers,json:{Message:status===409?'AlreadySolvedResetTopicOrStage':'Fixture response lost after commit'}});
+      }
+      const data=fixture({url:req.url(),headers:req.headers()});
+      return route.fulfill({status:200,headers,json:{Success:true,Data:{...data,HasDiagram:false,IsSolved:confirmed,HasAttempted:confirmed,WasCorrect:confirmed?true:null,SelectedOptionId:confirmed?10:null,CorrectOptionId:confirmed?10:null,DetailedSolution:confirmed?'$1+1=2$':null,AttemptCount:confirmed?1:0,CanRetry:false,IsInErrorNotebook:false,MasteryStatus:confirmed?'Mastered':'New'}}});
+     });
+     await page.goto(base+'/'+locale+'/dashboard/problems/1?trackId=1&categoryId=1',{waitUntil:'domcontentloaded'});
+     await page.locator('input[name="option"][value="10"]').check();
+     await page.locator('[data-answer-submit]').click();
+     const dialog=page.getByRole('dialog');
+     await dialog.waitFor({timeout:15000});
+     assert.match(await dialog.locator('[data-answer-dialog-heading]').innerText(),/إجابة صحيحة|Correct answer/);
+     assert.equal(await page.locator('[data-answer-submit]').count(),0,'A committed answer must not be editable');
+     assert.equal(await page.locator('[data-answer-celebration]').count(),0,'Recovered answer must not replay celebration');
+     const next=dialog.getByRole('link',{name:locale==='ar'?'المسألة التالية':'Next problem',exact:true});
+     await next.waitFor({timeout:15000});
+     await next.click();
+     await page.waitForURL('**/dashboard/problems/2?trackId=1&categoryId=1');
+     assert.equal(posts,1,'Recovery never resubmits an answer');
+     console.log('PASS',tag);
+    }catch(e){errors.push(tag+': '+e.message);console.error('FAIL',tag,e.message);}
+    finally{await context.close();}
+   }
+
    // UX02: display profiles use only existing track detail; preserve practice access.
    for(const [code,kind,stageId,profile] of [['grade-1','Grade',1,'early'],['grade-6','grade',1,'discovery'],['grade-12','grade',1,'independent'],['course-fixture','course',4,'professional'],['grade-99','grade',1,'standard'],['unknown','grade',1,'standard']]){
     const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
