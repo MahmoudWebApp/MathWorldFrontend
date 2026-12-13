@@ -4945,6 +4945,30 @@
           "Url": "https://www.youtube.com/@MathSuper_com",
           "IsEnabled": true,
           "DisplayOrder": 1
+        },
+        {
+          "Platform": "Instagram",
+          "LabelAr": "إنستغرام",
+          "LabelEn": "Instagram",
+          "Url": "https://www.instagram.com/mathsuper_com/",
+          "IsEnabled": true,
+          "DisplayOrder": 2
+        },
+        {
+          "Platform": "X (Twitter)",
+          "LabelAr": "إكس (تويتر)",
+          "LabelEn": "X (Twitter)",
+          "Url": "https://x.com/MathSuperApp",
+          "IsEnabled": true,
+          "DisplayOrder": 3
+        },
+        {
+          "Platform": "TikTok",
+          "LabelAr": "تيك توك",
+          "LabelEn": "TikTok",
+          "Url": "https://www.tiktok.com/@mathsuperapp",
+          "IsEnabled": true,
+          "DisplayOrder": 4
         }
       ]
     }
