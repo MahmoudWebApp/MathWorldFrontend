@@ -46,7 +46,9 @@ export type ApiBaseQueryError =
     };
 
 
-export const baseQuery:BaseQueryFn<string|FetchArgs,unknown,ApiBaseQueryError,Record<string, never>,FetchBaseQueryMeta>=async(args)=>{
+// RTK Query uses an empty object for optional endpoint extraOptions.
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export const baseQuery:BaseQueryFn<string|FetchArgs,unknown,ApiBaseQueryError,{},FetchBaseQueryMeta>=async(args)=>{
  const url=typeof args==='string'?args:args.url;const method=typeof args==='string'?'GET':args.method??'GET';
  if(method.toUpperCase()!=='GET')return {error:{status:403,data:{message:'Static showcase: unavailable'}}};
  if(url==='/stages')return {data:snapshot.stages};
