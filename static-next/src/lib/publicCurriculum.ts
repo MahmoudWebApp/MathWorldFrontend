@@ -44,6 +44,6 @@ export interface PublicTrackDetail {
 
 export const getPublicStages=async():Promise<PublicStage[]>=>snapshot.stages as PublicStage[];
 export const getPublicCategories=async():Promise<PublicCategory[]>=>snapshot.categories as PublicCategory[];
-export async function getPublicStageExamples(_stageId:number):Promise<PublicStageExample[]>{return []}
+export async function getPublicStageExamples(_stageId:number):Promise<PublicStageExample[]>{void _stageId;return []}
 export async function getPublicTracks(stageId:number):Promise<PublicTrack[]>{return ((snapshot.tracks as unknown as Record<string,{Items:PublicTrack[]}>)[String(stageId)]?.Items??[])}
 export async function getPublicTrack(stageId:number,id:number):Promise<PublicTrackDetail|null>{const detail=(snapshot.details as unknown as Record<string,PublicTrackDetail>)[String(id)];return detail?.Track.StageId===stageId?detail:null}
