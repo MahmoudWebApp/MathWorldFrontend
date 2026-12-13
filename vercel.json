@@ -4,7 +4,8 @@
     "deploymentEnabled": {
       "review-visual-acceptance-20261201": false,
       "test/bank-visual-v040-20261207": false,
-      "fix/practice-answer-recovery-20261209": false
+      "fix/practice-answer-recovery-20261209": false,
+      "site/static-public": false
     }
   }
 }
