@@ -1,0 +1,5 @@
+# MathSuper static showcase — original Next.js implementation
+
+This isolated project reuses the original Web components, translations, theme, fonts, mathematical artwork and public curriculum UI from main commit 4b683dcbd117c32518d484a298a63bae70c040d7. It does not modify the production source tree. Public curriculum snapshot is restricted to the metadata, aggregate counts and six public example titles per published track exposed by the existing public catalog. No solutions, answers, student identifiers, accounts or authentication flows. No runtime API requests: the static base query fails closed for unknown or mutating endpoints. All public pages export into out/.
+
+Build: pnpm install --frozen-lockfile && pnpm build. Serve out/ at the domain root. Do not merge this temporary showcase into main or change the original Vercel project. The prior static-site directory is retained for rollback. Verify both locales, stage tabs, skills popovers, theme, navigation and all external social links before publishing.

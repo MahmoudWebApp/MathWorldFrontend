@@ -1,0 +1,164 @@
+.workspace{width:100%;max-width:var(--mw-student-content-width,1160px);min-width:0;margin-inline:auto;padding:var(--mw-student-page-padding,clamp(16px,3vw,40px));display:flex;flex-direction:column;gap:24px}
+.header{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding:14px 0 22px;border-block-start:3px solid var(--competition-ink,var(--color-primary));border-block-end:1px solid var(--color-border)}
+.title{font-size:clamp(28px,4vw,48px);font-weight:900;line-height:1.3}
+.kicker{font:800 11px/1.5 inherit;color:var(--color-muted-foreground);letter-spacing:.04em}
+.field{min-width:0;border-block:1px solid var(--color-border);padding:clamp(16px,2.4vw,28px);background:var(--color-card)}
+.rankList{display:flex;flex-direction:column;gap:1px;background:var(--color-border);border-block:1px solid var(--color-border)}
+.rankRow{min-width:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:18px;padding:18px;border-inline-start:3px solid transparent;background:var(--color-card)}
+.rankRow[data-rank="1"]{border-inline-start-color:#d4a227}.rankRow[data-rank="2"]{border-inline-start-color:#94a3b8}.rankRow[data-rank="3"]{border-inline-start-color:#b87333}
+.rankRow[data-current="true"]{background:color-mix(in srgb,var(--color-primary) 7%,var(--color-card));outline:1px solid color-mix(in srgb,var(--color-primary) 35%,transparent);outline-offset:-1px}
+.rankSummary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-block-end:1px solid var(--color-border)}
+.challenge{--competition-ink:#b91c1c}
+.challenge .header{background:radial-gradient(ellipse at 70% 0%,color-mix(in srgb,#b91c1c 8%,transparent),transparent 75%)}
+.challengeTitle{color:#b91c1c}
+:global(.dark) .challengeTitle{color:#fca5a5}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px}
+.step{min-height:64px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;border:1px solid var(--color-border);font-size:12px;font-weight:800}
+.step[data-current="true"]{border-color:#b91c1c;box-shadow:inset 0 -3px #b91c1c}
+.step[data-current="true"]:not([data-completed="true"]){background:color-mix(in srgb,#b91c1c 8%,var(--color-card));color:#b91c1c}
+:global(.dark) .step[data-current="true"]:not([data-completed="true"]){color:#fca5a5}
+.examTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-block:1px solid var(--color-border);background:var(--color-border)}
+.examTabs button{min-height:48px;overflow-wrap:anywhere;border-radius:0}
+.examForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.examForm>h2,.examForm>p,.examForm>button{grid-column:1/-1}
+.examForm select{width:100%;max-width:100%}
+.examForm>button{justify-self:start;min-height:44px}
+@media(max-width:639px){.rankRow{grid-template-columns:1fr;gap:12px;padding:14px}.examForm{grid-template-columns:1fr}.steps{gap:3px}.step{min-height:54px}.header{padding-bottom:18px}}
+
+/* Exam configuration occupies only the space needed by the actual controls. */
+.examForm{display:flex;flex-direction:column;align-items:stretch;gap:16px;container-type:inline-size}
+.examSetupHeading{padding-block-end:12px;border-block-end:1px solid var(--color-border)}
+.examControls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.examControls>label{min-width:0;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700}
+.examControls select{margin:0;font-weight:400}
+.examActionRail{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block-start:16px;border-block-start:1px solid var(--color-border)}
+.examActionRail>p:first-child{margin-inline-end:auto;padding-block:8px}
+.examActionRail>button{min-height:44px}
+.examActionRail>[role=alert]{flex-basis:100%}
+@container(max-width:640px){.examControls{grid-template-columns:1fr}.examActionRail>p:first-child{flex-basis:100%;margin-inline-end:0}}
+
+/* A compact daily mission and a separate assessment expedition. */
+.missionHero,.examHero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);align-items:center;gap:12px;padding:clamp(20px,4vw,36px);color:#fff;overflow:hidden;background:#991b1b}
+.missionHero::before,.examHero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#fff0 95%,#ffffff12 95%),linear-gradient(90deg,#fff0 95%,#ffffff12 95%);background-size:28px 28px}
+.missionCopy{min-width:0;display:grid;gap:8px;align-content:center}
+.missionCopy p{font-size:14px;line-height:1.6;color:#ffe4e6}
+.missionDate{font-size:12px;color:#fecaca}
+.missionArt{display:block;width:100%;max-width:180px;justify-self:center;height:auto}
+.missionSteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,2vw,20px);max-width:560px;margin:24px auto 4px;padding:0;list-style:none;position:relative;align-items:center}
+.missionSteps::before{content:"";position:absolute;inset-inline:10%;top:50%;border-block-start:2px dashed var(--color-border);pointer-events:none}
+.missionStep{position:relative;z-index:1;display:grid;place-content:center;justify-items:center;gap:4px;width:min(100%,72px);aspect-ratio:1;border:1px solid var(--color-border);border-radius:50%;font-weight:800;justify-self:center;background:var(--color-card);color:var(--color-muted-foreground)}
+.missionStep[data-state=correct]{border-color:#16a34a;color:#15803d;background:color-mix(in srgb,#16a34a 9%,var(--color-card))}
+.missionStep[data-state=review]{border-color:#d97706;color:#b45309;background:color-mix(in srgb,#d97706 9%,var(--color-card))}
+:global(.dark) .missionStep[data-state=correct]{color:#86efac}
+:global(.dark) .missionStep[data-state=review]{color:#fcd34d}
+.missionStep[data-current=true]{border:2px solid #b91c1c;background:#b91c1c;color:white;outline:1px solid #dc2626;outline-offset:4px}
+.missionStep[data-current=true] svg{color:white}
+.stepNumber{font-size:clamp(14px,2vw,19px);line-height:1.1}
+.missionNext{border-inline-start:3px solid #b91c1c}
+.examHero{background:#251747}
+.examHero .missionCopy p{color:#e6d9ff}
+.examPhases{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.examPhase{display:flex;align-items:center;gap:8px;flex:1 1 125px;min-width:0;padding:10px;border-block-end:2px solid var(--color-border);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.examPhase[data-current=true]{border-color:var(--color-primary);color:var(--color-primary)}
+.phaseNumber{display:grid;place-items:center;flex:0 0 28px;height:28px;background:color-mix(in srgb,var(--color-primary) 10%,var(--color-card));color:var(--color-primary);font-weight:800;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+@media(max-width:639px){.missionHero,.examHero{grid-template-columns:minmax(0,1fr);padding:20px;gap:6px}.missionArt{max-width:108px;grid-row:1}.examPhase{flex-basis:100px}}
+
+/* Shared expedition language, with a red daily route and purple exam route. */
+.missionSteps{gap:clamp(4px,1.4vw,16px);isolation:isolate;margin-block:26px 8px}
+.missionSteps::before{inset-inline:6%;border-color:color-mix(in srgb,#b91c1c 42%,var(--color-border))}
+.missionStep{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;outline:0;background:var(--color-muted);width:min(100%,72px)}
+.missionStep[data-state=correct]{background:color-mix(in srgb,#16a34a 14%,var(--color-card))}
+.missionStep[data-state=review]{background:color-mix(in srgb,#d97706 14%,var(--color-card))}
+.missionStep[data-current=true]{border:0;outline:0;animation:mission-arrive .35s ease-out both}
+@keyframes mission-arrive{from{transform:scale(.88);opacity:.7}to{transform:scale(1);opacity:1}}
+.examPhases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;isolation:isolate}
+.examPhases::before{content:"";position:absolute;inset-inline:16.5%;inset-block-start:21px;border-top:2px dashed color-mix(in srgb,var(--color-primary) 40%,var(--color-border));z-index:-1}
+.examPhase{flex-direction:column;text-align:center;justify-content:flex-start;padding:0 3px 8px;border-block-end:0;gap:7px;min-width:0}
+.phaseNumber{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--color-muted);color:var(--color-muted-foreground)}
+.examPhase[data-current=true] .phaseNumber{background:var(--color-primary);color:var(--color-primary-foreground)}
+.examPhase[data-completed=true] .phaseNumber{background:color-mix(in srgb,#16a34a 15%,var(--color-card));color:#15803d}
+:global(.dark) .examPhase[data-completed=true] .phaseNumber{color:#86efac}
+.examOutcome{display:grid;gap:8px;padding:16px;border-inline-start:3px solid var(--color-primary);background:color-mix(in srgb,var(--color-primary) 5%,var(--color-card))}
+.examOutcome[data-passed=true]{border-inline-start-color:#16a34a}
+.examOutcome h3{font-weight:800;font-size:clamp(16px,2vw,20px)}
+@media(prefers-reduced-motion:reduce){.missionStep[data-current=true]{animation:none}}
+
+/* Guided sessions preserve their existing correct-to-advance contract. */
+.guidedSteps{display:grid;align-items:center;gap:6px;overflow-x:auto;padding:8px 0;margin:12px 0 0;list-style:none;background:linear-gradient(var(--color-border),var(--color-border)) center/100% 2px no-repeat}.guidedSteps li{display:grid;place-items:center;justify-self:center;width:36px;height:36px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--color-muted);color:var(--color-muted-foreground);font-size:13px;font-weight:800}.guidedSteps li[data-current=true]{background:var(--color-primary);color:var(--color-primary-foreground)}[data-guided-session-route][data-kind=daily] .guidedSteps li[data-current=true]{background:#b91c1c;color:white}.guidedSteps li[data-completed=true]{background:color-mix(in srgb,#16a34a 16%,var(--color-card));color:#15803d}:global(.dark) .guidedSteps li[data-completed=true]{color:#86efac}
+
+
+/* SX04–05: real challenge entry and assessment state, no scenic backdrop. */
+.expedition{padding:clamp(12px,2vw,24px)}
+.expeditionScene{padding-block:12px;min-width:0}
+.expeditionScene .missionSteps{max-width:none;margin:12px 0;gap:4px}
+.expeditionScene .missionStep{width:100%;max-width:86px;aspect-ratio:auto;clip-path:none;background:none;border:0;outline:0;animation:none;color:var(--color-muted-foreground)}
+.expeditionScene .missionStep[data-state=correct]{color:#15803d}
+.expeditionScene .missionStep[data-state=review]{color:#b45309}
+:global(.dark) .expeditionScene .missionStep[data-state=correct]{color:#86efac}
+:global(.dark) .expeditionScene .missionStep[data-state=review]{color:#fcd34d}
+.missionNode{display:grid;place-content:center;justify-items:center;gap:4px;width:100%;min-width:0;min-height:48px;aspect-ratio:1;position:relative;isolation:isolate;color:inherit;text-decoration:none}
+.missionNode::before{content:"";position:absolute;inset:2px;background:var(--color-border);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);z-index:-2}
+.missionNode::after{content:"";position:absolute;inset:4px;background:var(--color-card);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);z-index:-1}
+.missionStep[data-state=correct] .missionNode::before,.missionStep[data-state=review] .missionNode::before{background:currentColor}
+.expeditionScene .missionStep[data-current=true]{color:#fff}
+.missionStep[data-current=true] .missionNode::before{background:#ef4444}
+.missionStep[data-current=true] .missionNode::after{background:#b91c1c}
+a.missionNode{transition:transform .18s ease}
+a.missionNode:hover{transform:scale(1.06)}
+a.missionNode:active{transform:scale(.94)}
+a.missionNode:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
+.expeditionScene .examPhases{margin:0;padding-block:8px}
+.expeditionScene .examPhase{border:0;padding:0 4px;gap:8px}
+.expeditionScene .phaseNumber{width:56px;height:56px;flex:0 0 56px;font-size:20px}
+.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:mission-arrive .35s ease-out both}
+.phaseProgress{width:100%;max-width:90px;height:5px;accent-color:var(--color-primary)}
+@media(prefers-reduced-motion:reduce){a.missionNode{transition:none}a.missionNode:hover,a.missionNode:active{transform:none}.expeditionScene .examPhase[data-current=true] .phaseNumber{animation:none}}
+
+/* Compact setup: scope and count first, technical difficulty on demand. */
+.examForm{gap:12px}.examControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.examOptions{border-block:1px solid var(--color-border);padding:8px 0}
+.examOptions summary{cursor:pointer;font-weight:750;color:var(--color-primary);min-height:44px;align-content:center}
+.examOptions label{display:block;font-size:13px;font-weight:700}
+.examOptions summary:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.examActionRail{border-block-start:0;padding-block-start:0}
+.examActionRail>button{min-height:48px}
+[data-challenge-progress] .missionSteps{margin-block:6px}
+[data-challenge-progress] .expeditionScene{padding-block:6px}
+@container(max-width:500px){.examControls{grid-template-columns:1fr}.examActionRail>button{width:100%}}
+
+/* Only the active exam's selection is emphasized; never reveal correctness. */
+[data-competition-studio=exams] .answerChoice{display:flex;align-items:center;gap:10px;min-height:52px;text-align:start;min-width:0;transition:border-color .15s,background .15s}
+.answerMark{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid var(--color-border);border-radius:50%}
+.answerChoice[aria-pressed=true] .answerMark{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-primary-foreground)}
+[data-challenge-progress] .missionStep[data-current=true] .missionNode{filter:drop-shadow(0 3px 5px #b91c1c35)}
+@media(prefers-reduced-motion:reduce){[data-competition-studio=exams] .answerChoice{transition:none}}
+
+/* GPU art belongs to the activity content, not the approved page title. */
+.sceneTile{width:76px;flex:0 0 76px;min-width:0;background:#392064;display:grid;place-items:center;padding:5px;box-sizing:border-box}
+[data-competition-studio=challenge] .sceneTile{background:#991b1b}
+.sceneTile svg{max-width:100%;max-height:100%}
+.sceneHeading,.examSetupHeading:has(.sceneTile){display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sceneHeading h2,.examSetupHeading:has(.sceneTile) h2{min-width:0;overflow-wrap:anywhere}
+
+/* Daily progress only: compact adventure, distinct from assessment and practice. */
+.expedition[data-challenge-progress]{--daily-accent:#b91c1c;display:grid;gap:12px;border:1px solid color-mix(in srgb,var(--daily-accent) 18%,var(--color-border));border-radius:16px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--daily-accent) 6%,transparent),transparent 65%),var(--color-card);padding:clamp(16px,2.4vw,24px)}
+.dailyProgressHeading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dailyProgressCount{white-space:nowrap;font-size:clamp(16px,2vw,20px);color:var(--daily-accent);background:color-mix(in srgb,var(--daily-accent) 9%,var(--color-card));padding:6px 12px;border-radius:999px;font-variant-numeric:tabular-nums}
+:global(.dark) .dailyProgressCount{color:#fca5a5}
+.dailyProgressBar{display:block;width:100%;height:6px;appearance:none;border:0;border-radius:99px;background:var(--color-muted);overflow:hidden;accent-color:var(--daily-accent)}
+.dailyProgressBar::-webkit-progress-bar{background:var(--color-muted)}.dailyProgressBar::-webkit-progress-value{background:var(--daily-accent);border-radius:99px}.dailyProgressBar::-moz-progress-bar{background:var(--daily-accent);border-radius:99px}
+.dailyTrail{position:relative;max-width:640px;margin-inline:auto;isolation:isolate}
+.dailyTrailLine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:color-mix(in srgb,var(--daily-accent) 48%,var(--color-border))}
+[dir=rtl] .dailyTrailLine{transform:scaleX(-1)}
+.expedition[data-challenge-progress] .missionSteps{height:100px;margin:0;gap:0;align-items:center}
+.expedition[data-challenge-progress] .missionSteps::before{display:none}
+.expedition[data-challenge-progress] .missionStep{max-width:64px;width:calc(100% - 4px);transform:translateY(-14px)}
+.expedition[data-challenge-progress] .missionStep:nth-child(even){transform:translateY(14px)}
+.expedition[data-challenge-progress] .missionNode{min-height:44px;gap:2px}
+.expedition[data-challenge-progress] .missionStep[data-state=correct] .missionNode::after{background:color-mix(in srgb,#16a34a 12%,var(--color-card))}
+.expedition[data-challenge-progress] .missionStep[data-state=review] .missionNode::after{background:color-mix(in srgb,#d97706 12%,var(--color-card))}
+.expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:mission-arrive .35s ease-out both}
+.expedition[data-challenge-progress] [data-challenge-next]{display:flex;justify-content:center;padding:0}
+.dailyStart{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:min(100%,260px);padding:10px 24px;border-radius:10px;background:#b91c1c;color:white;font-weight:800;text-decoration:none}
+.dailyStart:hover{background:#991b1b}.dailyStart:focus-visible{outline:2px solid #dc2626;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.expedition[data-challenge-progress] .missionStep[data-current=true] .missionNode{animation:none}}

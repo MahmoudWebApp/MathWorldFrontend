@@ -1,0 +1,698 @@
+{
+  "metadata": {
+    "title": "MathSuper - The World of Mathematics",
+    "description": "An interactive platform for solving math problems",
+    "stagesTitle": "Educational Stages | MathSuper",
+    "stagesDescription": "Explore math problems by educational stage"
+  },
+  "nav": {
+    "home": "Home",
+    "problems": "Problems",
+    "categories": "Categories",
+    "stages": "Educational Stages",
+    "search": "Search",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "profile": "Profile",
+    "dashboard": "Dashboard",
+    "admin": "Admin Panel",
+    "guide": "Entry Guide",
+    "about": "About",
+    "favorites": "Favorites",
+    "solved": "Solved Problems",
+    "errorNotebook": "Error Notebook",
+    "user": "User",
+    "plans": "Plans"
+  },
+  "hero": {
+    "title": "Discover the World of Mathematics",
+    "subtitle": "Solve problems, learn concepts, develop your skills",
+    "searchPlaceholder": "Search for a problem, category, or concept...",
+    "searchButton": "Search",
+    "browseStages": "Browse Stages",
+    "browseCategories": "Browse Categories",
+    "startChallenge": "Start Challenge",
+    "tagline": "Discover the Interactive World of Mathematics",
+    "equations": [
+      "e^(iπ) + 1 = 0",
+      "a² + b² = c²",
+      "E = mc²",
+      "F = ma",
+      "Σ(n=1→∞) 1/n² = π²/6"
+    ]
+  },
+  "stages": {
+    "title": "Educational Stages",
+    "heading": "Explore by educational stage",
+    "subtitle": "Find problems tailored to your academic level",
+    "allStages": "View all educational stages",
+    "backToStages": "Back to educational stages",
+    "stageDescriptions": {
+      "0": "Basic arithmetic and geometry problems for elementary school",
+      "1": "Intermediate algebra and geometry for middle school",
+      "2": "Advanced calculus and trigonometry for high school",
+      "3": "University-level linear algebra and real analysis"
+    },
+    "exploreOtherLevels": "Explore other stages",
+    "exploreOtherLevelsDesc": "Browse the subjects in other educational stages"
+  },
+  "categories": {
+    "title": "Categories",
+    "subtitle": "Explore math problems organized by category and subject",
+    "stageSubtitle": "Browse {stage} Categories",
+    "noCategories": "No Categories",
+    "noCategoriesDesc": "No categories have been added for this stage yet",
+    "viewAll": "View All"
+  },
+  "stats": {
+    "whyMathWorld": "Why MathSuper?",
+    "description": "A comprehensive platform designed to help you master mathematics",
+    "totalProblems": "Problems",
+    "totalUsers": "Users",
+    "features": {
+      "variety": {
+        "title": "Diverse Problems",
+        "description": "Problems across all math branches for every level"
+      },
+      "progress": {
+        "title": "Progress Tracking",
+        "description": "Monitor your progress step by step"
+      },
+      "solutions": {
+        "title": "Detailed Solutions",
+        "description": "Learn from detailed step-by-step solutions"
+      },
+      "points": {
+        "title": "Points System",
+        "description": "Earn points and compete with others"
+      }
+    },
+    "totalCategories": "Math topics",
+    "totalSkills": "Learning skills"
+  },
+  "search": {
+    "title": "Search Problems",
+    "subtitle": "Browse and search math problems by topic and level",
+    "placeholder": "Search for a problem...",
+    "searchInCategory": "Search in {category}...",
+    "searchInStage": "Search in {stage}...",
+    "allProblems": "All problems",
+    "filters": "Filters",
+    "allCategories": "All Categories",
+    "allDifficulties": "All Levels",
+    "categoryLabel": "Category",
+    "resultsFound": "{count} results found",
+    "noResultsFound": "No results found",
+    "noResults": "No results found",
+    "tryDifferent": "Try a different search"
+  },
+  "problems": {
+    "title": "Math Problems",
+    "subtitle": "Browse, search, and solve math problems",
+    "categorySubtitle": "{category} Problems",
+    "stageSubtitle": "{stage} Problems",
+    "searchResults": "Search results for",
+    "showing": "Showing",
+    "browseAll": "Browse all problems",
+    "clearSearch": "Clear search",
+    "activeFilters": "Active Filters",
+    "views": "Views",
+    "points": "Points",
+    "viewsTooltip": "Total views",
+    "pointsTooltip": "Points earned on correct answer",
+    "filters": {
+      "all": "All",
+      "allDifficulties": "All Levels"
+    }
+  },
+  "problem": {
+    "backToProblems": "Problems",
+    "successRate": "Success",
+    "minutes": "min",
+    "attempts": "attempts",
+    "enterAnswer": "Enter your answer",
+    "writeSolution": "Write your solution here...",
+    "submit": "Submit Solution",
+    "submitting": "Submitting...",
+    "correct": "Correct answer! Well done",
+    "wrong": "Incorrect answer",
+    "loginToSolve": "Login to solve this problem",
+    "hint": "Hint",
+    "hints": "Hints",
+    "noHints": "No hints available",
+    "solution": "Solution",
+    "problem": "Problem",
+    "correctAnswerWas": "The correct answer was:",
+    "question": "Question",
+    "videoSolution": "Video Solution",
+    "totalAttempts": "Total attempts",
+    "bestTime": "Best time",
+    "averageTime": "Average time",
+    "nextReview": "Next review",
+    "noReviewScheduled": "No review scheduled",
+    "trainingModeTitle": "Training attempt",
+    "trainingModeDescription": "This retry improves your mastery without replacing your official first result.",
+    "submitTrainingAttempt": "Submit training attempt",
+    "officialAttempt": "Official attempt",
+    "trainingAttempt": "Training attempt",
+    "attemptNumber": "Attempt #{number}",
+    "tryAgain": "Try again",
+    "openErrorNotebook": "Open error notebook",
+    "attemptHistory": "Attempt history",
+    "selectedAnswer": "Selected answer",
+    "noAttemptHistory": "No attempts recorded yet.",
+    "mastery": {
+      "New": "New",
+      "NeedsReview": "Needs review",
+      "Practicing": "Practicing",
+      "Mastered": "Mastered"
+    },
+    "minutesShort": "min",
+    "secondsShort": "sec",
+    "checkingAnswer": "Checking your answer...",
+    "checkingAnswerHint": "Please wait a moment. Your result will appear as soon as the request is complete.",
+    "retryWithoutReveal": "The correct answer and solution stay hidden so you can retry and benefit from the training."
+  },
+  "auth": {
+    "login": {
+      "title": "Login",
+      "subtitle": "Welcome back! Login to continue",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Login",
+      "orContinueWith": "Or continue with",
+      "google": "Google",
+      "facebook": "Facebook",
+      "noAccount": "Don't have an account?",
+      "registerNow": "Register now",
+      "forgotPassword": "Forgot password?",
+      "rememberMe": "Remember me"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join us and start your math journey",
+      "fullName": "Full Name",
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm Password",
+      "submit": "Create Account",
+      "orContinueWith": "Or continue with",
+      "hasAccount": "Already have an account?",
+      "loginNow": "Login now",
+      "fullNamePlaceholder": "John Doe",
+      "emailPlaceholder": "example@email.com",
+      "passwordMismatch": "Passwords do not match",
+      "generalError": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "user": {
+      "title": "Dashboard",
+      "subtitle": "Track your progress and achievements",
+      "solvedProblems": "Solved Problems",
+      "favoriteProblems": "Favorites",
+      "totalPoints": "Total Points",
+      "successRate": "Success Rate",
+      "recentActivity": "Recent Activity",
+      "statistics": "Statistics",
+      "noSolvedYet": "No solved problems yet",
+      "startSolving": "Start solving now",
+      "noFavoritesYet": "No favorite problems yet",
+      "exploreProblems": "Explore problems",
+      "welcome": "Welcome",
+      "solvedProblemMessage": "Solved {type} problem #{id}",
+      "hoursAgo": "{hours, plural, =1 {an hour ago} other {# hours ago}}",
+      "problemTypes": {
+        "algebra": "Algebra",
+        "geometry": "Geometry",
+        "logic": "Logic"
+      },
+      "noActivityYet": "No recent activity yet. Start solving problems!",
+      "solvedProblemActivity": "Solved {title} in {category}",
+      "justNow": "Just now",
+      "minutesAgo": "{minutes} min ago",
+      "daysAgo": "{days} days ago"
+    },
+    "admin": {
+      "title": "Admin Panel",
+      "subtitle": "Manage the platform and users",
+      "users": "Users",
+      "problems": "Problems",
+      "categories": "Categories",
+      "tags": "Tags",
+      "stats": "Statistics",
+      "addNew": "Add New",
+      "edit": "Edit",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "dailyStats": "Daily Statistics",
+      "totalUsers": "Total Users",
+      "totalProblems": "Total Problems",
+      "totalSolutions": "Total Solutions",
+      "activeToday": "Active Today",
+      "recentUsers": "Recent Users",
+      "statsOverview": "Statistics Overview",
+      "stages": "Stages"
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "Users Management",
+      "total": "Total Users",
+      "name": "Full Name",
+      "email": "Email Address",
+      "role": "Role",
+      "status": "Status",
+      "solved": "Solved Problems",
+      "active": "Active",
+      "inactive": "Inactive",
+      "changeRole": "Change Role",
+      "confirmRoleChange": "Are you sure you want to change the role of this user?"
+    },
+    "categories": {
+      "title": "Categories Management",
+      "icon": "Icon",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "order": "Display Order",
+      "addNew": "Add New Category",
+      "edit": "Edit Category",
+      "add": "Add Category",
+      "delete": "Delete",
+      "uploadIcon": "Upload Icon",
+      "confirmDelete": "Are you sure you want to delete this category?",
+      "filterByStage": "Filter by Stage",
+      "selectStage": "Select Stage",
+      "selectStageRequired": "Please select a stage first",
+      "addingToStage": "Adding to Stage",
+      "noCategoriesForStage": "No categories for this stage"
+    },
+    "tags": {
+      "title": "Manage Tags",
+      "addNew": "Add New Tag",
+      "id": "ID",
+      "name": "Name",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "problemsCount": "Problems",
+      "edit": "Edit Tag",
+      "add": "Add Tag",
+      "noTags": "No tags found.",
+      "slug": "Slug",
+      "confirmDelete": "Are you sure you want to delete this tag?"
+    },
+    "problems": {
+      "title": "Problems Management",
+      "subtitle": "Add, edit, and delete math problems",
+      "addNew": "Add New Problem",
+      "edit": "Edit Problem",
+      "add": "Add Problem",
+      "editSubtitle": "Edit existing problem details",
+      "addSubtitle": "Add a new problem with all details",
+      "basicInfo": "Basic Information",
+      "questionDetails": "Question Details & Equations",
+      "equationPreview": "Equation Preview:",
+      "optionLatexLabel": "Option Equation (LaTeX)",
+      "detailedSolutionsSection": "Detailed Solutions",
+      "youtubeUrlLabel": "YouTube Solution URL (Optional)",
+      "youtubeUrlDescription": "Video link for students.",
+      "youtubeVideoExists": "Solution video URL exists",
+      "watchVideo": "Watch Video",
+      "questionArPlaceholder": "Write the question text here...",
+      "questionEnPlaceholder": "Write the English question text here...",
+      "searchPlaceholder": "Search by title or equation...",
+      "category": "Category",
+      "points": "Points",
+      "pointsMustBePositive": "Points must be greater than 0",
+      "titleAr": "Title (Arabic)",
+      "titleEn": "Title (English)",
+      "preview": "Preview:",
+      "questionAr": "Question Text (Arabic)",
+      "questionEn": "Question Text (English)",
+      "options": "Options",
+      "addOption": "Add Option",
+      "optionLabel": "Option {number}",
+      "optionLatex": "LaTeX for option",
+      "correctAnswer": "Correct Answer",
+      "markAsCorrect": "Mark as Correct",
+      "oneCorrectRequired": "At least one correct answer required",
+      "onlyOneCorrect": "Only one correct answer allowed",
+      "confirmDelete": "Delete this problem?",
+      "total": "Total Problems",
+      "noProblems": "No problems found.",
+      "detailedSolution": "Detailed Solution",
+      "detailedSolutionAr": "Detailed Solution (Arabic)",
+      "detailedSolutionEn": "Detailed Solution (English)",
+      "detailedSolutionPlaceholder": "Write a detailed solution here...",
+      "stage": "Stage",
+      "stageRequired": "You must select an educational stage",
+      "selectStageFirst": "Select stage first",
+      "viewDetails": "View Details",
+      "questionPreview": "Question Preview",
+      "solutionPreview": "Solution Preview"
+    },
+    "stages": {
+      "title": "Educational Stages",
+      "subtitle": "Manage educational stages and levels",
+      "addNew": "Add New Stage",
+      "edit": "Edit Stage",
+      "add": "Add Stage",
+      "id": "ID",
+      "nameAr": "Arabic Name",
+      "nameEn": "English Name",
+      "order": "Order",
+      "noStages": "No stages found.",
+      "confirmDelete": "Delete this stage?"
+    },
+    "guide": {
+      "title": "Math Problems Data Entry Guide",
+      "subtitle": "Welcome! Read this quick guide for accurate problem display.",
+      "latexRules": {
+        "title": "Rules for Writing Equations (LaTeX)",
+        "rule1": {
+          "title": "Dedicated Equation Fields",
+          "desc": "<strong>Never</strong> write dollar signs <code>$</code> in code-only fields."
+        },
+        "rule2": {
+          "title": "Equations inside Plain Text",
+          "desc": "Use dollar signs:",
+          "inline": "<code>$code$</code> for inline equations.",
+          "block": "<code>$$code$$</code> for block equations."
+        },
+        "correct": "Correct Method",
+        "wrong": "Wrong Method",
+        "exampleTitle": "Practical Example:",
+        "exampleCode": "To solve this integral, we use substitution:\n$$ u = x^2 + 1 $$\nDifferentiating gives:\n$$ du = 2x \\, dx $$"
+      },
+      "options": {
+        "title": "Options (Answers)",
+        "point1": "Write LaTeX code in the equation field.",
+        "point2": "<strong>Do not</strong> put <code>$</code> in the equation field.",
+        "warning": "<strong>Important:</strong> Click 'Mark as Correct' for the only correct answer."
+      },
+      "solutions": {
+        "title": "Detailed Solutions & Video",
+        "desc": "Provide thorough step-by-step explanation.",
+        "dashboardTitle": "LaTeX Toolbar",
+        "dashboardDesc": "Use the toolbar above text fields to insert LaTeX symbols.",
+        "youtubeTitle": "YouTube Link",
+        "youtubeDesc": "Copy the full video link. Example: <code>https://youtube.com/watch?v=...</code>"
+      }
+    }
+  },
+  "footer": {
+    "description": "An interactive platform for solving math problems",
+    "links": "Quick Links",
+    "support": "Support",
+    "about": "About",
+    "contact": "Contact Us",
+    "privacy": "Privacy Policy",
+    "followUs": "Follow Us",
+    "github": "GitHub",
+    "twitter": "Twitter",
+    "copyright": "© {year} MathSuper. All rights reserved."
+  },
+  "common": {
+    "welcome": "Welcome",
+    "viewAll": "View All",
+    "noData": "No data available",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "next": "Next",
+    "previous": "Previous",
+    "page": "Page",
+    "of": "of",
+    "unknown": "Unknown",
+    "errorLoadingData": "Failed to load data. Please try again.",
+    "errorLoadingUsers": "Failed to load users list.",
+    "chartPlaceholder": "Chart will be displayed here",
+    "actions": "Actions",
+    "confirmDelete": "Are you sure?",
+    "all": "All",
+    "clearAll": "Clear All",
+    "clearSearch": "Clear search",
+    "solveNow": "Solve Now",
+    "remove": "Remove",
+    "saving": "Saving...",
+    "errorSaving": "Failed to save.",
+    "errorDeleting": "Failed to delete.",
+    "confirmDeleteTitle": "Confirm Delete",
+    "select": "Select...",
+    "view": "View",
+    "required": "Required",
+    "explore": "Explore",
+    "close": "Close"
+  },
+  "about": {
+    "metadata": {
+      "title": "About MathSuper",
+      "description": "Discover the story behind MathSuper."
+    },
+    "hero": {
+      "title": "About MathSuper",
+      "subtitle": "Making mathematics accessible and enjoyable",
+      "badge": "Our Story"
+    },
+    "mission": {
+      "title": "Our Mission",
+      "description": "Breaking down complex concepts into solvable challenges.",
+      "points": [
+        "Accessible to all",
+        "Bridging theory and practice",
+        "Global community"
+      ]
+    },
+    "vision": {
+      "title": "Our Vision",
+      "description": "To become the world's leading interactive math platform."
+    },
+    "values": {
+      "title": "Our Core Values",
+      "items": [
+        {
+          "title": "Excellence",
+          "description": "Highest quality in every problem."
+        },
+        {
+          "title": "Accessibility",
+          "description": "Math for everyone, everywhere."
+        },
+        {
+          "title": "Innovation",
+          "description": "New ways to make learning fun."
+        },
+        {
+          "title": "Community",
+          "description": "Collaborative learning."
+        }
+      ]
+    },
+    "stats": {
+      "title": "Our Impact",
+      "subtitle": "Numbers that reflect our commitment",
+      "items": {
+        "users": "Registered learners",
+        "problems": "Math problems",
+        "categories": "Math topics",
+        "skills": "Learning skills"
+      },
+      "live": "Live platform data"
+    },
+    "features": {
+      "title": "What Makes Us Different",
+      "subtitle": "Designed with the learner in mind",
+      "items": [
+        {
+          "title": "Adaptive Learning",
+          "description": "Problems that adjust to you."
+        },
+        {
+          "title": "Detailed Solutions",
+          "description": "Step-by-step explanations."
+        },
+        {
+          "title": "Gamified",
+          "description": "Points and badges."
+        },
+        {
+          "title": "Bilingual",
+          "description": "Arabic & English support."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to Start?",
+      "subtitle": "Explore mathematics topics and learning objectives, then begin with your educational stage.",
+      "primaryButton": "Browse educational stages",
+      "secondaryButton": "Join Now"
+    }
+  },
+  "privacy": {
+    "metadata": {
+      "title": "Privacy Policy - MathSuper",
+      "description": "Learn how we protect your information."
+    },
+    "hero": {
+      "title": "Privacy Policy",
+      "subtitle": "Your privacy matters.",
+      "badge": "Legal",
+      "lastUpdated": "Last updated: May 2026"
+    },
+    "sections": {
+      "introduction": {
+        "title": "Introduction",
+        "content": "We are committed to protecting your privacy."
+      },
+      "information": {
+        "title": "Information We Collect",
+        "content": "We collect information you provide:",
+        "items": [
+          "Account info",
+          "Profile info",
+          "Solutions",
+          "Usage data",
+          "Support records"
+        ]
+      },
+      "usage": {
+        "title": "How We Use Your Information",
+        "content": "We use your information to:",
+        "items": [
+          "Provide services",
+          "Personalize experience",
+          "Improve platform",
+          "Communicate",
+          "Ensure security"
+        ]
+      },
+      "sharing": {
+        "title": "Information Sharing",
+        "content": "We do not sell your information.",
+        "items": [
+          "With consent",
+          "Legal compliance",
+          "Protect rights",
+          "Service providers"
+        ]
+      },
+      "security": {
+        "title": "Data Security",
+        "content": "We implement appropriate measures to protect your data."
+      },
+      "cookies": {
+        "title": "Cookies & Tracking",
+        "content": "We use cookies to enhance your experience."
+      },
+      "rights": {
+        "title": "Your Rights",
+        "content": "You have the right to:",
+        "items": [
+          "Access data",
+          "Correction",
+          "Deletion",
+          "Object to processing",
+          "Withdraw consent"
+        ]
+      },
+      "contact": {
+        "title": "Contact Us",
+        "content": "Questions? Contact us."
+      }
+    }
+  },
+  "contact": {
+    "metadata": {
+      "title": "Contact Us - MathSuper",
+      "description": "Get in touch with the MathSuper team."
+    },
+    "hero": {
+      "title": "Contact Us",
+      "subtitle": "We'd love to hear from you.",
+      "badge": "Get in Touch"
+    },
+    "email": {
+      "title": "Email Us",
+      "description": "For general inquiries",
+      "button": "Send Email",
+      "address": "support@mathworld.com"
+    },
+    "social": {
+      "title": "Follow Us",
+      "description": "Stay connected"
+    },
+    "response": {
+      "title": "Response Time",
+      "description": "We respond within 24-48 hours."
+    }
+  },
+  "solved": {
+    "metadata": {
+      "title": "Solved Problems - MathSuper",
+      "description": "View your solved math problems."
+    },
+    "title": "Solved Problems",
+    "subtitle": "Problems you've successfully solved",
+    "stats": {
+      "total": "Total Solved"
+    },
+    "empty": {
+      "title": "No solved problems yet",
+      "description": "Start solving!",
+      "button": "Browse Problems"
+    }
+  },
+  "favorites": {
+    "metadata": {
+      "title": "Favorite Problems - MathSuper",
+      "description": "Your favorite math problems."
+    },
+    "title": "Favorite Problems",
+    "subtitle": "Problems you've saved",
+    "stats": {
+      "total": "Total Favorites"
+    },
+    "empty": {
+      "title": "No favorites yet",
+      "description": "Save problems you like!",
+      "button": "Browse Problems"
+    },
+    "remove": "Remove from favorites",
+    "addToFavorites": "Add to favorites",
+    "removeFromFavorites": "Remove from favorites"
+  },
+  "errors": {
+    "passwordMismatch": "Passwords do not match",
+    "problemNotFound": "Problem not found"
+  },
+  "errorNotebook": {
+    "learningTool": "Learning tool",
+    "title": "Error Notebook",
+    "description": "Review problems you answered incorrectly, retry them, and track your progress toward mastery.",
+    "active": "Needs review",
+    "archived": "Archived",
+    "emptyActiveTitle": "Your error notebook is clear",
+    "emptyActiveDescription": "Problems answered incorrectly will appear here automatically so you can practice them later.",
+    "emptyArchivedTitle": "No archived problems",
+    "emptyArchivedDescription": "Problems you archive from the active notebook will appear here.",
+    "attempts": "Attempts",
+    "incorrect": "Incorrect",
+    "correct": "Correct",
+    "nextReview": "Next review",
+    "noReviewDate": "No review date scheduled",
+    "practiceNow": "Practice now",
+    "archive": "Archive",
+    "restore": "Restore"
+  }
+}

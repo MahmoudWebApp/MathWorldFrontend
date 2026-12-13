@@ -1,0 +1,90 @@
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+
+  /* Apply fonts only at explicit language/direction boundaries.
+     Let KaTeX select its own glyph fonts for each mathematical atom. */
+  :where([lang="en"], [dir="ltr"]):not(:where(.katex, .katex *)) {
+    font-family: var(--font-sans);
+  }
+  :where([lang="ar"], [dir="rtl"]):not(:where(.katex, .katex *)) {
+    font-family: var(--font-arabic);
+  }
+  :where(input, textarea, select, button) {
+    font-family: inherit;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  ::selection {
+    background: rgb(var(--sr-primary-rgb) / 0.22);
+    color: var(--color-foreground);
+  }
+
+  a, button, input, textarea, select {
+    -webkit-tap-highlight-color: rgb(var(--sr-secondary-rgb) / 0.12);
+  }
+
+  /* Consistent keyboard focus on all Arabic and English touch/desktop UI. */
+  :where(a, button, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  /* Prevent permanently clipped text at enlarged system font sizes. */
+  :where(button, a, input, textarea, select) {
+    min-width: 0;
+  }
+
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--sr-primary-rgb) / 0.22);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgb(var(--sr-primary-rgb) / 0.56), rgb(var(--sr-secondary-rgb) / 0.56));
+  }
+
+  /* Reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-float,
+    .animate-float-reverse,
+    .animate-spin-slow,
+    .animate-spin-slow-reverse,
+    .animate-pulse-glow,
+    .animate-orbit-1,
+    .animate-orbit-2,
+    .animate-orbit-3,
+    .animate-draw-path,
+    .animate-shimmer,
+    .animate-wave-rotate,
+    .animate-tag-float,
+    .hero-anim,
+    .hero-anim-down {
+      animation: none !important;
+    }
+    .hero-anim, .hero-anim-down {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    /* Include UI transitions, route fades and mathematically decorative CSS. */
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,7 @@
+'use client';
+import {useLocale} from 'next-intl';
+import {AccentHeadingText} from '@/components/ui/AccentHeadingText';
+import {getPremiumBenefits} from '@/lib/premium-benefits';
+import {PlanComparison} from '@/components/premium/PlanComparison';
+import {Link} from '@/i18n/routing';
+export default function PremiumBenefitsPage(){const ar=useLocale()==='ar';const freeFeatures=[ar?'فئتان مفتوحتان من كل مرحلة':'Two unlocked categories per stage',ar?'حل عدد غير محدود من المسائل المتاحة':'Unlimited problems in your open categories',ar?'الاحتفاظ بالنقاط والتقدم في كل مرحلة':'Stage points and progress are preserved'];return <section className="mx-auto w-full max-w-[1160px] min-w-0 px-4 py-8 md:px-8"><Link href="/" className="mb-5 inline-block text-sm font-semibold text-primary hover:underline">{ar?'العودة للرئيسية':'Back to home'}</Link><header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4"><h1 className="brand-display-title text-3xl font-black md:text-4xl"><AccentHeadingText text={ar?'الباقات':'Plans'}/></h1><p className="mt-3 text-muted-foreground">{ar?'مميزات حساب Free وحساب Premium':'Free and Premium benefits'}</p></header><PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={getPremiumBenefits(true)}/><p className="mt-7 border border-primary/20 bg-primary/5 p-5 text-sm font-semibold">{ar?'عرض تعريفي للباقات؛ التسجيل والاشتراكات غير متاحة في هذه النسخة المؤقتة.':'Plan information only; registration and subscriptions are unavailable in this temporary showcase.'}</p></section>}

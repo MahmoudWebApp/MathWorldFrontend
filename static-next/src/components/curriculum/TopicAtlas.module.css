@@ -1,0 +1,93 @@
+.workspace,.practiceWorkspace{width:100%;min-width:0;margin-inline:auto;max-width:var(--mw-student-content-width,1480px);padding:var(--mw-student-page-padding,clamp(16px,3vw,40px));display:flex;flex-direction:column;gap:clamp(16px,2.4vw,30px)}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;border-bottom:1px solid var(--color-border);padding-bottom:20px}
+.heading h1{font-size:clamp(32px,4.3vw,58px);font-weight:900;line-height:1.25}
+.kicker{font-size:11px;font-weight:900;color:var(--color-primary);margin-bottom:8px;letter-spacing:.04em}
+.indexMark{font-size:12px;color:var(--color-muted-foreground);font-family:monospace;white-space:nowrap}
+.trackSummary{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:18px;padding:clamp(16px,2.5vw,32px);border-block:1px solid var(--color-border);background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--stage-accent) 9%,transparent),transparent 70%)}
+.summaryCopy{min-width:0}
+.percent{display:block;font-size:clamp(40px,6vw,78px);font-weight:900;line-height:1.1;letter-spacing:-.05em;color:var(--color-foreground)}
+.summaryPlot{min-width:0;color:var(--stage-accent)}
+.summaryPlot svg{display:block;width:100%;height:auto;max-height:100px}
+.trackSummary>button{grid-column:1/-1;justify-self:start}
+.topicGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--color-border);gap:10px;background:transparent}
+.topicCard{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:14px;min-width:0;padding:clamp(16px,2vw,24px);border:1px solid var(--color-border);background:var(--color-card);transition:background .2s}
+.topicCard:hover{background:color-mix(in srgb,var(--stage-accent) 4%,var(--color-card))}
+.cardIndex{display:flex;align-items:center;gap:12px;color:var(--color-muted-foreground);font-family:monospace;font-size:11px}
+.indexRule{height:2px;flex:1;background:linear-gradient(90deg,var(--stage-accent),transparent)}
+.topicProgress{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-muted-foreground)}
+.topicActions{position:relative;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--color-border)}
+.topicActions button,.topicActions a{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.practiceWorkspace{max-width:var(--mw-student-content-width,1040px)}
+.practiceHeading{padding:clamp(16px,2.5vw,28px);border-block:1px solid var(--color-border);background:linear-gradient(115deg,color-mix(in srgb,var(--stage-accent) 7%,var(--color-card)),var(--color-card))}
+.practiceToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--color-border)}
+@media(max-width:1279px){.topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.topicGrid{grid-template-columns:1fr}.trackSummary{grid-template-columns:minmax(0,1fr);gap:8px}.summaryPlot svg{max-height:70px}.topicCard{gap:10px}.practiceToolbar>label{width:100%}}
+@media(prefers-reduced-motion:reduce){.topicCard{transition:none}}
+
+.publicExamples{min-width:0;border-block:1px solid var(--color-border);background:var(--color-card);padding:clamp(16px,2vw,24px)}
+
+/* Journey learning goals: existing catalog metadata, no additional request. */
+
+/* UX02: adaptive presentation is local to the authenticated track workspace. */
+[data-student-presentation="early"] .topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-student-presentation="early"] .topicCard{gap:12px}
+[data-student-presentation="early"] .topicCard h3{font-size:clamp(18px,2vw,22px)}
+[data-student-presentation="early"] .topicActions [data-topic-primary]{order:-1;width:100%;min-height:48px}
+[data-student-presentation="professional"] .topicCard{gap:10px;padding:16px}
+@media(max-width:639px){[data-student-presentation="early"] .topicGrid{grid-template-columns:1fr}}
+
+/* The link has a real heading-sized hit box, with a stretched background
+   target behind the independently interactive skills/primary/reset controls. */
+.topicHeadingLink{display:block;min-width:0}
+.topicHeadingLink::after{content:'';position:absolute;inset:0;z-index:10}
+.topicHeadingLink:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.topicActions{pointer-events:none}
+.topicActions :is(a,button){pointer-events:auto}
+
+/* UX02: discovery keeps the numbered map and description; independent practice prioritizes the action. */
+[data-student-presentation="discovery"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
+[data-student-presentation="independent"] .topicCard{gap:10px}
+[data-student-presentation="independent"] .topicActions [data-topic-primary]{order:-1;min-height:48px}
+
+/* Actual 390px fixture screenshots showed the decorative plot consuming
+   the first-topic viewport and the count chip squeezing the early title.
+   Keep the real progress and full title, with logical alignment in RTL. */
+.topicHeading{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.topicHeadingMain{display:flex;min-width:0;flex:1;align-items:flex-start;gap:12px}
+@media(max-width:639px){
+ .workspace .trackSummary{grid-template-columns:1fr;padding:12px 16px;gap:8px}
+ .workspace .summaryPlot svg{display:none}
+ .workspace .percent{font-size:clamp(28px,8vw,40px)}
+ .workspace .kicker{margin-bottom:4px}
+ [data-student-presentation="early"] .topicHeadingMain{flex:1 0 100%;min-width:0}
+ [data-student-presentation="early"] .topicHeading{justify-content:flex-start}
+}
+
+/* Allow short and long early titles to use the whole dedicated text column. */
+@media(max-width:639px){[data-student-presentation="early"] .topicHeadingMain h3{flex:1}}
+
+/* Student phone catalog: compact paired cards, without changing public or desktop layouts. */
+@media(min-width:360px) and (max-width:639px){
+ [data-student-presentation] .topicGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ [data-student-presentation] .topicCard{padding:10px;gap:8px;overflow-wrap:anywhere}
+ [data-student-presentation] .topicHeadingMain{flex:1 0 100%;flex-direction:column;gap:6px}
+ [data-student-presentation] .topicHeading{justify-content:flex-start;gap:6px}
+ [data-student-presentation] .topicHeadingMain h3{font-size:15px;line-height:1.35}
+ [data-student-presentation] .topicProgress{flex-direction:column;align-items:stretch;gap:4px}
+ [data-student-presentation] .topicProgress progress{width:100%}
+ [data-student-presentation] .topicActions :is(a,button){width:100%;justify-content:center;padding-inline:6px;white-space:normal;text-align:center}
+ [data-student-presentation] .topicCard [data-category-locked] button{padding-inline:6px;white-space:normal}
+}
+
+/* Student topic cards: consistent type, stable progress and two compact actions.
+   Public catalog and locked overlay remain unchanged. */
+[data-topic-atlas] .topicHeadingMain h3{font-size:16px;line-height:1.4;font-weight:800;min-block-size:4.2em;align-self:flex-start}
+[data-topic-atlas] .studentTopicActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px;margin-top:0}
+[data-topic-atlas] .studentTopicActions :is([data-topic-primary],[data-topic-skills]){width:100%;min-width:0;min-height:48px;padding-inline:4px;justify-content:center;white-space:normal;text-align:center;order:0;font-size:12px}
+[data-topic-atlas] .studentTopicActions [data-topic-primary]{grid-column:1;grid-row:1}
+[data-topic-atlas] .studentTopicActions [data-topic-skills]{grid-column:2;grid-row:1}
+[data-topic-atlas] .studentTopicActions [data-topic-restart]{grid-column:1/-1;justify-self:end;width:auto}
+@media(max-width:639px){
+ [data-topic-atlas] .topicHeadingMain h3{font-size:15px}
+ [data-topic-atlas] .studentTopicActions :is([data-topic-primary],[data-topic-skills]) svg{display:none}
+}

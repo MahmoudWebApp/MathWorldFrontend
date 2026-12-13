@@ -1,0 +1,15 @@
+.milestone{display:flex;align-items:center;gap:12px;min-width:0;color:#a16207}
+:global(.dark) .milestone{color:#f5c518}
+.milestone[data-passed=false]{color:var(--color-primary)}
+.art{position:relative;width:112px;flex:0 0 112px}
+.art svg{display:block;width:100%;height:auto}
+.emblem{position:absolute;inset:0;display:grid;place-items:center}
+.emblem svg{width:28px;height:28px}
+.label{font-size:13px;font-weight:800;color:var(--color-foreground)}
+.milestone[data-animate=true] .art{animation:arrival .65s ease-out both}
+.milestone[data-animate=true] .ring{transform-origin:80px 56px;animation:ring .65s ease-out both}
+.milestone[data-animate=true] .particle{transform-origin:80px 56px;animation:particle .65s ease-out both}
+@keyframes arrival{from{transform:scale(.88);opacity:.65}to{transform:scale(1);opacity:1}}
+@keyframes ring{from{transform:rotate(-18deg) scale(.8)}to{transform:rotate(0) scale(1)}}
+@keyframes particle{from{opacity:0;transform:scale(.6)}to{opacity:.55;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.milestone[data-animate=true] .art,.milestone[data-animate=true] .ring,.milestone[data-animate=true] .particle{animation:none}}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="510" viewBox="0 0 760 510" aria-hidden="true">
+  <defs>
+    <linearGradient id="mw-math-curve" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7448C5" stop-opacity=".11"/>
+      <stop offset=".52" stop-color="#C26AB7" stop-opacity=".095"/>
+      <stop offset="1" stop-color="#7D9DC5" stop-opacity=".10"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#mw-math-curve)" stroke-width="1.25" stroke-linecap="round">
+    <circle cx="94" cy="83" r="36"/><path d="M70 112 L89 51 L113 104 Z"/>
+    <path d="M346 58 H416 V122 H346 Z M346 58 L416 122 M416 58 L346 122"/>
+    <path d="M569 316 Q599 247 636 282 T736 276"/>
+    <path d="M35 399 C92 342 132 435 207 383"/>
+    <path d="M284 327 L331 266 L382 327 Z M284 327 L333 351 L382 327"/>
+    <circle cx="520" cy="91" r="25"/><path d="M496 91 H545 M520 66 V116"/>
+    <path d="M156 217 Q202 176 250 222 T343 220" stroke-dasharray="5 9"/>
+  </g>
+  <g font-family="Georgia, 'Noto Serif', serif" font-size="26" fill="#865DC2" opacity=".12">
+    <text x="224" y="95">π</text><text x="665" y="136">∑</text>
+    <text x="92" y="309" fill="#C26AAB">x²</text>
+    <text x="430" y="431">∞</text><text x="46" y="477" fill="#759AB7">∫</text>
+    <text x="421" y="224" fill="#C16FA7">θ</text>
+  </g>
+  <g fill="#B66EB6" opacity=".13">
+    <circle cx="205" cy="359" r="2.8"/><circle cx="574" cy="194" r="2.8"/>
+    <circle cx="303" cy="178" r="2.8"/><circle cx="44" cy="225" r="2.8"/>
+  </g>
+</svg>

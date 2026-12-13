@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function RootPage(){return <main lang="ar" dir="rtl" className="mx-auto max-w-xl p-8 text-center"><meta httpEquiv="refresh" content="0;url=/ar/"/><h1 className="text-3xl font-black">MathSuper</h1><div className="mt-6 flex justify-center gap-5"><Link href="/ar/">العربية</Link><Link href="/en/">English</Link></div></main>}
