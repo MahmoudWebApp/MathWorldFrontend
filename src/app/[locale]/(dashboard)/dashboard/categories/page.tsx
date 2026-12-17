@@ -26,15 +26,26 @@ export default function StudentCategoriesPage() {
   const [resetPractice, { isLoading: resetting }] = useResetPracticeMutation();
   const locale = useLocale();
   const ar = locale === 'ar';
-  const { data: selected, isLoading: selecting, isError: selectedError, refetch: reloadSelected } = useGetLearningStageQuery();
+  const { data: selected, isLoading: selecting, isFetching: refreshingStage, isError: selectedError, refetch: reloadSelected } = useGetLearningStageQuery();
   const stageId = selected?.StageId ?? 0;
   const trackSelection=useGetTrackSelectionQuery(undefined,{refetchOnMountOrArgChange:true});
-  const trackCatalog=useGetPublishedTracksQuery(stageId,{skip:stageId<=0,refetchOnMountOrArgChange:120});
+  const selectionPending = trackSelection.isLoading || trackSelection.isFetching;
+  const stagePending = selecting || refreshingStage;
+  const selection = trackSelection.currentData;
+  // The selection endpoint returns only a published, visible track for the student's stage.
+  // Wait for both account queries to settle so a previous grade cannot be rendered during a switch.
+  const confirmedTrackId = !stagePending && !selectedError && !selectionPending && !trackSelection.isError &&
+    stageId > 0 && selection?.Enabled && selection.StageId === stageId && selection.TrackId
+    ? selection.TrackId : null;
+  // The complete stage catalog is needed only to resolve an unselected/legacy stage.
+  const needsTrackCatalog = stageId > 0 && !stagePending && !selectedError &&
+    !selectionPending && confirmedTrackId === null;
+  const trackCatalog=useGetPublishedTracksQuery(stageId,{skip:!needsTrackCatalog,refetchOnMountOrArgChange:120});
   // Only fetch legacy stage data after the catalog confirms that the track UI is unavailable.
-  const useLegacyStage = stageId > 0 && (
-    (!!trackCatalog.currentData && !trackCatalog.currentData.Enabled) ||
-    (trackCatalog.isError && (trackCatalog.error as {status?:number})?.status===404) ||
-    (!!trackCatalog.currentData?.Enabled && trackCatalog.currentData.Items.length===0)
+  const useLegacyStage = needsTrackCatalog && (
+    trackCatalog.isError
+      ? (trackCatalog.error as {status?:number})?.status===404
+      : !!trackCatalog.currentData && (!trackCatalog.currentData.Enabled || trackCatalog.currentData.Items.length===0)
   );
   const { currentData: journey, isFetching: fetchingJourney, isError: journeyError } = useGetLearningJourneyQuery(stageId, {
     skip: !useLegacyStage,
@@ -69,14 +80,18 @@ export default function StudentCategoriesPage() {
     }
   }
 
-  if(selecting || (stageId>0&&(trackCatalog.isLoading||(!trackCatalog.currentData&&trackCatalog.isFetching)))) return <StudentCategoryLoading ar={ar}/>;
-  if(stageId>0&&trackCatalog.isError&&(trackCatalog.error as {status?:number})?.status!==404)
+  if(stagePending || (stageId > 0 && selectionPending) ||
+    (needsTrackCatalog && (trackCatalog.isUninitialized || trackCatalog.isLoading || (!trackCatalog.currentData && trackCatalog.isFetching))))
+    return <StudentCategoryLoading ar={ar}/>;
+  if(selectedError)
+    return <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void reloadSelected()}>{ar?'تعذّر تحميل المرحلة. إعادة المحاولة':'Could not load stage. Retry'}</button></main>;
+  if(confirmedTrackId !== null)
+    return <StudentTrackWorkspace key={confirmedTrackId} trackId={confirmedTrackId}/>;
+  if(needsTrackCatalog && trackCatalog.isError && (trackCatalog.error as {status?:number})?.status!==404)
     return <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void trackCatalog.refetch()}>{ar?'تعذّر تحميل المسارات. إعادة المحاولة':'Could not load tracks. Retry'}</button></main>;
-  if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(trackSelection.isLoading||trackSelection.isError))
-    return trackSelection.isError ? <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main> : <StudentCategoryLoading ar={ar}/>;
-  if(trackCatalog.currentData?.Enabled&&trackSelection.data?.Enabled&&trackSelection.data.TrackId&&trackSelection.data.StageId===stageId)
-    return <StudentTrackWorkspace key={trackSelection.data.TrackId} trackId={trackSelection.data.TrackId}/>;
-  if(trackCatalog.currentData?.Enabled&&trackCatalog.currentData.Items.length>0&&(!trackSelection.data?.TrackId||trackSelection.data.StageId!==stageId))
+  if(needsTrackCatalog && trackCatalog.currentData?.Enabled && trackCatalog.currentData.Items.length>0 && trackSelection.isError)
+    return <main className={design.workspace}><StudentGridHeader tone="topics" icon={BookOpen} title={ar?'الفئات':'Topics'} kicker={ar?'خريطة التعلّم':'LEARNING MAP'}/><button className="underline" onClick={()=>void trackSelection.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></main>;
+  if(needsTrackCatalog && trackCatalog.currentData?.Enabled && trackCatalog.currentData.Items.length>0)
     return <main className="mx-auto max-w-xl p-6"><h1 className="text-xl font-bold">{ar?'اختر صفك أو مساقك':'Choose your grade or course'}</h1><Link className="mt-4 inline-block rounded-xl bg-primary px-4 py-3 text-primary-foreground" href="/learning-stage">{ar?'اختيار المسار':'Choose learning track'}</Link></main>;
   return (
     <main data-legacy-topic-atlas className={design.workspace} style={{ "--stage-accent": accent } as import("react").CSSProperties}>

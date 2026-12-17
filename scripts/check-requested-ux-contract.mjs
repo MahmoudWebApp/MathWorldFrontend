@@ -8,11 +8,107 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { createElement, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
 
 const read = (name) => readFileSync(name, 'utf8');
 const card = read('src/components/problems/ProblemCard.tsx');
 const categories = read('src/app/[locale]/(dashboard)/dashboard/categories/page.tsx');
 const challenge = read('src/app/[locale]/(dashboard)/dashboard/daily-challenge/page.tsx');
+
+// Render the real routing page with mocked query results; no live API requests.
+const compiledCategories = ts.transpileModule(categories, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+}).outputText;
+const requireLocal = createRequire(import.meta.url);
+const stubComponent = name => ({ children, trackId }) => createElement('div', { 'data-stub': name, 'data-track-id': trackId }, children);
+function renderCategories({ stage = { data: { StageId: 3 } }, selection = { currentData: { Enabled: true, StageId: 3, TrackId: 11 } }, catalog = {}, locale = 'ar' } = {}) {
+  const calls = {};
+  const refetch = () => Promise.resolve();
+  const query = value => ({ isLoading: false, isFetching: false, isError: false, refetch, data: value.currentData, ...value });
+  const modules = {
+    'react': { useState },
+    'react/jsx-runtime': requireLocal('react/jsx-runtime'),
+    'next-intl': { useLocale: () => locale },
+    '@/components/curriculum/TopicAtlas.module.css': {},
+    '@/store/api/stagesApi': {
+      useGetTrackSelectionQuery: () => query(selection),
+      useGetPublishedTracksQuery: (id, options) => { calls.catalog = { id, skip: options.skip }; return query(catalog); },
+    },
+    '@/store/api/usersApi': {
+      useGetLearningStageQuery: () => query(stage),
+      useGetLearningJourneyQuery: (id, options) => { calls.journey = options.skip; return query({}); },
+      useResetPracticeMutation: () => [() => { throw new Error('Unexpected reset'); }, {}],
+    },
+    '@/store/api/categoriesApi': {
+      useGetStageCategoryAccessQuery: (id, options) => { calls.access = options.skip; return query({ isLoading: !options.skip }); },
+      useGetStudentSubscriptionQuery: (id, options) => { calls.plan = options.skip; return query({ isLoading: !options.skip }); },
+    },
+    '@/lib/stageVisuals': { getStageAccent: () => '#123456' },
+  };
+  const exports = {};
+  const mockRequire = name => modules[name] ?? new Proxy({}, { get: (_, prop) => prop === '__esModule' ? true : stubComponent(String(prop)) });
+  runInNewContext(compiledCategories, { exports, require: mockRequire });
+  return { html: renderToStaticMarkup(createElement(exports.default)), calls };
+}
+const assertTrack = (result, id) => {
+  assert.match(result.html, new RegExp(`data-stub="StudentTrackWorkspace" data-track-id="${id}"`));
+  assert.equal(result.calls.catalog.skip, true, 'A verified selected track must not require the full stage catalog');
+  assert.ok(result.calls.journey && result.calls.access && result.calls.plan, 'Legacy requests stay skipped');
+};
+// A canceled or stale-error catalog must never block a confirmed track.
+assertTrack(renderCategories({ catalog: { isError: true, error: { status: 'FETCH_ERROR', error: 'AbortError' } } }), 11);
+assertTrack(renderCategories({ selection: { currentData: { Enabled: true, StageId: 3, TrackId: 12 } }, locale: 'en' }), 12);
+assertTrack(renderCategories({ stage: { data: { StageId: 4 } }, selection: { currentData: { Enabled: true, StageId: 4, TrackId: 20 } } }), 20);
+for (const pending of [
+  { stage: { data: { StageId: 3 }, isFetching: true } },
+  { selection: { currentData: { Enabled: true, StageId: 3, TrackId: 10 }, isFetching: true } },
+]) {
+  const result = renderCategories(pending);
+  assert.match(result.html, /data-stub="StudentCategoryLoading"/);
+  assert.equal(result.calls.catalog.skip, true);
+  assert.doesNotMatch(result.html, /StudentTrackWorkspace/);
+}
+const availableCatalog = { currentData: { Enabled: true, Items: [{ Id: 11 }] } };
+for (const selection of [
+  { currentData: { Enabled: true, StageId: 3, TrackId: null } },
+  { currentData: { Enabled: true, StageId: 2, TrackId: 7 } },
+  { currentData: { Enabled: false, StageId: 3, TrackId: 11 } },
+]) {
+  const result = renderCategories({ selection, catalog: availableCatalog });
+  assert.equal(result.calls.catalog.skip, false);
+  assert.match(result.html, /اختر صفك أو مساقك/);
+  assert.doesNotMatch(result.html, /StudentTrackWorkspace/);
+}
+const noSelection = { currentData: { Enabled: true, StageId: 3, TrackId: null } };
+const fetchingCatalog = renderCategories({ selection: noSelection, catalog: { isFetching: true } });
+assert.match(fetchingCatalog.html, /StudentCategoryLoading/);
+const failedCatalog = renderCategories({ selection: noSelection, catalog: { isError: true, error: { status: 503 } }, locale: 'en' });
+assert.match(failedCatalog.html, /Could not load tracks. Retry/);
+assert.equal(failedCatalog.calls.access, true, 'An actual failure must not unlock legacy topics');
+const staleLegacy = renderCategories({ selection: noSelection, catalog: { currentData: { Enabled: false, Items: [] }, isError: true, error: { status: 503 } } });
+assert.match(staleLegacy.html, /تعذّر تحميل المسارات/);
+assert.equal(staleLegacy.calls.access, true, 'A stale disabled catalog cannot authorize legacy requests after a failure');
+const failedSelection = renderCategories({ selection: { isError: true, currentData: { Enabled: true, StageId: 3, TrackId: 10 } }, catalog: availableCatalog });
+assert.match(failedSelection.html, /إعادة المحاولة/);
+assert.doesNotMatch(failedSelection.html, /StudentTrackWorkspace/);
+for (const catalog of [
+  { currentData: { Enabled: false, Items: [] } },
+  { currentData: { Enabled: true, Items: [] } },
+  { isError: true, error: { status: 404 } },
+]) {
+  const result = renderCategories({ selection: noSelection, catalog });
+  assert.match(result.html, /data-legacy-topic-atlas/);
+  assert.equal(result.calls.access, false, 'Explicit legacy fallback must remain available');
+}
+const failedStage = renderCategories({ stage: { data: { StageId: 3 }, isError: true } });
+assert.match(failedStage.html, /تعذّر تحميل المرحلة/);
+assert.equal(failedStage.calls.catalog.skip, true);
+console.log('PASS: confirmed grade routing, stage/track transitions, required-request errors and legacy fallback (16 mocked render scenarios).');
+
 assert.match(read('src/app/[locale]/daily-challenge/page.tsx'), /\/dashboard\/daily-challenge/, 'Legacy challenge must redirect into student dashboard');
 const solver = read('src/app/[locale]/problems/[id]/ProblemDetailClient.tsx');
 assert.match(read('src/app/[locale]/problems/[id]/page.tsx'), /\/dashboard\/problems\//, 'Legacy student details must redirect to canonical workspace');
