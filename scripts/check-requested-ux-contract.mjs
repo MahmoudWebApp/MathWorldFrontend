@@ -109,6 +109,101 @@ assert.match(failedStage.html, /تعذّر تحميل المرحلة/);
 assert.equal(failedStage.calls.catalog.skip, true);
 console.log('PASS: confirmed grade routing, stage/track transitions, required-request errors and legacy fallback (16 mocked render scenarios).');
 
+// Exercise the real stage-save handler and render transitions with controlled
+// hooks. A successful mutation can invalidate queries before navigation unloads.
+const compiledStage = ts.transpileModule(read('src/app/[locale]/(dashboard)/learning-stage/page.tsx'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+function stageHarness(locale, legacy = false) {
+  const values = [];
+  let cursor = 0;
+  let catalog = { currentData: { Enabled: !legacy, Items: legacy ? [] : [{ Id: 20, Code: 'university-level-1', NameAr: 'المستوى الأول', NameEn: 'Level one' }] } };
+  let stageError = false;
+  let resolveSave, rejectSave;
+  const calls = [];
+  const navigations = [];
+  const mutation = body => {
+    calls.push(body);
+    return { unwrap: () => new Promise((resolve, reject) => { resolveSave = resolve; rejectSave = reject; }) };
+  };
+  const modules = {
+    react: {
+      useState: initial => { const i = cursor++; if (!(i in values)) values[i] = initial; return [values[i], next => { values[i] = next; }]; },
+      useRef: initial => { const i = cursor++; if (!(i in values)) values[i] = { current: initial }; return values[i]; },
+    },
+    'react/jsx-runtime': requireLocal('react/jsx-runtime'),
+    'next-intl': { useLocale: () => locale },
+    '@/lib/stageVisuals': { getStageAccent: () => '#123456' },
+    '@/lib/authSession': { getApiErrorMessage: (_reason, fallback) => fallback },
+    '@/store/api/stagesApi': {
+      useGetStagesQuery: () => ({ data: [{ Id: 4, NameAr: 'الجامعية', NameEn: 'University' }], isError: stageError }),
+      useGetPublishedTracksQuery: () => catalog,
+      useGetTrackSelectionQuery: () => ({ data: { TrackId: 20 } }),
+      useSelectTrackMutation: () => [mutation, {}],
+    },
+    '@/store/api/usersApi': {
+      useGetLearningStageQuery: () => ({ data: { StageId: 4, HasSelectedStage: true } }),
+      useGetStudentOnboardingQuery: () => ({ data: { TrackRequired: !legacy } }),
+      useSetLearningStageMutation: () => [mutation, {}],
+    },
+  };
+  const exports = {};
+  runInNewContext(compiledStage, {
+    exports, require: name => modules[name] ?? new Proxy({}, { get: (_, prop) => stubComponent(String(prop)) }),
+    window: { location: { assign: path => navigations.push(path) } },
+  });
+  const render = () => { cursor = 0; return exports.default(); };
+  function findSave(node) {
+    if (!node || typeof node !== 'object') return undefined;
+    if (node.props?.['data-stage-save']) return node;
+    for (const child of [node.props?.children ?? []].flat(Infinity)) {
+      const match = findSave(child); if (match) return match;
+    }
+  }
+  return {
+    html: () => renderToStaticMarkup(render()),
+    save: () => findSave(render()).props.onClick,
+    failCatalog: () => { catalog = { ...catalog, isError: true, error: { status: 'FETCH_ERROR' } }; },
+    failStages: () => { stageError = true; },
+    resolve: () => resolveSave({ StageId: 4, TrackId: 20 }),
+    reject: () => rejectSave(new Error('save failed')),
+    calls, navigations,
+  };
+}
+for (const locale of ['ar', 'en']) {
+  for (const legacy of [false, true]) {
+    const h = stageHarness(locale, legacy);
+    const save = h.save();
+    const pending = save();
+    assert.match(h.html(), /role="status"/);
+    await save(); // A second click before the next render must not duplicate the PUT.
+    assert.equal(h.calls.length, 1);
+    assert.equal(h.calls[0][legacy ? 'StageId' : 'TrackId'], legacy ? 4 : 20);
+    h.resolve();
+    await pending;
+    h.failCatalog(); h.failStages();
+    assert.deepEqual(h.navigations, ['/' + locale + '/dashboard']);
+    assert.match(h.html(), /role="status"/);
+    assert.doesNotMatch(h.html(), /role="alert"/);
+  }
+  const rejected = stageHarness(locale);
+  const pending = rejected.save()();
+  rejected.reject();
+  await pending;
+  assert.match(rejected.html(), /role="alert"/);
+  const retry = rejected.save()();
+  rejected.resolve();
+  await retry;
+  assert.equal(rejected.calls.length, 2);
+  assert.equal(rejected.navigations.length, 1);
+  const failedCatalog = stageHarness(locale);
+  failedCatalog.failCatalog();
+  assert.match(failedCatalog.html(), /role="alert"/);
+  await failedCatalog.save()();
+  assert.equal(failedCatalog.calls.length, 0);
+}
+console.log('PASS: stage/track save transition, duplicate prevention, retry and genuine catalog errors (8 mocked interaction scenarios).');
+
 assert.match(read('src/app/[locale]/daily-challenge/page.tsx'), /\/dashboard\/daily-challenge/, 'Legacy challenge must redirect into student dashboard');
 const solver = read('src/app/[locale]/problems/[id]/ProblemDetailClient.tsx');
 assert.match(read('src/app/[locale]/problems/[id]/page.tsx'), /\/dashboard\/problems\//, 'Legacy student details must redirect to canonical workspace');

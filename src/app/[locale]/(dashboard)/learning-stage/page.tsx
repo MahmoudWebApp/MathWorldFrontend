@@ -2,7 +2,7 @@
 
 import { WorkspacePageHeader } from '@/components/ui/WorkspacePageHeader';
 import { getStageAccent } from '@/lib/stageVisuals';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, CheckCircle2, Loader2 } from 'lucide-react';
 import { GradeAge } from '@/components/curriculum/TrackViews';
@@ -26,6 +26,7 @@ const labels = {
     save: 'حفظ الاختيار والانتقال للرئيسية',
     change: 'حفظ التغيير والانتقال للرئيسية',
     loading: 'جاري تحميل المراحل التعليمية...',
+    submitting: 'جارٍ حفظ اختيارك والانتقال للرئيسية…',
     error: 'تعذر تحميل المراحل التعليمية. حاول تحديث الصفحة.',
     submitError: 'تعذر حفظ المرحلة. حاول مجددًا.',
     choose: 'اختر إحدى المراحل التعليمية للمتابعة',
@@ -39,6 +40,7 @@ const labels = {
     save: 'Save selection and go to dashboard',
     change: 'Save changes and go to dashboard',
     loading: 'Loading stages...',
+    submitting: 'Saving your selection and going to the dashboard…',
     error: 'Unable to load stages. Please refresh the page.',
     submitError: 'Could not save your stage. Please try again.',
     choose: 'Select a stage to continue',
@@ -62,6 +64,8 @@ export default function LearningStagePage() {
     useSetLearningStageMutation();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const submissionInFlight = useRef(false);
   const [trackChoice,setTrackChoice]=useState<number|null>(null);
   const [selectTrack,{isLoading:savingTrack}]=useSelectTrackMutation();
 
@@ -76,9 +80,11 @@ export default function LearningStagePage() {
   const catalogUnavailable=catalog.isError&&(mandatoryTrack||(catalog.error as {status?:number})?.status!==404);
 
   const save = async () => {
-    if (effectiveId == null || saving || savingTrack || checkingTracks || catalogUnavailable || (requiresTrack&&effectiveTrack==null)) {
+    if (effectiveId == null || submissionInFlight.current || saving || savingTrack || checkingTracks || catalogUnavailable || (requiresTrack&&effectiveTrack==null)) {
       return;
     }
+    submissionInFlight.current = true;
+    setSubmitting(true);
     setError('');
     try {
       if(requiresTrack&&effectiveTrack!=null) {
@@ -89,10 +95,13 @@ export default function LearningStagePage() {
         const result=await setLearningStage({ StageId: effectiveId }).unwrap();
         if(result.StageId!==effectiveId) throw new Error(copy.submitError);
       }
-      // Keep the learner in the private workspace after onboarding or switching stages.
+      // Successful writes invalidate selection and catalog queries. Keep the
+      // transition active until the page leaves, even after the mutation settles.
       window.location.assign(`/${locale}/dashboard`);
     } catch (reason) {
       setError(getApiErrorMessage(reason, copy.submitError));
+      submissionInFlight.current = false;
+      setSubmitting(false);
     }
   };
 
@@ -103,7 +112,12 @@ export default function LearningStagePage() {
           <p className="text-muted-foreground">{copy.description}</p>
         </div>
 
-        {loadingStages || loadingChoice ? (
+        {submitting ? (
+          <div role="status" className="mt-10 flex items-center justify-center gap-3 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            {copy.submitting}
+          </div>
+        ) : loadingStages || loadingChoice ? (
           <div className="mt-10 flex items-center justify-center gap-3 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" />
             {copy.loading}
