@@ -1,3 +1,4 @@
+// File: src/lib/authSession.ts (additions used by adaptive authentication)
 import type { User } from '@/store/api/types';
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
@@ -64,4 +65,27 @@ export function getApiErrorMessage(
   return typeof message === 'string' && message.trim()
     ? message
     : fallback;
+}
+
+/// Stable machine-readable error identifier from the API envelope
+/// (errorCode / ErrorCode). Clients branch on this code, never on
+/// localized message text. Unknown shapes yield null.
+export function getApiErrorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null) {
+    return null;
+  }
+
+  const data = (error as { data?: unknown }).data;
+  if (typeof data !== 'object' || data === null) {
+    return null;
+  }
+
+  const record = data as Record<string, unknown>;
+  const code = record.errorCode ?? record.ErrorCode;
+  if (typeof code !== 'string') {
+    return null;
+  }
+
+  const trimmed = code.trim();
+  return /^[A-Z0-9_]{1,64}$/.test(trimmed) ? trimmed : null;
 }

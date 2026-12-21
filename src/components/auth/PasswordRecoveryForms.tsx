@@ -19,7 +19,11 @@ async function requestRecovery(path: string, body: object, locale: string, captc
     body: JSON.stringify(body),
   });
   const payload = await result.json().catch(() => null);
-  return { ok: result.ok && payload?.Success === true, data: payload?.Data, status: result.status, emailNotRegistered: payload?.Errors?.Email?.includes('RecoveryEmailNotRegistered') === true, invalidEmail: payload?.Errors?.Email?.includes('RecoveryInvalidEmail') === true, captchaFailed: payload?.Errors?.Captcha?.includes('CaptchaVerificationFailed') === true };
+  // Captcha error detection covers both the legacy CaptchaVerificationFailed
+  // code and the adaptive CAPTCHA_REQUIRED / CAPTCHA_INVALID / CAPTCHA_UNAVAILABLE
+  // contract. The Errors field keeps the message key of the failing check.
+  const captchaKeys = ['CaptchaVerificationFailed', 'CaptchaRequired', 'CaptchaInvalid', 'CaptchaUnavailable'];
+  return { ok: result.ok && payload?.Success === true, data: payload?.Data, status: result.status, emailNotRegistered: payload?.Errors?.Email?.includes('RecoveryEmailNotRegistered') === true, invalidEmail: payload?.Errors?.Email?.includes('RecoveryInvalidEmail') === true, captchaFailed: captchaKeys.some((key) => payload?.Errors?.Captcha?.includes(key) === true) };
 }
 
 export function ForgotPasswordForm() {

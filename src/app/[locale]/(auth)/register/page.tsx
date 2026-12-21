@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { AuthCaptcha, useAuthCaptcha } from '@/components/auth/AuthCaptcha';
 import { useLocale, useTranslations } from 'next-intl';
 import { useDispatch } from 'react-redux';
@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { SocialAuthButtons } from '@/components/auth/SocialAuthButtons';
 import {
   getApiErrorMessage,
+  getApiErrorCode,
   persistAuthSession,
 } from '@/lib/authSession';
 
@@ -39,6 +40,10 @@ const initialFormState: RegisterFormState = {
   confirmPassword: '',
 };
 
+function isChallengeCode(code: string | null) {
+  return code === 'CAPTCHA_REQUIRED' || code === 'CAPTCHA_INVALID';
+}
+
 export default function RegisterPage() {
   const t = useTranslations();
   const locale = useLocale();
@@ -50,17 +55,74 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [challenge, setChallenge] = useState(false);
+  // v002: busy mirrors the pending ref for RENDERING — a ref change alone
+  // never re-renders, so the v001 disabled expression could go stale.
+  const [busy, setBusy] = useState(false);
   const captcha = useAuthCaptcha();
   const pending = useRef(false);
+  const retriedOnce = useRef(false);
+  const ar = locale === 'ar';
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
     setFormData((current) => ({ ...current, [name]: value }));
   }
 
+  async function attemptRegister(captchaToken?: string) {
+    const user = await register({
+      FullName: formData.fullName.trim(),
+      Email: formData.email.trim(),
+      Password: formData.password,
+      CaptchaToken: captchaToken || undefined,
+    }).unwrap();
+
+    if (!user.Token) {
+      setError(t('auth.register.generalError'));
+      return;
+    }
+
+    dispatch(setCredentials({ user, token: user.Token }));
+    persistAuthSession(user);
+
+    const destination = user.Role === 'Admin' ? 'admin' : 'learning-stage';
+    window.location.assign(`/${locale}/${destination}`);
+  }
+
+  /// Ends the challenge cycle after a failed attempt: the leftover token is
+  /// dropped (it was consumed by the retry or is stale and must never be
+  /// reused), the widget unmounts, the submit button re-enables, and the
+  /// next explicit submission starts a fresh single-retry cycle. This is the
+  /// v002 fix for the stuck-button / stale-token state after a solved
+  /// challenge followed by invalid credentials or any other failure.
+  function endChallengeCycle() {
+    retriedOnce.current = false;
+    setChallenge(false);
+    captcha.reset();
+  }
+
+  function handleRegisterFailure(registerError: unknown) {
+    const code = getApiErrorCode(registerError);
+    if (isChallengeCode(code) && !retriedOnce.current) {
+      // Server-demanded verification on the first attempt. The entered
+      // values stay untouched so the student never retypes anything. The
+      // single retry fires when the solved token arrives (same semantics as
+      // the login page: retriedOnce only flips once the retry actually ran).
+      setChallenge(true);
+      if (code === 'CAPTCHA_INVALID') {
+        setError(ar ? 'انتهت صلاحية التحقق الأمني أو أنه غير صالح. أعد المحاولة.' : 'Security verification expired or invalid. Please try again.');
+      }
+      return;
+    }
+    endChallengeCycle();
+    setError(
+      getApiErrorMessage(registerError, t('auth.register.generalError')),
+    );
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending.current || !captcha.ready) return;
+    if (pending.current) return;
     setError('');
 
     if (formData.password !== formData.confirmPassword) {
@@ -68,31 +130,57 @@ export default function RegisterPage() {
       return;
     }
 
+    // v002: every explicit submit starts a clean cycle. A token left over
+    // from a previous cycle is discarded here — manual submissions never
+    // reuse it, which also prevents duplicate token submissions.
+    endChallengeCycle();
+
     pending.current = true;
+    setBusy(true);
     try {
-      const user = await register({
-        FullName: formData.fullName.trim(),
-        Email: formData.email.trim(),
-        Password: formData.password,
-        CaptchaToken: captcha.token || undefined,
-      }).unwrap();
-
-      if (!user.Token) {
-        setError(t('auth.register.generalError'));
-        return;
-      }
-
-      dispatch(setCredentials({ user, token: user.Token }));
-      persistAuthSession(user);
-
-      const destination = user.Role === 'Admin' ? 'admin' : 'learning-stage';
-      window.location.assign(`/${locale}/${destination}`);
+      await attemptRegister();
     } catch (registerError) {
-      setError(
-        getApiErrorMessage(registerError, t('auth.register.generalError')),
-      );
-    } finally { pending.current = false; captcha.reset(); }
+      handleRegisterFailure(registerError);
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
   }
+
+  // Retry the original registration exactly once within this cycle after the
+  // demanded challenge produces a token. Repeated CAPTCHA errors never loop:
+  // after the retry ends the cycle is over either way, and the form recovers
+  // without a reload (v002).
+  useEffect(() => {
+    if (!challenge || !captcha.token || retriedOnce.current || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError('');
+    const solvedToken = captcha.token;
+    (async () => {
+      try {
+        await attemptRegister(solvedToken);
+      } catch (retryError) {
+        const code = getApiErrorCode(retryError);
+        if (isChallengeCode(code)) {
+          // The retry was rejected as a challenge problem. End the cycle
+          // (fresh state, no token reuse) and tell the student to try again.
+          endChallengeCycle();
+          setError(ar ? 'تعذّر إتمام التحقق الأمني. أعد المحاولة.' : 'Security verification could not be completed. Please try again.');
+        } else {
+          // v002: the challenge SUCCEEDED but the retry failed for another
+          // reason. Recover without a reload: drop the challenge state and
+          // consumed token, re-enable the button, show the real error.
+          endChallengeCycle();
+          setError(getApiErrorMessage(retryError, t('auth.register.generalError')));
+        }
+      } finally {
+        pending.current = false;
+        setBusy(false);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [challenge, captcha.token]);
 
   return (
     <div className="mw-auth-shell">
@@ -221,13 +309,26 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <AuthCaptcha action="register" locale={locale} onToken={captcha.setToken} revision={captcha.revision}/>
+            {challenge && (
+              captcha.tokenReady ? (
+                <p className="text-sm text-muted-foreground" role="status">
+                  {ar ? 'تم التحقق. جارٍ إنشاء الحساب…' : 'Verified. Creating the account…'}
+                </p>
+              ) : captcha.scriptAvailable ? (
+                <AuthCaptcha action="register" locale={locale} onToken={captcha.setToken} revision={captcha.revision}/>
+              ) : (
+                <p role="alert" className="text-sm text-destructive">
+                  {ar ? 'التحقق الأمني غير متاح حالياً. حاول بعد قليل.' : 'Security verification is currently unavailable. Try again shortly.'}
+                </p>
+              )
+            )}
             <Button
               type="submit"
               className="mt-2 w-full gap-2 rounded-xl py-2.5"
-              disabled={isLoading || !captcha.ready}
+              // v002: disabled from rendered state (busy), not from the ref.
+              disabled={isLoading || busy || (challenge && !captcha.ready)}
             >
-              {isLoading ? (
+              {isLoading || busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <>
