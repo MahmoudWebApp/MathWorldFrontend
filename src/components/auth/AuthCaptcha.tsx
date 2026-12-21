@@ -13,7 +13,12 @@ type Turnstile = {
 export function useAuthCaptcha(){
   const [token,setToken]=useState('');
   const [revision,setRevision]=useState(0);
+  // scriptAvailable tells the adaptive login flow whether a demanded
+  // challenge can actually be rendered with the configured public site key.
+  // ready keeps the existing pre-rendered forms (register, recovery) enabled
+  // whenever no challenge is configured.
   return {token, revision, setToken, ready:!captchaSiteKey || !!token,
+    tokenReady: !!token, scriptAvailable: !!captchaSiteKey,
     reset:()=>{setToken('');setRevision(n=>n+1);}};
 }
 
