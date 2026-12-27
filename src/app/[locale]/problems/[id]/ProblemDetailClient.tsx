@@ -3,7 +3,7 @@ import studio from './ProblemStudio.module.css';
 import {journeyPresentation} from '@/lib/studentPresentation';
 import {useFileProgress} from '@/components/ui/useFileProgress';
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { ANSWER_CELEBRATION_MS, CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from "@/components/ui/Celebration";
 import { useParams, useSearchParams } from "next/navigation";
@@ -216,6 +216,25 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   const nextQuery = useGetNextTrackProblemQuery({id:trackId,categoryId:trackCategoryId,afterProblemId:problemId},{skip:!scopedPractice||!Number.isSafeInteger(problemId)||problemId<=0});
   const nextPractice = !selectedTrack.isFetching && !selectedTrack.isError && studentProblem?.PracticeScopeId===trackId && !nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext && nextQuery.currentData.TrackId===trackId && nextQuery.currentData.CategoryId===trackCategoryId && nextQuery.currentData.Problem?.CategoryId===trackCategoryId ? nextQuery.currentData.Problem : null;
   const nextPracticeUrl = nextPractice && nextPractice.Id!==problemId ? '/dashboard/problems/'+nextPractice.Id+'?trackId='+trackId+'&categoryId='+trackCategoryId+(nextPractice.RequiresRetry?'&retry=1':'') : null;
+  const [navigatingNext, startNextTransition] = useTransition();
+  const [requestedNext, setRequestedNext] = useState<string | null>(null);
+  const nextKey = JSON.stringify([viewerKey, problemId, trackId, trackCategoryId]);
+  const waitingNext = requestedNext === nextKey;
+  const preparingNext = nextQuery.isFetching || selectedTrack.isFetching;
+  useEffect(() => {
+    if (!waitingNext || preparingNext) return;
+    setRequestedNext(null);
+    if (nextPracticeUrl) startNextTransition(() => router.push(nextPracticeUrl));
+  }, [waitingNext, preparingNext, nextPracticeUrl, router]);
+  const nextAction = (nextPracticeUrl || preparingNext || waitingNext) && (
+    <Button type="button" className="min-h-12" disabled={waitingNext || navigatingNext}
+      onClick={() => setRequestedNext(nextKey)}>
+      {waitingNext || navigatingNext ? <span role="status" className="flex items-center gap-2">
+        <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        {isArabic ? 'جارٍ تجهيز المسألة التالية…' : 'Preparing the next problem…'}
+      </span> : <>{isArabic ? 'المسألة التالية' : 'Next problem'}<DirectionalArrow direction="forward"/></>}
+    </Button>
+  );
   const trackBackUrl = scopedPractice ? '/dashboard/categories/'+trackId+'/'+trackCategoryId : '/dashboard/categories';
 
 
@@ -295,6 +314,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     setPauseChallengeAdvance(false);
     setSubmitError("");
     setActiveTab("question");
+    setRequestedNext(null);
     setResultDialog(false);
     setHintData(null);
     setCelebrate(false);
@@ -673,6 +693,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   if (isLoading) {
     return (
       <div className="container mx-auto animate-pulse px-4 py-8 md:px-16 lg:px-24">
+        <p role="status" className="mb-4 text-center">{isArabic ? 'جارٍ تجهيز المسألة…' : 'Preparing the problem…'}</p>
         <div className="mb-8 h-6 w-48 rounded bg-muted" />
         <div className="mb-4 h-10 w-3/4 rounded bg-muted" />
         <div className="mb-8 flex gap-2">
@@ -916,7 +937,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                     )}
                   </div>
                   <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined} role={canAnswer ? "radiogroup" : "group"} aria-label={isArabic ? "خيارات الإجابة" : "Answer options"}>
-                    {studentProblem.Options.map((option,index) => {
+                    {studentProblem.Options.map((option) => {
                       const optionState = getOptionState(option);
                       const isOptionDisabled = !canAnswer || isSubmitting;
 
@@ -938,7 +959,6 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                               : "cursor-pointer"
                           }`}
                         >
-                          {learnerWorkspace && <span aria-hidden="true" className={studio.optionIndex} dir="ltr">{String(index+1).padStart(2,"0")}</span>}
                           {canAnswer && (
                             <input
                               type="radio"
@@ -1012,12 +1032,12 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   {showResult && !resultDialog && !celebrate && <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button variant="outline" onClick={()=>setResultDialog(true)}>{isCorrect?(isArabic?'عرض الحل والنتيجة':'View result and solution'):(isArabic?'التلميحات وإعادة المحاولة':'Hints and retry')}</Button>
                     {!isCorrect&&canRetry&&<button type="button" className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic bg-amber-100 px-3 font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200" onClick={handleStartRetry}><RotateCcw className="h-4 w-4"/>{t("problem.tryAgain")}</button>}
-                    {!inDailyChallenge&&scopedPractice&&nextPracticeUrl&&<Link href={nextPracticeUrl} className="inline-flex min-h-11 items-center gap-2 mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link>}
+                    {!inDailyChallenge&&scopedPractice&&nextAction}
                     {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
                     {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
                   </div>}
                   {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p>{(localAnswerResult?.PointsEarned??0)>0&&<p data-celebration-points className="mt-2 text-center font-bold mw-reward"><bdi>+{localAnswerResult?.PointsEarned}</bdi> {isArabic?'نقاط مكتسبة':'points earned'}</p>}</div></div>,document.body)}
-                  {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setCelebrate(false);setHintError(false);}}}>
+                  {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setRequestedNext(null);setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
                       <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
                       <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
@@ -1110,9 +1130,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         </div>
                       )}
                       {!inDailyChallenge && scopedPractice && !retryMode && <div className="mt-4">
-                        {nextQuery.isFetching && <p role="status" className="mb-2 text-sm text-muted-foreground">{isArabic?'جارٍ تجهيز المسألة التالية…':'Preparing the next problem…'}</p>}
                         {nextQuery.isError && <Button className="mb-2 w-full" variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
-                        {nextPracticeUrl && !nextQuery.isFetching && !nextQuery.isError ? <Link href={nextPracticeUrl} className="flex min-h-12 w-full items-center justify-center gap-2 mw-button-primary mw-button-standard px-4 py-3 font-bold text-primary-foreground">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Link> : <Button disabled className="w-full min-h-12">{isArabic?'المسألة التالية':'Next problem'}<DirectionalArrow direction="forward"/></Button>}
+                        {nextAction}
                         {!nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext===false && <p role="status" className="mt-2 text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p>}
                       </div>}
                       {!learnerWorkspace && (<Link
