@@ -44,7 +44,7 @@ export default function DailyChallengePage() {
     };
   }, [student, isPremium, stageId, response?.DateUtc, refetch]);
   // A stale or inconsistent response must not offer a playable destination.
-  const invalidResponse=!!response&&(response.DateUtc !== new Date().toISOString().slice(0, 10)||response.StageId!==stageId||!/^\d{4}-\d{2}-\d{2}$/.test(response.DateUtc)||!Array.isArray(response.Problems)||response.Problems.some(p=>!Number.isSafeInteger(p.Id)||p.Id<=0)||new Set(response.Problems.map(p=>p.Id)).size!==response.Problems.length);
+  const invalidResponse=!!response&&(response.StageId!==stageId||!/^\d{4}-\d{2}-\d{2}$/.test(response.DateUtc)||!Array.isArray(response.Problems)||response.Problems.some(p=>!Number.isSafeInteger(p.Id)||p.Id<=0)||new Set(response.Problems.map(p=>p.Id)).size!==response.Problems.length);
   const data=!invalidResponse&&!membershipError&&!stageError&&response
     ? {...response,Problems:response.Problems.map(problem=>({...problem,IsAnswered:problem.IsAnswered||problem.IsSolved}))}
     : undefined;

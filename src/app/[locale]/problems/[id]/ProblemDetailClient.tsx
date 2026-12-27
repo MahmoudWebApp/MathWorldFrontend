@@ -226,8 +226,18 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
     setRequestedNext(null);
     if (nextPracticeUrl) startNextTransition(() => router.push(nextPracticeUrl));
   }, [waitingNext, preparingNext, nextPracticeUrl, router]);
-  const nextAction = (nextPracticeUrl || preparingNext || waitingNext) && (
-    <Button type="button" className="min-h-12" disabled={waitingNext || navigatingNext}
+  const nextAction = nextPracticeUrl && !waitingNext && !navigatingNext ? (
+    <Link href={nextPracticeUrl}
+      className="inline-flex min-h-12 items-center justify-center gap-2 mw-button-primary mw-button-standard px-4 py-3 font-bold text-primary-foreground"
+      onClick={event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        startNextTransition(() => router.push(nextPracticeUrl));
+      }}>
+      {isArabic ? 'المسألة التالية' : 'Next problem'}<DirectionalArrow direction="forward"/>
+    </Link>
+  ) : (
+    <Button type="button" className="min-h-12" disabled={!preparingNext || waitingNext || navigatingNext}
       onClick={() => setRequestedNext(nextKey)}>
       {waitingNext || navigatingNext ? <span role="status" className="flex items-center gap-2">
         <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
