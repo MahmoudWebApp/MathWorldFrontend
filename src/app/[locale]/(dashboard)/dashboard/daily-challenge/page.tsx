@@ -48,6 +48,11 @@ export default function DailyChallengePage() {
   const data=!invalidResponse&&!membershipError&&!stageError&&response
     ? {...response,Problems:response.Problems.map(problem=>({...problem,IsAnswered:problem.IsAnswered||problem.IsSolved}))}
     : undefined;
+  // Only reorder the trail. The URL step must still point into the server response.
+  const stations = data ? [
+    ...data.Problems.filter(problem => problem.IsAnswered),
+    ...data.Problems.filter(problem => !problem.IsAnswered),
+  ] : [];
   const nextIndex = data?.Problems.findIndex(problem => !problem.IsAnswered) ?? -1;
   const next = nextIndex >= 0 ? data?.Problems[nextIndex] : undefined;
   // Match Flutter: counts reflect the actual server-authorized question inventory.
@@ -144,16 +149,16 @@ export default function DailyChallengePage() {
           <svg className={studio.dailyTrailLine} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
             <polyline points={data.Problems.map((_,i)=>((i+.5)*1000/total)+','+(i%2===0?36:64)).join(' ')} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>
           </svg><ol className={studio.missionSteps} style={{gridTemplateColumns:`repeat(${Math.max(1,data.Problems.length)},minmax(0,1fr))`}} aria-label={ar?'محطات تحديك':'Your challenge stations'}>
-            {data.Problems.map((item, index) => (
+            {stations.map((item, index) => (
               <li key={item.Id} aria-label={(ar ? 'المسألة ' : 'Question ') + (index + 1) + ': ' +
                 ((item.IsAnswered||item.IsSolved) ? (item.IsSolved ? (ar ? 'صحيحة' : 'Correct') : (ar ? 'تحتاج مراجعة' : 'Review'))
-                  : index === nextIndex ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
-                data-current={index===nextIndex} aria-current={index===nextIndex?'step':undefined} data-state={(item.IsAnswered||item.IsSolved)?(item.IsSolved?'correct':'review'):index===nextIndex?'current':'upcoming'} className={studio.missionStep+' ' +
+                  : item.Id === next?.Id ? (ar ? 'الحالية' : 'Current') : (ar ? 'قادم' : 'Upcoming'))}
+                data-current={item.Id === next?.Id} aria-current={item.Id === next?.Id?'step':undefined} data-state={(item.IsAnswered||item.IsSolved)?(item.IsSolved?'correct':'review'):item.Id === next?.Id?'current':'upcoming'} className={studio.missionStep+' ' +
                   ((item.IsAnswered||item.IsSolved) ? item.IsSolved
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                    : index === nextIndex ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
-                {index===nextIndex&&!(item.IsAnswered||item.IsSolved)?<Link href={questionUrl} className={studio.missionNode} data-current-question-link aria-label={ar?'متابعة المسألة '+(index+1):'Continue question '+(index+1)}>
+                    : item.Id === next?.Id ? 'border-red-700/60 bg-red-700/10 text-red-700 dark:text-red-300' : 'border-border bg-muted/20 text-muted-foreground')}>
+                {item.Id === next?.Id&&!(item.IsAnswered||item.IsSolved)?<Link href={questionUrl} className={studio.missionNode} data-current-question-link aria-label={ar?'متابعة المسألة '+(index+1):'Continue question '+(index+1)}>
                   <span className={studio.stepNumber}>{index+1}</span><Play data-portal-current-indicator className="h-4 w-4 fill-current" aria-hidden="true"/>
                 </Link>:<span className={studio.missionNode} aria-hidden="true"><span className={studio.stepNumber}>{index+1}</span>
                   {(item.IsAnswered||item.IsSolved)?item.IsSolved?<CheckCircle2 size={16}/>:<XCircle size={16}/>:<Circle size={14}/>}
