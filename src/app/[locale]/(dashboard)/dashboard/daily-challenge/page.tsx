@@ -1,4 +1,5 @@
 'use client';
+import { useEffect } from 'react';
 import {JourneyMilestone} from '@/components/dashboard/JourneyMilestone';
 import {StudentGridHeader} from '@/components/dashboard/StudentGridHeader';
 import studio from '@/components/dashboard/CompetitionStudio.module.css';
@@ -26,8 +27,22 @@ export default function DailyChallengePage() {
   const stageId = selectedStage?.StageId ?? 0;
   const { currentData: response, isLoading, isFetching, isError, refetch } = useGetDailyChallengeQuery(stageId, {
     skip: !student || !isPremium || stageId <= 0,
-    refetchOnMountOrArgChange: 30,
+    refetchOnMountOrArgChange: true,
   });
+  useEffect(() => {
+    if (!student || !isPremium || stageId <= 0) return;
+    const now = new Date();
+    const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+    const timer = window.setTimeout(() => void refetch(), midnight - now.getTime() + 250);
+    const resume = () => {
+      if (!document.hidden) void refetch();
+    };
+    document.addEventListener('visibilitychange', resume);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+    };
+  }, [student, isPremium, stageId, response?.DateUtc, refetch]);
   // A stale or inconsistent response must not offer a playable destination.
   const invalidResponse=!!response&&(response.StageId!==stageId||!/^\d{4}-\d{2}-\d{2}$/.test(response.DateUtc)||!Array.isArray(response.Problems)||response.Problems.some(p=>!Number.isSafeInteger(p.Id)||p.Id<=0)||new Set(response.Problems.map(p=>p.Id)).size!==response.Problems.length);
   const data=!invalidResponse&&!membershipError&&!stageError&&response
