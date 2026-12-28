@@ -104,7 +104,7 @@ export default function UserDashboardPage() {
 
   const completion = Math.min(100, Math.max(0, journey?.CompletionPercent ?? 0));
   const stats = [
-    { label: ar ? 'مسائل محلولة' : 'Solved', value: journey ? `${journey.SolvedProblems} ${ar ? 'من' : 'of'} ${journey.TotalProblems}` : '—', icon: Target },
+    { label: ar ? 'المحلولة في التدريب الحالي' : 'Current practice solves', value: journey ? `${journey.SolvedProblems} ${ar ? 'من' : 'of'} ${journey.TotalProblems}` : '—', icon: Target },
     { label: ar ? 'نقاط مكتسبة' : 'Earned points', value: (journey?.LearningSessionsEnabled ? journey.PermanentPoints : journey?.TotalPoints) ?? '—', icon: Trophy },
     { label: ar ? 'مسائل مجرّبة' : 'Attempted', value: journey?.AttemptedProblems ?? '—', icon: BookOpen },
   ];
