@@ -62,3 +62,25 @@ assert(historyParts.some(part=>part.type==='inline'&&part.value===historyMatrix)
 assert(!historyParts.some(part=>part.type==='text'&&part.value.includes(slash+'begin')));
 assert(katex.renderToString(historyMatrix,{throwOnError:true}).includes('katex-html'));
 console.log('PASS: Arabic answer-history determinant title.');
+
+// Dutch visuals are accepted only for an explicitly Dutch request; keep exact
+// scope, problem and PNG validation for all three languages.
+const visualSource = fs.readFileSync('src/components/math/problemVisual.ts', 'utf8');
+const visualModule = { exports: {} };
+new Function('module', 'exports', ts.transpileModule(visualSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+}).outputText)(visualModule, visualModule.exports);
+const { readProblemVisual } = visualModule.exports;
+const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';
+for (const locale of ['ar', 'en', 'nl']) {
+  const visual = { ProblemId: 1, Scope: 'question', Locale: locale, PngBase64: png, AltText: 'Fixture', Width: 1, Height: 1 };
+  assert(readProblemVisual(visual, 1, 'question', locale));
+  for (const other of ['ar', 'en', 'nl'].filter(value => value !== locale)) {
+    assert.equal(readProblemVisual(visual, 1, 'question', other), null);
+  }
+  assert.equal(readProblemVisual(visual, 2, 'question', locale), null);
+  assert.equal(readProblemVisual(visual, 1, 'solution', locale), null);
+  assert.equal(readProblemVisual({ ...visual, Width: 2 }, 1, 'question', locale), null);
+  assert.equal(readProblemVisual({ ...visual, PngBase64: 'data:image/svg+xml;base64,AAAA' }, 1, 'question', locale), null);
+}
+console.log('PASS: AR/EN/NL visual locale, problem, scope and PNG validation.');
