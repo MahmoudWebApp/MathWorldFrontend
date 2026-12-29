@@ -31,6 +31,19 @@ const labels = {
     submitError: 'تعذر حفظ المرحلة. حاول مجددًا.',
     choose: 'اختر إحدى المراحل التعليمية للمتابعة',
   },
+  nl: {
+    eyebrow: 'Jouw leertraject',
+    title: 'Kies je onderwijsniveau',
+    description: 'We stemmen de opgaven en je voortgang af op dit niveau. Je kunt je keuze later wijzigen zonder pogingen of punten te verliezen.',
+    selected: 'Gekozen onderwijsniveau',
+    save: 'Keuze opslaan en naar het dashboard',
+    change: 'Wijzigingen opslaan en naar het dashboard',
+    loading: 'Onderwijsniveaus laden...',
+    submitting: 'Je keuze wordt opgeslagen…',
+    error: 'De onderwijsniveaus konden niet worden geladen. Vernieuw de pagina.',
+    submitError: 'Je keuze kon niet worden opgeslagen. Probeer het opnieuw.',
+    choose: 'Kies een onderwijsniveau om verder te gaan',
+  },
   en: {
     eyebrow: 'Your learning journey',
     title: 'Choose your learning stage',
@@ -50,7 +63,7 @@ const labels = {
 export default function LearningStagePage() {
   const locale = useLocale();
   const isArabic = locale === 'ar';
-  const copy = isArabic ? labels.ar : labels.en;
+  const copy = isArabic ? labels.ar : locale === 'nl' ? labels.nl : labels.en;
   const { data: stages, isLoading: loadingStages, isError: stageError } =
     useGetStagesQuery(locale);
   const {
@@ -153,7 +166,7 @@ export default function LearningStagePage() {
                         <BookOpen size={22} />
                       </span>
                       <span className="text-lg font-semibold mw-topic-ink">
-                        {isArabic ? stage.NameAr : stage.NameEn}
+                        {isArabic ? stage.NameAr : locale === 'nl' ? (stage.NameNl || stage.NameEn) : stage.NameEn}
                       </span>
                     </div>
                     {selected && (

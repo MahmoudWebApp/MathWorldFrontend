@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { appLocales } from '@/i18n/localePolicy';
 import { useSelector, useDispatch } from 'react-redux';
 import type { AppDispatch, RootState } from '@/store';
 import { logout } from '@/store/slices/authSlice';
@@ -126,8 +127,9 @@ function NavbarContent() {
     router.push('/');
   };
 
+  const nextLocale = appLocales[(appLocales.findIndex(value => value === locale) + 1) % appLocales.length];
   const toggleLocale = () => {
-    const newLocale = locale === 'ar' ? 'en' : 'ar';
+    const newLocale = nextLocale;
     
     // FIX: Set the NEXT_LOCALE cookie explicitly BEFORE calling window.location.assign.
     // This ensures that when the page reloads, the new API calls read the correct language cookie immediately.
@@ -215,8 +217,8 @@ function NavbarContent() {
 
           {/* Account actions, theme, language and notifications. Public search is intentionally removed. */}
           <div className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="sm" aria-label={locale === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'} className="h-9 shrink-0 rounded-full px-2 font-bold hover:bg-primary/10 hover:text-primary sm:px-3" onClick={toggleLocale}>
-              {locale === 'ar' ? 'EN' : 'عربي'}
+            <Button variant="ghost" size="sm" aria-label={nextLocale === 'nl' ? 'Overschakelen naar Nederlands (QA)' : nextLocale === 'en' ? 'Switch to English' : 'التبديل إلى العربية'} className="h-9 shrink-0 rounded-full px-2 font-bold hover:bg-primary/10 hover:text-primary sm:px-3" onClick={toggleLocale}>
+              {nextLocale === 'nl' ? 'NL (QA)' : nextLocale === 'en' ? 'EN' : 'عربي'}
             </Button>
 
             {/* Follow the browser theme automatically until the user taps the icon.

@@ -30,3 +30,17 @@ compare(en, nl, '');
 assert.deepEqual(nl.hero.equations, en.hero.equations);
 assert.match(nl.dashboard.user.hoursAgo, /^\{hours, plural, =1 \{[^{}]+\} other \{#[^{}]+\}\}$/);
 console.log('Dutch catalog verified against English:', count, 'strings including array entries');
+
+// Exercise the exact production gating implementation without a Next runtime.
+const { default: ts } = await import('typescript');
+const policySource = readFileSync(new URL('../src/i18n/localePolicy.ts', import.meta.url), 'utf8');
+const policyJs = ts.transpileModule(policySource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { isDutchQaEnabled } = await import('data:text/javascript;base64,' + Buffer.from(policyJs).toString('base64'));
+assert.equal(isDutchQaEnabled('true', 'development', 'http://localhost:5000/api'), true);
+assert.equal(isDutchQaEnabled('true', 'development', 'http://127.0.0.1:5000/api/'), true);
+for (const url of [undefined, 'https://mathwordbackend.onrender.com/api', 'http://localhost.evil.invalid/api', 'http://localhost@evil.invalid/api', 'http://user@localhost/api', 'http://localhost/api?x=1', 'http://localhost/other', 'ftp://localhost/api']) {
+  assert.equal(isDutchQaEnabled('true', 'development', url), false);
+}
+assert.equal(isDutchQaEnabled('true', 'production', 'http://localhost:5000/api'), false);
+assert.equal(isDutchQaEnabled(undefined, 'development', 'http://localhost:5000/api'), false);
+console.log('Dutch local QA gate verified');

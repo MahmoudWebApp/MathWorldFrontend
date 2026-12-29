@@ -32,6 +32,8 @@ export interface CategoryDto {
   Id: number;
   NameAr: string;
   NameEn: string;
+  NameNl?: string | null;
+  DescriptionNl?: string | null;
   DescriptionAr?: string;
   DescriptionEn?: string;
   Name?: string;

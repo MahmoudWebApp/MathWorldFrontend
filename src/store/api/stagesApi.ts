@@ -7,6 +7,8 @@ export interface Stage {
   Id: number;
   NameAr: string;
   NameEn: string;
+  NameNl?: string | null;
+  DescriptionNl?: string | null;
   DescriptionAr?: string;
   DescriptionEn?: string;
   Order: number;
