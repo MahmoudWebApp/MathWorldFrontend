@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useLocale } from 'next-intl';
 import { API_BASE_URL } from '@/store/api/baseQuery';
 
 /**
@@ -9,6 +10,7 @@ import { API_BASE_URL } from '@/store/api/baseQuery';
  * account status and role, and measures time with its own clock.
  */
 export function StudentPresenceHeartbeat({ token }: { token: string }) {
+  const locale = useLocale();
   useEffect(() => {
     const sessionId = crypto.randomUUID();
     let lastSent = 0;
@@ -30,6 +32,8 @@ export function StudentPresenceHeartbeat({ token }: { token: string }) {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
+          'Accept-Language': locale,
+          'X-Language': locale,
         },
         cache: 'no-store',
         redirect: 'error',
@@ -59,12 +63,12 @@ export function StudentPresenceHeartbeat({ token }: { token: string }) {
       // Best effort only; network and tab shutdown may prevent delivery.
       if (!disabled && failureDelay === 0) void fetch(`${API_BASE_URL}/users/presence/sessions/${sessionId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${token}`, 'Accept-Language': locale, 'X-Language': locale },
         keepalive: true,
         cache: 'no-store',
       }).catch(() => {});
     };
-  }, [token]);
+  }, [token, locale]);
 
   return null;
 }
