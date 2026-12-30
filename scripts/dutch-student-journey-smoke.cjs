@@ -193,7 +193,7 @@ async function run(){
   fixture?.kill();
  }
  assert.equal(errors.length,0,errors.join('; '));
- fs.writeFileSync('mobile-browser-results/dutch-journey.json',JSON.stringify({errors,base,dutchContent},null,2));
+ fs.writeFileSync('mobile-browser-results/dutch-journey-'+(dutchContent?'translated':'fallback')+'.json',JSON.stringify({errors,base,dutchContent},null,2));
 }
 
 run().catch(error=>{console.error(error);process.exitCode=1;});

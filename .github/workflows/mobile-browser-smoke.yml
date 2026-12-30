@@ -30,22 +30,25 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/mathworld-browser" --no-save playwright@1.51.1
           "$RUNNER_TEMP/mathworld-browser/node_modules/.bin/playwright" install --with-deps chromium
           echo "PLAYWRIGHT_HOME=$RUNNER_TEMP/mathworld-browser" >> "$GITHUB_ENV"
-      - name: Build and smoke test local site only
+      - name: Build and start local site only
         run: |
           node scripts/mobile-browser-smoke.cjs --api > /tmp/mathworld-fixture.log 2>&1 &
+          echo $! > /tmp/mathworld-fixture.pid
           pnpm build
           pnpm start --hostname 127.0.0.1 --port 4173 > /tmp/mathworld-next.log 2>&1 &
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:4173/ar >/dev/null; then break; fi
             sleep 2
           done
-          node scripts/mobile-browser-smoke.cjs
       # next dev rewrites .next under the running production server, so every
       # production-build check runs before any development server starts.
       - name: Keep the Dutch route closed on the production build
         run: |
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/nl)" = "404"
-          curl -fsS http://127.0.0.1:4173/en | grep -q 'lang="en"'
+          curl -fsS http://127.0.0.1:4173/en -o /tmp/mathworld-en.html
+          grep -q 'lang="en"' /tmp/mathworld-en.html
+      - name: Run Arabic and English responsive smoke
+        run: node scripts/mobile-browser-smoke.cjs
       # Inspect the built server before next dev can overwrite .next.
       - name: Capture production hydration ancestry on failure
         if: failure()
@@ -59,6 +62,18 @@ jobs:
             sleep 2
           done
           node scripts/hydration-diagnostic.cjs --development-only
+      - name: Stop production fixture before Dutch QA
+        if: always()
+        run: |
+          if [ -f /tmp/mathworld-fixture.pid ]; then
+            pid=$(cat /tmp/mathworld-fixture.pid)
+            kill "$pid" 2>/dev/null || true
+            for i in $(seq 1 30); do
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            if kill -0 "$pid" 2>/dev/null; then exit 1; fi
+          fi
       - name: Verify the Dutch QA student journey on the development server
         env:
           # The production build was checked above; next dev has replaced its build output.
@@ -70,8 +85,22 @@ jobs:
             if curl -fsS --max-time 10 http://127.0.0.1:4176/en/login >/dev/null; then break; fi
             sleep 2
           done
-          node scripts/dutch-student-journey-smoke.cjs
-          DUTCH_CONTENT=1 node scripts/dutch-student-journey-smoke.cjs
+          for mode in 0 1; do
+            DUTCH_CONTENT="$mode" node scripts/mobile-browser-smoke.cjs --api > "/tmp/mathworld-fixture-dutch-$mode.log" 2>&1 &
+            fixture_pid=$!
+            trap 'kill "$fixture_pid" 2>/dev/null || true; wait "$fixture_pid" 2>/dev/null || true' EXIT
+            for i in $(seq 1 30); do
+              kill -0 "$fixture_pid"
+              if curl -fsS --max-time 2 http://127.0.0.1:4174/api/users/profile >/dev/null; then break; fi
+              sleep 1
+            done
+            kill -0 "$fixture_pid"
+            curl -fsS --max-time 2 http://127.0.0.1:4174/api/users/profile >/dev/null
+            DUTCH_CONTENT="$mode" FIXTURE_API_EXTERNAL=true node scripts/dutch-student-journey-smoke.cjs
+            kill "$fixture_pid"
+            wait "$fixture_pid" || true
+            trap - EXIT
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -82,3 +111,4 @@ jobs:
             /tmp/mathworld-fixture.log
             /tmp/mathworld-next-dev.log
             /tmp/mathworld-next-dutch.log
+            /tmp/mathworld-fixture-dutch-*.log
