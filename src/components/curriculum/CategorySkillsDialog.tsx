@@ -4,7 +4,7 @@ import { BookOpenCheck, RefreshCw } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
 import * as Popover from '@radix-ui/react-popover';
-import type { ReactElement,ReactNode } from 'react';
+import { cloneElement, useRef, type ReactElement, type ReactNode } from 'react';
 import { MathWorldLoading } from '@/components/ui/MathWorldLoading';
 import { pickLocaleText, pickLocalizedField } from '@/i18n/text';
 import { useGetPublishedStageSkillsQuery } from '@/store/api/curriculumApi';
@@ -17,9 +17,17 @@ import { useGetPublishedStageSkillsQuery } from '@/store/api/curriculumApi';
 export function SkillsPopover({trigger,title,children}:{trigger:ReactElement;title:string;children:ReactNode}){
   const locale=useLocale();
   const ar=locale==='ar';
+  // A non-modal Radix popover keeps focus wherever it was; restore it to the
+  // trigger on Escape so keyboard dismissal is deterministic for screen readers
+  // and the responsive smoke contract ("Escape must restore focus to the skills trigger").
+  const triggerRef=useRef<HTMLElement|null>(null);
+  const focusTrigger=()=>{triggerRef.current?.focus?.();};
   return <Popover.Root modal={false}>
-    <Popover.Trigger asChild>{trigger}</Popover.Trigger>
-    <Popover.Portal><Popover.Content dir={ar?'rtl':'ltr'} side="bottom" align="start" sideOffset={9} collisionPadding={12} data-skills-popover className="mw-skills-popover z-[70] w-[min(88vw,430px)] max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-none border border-border border-t-2 border-t-primary bg-popover p-4 text-popover-foreground outline-none focus-visible:outline-2 focus-visible:outline-primary">
+    <Popover.Trigger asChild>{cloneElement(
+      trigger as ReactElement<Record<string, unknown> & { ref?: unknown}>,
+      { ref: triggerRef },
+    )}</Popover.Trigger>
+    <Popover.Portal><Popover.Content dir={ar?'rtl':'ltr'} side="bottom" align="start" sideOffset={9} collisionPadding={12} data-skills-popover onEscapeKeyDown={focusTrigger} className="mw-skills-popover z-[70] w-[min(88vw,430px)] max-h-[min(70vh,var(--radix-popover-content-available-height))] overflow-y-auto rounded-none border border-border border-t-2 border-t-primary bg-popover p-4 text-popover-foreground outline-none focus-visible:outline-2 focus-visible:outline-primary">
       
       <div className="mb-3 space-y-1 border-b pb-3"><h3 className="flex items-center gap-2 font-bold text-primary"><BookOpenCheck className="h-5 w-5"/>{pickLocaleText(locale,'المهارات التعليمية','Learning skills','Leervaardigheden')}</h3><p className="text-sm text-muted-foreground">{title}</p></div>
       {children}
