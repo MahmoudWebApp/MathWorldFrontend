@@ -85,6 +85,35 @@ function fixture(req){
  };
  return Object.prototype.hasOwnProperty.call(routes,path)?routes[path]:undefined;
 }
+// Dutch-content mode (DUTCH_CONTENT=1): like a backend with approved Dutch
+// content, the fixture answers Dutch requests with synthetic Dutch values, in
+// the *Nl fields the clients read and in the negotiated text fields. Values
+// without a Dutch entry keep their English text. Synthetic copy only; real
+// translated bank content never enters this file.
+const dutchContent=process.env.DUTCH_CONTENT==='1';
+const dutchStrings=new Map(Object.entries({
+ 'Numbers and arithmetic operations':'Getallen en rekenbewerkingen','Number practice':'Getallen oefenen',
+ 'Numbers':'Getallen','Primary':'Basisonderwijs','Primary school':'Basisonderwijs','Middle school':'Onderbouw voortgezet onderwijs',
+ 'High school':'Bovenbouw voortgezet onderwijs','University':'Universitair onderwijs','Addition':'Optellen','Subtraction':'Aftrekken'
+}));
+const dutchProblems={1:{Title:'Optellen tot tien',QuestionText:'Hoeveel is $1+1$?',DetailedSolution:'Eén plus één is twee: $1+1=2$.'},
+ 2:{Title:'Optellen met twee',QuestionText:'Hoeveel is $1+2$?',DetailedSolution:'Eén plus twee is drie: $1+2=3$.'}};
+const negotiated=new Set(['Name','Title','QuestionText','DetailedSolution','CategoryName','StageName']);
+function withDutchContent(value){
+ if(Array.isArray(value))return value.map(withDutchContent);
+ if(!value||typeof value!=='object')return value;
+ const out={};
+ for(const [key,item] of Object.entries(value)){
+  out[key]=item&&typeof item==='object'?withDutchContent(item):item;
+  if(typeof item==='string'&&dutchStrings.has(item)){
+   if(key==='NameEn'||key==='DescriptionEn'||key==='TitleEn'||key==='QuestionTextEn'||key==='DetailedSolutionEn')out[key.slice(0,-2)+'Nl']=dutchStrings.get(item);
+   else if(negotiated.has(key))out[key]=dutchStrings.get(item);
+  }
+ }
+ if(dutchProblems[out.Id]&&out.Options&&out.QuestionText)Object.assign(out,dutchProblems[out.Id]);
+ return out;
+}
+function wantsDutch(req){return /^nl\b/i.test(String(req.headers['x-language']||req.headers['accept-language']||'').trim())}
 if(process.argv.includes('--api')){
  createServer((req,res)=>{
   res.setHeader('Access-Control-Allow-Origin','*');
@@ -107,8 +136,9 @@ if(process.argv.includes('--api')){
   }
   if(req.method!=='GET'){res.writeHead(405);return res.end(JSON.stringify({Message:'Fixture is read-only'}))}
   const data=fixture(req);
-  res.writeHead(data===undefined?503:200);
-  res.end(JSON.stringify(data===undefined?{Message:'Fixture endpoint not implemented'}:{Success:true,Data:data}));
+  const payload=dutchContent&&wantsDutch(req)?withDutchContent(data):data;
+  res.writeHead(payload===undefined?503:200);
+  res.end(JSON.stringify(payload===undefined?{Message:'Fixture endpoint not implemented'}:{Success:true,Data:payload}));
  }).listen(4174,'127.0.0.1');
 }else{
  const load=createRequire(process.env.PLAYWRIGHT_HOME+'/package.json');

@@ -40,6 +40,12 @@ jobs:
             sleep 2
           done
           node scripts/mobile-browser-smoke.cjs
+      # next dev rewrites .next under the running production server, so every
+      # production-build check runs before any development server starts.
+      - name: Keep the Dutch route closed on the production build
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/nl)" = "404"
+          curl -fsS http://127.0.0.1:4173/en | grep -q 'lang="en"'
       # Inspect the built server before next dev can overwrite .next.
       - name: Capture production hydration ancestry on failure
         if: failure()
@@ -53,18 +59,19 @@ jobs:
             sleep 2
           done
           node scripts/hydration-diagnostic.cjs --development-only
-      - name: Keep the Dutch route closed on the production build
-        run: |
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/nl)" = "404"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/en)" = "200"
       - name: Verify the Dutch QA student journey on the development server
+        env:
+          # The production build was checked above; next dev has replaced its build output.
+          PRODUCTION_BASE: ''
+          DUTCH_QA_BASE: http://127.0.0.1:4176
         run: |
-          NEXT_PUBLIC_DUTCH_QA_ENABLED=true pnpm exec next dev --hostname 127.0.0.1 --port 4175 > /tmp/mathworld-next-dutch.log 2>&1 &
+          NEXT_PUBLIC_DUTCH_QA_ENABLED=true pnpm exec next dev --hostname 127.0.0.1 --port 4176 > /tmp/mathworld-next-dutch.log 2>&1 &
           for i in $(seq 1 60); do
-            if curl -fsS --max-time 10 http://127.0.0.1:4175/en/login >/dev/null; then break; fi
+            if curl -fsS --max-time 10 http://127.0.0.1:4176/en/login >/dev/null; then break; fi
             sleep 2
           done
           node scripts/dutch-student-journey-smoke.cjs
+          DUTCH_CONTENT=1 node scripts/dutch-student-journey-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

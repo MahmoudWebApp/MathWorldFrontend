@@ -9,8 +9,14 @@ const fs=require('node:fs');
 const http=require('node:http');
 
 const base=process.env.DUTCH_QA_BASE||'http://127.0.0.1:4175';
-const productionBase=process.env.PRODUCTION_BASE||'http://127.0.0.1:4173';
+// PRODUCTION_BASE='' disables the production check (for example after next dev has
+// replaced the production build output in the same checkout).
+const productionBase=process.env.PRODUCTION_BASE??'http://127.0.0.1:4173';
 const fixturePort=4174;
+// DUTCH_CONTENT=1: the fixture API answers Dutch requests with synthetic Dutch
+// content (translated-content mode). Without it the journey checks the English
+// fallback for untranslated API data.
+const dutchContent=process.env.DUTCH_CONTENT==='1';
 const arabic=/[\u0600-\u06FF]/u;
 const token=['eyJhbGciOiJub25lIn0',Buffer.from(JSON.stringify({role:'Student',tier:'Premium',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'fixture'].join('.');
 
@@ -114,8 +120,10 @@ async function run(){
 
   apiRequests.length=0;
   await goto(page,'/nl/dashboard/categories');
-  // The fixture carries no approved Dutch name, so the catalog falls back to English.
-  await page.getByRole('link',{name:'Numbers and arithmetic operations',exact:true}).first().waitFor({timeout:120000});
+  const categoryName=dutchContent?'Getallen en rekenbewerkingen':'Numbers and arithmetic operations';
+  // Without Dutch content the catalog falls back to English; with it the approved Dutch name is shown.
+  await page.getByRole('link',{name:categoryName,exact:true}).first().waitFor({timeout:120000});
+  if(dutchContent)assert.equal(await page.getByRole('link',{name:'Numbers and arithmetic operations',exact:true}).count(),0,'Approved Dutch category name replaces the English fallback');
   await assertDutchDocument(page);
   await assertNoArabic(page,'Dutch categories');
   assertDutchApiRequests();
@@ -123,7 +131,7 @@ async function run(){
 
   apiRequests.length=0;
   await goto(page,'/nl/dashboard/categories/1/1');
-  await page.getByText('Numbers and arithmetic operations',{exact:true}).last().waitFor({timeout:120000});
+  await page.getByText(categoryName,{exact:true}).last().waitFor({timeout:120000});
   const crumbs=page.getByRole('navigation',{name:'Broodkruimelpad',exact:true});
   await crumbs.getByRole('link',{name:'Onderwerpen',exact:true}).waitFor({timeout:30000});
   await assertNoArabic(page,'Dutch topic problems');
@@ -134,6 +142,15 @@ async function run(){
   const studio=page.locator('[data-problem-studio="student"]');
   await studio.waitFor({timeout:120000});
   assert.equal((await studio.locator('h1').innerText()).trim(),'Los de opgave op','Dutch solve heading');
+  // The problem statement comes from the API in the request language.
+  // KaTeX renders the mathematics, so compare the compacted text without whitespace.
+  const statement=async()=>(await studio.innerText()).replace(/\s+/g,'');
+  if(dutchContent){
+   await studio.getByText(/Hoeveel is/).first().waitFor({timeout:30000});
+   assert((await statement()).includes('1+1')&&!(await statement()).includes('Fixturequestion'),'Dutch problem statement replaces the English fixture text');
+  }else{
+   await studio.getByText('Fixture question 1',{exact:true}).first().waitFor({timeout:30000});
+  }
   const resultButton=page.getByRole('button',{name:'Resultaat en uitwerking bekijken',exact:true});
   await resultButton.waitFor({timeout:30000});
   const dialog=page.getByRole('dialog');
@@ -142,34 +159,41 @@ async function run(){
   assert.equal(await dialog.count(),0,'Solved result must not open automatically');
   await resultButton.click();
   await dialog.waitFor({timeout:10000});
+  if(dutchContent)await dialog.getByText(/Eén plus één is twee/).first().waitFor({timeout:30000});
   await next.click();
   await page.waitForURL('**/nl/dashboard/problems/2?trackId=1&categoryId=1',{timeout:60000});
-  await page.getByText('Fixture question 2',{exact:true}).waitFor({timeout:60000});
+  if(dutchContent){
+   await studio.getByText(/Hoeveel is/).first().waitFor({timeout:60000});
+   assert((await statement()).includes('1+2')&&!(await statement()).includes('Fixturequestion'),'Second problem shows its own Dutch statement');
+  }else{
+   await page.getByText('Fixture question 2',{exact:true}).waitFor({timeout:60000});
+  }
   await page.getByRole('button',{name:'Resultaat en uitwerking bekijken',exact:true}).click();
+  if(dutchContent)await dialog.getByText(/Eén plus twee is drie/).first().waitFor({timeout:30000});
   await dialog.getByText('Geen andere onopgeloste opgaven beschikbaar in dit onderwerp.',{exact:true}).waitFor({timeout:30000});
   assert(await dialog.getByRole('button',{name:'Volgende opgave',exact:true}).isDisabled(),'Exhausted successor stays visible but disabled');
   await page.keyboard.press('Escape');
   await dialog.waitFor({state:'hidden'});
-  await crumbs.getByRole('link',{name:'Numbers',exact:true}).click();
+  await crumbs.getByRole('link',{name:dutchContent?'Getallen':'Numbers',exact:true}).click();
   await page.waitForURL('**/nl/dashboard/categories/1/1',{timeout:60000});
   await assertNoArabic(page,'Dutch problem studio');
   assertDutchApiRequests();
-  console.log('PASS Dutch solve, result and next problem');
+  console.log('PASS Dutch solve, result and next problem'+(dutchContent?' (translated Dutch content)':' (English fallback)'));
   await studentContext.close();
 
-  if(await status(productionBase+'/en')!==0){
+  if(productionBase&&await status(productionBase+'/en')!==0){
    assert.equal(await status(productionBase+'/nl'),404,'Production build must keep the Dutch route closed');
    assert.equal(await status(productionBase+'/en'),200,'Production build keeps English open');
    console.log('PASS production keeps Dutch route closed');
   }else{
-   console.log('SKIP production Dutch route check: production server not running');
+   console.log('SKIP production Dutch route check: '+(productionBase?'production server not running':'PRODUCTION_BASE is empty'));
   }
  }finally{
   await browser.close();
   fixture?.kill();
  }
  assert.equal(errors.length,0,errors.join('; '));
- fs.writeFileSync('mobile-browser-results/dutch-journey.json',JSON.stringify({errors,base},null,2));
+ fs.writeFileSync('mobile-browser-results/dutch-journey.json',JSON.stringify({errors,base,dutchContent},null,2));
 }
 
 run().catch(error=>{console.error(error);process.exitCode=1;});
