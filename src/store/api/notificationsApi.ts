@@ -1,4 +1,5 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
+import { pickLocalizedField } from '@/i18n/text';
 import { baseQuery } from './baseQuery';
 
 export interface InboxNotification {
@@ -6,8 +7,10 @@ export interface InboxNotification {
   Type: string;
   TitleAr: string;
   TitleEn: string;
+  TitleNl?: string | null;
   BodyAr: string;
   BodyEn: string;
+  BodyNl?: string | null;
   TargetPath: string | null;
   CreatedAtUtc: string;
   ReadAtUtc: string | null;
@@ -114,8 +117,16 @@ export const notificationsApi = createApi({
           Notifications: data.Items.map(item => ({
             Id: item.Id,
             Type: item.Type,
-            Title: locale === 'en' ? item.TitleEn : item.TitleAr,
-            Body: locale === 'en' ? item.BodyEn : item.BodyAr,
+            Title: pickLocalizedField(locale, {
+              ar: item.TitleAr,
+              en: item.TitleEn,
+              nl: item.TitleNl,
+            }),
+            Body: pickLocalizedField(locale, {
+              ar: item.BodyAr,
+              en: item.BodyEn,
+              nl: item.BodyNl,
+            }),
             ActionPath: item.TargetPath,
             CreatedAt: item.CreatedAtUtc,
             IsRead: item.ReadAtUtc != null,

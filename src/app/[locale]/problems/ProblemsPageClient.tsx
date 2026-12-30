@@ -5,6 +5,7 @@ import { BookOpen } from "lucide-react";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
+import { pickLocaleText, pickLocalizedField } from "@/i18n/text";
 import { Button } from "@/components/ui/Button";
 import { useGetCategoriesQuery, useGetStageCategoryAccessQuery, useGetStudentSubscriptionQuery } from "@/store/api/categoriesApi";
 import { useSelector } from "react-redux";
@@ -165,18 +166,25 @@ function ProblemsPageClient() {
       : undefined;
 
   const stageName = selectedStage
-    ? locale === "ar"
-      ? selectedStage.NameAr
-      : selectedStage.NameEn
+    ? pickLocalizedField(locale, {
+        ar: selectedStage.NameAr,
+        en: selectedStage.NameEn,
+        nl: selectedStage.NameNl,
+      })
     : "";
   const stageAccent = selectedStage ? getStageAccent(selectedStage) : undefined;
 
-  const categoryName =
+  const selectedCategory =
     categoryId && categories
-      ? (locale === "ar"
-          ? categories.find((c) => c.Id === parseInt(categoryId))?.NameAr
-          : categories.find((c) => c.Id === parseInt(categoryId))?.NameEn) || ""
-      : "";
+      ? categories.find((c) => c.Id === parseInt(categoryId))
+      : undefined;
+  const categoryName = selectedCategory
+    ? pickLocalizedField(locale, {
+        ar: selectedCategory.NameAr,
+        en: selectedCategory.NameEn,
+        nl: selectedCategory.NameNl,
+      })
+    : "";
 
   // Reset page when search changes
   useEffect(() => {
@@ -193,7 +201,7 @@ function ProblemsPageClient() {
 
   // Build breadcrumb
   const breadcrumbItems: { href: string; label: string }[] = [
-    { href: learnerWorkspace ? "/dashboard/categories" : "/stages", label: learnerWorkspace ? (locale === "ar" ? "الفئات" : "Topics") : t("nav.stages") },
+    { href: learnerWorkspace ? "/dashboard/categories" : "/stages", label: learnerWorkspace ? pickLocaleText(locale, "الفئات", "Topics", "Onderwerpen") : t("nav.stages") },
   ];
   if (stageId && stageName) {
     breadcrumbItems.push({ href: learnerWorkspace ? "/dashboard/categories" : `/stages/${stageId}`, label: stageName });
@@ -234,11 +242,15 @@ function ProblemsPageClient() {
       <section role="alert" className="container mx-auto max-w-2xl px-4 py-20 text-center">
         <AlertCircle aria-hidden="true" className="mx-auto mb-4 h-10 w-10 text-destructive" />
         <h1 className="mb-3 text-2xl font-bold">
-          {locale === 'ar' ? 'تعذّر التحقق من صلاحيات هذه الفئة' : 'Could not verify category access'}
+          {pickLocaleText(locale, 'تعذّر التحقق من صلاحيات هذه الفئة', 'Could not verify category access', 'Kan toegang tot dit onderwerp niet verifiëren')}
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
-          {locale === 'ar' ? 'ما رح نعرض المحتوى كأنه مقفل حتى نتحقق من حالة الحساب.' :
-            'We will not label this content as locked until account access is verified.'}
+          {pickLocaleText(
+            locale,
+            'ما رح نعرض المحتوى كأنه مقفل حتى نتحقق من حالة الحساب.',
+            'We will not label this content as locked until account access is verified.',
+            'We markeren deze inhoud niet als vergrendeld totdat je accounttoegang is geverifieerd.',
+          )}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button type="button" onClick={() => {
@@ -248,7 +260,7 @@ function ProblemsPageClient() {
             {t('common.retry')}
           </Button>
           <Link href={learnerWorkspace ? "/dashboard/categories" : `/stages/${stageId}`} className="rounded-xl border px-5 py-3">
-            {locale === 'ar' ? 'العودة إلى المرحلة' : 'Back to stage'}
+            {pickLocaleText(locale, 'العودة إلى المرحلة', 'Back to stage', 'Terug naar niveau')}
           </Link>
         </div>
       </section>
@@ -258,10 +270,10 @@ function ProblemsPageClient() {
     return (
       <section className="container mx-auto max-w-xl px-4 py-20 text-center">
         <h1 className="mb-6 text-xl font-bold">
-          {locale === 'ar' ? 'هذه الفئة غير متاحة لحسابك' : 'This topic is not available to your account'}
+          {pickLocaleText(locale, 'هذه الفئة غير متاحة لحسابك', 'This topic is not available to your account', 'Dit onderwerp is niet beschikbaar voor je account')}
         </h1>
         <Link href={learnerWorkspace ? "/dashboard/categories" : `/stages/${stageId}`} className="inline-flex rounded-xl border border-border px-5 py-3 font-semibold">
-          {locale === 'ar' ? 'العودة لفئات مرحلتي' : 'Back to stage topics'}
+          {pickLocaleText(locale, 'العودة لفئات مرحلتي', 'Back to stage topics', 'Terug naar onderwerpen')}
         </Link>
       </section>
     );
@@ -335,7 +347,7 @@ function ProblemsPageClient() {
                 type="button"
                 onClick={clearSearch}
                 className="p-1 rounded-full hover:bg-muted transition-colors"
-                aria-label={locale === "ar" ? "مسح البحث" : "Clear search"}
+                aria-label={pickLocaleText(locale, "مسح البحث", "Clear search", "Zoekopdracht wissen")}
               >
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
@@ -347,7 +359,7 @@ function ProblemsPageClient() {
             <input type="checkbox" checked={hideSolved}
               onChange={event => setHideSolved(event.target.checked)}
               className="h-4 w-4 accent-primary" />
-            <span>{locale === 'ar' ? 'إخفاء المحلولة' : 'Hide solved'}</span>
+            <span>{pickLocaleText(locale, 'إخفاء المحلولة', 'Hide solved', 'Opgeloste verbergen')}</span>
           </label>
         )}
       </div>
@@ -362,7 +374,7 @@ function ProblemsPageClient() {
             &ldquo;{debouncedSearch}&rdquo;
             <button
               type="button"
-              aria-label={locale === "ar" ? "مسح البحث" : "Clear search"}
+              aria-label={pickLocaleText(locale, "مسح البحث", "Clear search", "Zoekopdracht wissen")}
               onClick={clearSearch}
               className="hover:bg-primary/20 rounded-full p-1 transition-colors"
             >
@@ -409,7 +421,7 @@ function ProblemsPageClient() {
           <AlertCircle className="h-16 w-16 text-destructive mx-auto mb-4 opacity-80" />
           <p className="text-lg font-semibold text-destructive mb-2">
             {lockedCategoryError
-              ? locale === 'ar' ? 'هذه الفئة مقفلة لحسابك' : 'This category is locked for your account'
+              ? pickLocaleText(locale, 'هذه الفئة مقفلة لحسابك', 'This category is locked for your account', 'Dit onderwerp is vergrendeld voor je account')
               : t("common.errorLoadingData")}
           </p>
           <Button
@@ -438,9 +450,12 @@ function ProblemsPageClient() {
               <p className="text-muted-foreground">
                 {debouncedSearch
                   ? t("search.tryDifferent")
-                  : locale === 'ar'
-                    ? 'ما ظهرت مسائل بهذه القائمة حالياً. جرّب التحديث أو ارجع للفئات المتاحة.'
-                    : 'No problems appeared here. Refresh or return to available categories.'}
+                  : pickLocaleText(
+                      locale,
+                      'ما ظهرت مسائل بهذه القائمة حالياً. جرّب التحديث أو ارجع للفئات المتاحة.',
+                      'No problems appeared here. Refresh or return to available categories.',
+                      'Er zijn hier momenteel geen opgaven. Vernieuw of ga terug naar beschikbare onderwerpen.',
+                    )}
               </p>
               {!debouncedSearch && (
                 <Button variant="outline" onClick={() => void refetchProblems()} className="mt-6 gap-2">
@@ -473,13 +488,13 @@ function ProblemsPageClient() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <nav aria-label={locale === "ar" ? "صفحات المسائل" : "Problem pages"} className="flex min-w-0 flex-wrap items-center justify-center gap-2 mt-8 mb-6">
+            <nav aria-label={pickLocaleText(locale, "صفحات المسائل", "Problem pages", "Opgavenpagina's")} className="flex min-w-0 flex-wrap items-center justify-center gap-2 mt-8 mb-6">
               <Button
                 variant="outline"
                 size="icon"
                 className="rounded-full"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                aria-label={locale === 'ar' ? 'الصفحة السابقة' : 'Previous page'}
+                aria-label={pickLocaleText(locale, 'الصفحة السابقة', 'Previous page', 'Vorige pagina')}
                 disabled={currentPage === 1}
               >
                 <DirectionalChevron direction="back" className="h-5 w-5" />
@@ -518,7 +533,7 @@ function ProblemsPageClient() {
                       key={pageNum}
                       type="button"
                       onClick={() => setPage(pageNum)}
-                      aria-label={locale === 'ar' ? `الصفحة ${pageNum}` : `Page ${pageNum}`}
+                      aria-label={pickLocaleText(locale, `الصفحة ${pageNum}`, `Page ${pageNum}`, `Pagina ${pageNum}`)}
                       aria-current={currentPage === pageNum ? 'page' : undefined}
                       className={`h-10 w-10 flex items-center justify-center rounded-full text-sm font-medium transition-all ${
                         currentPage === pageNum
@@ -537,7 +552,7 @@ function ProblemsPageClient() {
                 size="icon"
                 className="rounded-full"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                aria-label={locale === 'ar' ? 'الصفحة التالية' : 'Next page'}
+                aria-label={pickLocaleText(locale, 'الصفحة التالية', 'Next page', 'Volgende pagina')}
                 disabled={currentPage === totalPages}
               >
                 <DirectionalChevron direction="forward" className="h-5 w-5" />

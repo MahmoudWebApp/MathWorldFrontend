@@ -15,8 +15,8 @@ export interface Stage {
 }
 
 export interface LearningTrack {
-  Id:number; StageId:number; Code:string; Kind:'grade'|'course'; NameAr:string; NameEn:string;
-  DescriptionAr:string; DescriptionEn:string; SortOrder:number; Revision:number; IsPublished:boolean;
+  Id:number; StageId:number; Code:string; Kind:'grade'|'course'; NameAr:string; NameEn:string; NameNl?:string|null;
+  DescriptionAr:string; DescriptionEn:string; DescriptionNl?:string|null; SortOrder:number; Revision:number; IsPublished:boolean;
 }
 export interface TrackMapping { CategoryIds:number[]; SkillIds:number[]; ProblemIds:number[] }
 export interface TrackDetail extends TrackMapping {
@@ -35,21 +35,22 @@ export interface ReviewedTrackDraftBatch {
 }
 export interface TrackListRow {Track:LearningTrack;CategoryCount:number;SkillCount:number;ProblemCount:number}
 export type CreateTrackInput=Omit<LearningTrack,'Id'|'Revision'|'IsPublished'>;
-export type PublishedTrack = Pick<LearningTrack,'Id'|'StageId'|'Code'|'Kind'|'NameAr'|'NameEn'|'DescriptionAr'|'DescriptionEn'>;
+export type PublishedTrack = Pick<LearningTrack,'Id'|'StageId'|'Code'|'Kind'|'NameAr'|'NameEn'|'NameNl'|'DescriptionAr'|'DescriptionEn'|'DescriptionNl'>;
 export interface TrackCatalog {Enabled:boolean;Items:(PublishedTrack&{ProblemsCount:number;CategoriesCount:number;SkillsCount:number;FreeProblemsCount:number})[]}
 export interface PublishedTrackDetail {
   Track:PublishedTrack;
-  Categories:{Id:number;NameAr:string;NameEn:string;DescriptionAr:string;DescriptionEn:string;Icon:string;IsFree:boolean;ProblemsCount:number}[];
-  Skills:{Id:number;CategoryId:number;NameAr:string;NameEn:string;DescriptionAr:string;DescriptionEn:string}[];
-  Examples:{Id:number;CategoryId:number;TitleAr:string;TitleEn:string}[];
+  Categories:{Id:number;NameAr:string;NameEn:string;NameNl?:string|null;DescriptionAr:string;DescriptionEn:string;DescriptionNl?:string|null;Icon:string;IsFree:boolean;ProblemsCount:number}[];
+  Skills:{Id:number;CategoryId:number;NameAr:string;NameEn:string;NameNl?:string|null;DescriptionAr:string;DescriptionEn:string;DescriptionNl?:string|null}[];
+  Examples:{Id:number;CategoryId:number;TitleAr:string;TitleEn:string;TitleNl?:string|null}[];
 }
 export interface TrackSelection {Enabled:boolean;StageId:number|null;TrackId:number|null;Track?:PublishedTrack|null}
 export interface TrackProgress {TrackId:number;StageId:number;TrackPracticeIsolationEnabled?:boolean;ProblemsCount:number;Solved:number;CompletionPercent:number;Categories:{CategoryId:number;ProblemsCount:number;IsLocked:boolean;Solved:number;Attempted:number;Mastered:number}[]}
-export interface TrackPractice {TrackId:number;CategoryId:number;Total:number;Page:number;PageSize:number;Items:{Id:number;CategoryId:number;TitleAr:string;TitleEn:string;Points:number;IsSolved:boolean;HasAttempted?:boolean;IsFavorite?:boolean;StageId?:number;StageNameAr?:string;StageNameEn?:string;CategoryNameAr?:string;CategoryNameEn?:string}[]}
+export interface TrackPractice {TrackId:number;CategoryId:number;Total:number;Page:number;PageSize:number;Items:{Id:number;CategoryId:number;TitleAr:string;TitleEn:string;TitleNl?:string|null;Points:number;IsSolved:boolean;HasAttempted?:boolean;IsFavorite?:boolean;StageId?:number;StageNameAr?:string;StageNameEn?:string;StageNameNl?:string|null;CategoryNameAr?:string;CategoryNameEn?:string;CategoryNameNl?:string|null}[]}
 export interface JourneyCategoryProgress {
   CategoryId: number;
   NameAr: string;
   NameEn: string;
+  NameNl?: string | null;
   IsLocked: boolean;
   TotalProblems: number;
   AttemptedProblems: number;
@@ -63,6 +64,7 @@ export interface LearningJourney {
   TrackId?: number | null;
   NameAr: string;
   NameEn: string;
+  NameNl?: string | null;
   TotalProblems: number;
   AttemptedProblems: number;
   SolvedProblems: number;
@@ -84,6 +86,7 @@ export interface DailyChallenge {
     CategoryId: number;
     TitleAr: string;
     TitleEn: string;
+    TitleNl?: string | null;
     Points: number;
     IsSolved: boolean;
     IsAnswered: boolean;

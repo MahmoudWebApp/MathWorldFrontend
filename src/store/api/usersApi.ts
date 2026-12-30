@@ -469,8 +469,10 @@ export interface MathBadge {
   Icon?: string;
   DescriptionAr?: string;
   DescriptionEn?: string;
+  DescriptionNl?: string | null;
   TitleAr: string;
   TitleEn: string;
+  TitleNl?: string | null;
   RequiredSolved: number;
   Earned: boolean;
   IsAvailable: boolean;

@@ -197,6 +197,7 @@ const rawBaseQuery = fetchBaseQuery({
     }
 
     headers.set('Accept-Language', locale);
+    headers.set('X-Language', locale);
     headers.set('Accept', 'application/json');
 
     return headers;

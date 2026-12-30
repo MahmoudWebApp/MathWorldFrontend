@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { useLocale } from 'next-intl';
+import { pickLocaleText, pickLocalizedField } from '@/i18n/text';
 import { Link, useRouter } from '@/i18n/routing';
 import { BookOpen, ChartNoAxesCombined, GraduationCap, Heart, LockKeyhole, NotebookTabs, Target, Trophy } from 'lucide-react';
 import { useGetDashboardQuery, useGetLearningJourneyQuery, useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
@@ -61,11 +62,11 @@ export default function UserDashboardPage() {
     return (
       <main className="mx-auto max-w-2xl px-4 py-12">
         <div className="rounded-3xl border bg-card p-6">
-          <h1 className="text-xl font-extrabold">{ar ? 'تعذّر تحميل الرئيسية' : 'Dashboard unavailable'}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{ar ? 'تعذّر الاتصال بالخادم.' : 'Could not connect to the server.'}</p>
+          <h1 className="text-xl font-extrabold">{pickLocaleText(locale, 'تعذّر تحميل الرئيسية', 'Dashboard unavailable', 'Dashboard niet beschikbaar')}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{pickLocaleText(locale, 'تعذّر الاتصال بالخادم.', 'Could not connect to the server.', 'Kan geen verbinding maken met de server.')}</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/learning-stage" className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground">{ar ? 'اختيار المرحلة' : 'Choose stage'}</Link>
-            <button type="button" onClick={() => void refetch()} className="rounded-xl border px-4 py-3 font-semibold">{ar ? 'إعادة المحاولة' : 'Retry'}</button>
+            <Link href="/learning-stage" className="rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground">{pickLocaleText(locale, 'اختيار المرحلة', 'Choose stage', 'Niveau kiezen')}</Link>
+            <button type="button" onClick={() => void refetch()} className="rounded-xl border px-4 py-3 font-semibold">{pickLocaleText(locale, 'إعادة المحاولة', 'Retry', 'Opnieuw proberen')}</button>
           </div>
         </div>
       </main>
@@ -76,7 +77,7 @@ export default function UserDashboardPage() {
   // learner stage, progress and entitlement requests have resolved.
   if (((isLoading||isFetching)&&!dashboard) || (user?.Role === 'Student' && stageId > 0 &&
       (journeyLoading || (journeyFetching&&!journey) || planLoading))) {
-    return <main className={styles.workspace} aria-busy="true"><StudentGridHeader tone="home" icon={Home} title={ar?'الرئيسية':'Dashboard'} kicker={ar?'مساحة التعلّم':'LEARNING WORKSPACE'}/><MathWorldSkeleton kind="dashboard"/></main>;
+    return <main className={styles.workspace} aria-busy="true"><StudentGridHeader tone="home" icon={Home} title={pickLocaleText(locale,'الرئيسية','Dashboard','Dashboard')} kicker={pickLocaleText(locale,'مساحة التعلّم','LEARNING WORKSPACE','LEEROMGEVING')}/><MathWorldSkeleton kind="dashboard"/></main>;
   }
 
   // A failed/empty API response is unknown, not a zero-progress or Free user.
@@ -86,16 +87,20 @@ export default function UserDashboardPage() {
       <main className="mx-auto max-w-2xl px-4 py-12">
         <section role="alert" className="space-y-4 rounded-3xl border border-destructive/25 bg-card p-6">
           <h1 className="text-xl font-extrabold">
-            {ar ? 'تعذّر التحقق من التقدم أو الاشتراك' : 'Could not verify your progress or subscription'}
+            {pickLocaleText(locale, 'تعذّر التحقق من التقدم أو الاشتراك', 'Could not verify your progress or subscription', 'Kan je voortgang of abonnement niet verifiëren')}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {ar ? 'ما رح نعرض إحصائيات أو صلاحيات افتراضية. حاول تحميل بياناتك مجدداً.'
-              : 'No placeholder statistics or account permissions are shown. Retry loading your data.'}
+            {pickLocaleText(
+              locale,
+              'ما رح نعرض إحصائيات أو صلاحيات افتراضية. حاول تحميل بياناتك مجدداً.',
+              'No placeholder statistics or account permissions are shown. Retry loading your data.',
+              'Er worden geen voorlopige statistieken of rechten getoond. Laad je gegevens opnieuw.',
+            )}
           </p>
           <button type="button" onClick={() => {
               void reloadProgress(); void reloadPlan();
             }} className="rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground">
-            {ar ? 'إعادة المحاولة' : 'Retry'}
+            {pickLocaleText(locale, 'إعادة المحاولة', 'Retry', 'Opnieuw proberen')}
           </button>
         </section>
       </main>
@@ -104,22 +109,27 @@ export default function UserDashboardPage() {
 
   const completion = Math.min(100, Math.max(0, journey?.CompletionPercent ?? 0));
   const stats = [
-    { label: ar ? 'المحلولة في التدريب الحالي' : 'Current practice solves', value: journey ? `${journey.SolvedProblems} ${ar ? 'من' : 'of'} ${journey.TotalProblems}` : '—', icon: Target },
-    { label: ar ? 'نقاط مكتسبة' : 'Earned points', value: (journey?.LearningSessionsEnabled ? journey.PermanentPoints : journey?.TotalPoints) ?? '—', icon: Trophy },
-    { label: ar ? 'مسائل مجرّبة' : 'Attempted', value: journey?.AttemptedProblems ?? '—', icon: BookOpen },
+    { label: pickLocaleText(locale, 'المحلولة في التدريب الحالي', 'Current practice solves', 'Opgelost in huidige oefening'), value: journey ? `${journey.SolvedProblems} ${pickLocaleText(locale, 'من', 'of', 'van')} ${journey.TotalProblems}` : '—', icon: Target },
+    { label: pickLocaleText(locale, 'نقاط مكتسبة', 'Earned points', 'Verdiende punten'), value: (journey?.LearningSessionsEnabled ? journey.PermanentPoints : journey?.TotalPoints) ?? '—', icon: Trophy },
+    { label: pickLocaleText(locale, 'مسائل مجرّبة', 'Attempted', 'Geprobeerd'), value: journey?.AttemptedProblems ?? '—', icon: BookOpen },
   ];
 
   return (
     <main className={styles.workspace} data-learning-atlas>
-      <StudentGridHeader tone="home" icon={Home} title={ar?'الرئيسية':'Dashboard'}
-        kicker={ar?'مساحة التعلّم':'LEARNING WORKSPACE'}
-        description={ar ? `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}` : `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`}/>
-      <section className={styles.atlas} aria-label={ar?'ملخص التقدم':'Progress summary'}>
+      <StudentGridHeader tone="home" icon={Home} title={pickLocaleText(locale,'الرئيسية','Dashboard','Dashboard')}
+        kicker={pickLocaleText(locale,'مساحة التعلّم','LEARNING WORKSPACE','LEEROMGEVING')}
+        description={pickLocaleText(
+          locale,
+          `أهلاً بعودتك${user?.FullName ? `، ${user.FullName}` : ''}`,
+          `Welcome back${user?.FullName ? `, ${user.FullName}` : ''}`,
+          `Welkom terug${user?.FullName ? `, ${user.FullName}` : ''}`,
+        )}/>
+      <section className={styles.atlas} aria-label={pickLocaleText(locale,'ملخص التقدم','Progress summary','Voortgangsoverzicht')}>
         <div className={styles.map}>
-          <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{ar?'تقدّمك في المرحلة':'Your stage progress'}</span><span aria-hidden="true" dir="ltr">01—100</span></div>
+          <div className={styles.mapHead} style={{borderBlockStartColor:accent}}><span>{pickLocaleText(locale,'تقدّمك في المرحلة','Your stage progress','Jouw voortgang in dit niveau')}</span><span aria-hidden="true" dir="ltr">01—100</span></div>
           <div className={styles.mapBody}>
             <div className={styles.orbit} role={journey?'progressbar':undefined}
-              aria-label={ar?'إنجاز المرحلة':'Stage completion'} aria-valuemin={journey?0:undefined}
+              aria-label={pickLocaleText(locale,'إنجاز المرحلة','Stage completion','Niveauvoortgang')} aria-valuemin={journey?0:undefined}
               aria-valuemax={journey?100:undefined} aria-valuenow={journey?completion:undefined}>
               <svg viewBox="0 0 300 300" aria-hidden="true">
                 <g stroke="currentColor" strokeOpacity=".20" fill="none">
@@ -138,9 +148,9 @@ export default function UserDashboardPage() {
               </svg>
               <strong dir="ltr">{journey?`${completion}%`:'—'}</strong>
             </div>
-            <h2>{(ar?journey?.NameAr:journey?.NameEn)||'—'}</h2>
+            <h2>{pickLocalizedField(locale,{ar:journey?.NameAr,en:journey?.NameEn,nl:(journey as {NameNl?:string|null}|undefined)?.NameNl})||'—'}</h2>
           </div>
-          {progressError&&<button type="button" onClick={()=>void reloadProgress()} className={styles.reload}>{ar?'إعادة تحميل التقدم':'Reload progress'}</button>}
+          {progressError&&<button type="button" onClick={()=>void reloadProgress()} className={styles.reload}>{pickLocaleText(locale,'إعادة تحميل التقدم','Reload progress','Voortgang opnieuw laden')}</button>}
         </div>
         <div className={styles.atlasRight}>
           <div className={styles.destination}>
@@ -151,13 +161,13 @@ export default function UserDashboardPage() {
                 <path d="M12 188H348" strokeWidth="2"/>
               </g>
             </svg>
-            <p className={styles.destinationKicker}>{ar?'مسار التعلّم':'YOUR LEARNING PATH'}</p>
-            <h2>{ar?'كل خطوة تقرّبك من الإتقان':'Every step builds mastery'}</h2>
+            <p className={styles.destinationKicker}>{pickLocaleText(locale,'مسار التعلّم','YOUR LEARNING PATH','JOUW LEERPAD')}</p>
+            <h2>{pickLocaleText(locale,'كل خطوة تقرّبك من الإتقان','Every step builds mastery','Elke stap brengt je dichter bij beheersing')}</h2>
           </div>
           <Link href={nextProblemHref}
             className={`${styles.continue} mw-button-standard mw-button-primary`} data-atlas-continue>
-            <span><span className={styles.continueLabel}>{ar?'خطوتك التالية':'NEXT STEP'}</span>
-              <strong>{journeyStarted?(ar?'تابع رحلتك':'Continue your journey'):stageId>0?(ar?'ابدأ رحلتك':'Start your journey'):(ar?'اختيار المرحلة':'Choose stage')}</strong></span>
+            <span><span className={styles.continueLabel}>{pickLocaleText(locale,'خطوتك التالية','NEXT STEP','VOLGENDE STAP')}</span>
+              <strong>{journeyStarted?pickLocaleText(locale,'تابع رحلتك','Continue your journey','Ga verder met je traject'):stageId>0?pickLocaleText(locale,'ابدأ رحلتك','Start your journey','Start je traject'):pickLocaleText(locale,'اختيار المرحلة','Choose stage','Niveau kiezen')}</strong></span>
             <span className={styles.continueArrow}><Arrow aria-hidden="true"/></span>
           </Link>
         </div>
@@ -170,33 +180,33 @@ export default function UserDashboardPage() {
           </div>
       </section>
 
-      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className={styles.actionRow+" "+styles.challengeRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'تحدي اليوم':'Daily challenge'}</h2><p className="text-sm text-muted-foreground">{ar?'ابدأ تحدي اليوم أو تابع إنجازك':'Start or continue today’s challenge'}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{ar?'فتح التحدي':'Open challenge'}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {isPremium&&stageId>0&&journey?.LearningSessionsEnabled!==true&&<Link href="/dashboard/daily-challenge" data-atlas-action className={styles.actionRow+" "+styles.challengeRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-red-500/10 text-red-700 dark:text-red-300"><Target className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{pickLocaleText(locale,'تحدي اليوم','Daily challenge','Dagelijkse uitdaging')}</h2><p className="text-sm text-muted-foreground">{pickLocaleText(locale,'ابدأ تحدي اليوم أو تابع إنجازك','Start or continue today’s challenge','Start of hervat de uitdaging van vandaag')}</p></div></div><span data-atlas-action-label className="flex min-h-11 items-center justify-between gap-2 bg-[#B91C1C] px-4 py-2 text-sm font-bold text-white sm:justify-self-end">{pickLocaleText(locale,'فتح التحدي','Open challenge','Uitdaging openen')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
       {journey?.LearningSessionsEnabled === true && stageId > 0 && <LearningSessionCards stageId={stageId} trackId={trackId} premium={isPremium}/>}
-      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className={styles.actionRow+" "+styles.examRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{ar?'الامتحانات المخصصة':'Custom exams'}</h2><p className="text-sm text-muted-foreground">{ar?'امتحن نفسك واحصل على شهادة اجتياز':'Test yourself and earn an exam certificate'}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?(ar?'فتح الامتحانات':'Open exams'):(ar?'ترقية الحساب':'Upgrade account')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
-      {journey?.CertificatesEnabled===true&&<Link href="/dashboard/certificates" className="flex items-center justify-between rounded-2xl border bg-card p-4 font-semibold"><span>{ar?'شهاداتي التعليمية':'My learning certificates'}</span><span className="text-primary">{ar?'عرض':'View'}</span></Link>}
+      {examAvailability?.Enabled===true&&<Link href="/dashboard/exams" data-atlas-action className={styles.actionRow+" "+styles.examRow}><div className="flex min-w-0 items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><GraduationCap className="h-6 w-6"/></span><div className="min-w-0 break-words"><h2 className="font-bold">{pickLocaleText(locale,'الامتحانات المخصصة','Custom exams','Aangepaste toetsen')}</h2><p className="text-sm text-muted-foreground">{pickLocaleText(locale,'امتحن نفسك واحصل على شهادة اجتياز','Test yourself and earn an exam certificate','Test jezelf en verdien een certificaat')}</p></div></div><span data-atlas-action-label className="mw-solid-action flex min-h-11 items-center justify-between gap-2 px-4 py-2 text-sm font-bold sm:justify-self-end">{isPremium?pickLocaleText(locale,'فتح الامتحانات','Open exams','Toetsen openen'):pickLocaleText(locale,'ترقية الحساب','Upgrade account','Account upgraden')}<Arrow className="h-4 w-4 shrink-0" aria-hidden="true"/></span></Link>}
+      {journey?.CertificatesEnabled===true&&<Link href="/dashboard/certificates" className="flex items-center justify-between rounded-2xl border bg-card p-4 font-semibold"><span>{pickLocaleText(locale,'شهاداتي التعليمية','My learning certificates','Mijn certificaten')}</span><span className="text-primary">{pickLocaleText(locale,'عرض','View','Bekijken')}</span></Link>}
       <div className={styles.activityGrid}>
         <div className="space-y-4"><StudentAchievementsPanel compact />{journey?.LearningSessionsEnabled === true && <SessionBadges/>}</div>
         <section className={styles.recent}>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">{ar ? 'آخر المسائل المحلولة' : 'Recently solved'}</h2>
-            <Link href="/dashboard/solved" className="text-sm font-bold text-primary hover:underline">{ar ? 'عرض الكل' : 'View all'}</Link>
+            <h2 className="text-lg font-extrabold">{pickLocaleText(locale, 'آخر المسائل المحلولة', 'Recently solved', 'Recent opgelost')}</h2>
+            <Link href="/dashboard/solved" className="text-sm font-bold text-primary hover:underline">{pickLocaleText(locale, 'عرض الكل', 'View all', 'Alles bekijken')}</Link>
           </div>
           <div className="mt-4 space-y-3">
-            {!dashboard&&(isLoading||isFetching)?<MathWorldLoading compact/>:!dashboard||isError?<div role="alert" className="rounded-2xl bg-muted/30 p-4 text-sm">{ar?'تعذّر تحميل آخر المسائل.':'Recent problems unavailable.'} <button className="text-primary underline" onClick={()=>void refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>:dashboard.RecentSolved?.some(problem => problem.StageId === stageId) ? dashboard.RecentSolved.filter(problem => problem.StageId === stageId).slice(0, 2).map((problem, index) => (
+            {!dashboard&&(isLoading||isFetching)?<MathWorldLoading compact/>:!dashboard||isError?<div role="alert" className="rounded-2xl bg-muted/30 p-4 text-sm">{pickLocaleText(locale,'تعذّر تحميل آخر المسائل.','Recent problems unavailable.','Recente opgaven niet beschikbaar.')} <button className="text-primary underline" onClick={()=>void refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></div>:dashboard.RecentSolved?.some(problem => problem.StageId === stageId) ? dashboard.RecentSolved.filter(problem => problem.StageId === stageId).slice(0, 2).map((problem, index) => (
               <ProblemCard key={problem.Id ?? index} problem={problem} compact />
             )) : <div className="rounded-2xl bg-muted/30 p-5 text-sm text-muted-foreground">
-              {ar ? 'لم تحل مسائل بعد. ابدأ بأول فئة من مرحلتك.' : 'No solved problems yet. Start with a topic in your stage.'}
+              {pickLocaleText(locale, 'لم تحل مسائل بعد. ابدأ بأول فئة من مرحلتك.', 'No solved problems yet. Start with a topic in your stage.', 'Nog geen opgeloste opgaven. Begin met een onderwerp in jouw niveau.')}
             </div>}
           </div>
         </section>
       </div>
 
-      <section aria-label={ar ? 'اختصارات' : 'Quick links'} className={styles.shortcuts} data-student-shortcuts>
+      <section aria-label={pickLocaleText(locale, 'اختصارات', 'Quick links', 'Snelkoppelingen')} className={styles.shortcuts} data-student-shortcuts>
         {[
-          { href: '/dashboard/favorites', label: ar ? 'المفضلة' : 'Favorites', icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:ar?'مسائلك المحفوظة':'Saved problems' },
-          { href: '/dashboard/error-notebook', label: ar ? 'دفتر الأخطاء' : 'Error notebook', icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:ar?'راجع أخطاءك':'Review your mistakes' },
-          { href: '/dashboard/leaderboard', label: ar ? 'المتفوقون' : 'Leaderboard', icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:ar?'تقدّمك بين الطلاب':'Your standing among students' },
-          { href: '/dashboard/analytics', label: ar ? 'رحلتي' : 'My journey', icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:ar?'تابع إنجازك':'Track your progress' },
+          { href: '/dashboard/favorites', label: pickLocaleText(locale, 'المفضلة', 'Favorites', 'Favorieten'), icon: Heart, premium: false, tint:'bg-rose-500/10 text-rose-600 dark:text-rose-300', description:pickLocaleText(locale,'مسائلك المحفوظة','Saved problems','Opgeslagen opgaven') },
+          { href: '/dashboard/error-notebook', label: pickLocaleText(locale, 'دفتر الأخطاء', 'Error notebook', 'Foutenboek'), icon: NotebookTabs, premium: false, tint:'bg-orange-500/10 text-orange-700 dark:text-orange-300', description:pickLocaleText(locale,'راجع أخطاءك','Review your mistakes','Bekijk je fouten') },
+          { href: '/dashboard/leaderboard', label: pickLocaleText(locale, 'المتفوقون', 'Leaderboard', 'Ranglijst'), icon: Trophy, premium: false, tint:'bg-reward-gold/10 mw-reward', description:pickLocaleText(locale,'تقدّمك بين الطلاب','Your standing among students','Jouw positie onder leerlingen') },
+          { href: '/dashboard/analytics', label: pickLocaleText(locale, 'رحلتي', 'My journey', 'Mijn traject'), icon: ChartNoAxesCombined, premium: false, tint:'bg-teal-500/10 text-teal-700 dark:text-teal-300', description:pickLocaleText(locale,'تابع إنجازك','Track your progress','Volg je voortgang') },
         ].map(item => {
           const cardClass = styles.shortcut;
           const content = <>
@@ -217,9 +227,9 @@ export default function UserDashboardPage() {
 
       {!isPremium && user?.Role === 'Student' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-4">
-          <p className="text-sm font-semibold">{ar ? 'مميزات Premium' : 'Premium benefits'}</p>
+          <p className="text-sm font-semibold">{pickLocaleText(locale, 'مميزات Premium', 'Premium benefits', 'Premium-voordelen')}</p>
           <Link href="/dashboard/upgrade" className="rounded-xl border border-primary/25 px-4 py-2 text-sm font-bold text-primary">
-            {ar ? 'مميزات الحساب' : 'Account benefits'}
+            {pickLocaleText(locale, 'مميزات الحساب', 'Account benefits', 'Accountvoordelen')}
           </Link>
         </div>
       )}

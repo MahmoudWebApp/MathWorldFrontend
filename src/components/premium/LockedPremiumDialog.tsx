@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import { LockKeyhole } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
 import { useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
@@ -19,7 +20,7 @@ interface LockedPremiumDialogProps {
 
 /** Accessible, shared paywall explanation. Never grants access in the client. */
 export function LockedPremiumDialog({ children, topicName, featureName }: LockedPremiumDialogProps) {
-  const ar = useLocale() === 'ar';
+  const locale = useLocale();
   const [open,setOpen]=useState(false);
   const {currentData:exams}=useGetCustomExamAvailabilityQuery(undefined,{skip:!open});
   return (
@@ -31,21 +32,21 @@ export function LockedPremiumDialog({ children, topicName, featureName }: Locked
             <LockKeyhole className="h-6 w-6" aria-hidden="true" />
           </span>
           <DialogTitle className="text-xl font-extrabold leading-8">
-            {ar ? 'مميزات Premium' : 'Premium benefits'}
+            {pickLocaleText(locale, 'مميزات Premium', 'Premium benefits', 'Premium-voordelen')}
           </DialogTitle>
           <DialogDescription className="pt-1 text-sm leading-7">
             {featureName
-              ? (ar ? `ميزة «${featureName}» متاحة بعد ترقية حسابك.` : `Upgrade to unlock “${featureName}”.`)
+              ? pickLocaleText(locale, `ميزة «${featureName}» متاحة بعد ترقية حسابك.`, `Upgrade to unlock “${featureName}”.`, `Upgrade je account om “${featureName}” te ontgrendelen.`)
               : topicName
-              ? (ar ? `فئة «${topicName}» متاحة عند ترقية حسابك.` : `Upgrade to access the “${topicName}” topic.`)
-              : (ar ? 'تعرّف إلى المزايا التي يمكن فتحها عند الترقية.' : 'Explore the additional benefits available with Premium.')}
+              ? pickLocaleText(locale, `فئة «${topicName}» متاحة عند ترقية حسابك.`, `Upgrade to access the “${topicName}” topic.`, `Upgrade je account voor toegang tot het onderwerp “${topicName}”.`)
+              : pickLocaleText(locale, 'تعرّف إلى المزايا التي يمكن فتحها عند الترقية.', 'Explore the additional benefits available with Premium.', 'Ontdek welke extra voordelen je krijgt met Premium.')}
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-3 rounded-2xl border border-border/80 bg-muted/30 p-4 text-sm">
-          {getPremiumBenefits(exams?.Enabled===true).map(({id,icon:Icon,ar:titleAr,en:titleEn})=><li key={id} className="flex items-start gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary"/><span>{ar?titleAr:titleEn}</span></li>)}
+          {getPremiumBenefits(exams?.Enabled===true).map(({id,icon:Icon,ar:titleAr,en:titleEn,nl:titleNl})=><li key={id} className="flex items-start gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary"/><span>{pickLocaleText(locale,titleAr,titleEn,titleNl)}</span></li>)}
         </ul>
         <Link href="/dashboard/upgrade" className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-extrabold text-primary-foreground hover:opacity-90">
-          {ar ? 'عرض المميزات وترقية الحساب' : 'See benefits and upgrade'}
+          {pickLocaleText(locale, 'عرض المميزات وترقية الحساب', 'See benefits and upgrade', 'Voordelen bekijken en upgraden')}
         </Link>
       </DialogContent>
     </Dialog>
