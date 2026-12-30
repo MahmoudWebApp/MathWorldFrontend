@@ -33,7 +33,6 @@ jobs:
       - name: Build and start local site only
         run: |
           node scripts/mobile-browser-smoke.cjs --api > /tmp/mathworld-fixture.log 2>&1 &
-          echo $! > /tmp/mathworld-fixture.pid
           pnpm build
           pnpm start --hostname 127.0.0.1 --port 4173 > /tmp/mathworld-next.log 2>&1 &
           for i in $(seq 1 60); do
@@ -62,21 +61,38 @@ jobs:
             sleep 2
           done
           node scripts/hydration-diagnostic.cjs --development-only
-      - name: Stop production fixture before Dutch QA
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: mobile-responsive-results
+          path: |
+            mobile-browser-results/
+            /tmp/mathworld-next.log
+            /tmp/mathworld-fixture.log
+            /tmp/mathworld-next-dev.log
+
+  dutch-journey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://127.0.0.1:4174/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install isolated browser test dependency
         run: |
-          if [ -f /tmp/mathworld-fixture.pid ]; then
-            pid=$(cat /tmp/mathworld-fixture.pid)
-            kill "$pid" 2>/dev/null || true
-            for i in $(seq 1 30); do
-              if ! kill -0 "$pid" 2>/dev/null; then break; fi
-              sleep 1
-            done
-            if kill -0 "$pid" 2>/dev/null; then exit 1; fi
-          fi
+          npm install --prefix "$RUNNER_TEMP/mathworld-browser" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/mathworld-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT_HOME=$RUNNER_TEMP/mathworld-browser" >> "$GITHUB_ENV"
       - name: Verify the Dutch QA student journey on the development server
         env:
-          # The production build was checked above; next dev has replaced its build output.
           PRODUCTION_BASE: ''
           DUTCH_QA_BASE: http://127.0.0.1:4176
         run: |
@@ -104,11 +120,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mobile-responsive-results
+          name: dutch-journey-results
           path: |
             mobile-browser-results/
-            /tmp/mathworld-next.log
-            /tmp/mathworld-fixture.log
-            /tmp/mathworld-next-dev.log
             /tmp/mathworld-next-dutch.log
             /tmp/mathworld-fixture-dutch-*.log
