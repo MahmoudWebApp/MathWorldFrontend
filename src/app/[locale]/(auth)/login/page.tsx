@@ -8,6 +8,7 @@ import { Eye, EyeSlash, Lock, Refresh2, Sms } from 'iconsax-reactjs';
 import { DirectionalArrow } from '@/components/ui/DirectionalNavigation';
 
 import { Link } from '@/i18n/routing';
+import { pickLocaleText } from '@/i18n/text';
 import type { AppDispatch } from '@/store';
 import { useLoginMutation } from '@/store/api/authApi';
 import { setCredentials } from '@/store/slices/authSlice';
@@ -44,7 +45,6 @@ export default function LoginPage() {
   const captcha = useAuthCaptcha();
   const pending = useRef(false);
   const retriedOnce = useRef(false);
-  const ar = locale === 'ar';
 
   async function attemptLogin(captchaToken?: string) {
     const user = await login({
@@ -92,7 +92,7 @@ export default function LoginPage() {
       // untouched so the student never retypes anything.
       setChallenge(true);
       if (code === 'CAPTCHA_INVALID') {
-        setError(ar ? 'انتهت صلاحية التحقق الأمني أو أنه غير صالح. أعد المحاولة.' : 'Security verification expired or invalid. Please try again.');
+        setError(pickLocaleText(locale, 'انتهت صلاحية التحقق الأمني أو أنه غير صالح. أعد المحاولة.', 'Security verification expired or invalid. Please try again.', 'De beveiligingscontrole is verlopen of ongeldig. Probeer het opnieuw.'));
       }
       return;
     }
@@ -140,7 +140,7 @@ export default function LoginPage() {
           // The retry was rejected as a challenge problem. End the cycle
           // (fresh state, no token reuse) and tell the student to try again.
           endChallengeCycle();
-          setError(ar ? 'تعذّر إتمام التحقق الأمني. أعد المحاولة.' : 'Security verification could not be completed. Please try again.');
+          setError(pickLocaleText(locale, 'تعذّر إتمام التحقق الأمني. أعد المحاولة.', 'Security verification could not be completed. Please try again.', 'De beveiligingscontrole kon niet worden voltooid. Probeer het opnieuw.'));
         } else {
           // v002: the challenge SUCCEEDED but the retry failed for another
           // reason (e.g. invalid credentials). Recover without a reload:
@@ -217,7 +217,9 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword
+                    ? pickLocaleText(locale, 'إخفاء كلمة المرور', 'Hide password', 'Wachtwoord verbergen')
+                    : pickLocaleText(locale, 'إظهار كلمة المرور', 'Show password', 'Wachtwoord tonen')}
                 >
                   {showPassword ? (
                     <EyeSlash className="h-4 w-4" />
@@ -230,19 +232,19 @@ export default function LoginPage() {
 
             <div className="flex justify-end">
               <Link href="/forgot-password" className="text-sm font-semibold text-primary hover:underline">
-                {locale === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'}
+                {pickLocaleText(locale, 'نسيت كلمة المرور؟', 'Forgot password?', 'Wachtwoord vergeten?')}
               </Link>
             </div>
             {challenge && (
               captcha.tokenReady ? (
                 <p className="text-sm text-muted-foreground" role="status">
-                  {ar ? 'تم التحقق. جارٍ إكمال تسجيل الدخول…' : 'Verified. Completing sign-in…'}
+                  {pickLocaleText(locale, 'تم التحقق. جارٍ إكمال تسجيل الدخول…', 'Verified. Completing sign-in…', 'Geverifieerd. Inloggen voltooien…')}
                 </p>
               ) : captcha.scriptAvailable ? (
                 <AuthCaptcha action="login" locale={locale} onToken={captcha.setToken} revision={captcha.revision} />
               ) : (
                 <p role="alert" className="text-sm text-destructive">
-                  {ar ? 'التحقق الأمني غير متاح حالياً. حاول بعد قليل.' : 'Security verification is currently unavailable. Try again shortly.'}
+                  {pickLocaleText(locale, 'التحقق الأمني غير متاح حالياً. حاول بعد قليل.', 'Security verification is currently unavailable. Try again shortly.', 'De beveiligingscontrole is momenteel niet beschikbaar. Probeer het zo opnieuw.')}
                 </p>
               )
             )}

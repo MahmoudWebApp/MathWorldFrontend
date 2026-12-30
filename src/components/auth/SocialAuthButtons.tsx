@@ -3,6 +3,7 @@
 import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import { useDispatch } from 'react-redux';
 import { Loader2 } from 'lucide-react';
 import type { AppDispatch } from '@/store';
@@ -36,7 +37,6 @@ const enabled = process.env.NEXT_PUBLIC_SOCIAL_LOGIN_ENABLED === 'true';
 
 export function SocialAuthButtons({ mode = 'login' }: { mode?: Mode }) {
   const locale = useLocale();
-  const ar = locale === 'ar';
   const dispatch = useDispatch<AppDispatch>();
   const googleButton = useRef<HTMLDivElement>(null);
   const sdkRendered = useRef<{ node: HTMLElement; mode: Mode } | null>(null);
@@ -72,14 +72,15 @@ export function SocialAuthButtons({ mode = 'login' }: { mode?: Mode }) {
         window.location.assign(`/${locale}/${target}`);
       }
     } catch (reason) {
-      setError(getApiErrorMessage(reason, ar
-        ? 'تعذّر إكمال العملية عبر Google.'
-        : 'Could not complete the Google sign-in.'));
+      setError(getApiErrorMessage(reason, pickLocaleText(locale,
+        'تعذّر إكمال العملية عبر Google.',
+        'Could not complete the Google sign-in.',
+        'Kan het inloggen met Google niet voltooien.')));
     } finally {
       pending.current = false;
       setBusy(false);
     }
-  }, [ar, mode, linkGoogle, googleLogin, dispatch, locale]);
+  }, [mode, linkGoogle, googleLogin, dispatch, locale]);
 
   const renderGoogle = useCallback(() => {
     if (!enabled || !configured || !googleClientId ||
@@ -106,12 +107,12 @@ export function SocialAuthButtons({ mode = 'login' }: { mode?: Mode }) {
   // Once the account is linked, remove the link control entirely.
   if (linked) return null;
   if (mode === 'link' && checking) return <p role="status" className="mt-5 text-sm text-muted-foreground">
-    {ar ? 'عم نتحقق من ربط حسابك…' : 'Checking your connected account…'}
+    {pickLocaleText(locale, 'عم نتحقق من ربط حسابك…', 'Checking your connected account…', 'Je gekoppelde account controleren…')}
   </p>;
   if (mode === 'link' && checkError) return <div role="alert" className="mt-5 space-y-2 text-sm">
-    <p>{ar ? 'تعذّر التحقق من حالة ربط الحساب.' : 'Could not verify the connection.'}</p>
+    <p>{pickLocaleText(locale, 'تعذّر التحقق من حالة ربط الحساب.', 'Could not verify the connection.', 'Kan de koppeling niet verifiëren.')}</p>
     <button type="button" onClick={() => void recheck()} className="font-semibold text-primary underline">
-      {ar ? 'إعادة المحاولة' : 'Retry'}
+      {pickLocaleText(locale, 'إعادة المحاولة', 'Retry', 'Opnieuw proberen')}
     </button>
   </div>;
 
@@ -120,16 +121,16 @@ export function SocialAuthButtons({ mode = 'login' }: { mode?: Mode }) {
       strategy="afterInteractive" onLoad={renderGoogle} />
     <div className="flex justify-center">
       <div ref={googleButton}
-        aria-label={mode === 'link' ? (ar ? 'ربط Google' : 'Connect Google') : 'Google'}
+        aria-label={mode === 'link' ? pickLocaleText(locale, 'ربط Google', 'Connect Google', 'Google koppelen') : 'Google'}
         className={busy ? 'pointer-events-none opacity-60' : ''} />
     </div>
     {busy && <p role="status" className="text-center text-sm text-muted-foreground">
       <Loader2 className="me-2 inline h-4 w-4 animate-spin" />
-      {ar ? 'جارٍ التحقق…' : 'Verifying…'}
+      {pickLocaleText(locale, 'جارٍ التحقق…', 'Verifying…', 'Controleren…')}
     </p>}
     {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
     <p className="text-center text-xs text-muted-foreground">
-      {ar ? 'كلمة مرور Google لا تُخزّن في MathSuper.' : 'MathSuper never stores your Google password.'}
+      {pickLocaleText(locale, 'كلمة مرور Google لا تُخزّن في MathSuper.', 'MathSuper never stores your Google password.', 'MathSuper slaat je Google-wachtwoord nooit op.')}
     </p>
   </div>;
 }

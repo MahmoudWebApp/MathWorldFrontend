@@ -71,7 +71,7 @@ export function ForgotPasswordForm() {
           <p className="text-sm text-muted-foreground">{pickLocaleText(locale, 'أدخل البريد المرتبط بحسابك المحلي.', 'Enter the email associated with your local account.', 'Voer het e-mailadres van je account in.')}</p>
           <label className="block space-y-1 text-sm font-medium">{pickLocaleText(locale, 'البريد الإلكتروني', 'Email', 'E-mailadres')}<input className={inputClass} type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={e=>setEmail(e.target.value)} disabled={!mounted || busy}/></label>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <AuthCaptcha action="forgot-password" locale={locale === 'ar' ? 'ar' : 'en'} onToken={captcha.setToken} revision={captcha.revision}/>
+          <AuthCaptcha action="forgot-password" locale={locale} onToken={captcha.setToken} revision={captcha.revision}/>
           <button type="submit" disabled={!mounted || busy || !captcha.ready} className={buttonClass}>{busy ? pickLocaleText(locale,'جارٍ الإرسال…','Submitting…','Verzenden…') : pickLocaleText(locale,'طلب رابط الاستعادة','Request recovery link','Herstellink aanvragen')}</button>
         </form>}
       <Link href="/login" className="block text-center text-sm font-semibold text-primary hover:underline">{pickLocaleText(locale, 'العودة إلى تسجيل الدخول', 'Back to sign in', 'Terug naar inloggen')}</Link>
@@ -137,7 +137,7 @@ export function ResetPasswordForm() {
           <label className="block space-y-1 text-sm font-medium">{pickLocaleText(locale,'كلمة المرور الجديدة','New password','Nieuw wachtwoord')}<input type="password" autoComplete="new-password" className={inputClass} required maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} disabled={busy}/></label>
           <label className="block space-y-1 text-sm font-medium">{pickLocaleText(locale,'تأكيد كلمة المرور','Confirm password','Wachtwoord bevestigen')}<input type="password" autoComplete="new-password" className={inputClass} required maxLength={128} value={confirmation} onChange={e=>setConfirmation(e.target.value)} disabled={busy}/></label>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <AuthCaptcha action="reset-password" locale={locale === 'ar' ? 'ar' : 'en'} onToken={captcha.setToken} revision={captcha.revision}/>
+          <AuthCaptcha action="reset-password" locale={locale} onToken={captcha.setToken} revision={captcha.revision}/>
           <button type="submit" disabled={busy || !captcha.ready} className={buttonClass}>{busy?pickLocaleText(locale,'جارٍ الحفظ…','Saving…','Opslaan…'):pickLocaleText(locale,'تعيين كلمة المرور','Reset password','Wachtwoord opnieuw instellen')}</button>
         </form>}
     </section>

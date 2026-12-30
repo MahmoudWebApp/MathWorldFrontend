@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import {useEffect,useState} from 'react';
 import {
   AlertCircle,
@@ -76,10 +77,10 @@ export default function StagesPageClient() {
           <div role="status" className="mx-auto max-w-xl rounded-3xl border border-primary/15 bg-card p-6 text-center shadow-sm sm:p-10">
             <BookOpenText className="mx-auto mb-4 h-10 w-10 text-primary" aria-hidden="true" />
             <h2 className="text-xl font-bold">
-              {locale === 'ar' ? 'لا توجد مراحل تعليمية منشورة حالياً' : 'No learning stages are available yet'}
+              {pickLocaleText(locale, 'لا توجد مراحل تعليمية منشورة حالياً', 'No learning stages are available yet', 'Er zijn nog geen onderwijsniveaus beschikbaar')}
             </h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">
-              {locale === 'ar' ? 'حاول تحديث القائمة لاحقاً أو أعد المحاولة الآن.' : 'Refresh the stage list or try again later.'}
+              {pickLocaleText(locale, 'حاول تحديث القائمة لاحقاً أو أعد المحاولة الآن.', 'Refresh the stage list or try again later.', 'Vernieuw de lijst met niveaus of probeer het later opnieuw.')}
             </p>
             <button type="button" onClick={() => void refetch()}
               className="mt-5 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground">

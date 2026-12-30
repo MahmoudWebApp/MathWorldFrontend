@@ -1,12 +1,16 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {useLocale} from 'next-intl';
 import {Check,Flag,Trophy} from 'lucide-react';
+import {pickLocaleText} from '@/i18n/text';
 import styles from './JourneyMilestone.module.css';
 
 type Kind='journey'|'challenge'|'exam';
 /** A display-only milestone. A revisit is static; only a confirmed transition
  * within the same scope gets motion. No award, score, sound or storage writes. */
 export function JourneyMilestone({scope,complete,kind,ar,passed=true}:{scope:string;complete:boolean;kind:Kind;ar:boolean;passed?:boolean}){
+  const locale=useLocale();
+  const effectiveLocale=locale||(ar?'ar':'en');
   const previous=useRef<{scope:string;complete:boolean}|null>(null);
   const [animated,setAnimated]=useState(false);
   useEffect(()=>{
@@ -16,7 +20,9 @@ export function JourneyMilestone({scope,complete,kind,ar,passed=true}:{scope:str
   },[scope,complete,passed]);
   if(!scope||!complete)return null;
   const Icon=kind==='exam'&&!passed?Flag:kind==='challenge'?Check:Trophy;
-  const label=kind==='exam'&&!passed?(ar?'أتممت التقييم':'Assessment completed'):ar?'محطة إنجاز':'Achievement milestone';
+  const label=kind==='exam'&&!passed
+    ? pickLocaleText(effectiveLocale,'أتممت التقييم','Assessment completed','Beoordeling voltooid')
+    : pickLocaleText(effectiveLocale,'محطة إنجاز','Achievement milestone','Mijlpaal behaald');
   return <div className={styles.milestone} data-journey-milestone={kind} data-passed={passed} data-animate={animated}>
     <div className={styles.art} aria-hidden="true">
       <svg viewBox="0 0 160 112" focusable="false">

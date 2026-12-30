@@ -16,6 +16,7 @@ import type {RootState} from '@/store';
 import {skipToken} from '@reduxjs/toolkit/query';
 import {Route,Flag,FileDown,FileSpreadsheet,LockKeyhole,Printer,RefreshCw,Target,Star,Compass,Download,Play} from 'lucide-react';
 import {Link} from '@/i18n/routing';
+import {pickLocaleText, pickLocalizedField} from '@/i18n/text';
 import {LockedPremiumDialog} from '@/components/premium/LockedPremiumDialog';
 import {MathWorldSkeleton} from '@/components/ui/MathWorldLoading';
 import {useGetTrackSelectionQuery,useGetLearningJourneyQuery,useGetDailyChallengeQuery,type LearningJourney} from '@/store/api/stagesApi';
@@ -30,20 +31,21 @@ type Topic={id:number;name:string;solved:number;total:number|undefined;attempts:
 type JourneyModel={name:string;solved:number;total:number|undefined;accuracy:number|null;points:number;topics:Topic[];shared:boolean;permanent:boolean};
 const ratio=(solved:number,total:number|undefined)=>typeof total==='number'&&total>0?Math.max(0,Math.min(100,100*solved/total)):null;
 const percent=(value:number|null|undefined)=>typeof value==='number'&&Number.isFinite(value)?value.toFixed(1)+'%':'—';
-const gradeModel=(p:CurrentGradeReport,ar:boolean):JourneyModel=>({
-  name:ar?p.Track.NameAr:p.Track.NameEn,solved:p.Solved,total:p.ProblemsCount,accuracy:p.AccuracyPercent??null,points:p.Points,
+const gradeModel=(p:CurrentGradeReport,locale:string):JourneyModel=>({
+  name:pickLocalizedField(locale,{ar:p.Track.NameAr,en:p.Track.NameEn,nl:(p.Track as {NameNl?:string|null}).NameNl}),solved:p.Solved,total:p.ProblemsCount,accuracy:p.AccuracyPercent??null,points:p.Points,
   shared:p.ProgressScope==='SharedStagePracticeCycle',permanent:false,
-  topics:p.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.Solved,total:c.ProblemsCount,attempts:c.Attempts,mastered:c.Mastered}))
+  topics:p.Categories.map(c=>({id:c.CategoryId,name:pickLocalizedField(locale,{ar:c.NameAr,en:c.NameEn,nl:(c as {NameNl?:string|null}).NameNl}),solved:c.Solved,total:c.ProblemsCount,attempts:c.Attempts,mastered:c.Mastered}))
 });
-const legacyModel=(p:StudentPremiumAnalyticsReport,ar:boolean):JourneyModel=>({
-  name:p.Categories[0]?(ar?p.Categories[0].StageNameAr:p.Categories[0].StageNameEn):(ar?'المرحلة الحالية':'Current stage'),
+const legacyModel=(p:StudentPremiumAnalyticsReport,locale:string):JourneyModel=>({
+  name:p.Categories[0]?pickLocalizedField(locale,{ar:p.Categories[0].StageNameAr,en:p.Categories[0].StageNameEn,nl:(p.Categories[0] as {StageNameNl?:string|null}).StageNameNl}):pickLocaleText(locale,'المرحلة الحالية','Current stage','Huidig niveau'),
   solved:p.SolvedProblems,total:p.TotalProblems,accuracy:p.Attempts>0?100*p.CorrectAttempts/p.Attempts:null,points:p.AwardedPoints,
   shared:false,permanent:p.ScoreBasis==='PermanentAchievements',
-  topics:p.Categories.map(c=>({id:c.CategoryId,name:ar?c.CategoryNameAr:c.CategoryNameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.Attempts}))
+  topics:p.Categories.map(c=>({id:c.CategoryId,name:pickLocalizedField(locale,{ar:c.CategoryNameAr,en:c.CategoryNameEn,nl:(c as {CategoryNameNl?:string|null}).CategoryNameNl}),solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.Attempts}))
 });
 
 export default function PremiumAnalyticsPage(){
-  const ar=useLocale()==='ar';
+  const locale=useLocale();
+  const ar=locale==='ar';
   const actor=useSelector((s:RootState)=>s.auth.user);
   const isStudent=useSelector((s:RootState)=>s.auth.isAuthenticated&&s.auth.user?.Role==='Student');
   const entitlement=useGetStudentEntitlementQuery(undefined,{skip:!isStudent});
@@ -61,7 +63,7 @@ export default function PremiumAnalyticsPage(){
   const advanced=useGetPremiumAnalyticsQuery(filters,{skip:!isStudent||!premium||!legacy,refetchOnMountOrArgChange:30});
   const activeGrade=selectedGrade&&!grade.isError?grade.currentData:undefined;
   const report=legacy&&!advanced.isError?advanced.currentData:undefined;
-  const model=activeGrade?gradeModel(activeGrade,ar):report?legacyModel(report,ar):null;
+  const model=activeGrade?gradeModel(activeGrade,locale):report?legacyModel(report,locale):null;
   const scopeKey=isStudent&&premium&&actor&&scopeReady&&model?[actor.Id,j?.StageId,j?.TrackId??'stage'].join(':'):null;
   const activeExportScope=useRef<string|null>(null);
   useEffect(()=>{activeExportScope.current=scopeKey;return()=>{activeExportScope.current=null;};},[scopeKey]);
@@ -189,31 +191,32 @@ export default function PremiumAnalyticsPage(){
   const failure=selection.isError||(Boolean(selectedGrade)&&grade.isError)||(legacy&&advanced.isError);
   const waiting=selection.isLoading||selection.isFetching&&!j||Boolean(selectedGrade)&&grade.isLoading||legacy&&advanced.isLoading;
   const exportActions=model&&scopeKey&&<Dialog open={exportOpen} onOpenChange={setExportOpen}>
-        <DialogTrigger asChild><button type="button" disabled={busy} className={studio.reportDownload} data-report-export-actions aria-label={ar?'تحميل تقدمي':'Download my progress'}><Download size={18}/>{ar?'تحميل تقدمي':'Download my progress'}</button></DialogTrigger>
+        <DialogTrigger asChild><button type="button" disabled={busy} className={studio.reportDownload} data-report-export-actions aria-label={pickLocaleText(locale,'تحميل تقدمي','Download my progress','Mijn voortgang downloaden')}><Download size={18}/>{pickLocaleText(locale,'تحميل تقدمي','Download my progress','Mijn voortgang downloaden')}</button></DialogTrigger>
         <DialogContent className="max-w-sm">
           <div className={studio.exportMark} aria-hidden="true"><Compass size={42}/></div>
-          <DialogTitle className="text-center text-xl">{ar?'تحميل تقدمي':'Download my progress'}</DialogTitle>
-          <DialogDescription className="text-center">{ar?'اختر صيغة الملف.':'Choose a file format.'}</DialogDescription>
-          {([{id:'pdf',Icon:FileDown,label:'PDF',desc:ar?'تقرير رحلتك':'Your journey report'},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:ar?'تفاصيل تقدمك':'Progress details'},{id:'print',Icon:Printer,label:ar?'طباعة':'Print',desc:ar?'نسخة للطباعة':'Print-ready copy'}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
+          <DialogTitle className="text-center text-xl">{pickLocaleText(locale,'تحميل تقدمي','Download my progress','Mijn voortgang downloaden')}</DialogTitle>
+          <DialogDescription className="text-center">{pickLocaleText(locale,'اختر صيغة الملف.','Choose a file format.','Kies een bestandsformaat.')}</DialogDescription>
+          {([{id:'pdf',Icon:FileDown,label:'PDF',desc:pickLocaleText(locale,'تقرير رحلتك','Your journey report','Jouw voortgangsrapport')},{id:'excel',Icon:FileSpreadsheet,label:'Excel',desc:pickLocaleText(locale,'تفاصيل تقدمك','Progress details','Voortgangsdetails')},{id:'print',Icon:Printer,label:pickLocaleText(locale,'طباعة','Print','Afdrukken'),desc:pickLocaleText(locale,'نسخة للطباعة','Print-ready copy','Afdrukbare versie')}] as const).map(({id,Icon,label,desc})=><button type="button" key={id} data-export-format={id} disabled={busy} className={studio.exportChoice} onClick={()=>void openReportAction(id)}><Icon size={24}/><span><strong>{label}</strong><small>{desc}</small></span></button>)}
         </DialogContent>
       </Dialog>;
   return <main dir={ar?'rtl':'ltr'} data-analytics-studio className={studio.workspace}>{fileProgress.modal}
-    <StudentGridHeader tone="journey" data-report-header title={ar?'رحلتي التعليمية':'My Learning Journey'} icon={Route}/>
-    {!isStudent?<section className={studio.notice}>{ar?'سجّل الدخول بحساب طالب.':'Sign in with a student account.'} <Link href="/login" className="text-primary underline">{ar?'تسجيل الدخول':'Sign in'}</Link></section>:
+    <StudentGridHeader tone="journey" data-report-header title={pickLocaleText(locale,'رحلتي التعليمية','My Learning Journey','Mijn leertraject')} icon={Route}/>
+    {!isStudent?<section className={studio.notice}>{pickLocaleText(locale,'سجّل الدخول بحساب طالب.','Sign in with a student account.','Log in met een leerlingaccount.')} <Link href="/login" className="text-primary underline">{pickLocaleText(locale,'تسجيل الدخول','Sign in','Inloggen')}</Link></section>:
     entitlement.isLoading||entitlement.isFetching&&!entitlement.currentData?<MathWorldSkeleton kind="report" count={3}/>:
-    entitlement.isError||!entitlement.currentData?<section role="alert" className={studio.notice}><p>{ar?'تعذّر التحقق من اشتراكك.':'Could not verify your subscription.'}</p><button className="text-primary" onClick={()=>void entitlement.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>:
-    !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody ar={ar} basic trackId={basicData.TrackId} stageId={basicData.StageId} presentation={!selection.isError?journeyPresentation(j,basicData.StageId,basicData.TrackId??undefined):'standard'} model={{name:(ar?basicData.NameAr:basicData.NameEn)||(ar?'المرحلة الحالية':'Current stage'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:ar?c.NameAr:c.NameEn,solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} ar={ar}/></>:<section className={studio.notice} role="alert"><p>{ar?'تعذّر تحميل تقدمك.':'Could not load your progress.'}</p><button onClick={()=>void basic.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{ar?'التحليلات المتقدمة وتحميل التقدم من مزايا Premium':'Advanced analytics and progress downloads are Premium features'}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{ar?'عرض مزايا Premium':'Explore Premium'}</button></LockedPremiumDialog></section></>:
-    failure?<section role="alert" className={studio.notice}><p>{ar?'تعذّر تحميل رحلتك. تقدمك محفوظ.':'Could not load your journey. Your progress is saved.'}</p><button className="inline-flex items-center gap-2 font-semibold text-primary" onClick={()=>{void selection.refetch();if(selectedGrade)void grade.refetch();else if(legacy)void advanced.refetch();}}><RefreshCw size={16}/>{ar?'إعادة المحاولة':'Retry'}</button></section>:
+    entitlement.isError||!entitlement.currentData?<section role="alert" className={studio.notice}><p>{pickLocaleText(locale,'تعذّر التحقق من اشتراكك.','Could not verify your subscription.','Kan je abonnement niet verifiëren.')}</p><button className="text-primary" onClick={()=>void entitlement.refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></section>:
+    !premium?<>{basic.isLoading||basic.isFetching&&!basicData?<MathWorldSkeleton kind="report" count={3}/>:basicData?<><JourneyBody locale={locale} basic trackId={basicData.TrackId} stageId={basicData.StageId} presentation={!selection.isError?journeyPresentation(j,basicData.StageId,basicData.TrackId??undefined):'standard'} model={{name:pickLocalizedField(locale,{ar:basicData.NameAr,en:basicData.NameEn,nl:basicData.NameNl})||pickLocaleText(locale,'المرحلة الحالية','Current stage','Huidig niveau'),solved:basicData.SolvedProblems,total:basicData.TotalProblems,accuracy:null,points:basicData.TotalPoints,shared:false,permanent:false,topics:basicData.Categories.map(c=>({id:c.CategoryId,name:pickLocalizedField(locale,{ar:c.NameAr,en:c.NameEn,nl:c.NameNl}),solved:c.SolvedProblems,total:c.TotalProblems,attempts:c.AttemptedProblems,locked:c.IsLocked,mastered:c.MasteredProblems}))}}/><BasicJourneyActions data={basicData} locale={locale}/></>:<section className={studio.notice} role="alert"><p>{pickLocaleText(locale,'تعذّر تحميل تقدمك.','Could not load your progress.','Kan je voortgang niet laden.')}</p><button onClick={()=>void basic.refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></section>}<section className={studio.notice}><LockKeyhole className="text-primary"/><h2 className="font-bold">{pickLocaleText(locale,'التحليلات المتقدمة وتحميل التقدم من مزايا Premium','Advanced analytics and progress downloads are Premium features','Uitgebreide analyses en voortgangsdownloads zijn Premium-functies')}</h2><LockedPremiumDialog><button type="button" className="mw-button-standard mw-button-secondary border px-4 py-2">{pickLocaleText(locale,'عرض مزايا Premium','Explore Premium','Bekijk Premium')}</button></LockedPremiumDialog></section></>:
+    failure?<section role="alert" className={studio.notice}><p>{pickLocaleText(locale,'تعذّر تحميل رحلتك. تقدمك محفوظ.','Could not load your journey. Your progress is saved.','Kan je leertraject niet laden. Je voortgang blijft bewaard.')}</p><button className="inline-flex items-center gap-2 font-semibold text-primary" onClick={()=>{void selection.refetch();if(selectedGrade)void grade.refetch();else if(legacy)void advanced.refetch();}}><RefreshCw size={16}/>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></section>:
     waiting||!j?<MathWorldSkeleton kind="report" count={3}/>:
-    model?<JourneyBody model={model} ar={ar} actions={exportActions} trackId={selectedGrade?.trackId} stageId={scopeReady?j?.StageId??undefined:undefined} presentation={journeyPresentation(j,selectedGrade?.stageId,selectedGrade?.trackId)}/>:
-    <section className={studio.notice}><p>{ar?'اختر صفك أو مستواك لبدء رحلتك.':'Choose your grade or level to start your journey.'}</p><Link className="text-primary underline" href="/dashboard/categories">{ar?'استكشف الرياضيات':'Explore mathematics'}</Link></section>}
+    model?<JourneyBody model={model} locale={locale} actions={exportActions} trackId={selectedGrade?.trackId} stageId={scopeReady?j?.StageId??undefined:undefined} presentation={journeyPresentation(j,selectedGrade?.stageId,selectedGrade?.trackId)}/>:
+    <section className={studio.notice}><p>{pickLocaleText(locale,'اختر صفك أو مستواك لبدء رحلتك.','Choose your grade or level to start your journey.','Kies je leerjaar of niveau om je leertraject te starten.')}</p><Link className="text-primary underline" href="/dashboard/categories">{pickLocaleText(locale,'استكشف الرياضيات','Explore mathematics','Ontdek wiskunde')}</Link></section>}
   </main>;
 }
 
-function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentation='standard'}:{model:JourneyModel;ar:boolean;basic?:boolean;actions?:ReactNode;trackId?:number|null;stageId?:number;presentation?:StudentPresentation}){
+function JourneyBody({model:m,locale,basic=false,actions,trackId,stageId,presentation='standard'}:{model:JourneyModel;locale:string;basic?:boolean;actions?:ReactNode;trackId?:number|null;stageId?:number;presentation?:StudentPresentation}){
+  const ar=locale==='ar';
   const early=presentation==='early';
   const professional=presentation==='professional'||presentation==='independent';
-  const continueLabel=ar?'استمر':'Continue';
+  const continueLabel=pickLocaleText(locale,'استمر','Continue','Doorgaan');
   const progress=ratio(m.solved,m.total);
   const allDone=m.total!==undefined&&m.total>0&&m.solved>=m.total;
   // A recommendation is a practice continuation, not a curriculum/mastery claim.
@@ -228,8 +231,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
   return <div data-current-grade-report={basic?undefined:true} data-basic-journey={basic?true:undefined} data-journey-presentation={presentation} className={studio.journey}>
     <section className={studio.journeySummary} data-journey-summary>
       <div className={studio.summaryCopy}><h2>{m.name}</h2>
-        <div className={studio.progressCopy}><span className={studio.solvedGroup}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{ar?'مسألة منجزة':'problems solved'}</span></span>{progress!==null&&<span data-journey-percent className={studio.summaryPercent}><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
-        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={ar?'تقدم الرحلة':'Journey progress'} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
+        <div className={studio.progressCopy}><span className={studio.solvedGroup}><strong data-journey-solved><bdi dir="ltr" className={studio.ratio}>{m.total!==undefined?`${m.solved} / ${m.total}`:String(m.solved)}</bdi></strong><span>{pickLocaleText(locale,'مسألة منجزة','problems solved','opgaven opgelost')}</span></span>{progress!==null&&<span data-journey-percent className={studio.summaryPercent}><bdi dir="ltr">{progress.toFixed(1)}%</bdi></span>}</div>
+        {progress!==null&&<div className={studio.progressTrack} role="progressbar" aria-label={pickLocaleText(locale,'تقدم الرحلة','Journey progress','Voortgang leertraject')} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><span style={{width:progress+'%'}}/></div>}
       </div><div className={studio.summaryArt}><StudentMathScene scene="journey" progress={progress} fallback={<svg viewBox="0 0 260 240" aria-hidden="true">
         <defs><linearGradient id="journey-orbit" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#5c24ff"/><stop offset="1" stopColor="#ff2399"/></linearGradient></defs>
         <circle cx="130" cy="120" r="95" fill="none" stroke="#fff" strokeOpacity=".13" strokeDasharray="2 7"/>
@@ -243,16 +246,16 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         <path d="M24 35h15m-7.5-7.5v15 M220 199h16m-8-8v16" stroke="#d7c2ff" strokeWidth="2"/>
       </svg>}/></div>
     <div className={studio.highlights} data-grade-metrics={basic?undefined:true} style={basic?{gridTemplateColumns:"1fr"}:undefined}>
-      {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{ar?'دقة إجاباتك':'Answer accuracy'}</span></div>}
-      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{ar?'نقاطك':'Your points'}</span></div>
+      {!basic&&<div><Target aria-hidden="true"/><strong><bdi dir="ltr">{percent(m.accuracy)}</bdi></strong><span>{pickLocaleText(locale,'دقة إجاباتك','Answer accuracy','Nauwkeurigheid')}</span></div>}
+      <div className={studio.gold}><Star aria-hidden="true"/><strong><bdi dir="ltr">{m.points}</bdi></strong><span>{pickLocaleText(locale,'نقاطك','Your points','Jouw punten')}</span></div>
     </div>
       {actions&&<div className={studio.summaryActions}>{actions}</div>}
     </section>
     <JourneyMilestone kind="journey" ar={ar} scope={String(trackId??m.name)} complete={allDone}/>
     <section className={studio.atlas}>
-      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?(ar?'الفئات':'Topics'):(ar?'محطات رحلتك':'Your stations')}</h2></div></div>
-      {m.topics.length===0?<p className="text-muted-foreground">{ar?'لا توجد محطات بعد.':'No stations yet.'}</p>:
-      <div className={studio.mapHost} data-map-renderer="svg"><JourneyMapLight revision={m.topics.map(t=>[t.id,t.solved,t.total,t.locked].join(':')).join('|')+'|'+next?.id+'|'+ar}/><div className={studio.mapEndpoint} data-map-start><span className={studio.endpointIcon}><Flag size={22}/></span><span>{ar?'البداية':'Start'}</span></div><ul className={studio.stations} data-journey-map>{m.topics.map((t,i)=>{
+      <div className={studio.atlasHeading}><Compass aria-hidden="true"/><div><h2>{early||professional?pickLocaleText(locale,'الفئات','Topics','Onderwerpen'):pickLocaleText(locale,'محطات رحلتك','Your stations','Jouw stations')}</h2></div></div>
+      {m.topics.length===0?<p className="text-muted-foreground">{pickLocaleText(locale,'لا توجد محطات بعد.','No stations yet.','Nog geen stations.')}</p>:
+      <div className={studio.mapHost} data-map-renderer="svg"><JourneyMapLight revision={m.topics.map(t=>[t.id,t.solved,t.total,t.locked].join(':')).join('|')+'|'+next?.id+'|'+locale}/><div className={studio.mapEndpoint} data-map-start><span className={studio.endpointIcon}><Flag size={22}/></span><span>{pickLocaleText(locale,'البداية','Start','Start')}</span></div><ul className={studio.stations} data-journey-map>{m.topics.map((t,i)=>{
         const p=ratio(t.solved,t.total);const done=t.total!==undefined&&t.total>0&&t.solved>=t.total;
         const started=t.attempts>0||t.solved>0;
         const current=t.id===next?.id;
@@ -264,8 +267,8 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
         const incoming=`M50 0 C50 15 ${x} 20 ${x} 32`;
         const outgoing=`M${x} 68 C${x} 80 50 85 50 100`;
         const worldContent=<><div className={studio.stationMark}><div className={studio.worldPlatform}><JourneyWorld categoryId={t.id} current={current} complete={done} locked={t.locked===true} progress={p}/></div>{href&&current&&<span data-journey-continue-label className={studio.stationAction} aria-hidden="true"><Play size={16} fill="currentColor" aria-hidden="true"/>{continueLabel}</span>}</div>
-          <div className={studio.stationText}>{current?<span className={studio.stationIndex}>{ar?'أنت هنا':'You are here'}</span>:presentation==='discovery'?<span className={studio.stationIndex}>{ar?'محطة':'Station'} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?(ar?'الصلاحية غير مؤكدة':'Access unverified'):(ar?'أحسنت، اكتملت!':'Completed!')}</span>}
-            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{ar?'مسألة':'solved'}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{ar?'إتقان':'Mastered'}: <bdi dir="ltr">{t.mastered}</bdi></small>}</div></>;
+          <div className={studio.stationText}>{current?<span className={studio.stationIndex}>{pickLocaleText(locale,'أنت هنا','You are here','Je bent hier')}</span>:presentation==='discovery'?<span className={studio.stationIndex}>{pickLocaleText(locale,'محطة','Station','Station')} <bdi dir="ltr">{i+1}</bdi></span>:null}<h3>{t.name}</h3>{(t.locked===true||basic&&t.locked===undefined||done)&&<span>{t.locked===true?'Premium':basic&&t.locked===undefined?pickLocaleText(locale,'الصلاحية غير مؤكدة','Access unverified','Toegang niet geverifieerd'):pickLocaleText(locale,'أحسنت، اكتملت!','Completed!','Voltooid!')}</span>}
+            <strong><bdi dir="ltr" className={studio.ratio}>{t.total!==undefined?`${t.solved} / ${t.total}`:String(t.solved)}</bdi> <small>{pickLocaleText(locale,'مسألة','solved','opgelost')}</small></strong>{typeof t.mastered==='number'&&Number.isFinite(t.mastered)&&t.mastered>=0&&t.total!==undefined&&t.mastered<=t.total&&t.mastered!==t.solved&&<small data-recorded-mastery className={studio.worldMastery}>{pickLocaleText(locale,'إتقان','Mastered','Beheerst')}: <bdi dir="ltr">{t.mastered}</bdi></small>}</div></>;
         return <li className={studio.station} data-journey-station data-journey-recommendation={current?true:undefined} key={t.id} data-complete={done} data-started={started} data-locked={t.locked||undefined} data-current={current||undefined} id={current?'journey-current':undefined}>
           <svg data-map-rail className={studio.mapRail} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {[{d:incoming,done:previousComplete},{d:outgoing,done:nextComplete}].map(({d,done},index)=><g key={index}>
@@ -274,19 +277,19 @@ function JourneyBody({model:m,ar,basic=false,actions,trackId,stageId,presentatio
               {!done&&<path d={d} className={studio.roadCenter} vectorEffect="non-scaling-stroke"/>}
             </g>)}
           </svg>
-          {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?continueLabel:(ar?'استكشف المحطة':'Explore station'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}
+          {href?<Link href={href} className={studio.worldEntry} data-world-entry aria-label={(current?continueLabel:pickLocaleText(locale,'استكشف المحطة','Explore station','Station verkennen'))+': '+t.name+' · '+t.solved+' / '+(t.total??'—')}>{worldContent}</Link>:<div className={studio.worldEntry}>{worldContent}</div>}
         </li>
-      })}</ul><div className={studio.mapEndpoint} data-map-finish data-complete={allDone}><span className={studio.endpointIcon}><Flag size={22}/></span><span>{ar?'إنجاز الرحلة':'Journey goal'}</span></div></div>}
+      })}</ul><div className={studio.mapEndpoint} data-map-finish data-complete={allDone}><span className={studio.endpointIcon}><Flag size={22}/></span><span>{pickLocaleText(locale,'إنجاز الرحلة','Journey goal','Einddoel')}</span></div></div>}
     </section>
 
 
-    {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{ar?'استكشف المزيد':'Explore more'}</h2><p>{ar?'اختر فئة وتدرّب.':'Choose a topic to practise.'}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{ar?'استكشف الفئات':'Explore topics'}</Link></div>}
-    <details className={studio.info}><summary>{ar?'عن أرقام رحلتي':'About your progress'}</summary><p>{basic?(ar?'تقدمك الأساسي حسب الفئات في مرحلتك.':'Your basic progress across topics in your stage.'):m.permanent?(ar?'المسائل والنقاط إنجازات دائمة.':'Solved problems and points reflect permanent achievements.'):(ar?'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.':'Completion reflects current practice; points and accuracy reflect recorded history.')}{m.shared&&(ar?' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.':' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.')}</p><p>{ar?'ترتيب المحطات يتبع ترتيب الفئات المنشورة. إكمال مسائل المحطة لا يعني بالضرورة إتقان جميع مهاراتها.':'Stations follow the published topic order. Solving all station problems does not necessarily mean every skill is mastered.'}</p></details>
+    {(!nextHref||allDone)&&<div className={studio.next}><div><h2>{pickLocaleText(locale,'استكشف المزيد','Explore more','Meer ontdekken')}</h2><p>{pickLocaleText(locale,'اختر فئة وتدرّب.','Choose a topic to practise.','Kies een onderwerp om te oefenen.')}</p></div><Link href="/dashboard/categories" className="mw-button-standard mw-button-primary px-4 py-3 font-semibold">{pickLocaleText(locale,'استكشف الفئات','Explore topics','Onderwerpen verkennen')}</Link></div>}
+    <details className={studio.info}><summary>{pickLocaleText(locale,'عن أرقام رحلتي','About your progress','Over je voortgang')}</summary><p>{basic?pickLocaleText(locale,'تقدمك الأساسي حسب الفئات في مرحلتك.','Your basic progress across topics in your stage.','Je basisvoortgang per onderwerp in je niveau.'):m.permanent?pickLocaleText(locale,'المسائل والنقاط إنجازات دائمة.','Solved problems and points reflect permanent achievements.','Opgeloste opgaven en punten zijn blijvende prestaties.'):pickLocaleText(locale,'الإنجاز يعكس دورة التدريب الحالية، والنقاط والدقة من سجل المحاولات.','Completion reflects current practice; points and accuracy reflect recorded history.','De voltooiing weerspiegelt de huidige oefencyclus; punten en nauwkeurigheid komen uit je pogingsgeschiedenis.')}{m.shared&&pickLocaleText(locale,' يتضمن التدريب المشترك للمرحلة ضمن مسائل صفك. المحاولات المشتركة لا تُنسب حصراً إلى الصف.',' Includes shared stage practice filtered to your grade. Shared attempts are not exclusively grade-attributed.',' Inclusief gedeelde niveau-oefeningen gefilterd op jouw leerjaar. Gedeelde pogingen worden niet uitsluitend aan het leerjaar toegeschreven.')}</p><p>{pickLocaleText(locale,'ترتيب المحطات يتبع ترتيب الفئات المنشورة. إكمال مسائل المحطة لا يعني بالضرورة إتقان جميع مهاراتها.','Stations follow the published topic order. Solving all station problems does not necessarily mean every skill is mastered.','Stations volgen de gepubliceerde onderwerpvolgorde. Alle opgaven van een station oplossen betekent niet automatisch dat alle vaardigheden volledig beheerst zijn.')}</p></details>
   </div>;
 }
 
 /** Existing basic journey functions, not a second report or a Premium challenge. */
-function BasicJourneyActions({data,ar}:{data:LearningJourney;ar:boolean}){
+function BasicJourneyActions({data,locale}:{data:LearningJourney;locale:string}){
   const available=data.Categories.filter(c=>c.IsLocked===false&&c.TotalProblems>0);
   const review=available.some(c=>c.AttemptedProblems>c.SolvedProblems);
   const practice=useGetDailyChallengeQuery(data.StageId,{refetchOnMountOrArgChange:30,refetchOnFocus:true});
@@ -294,7 +297,7 @@ function BasicJourneyActions({data,ar}:{data:LearningJourney;ar:boolean}){
   const optional=!practice.isError&&practice.currentData?.StageId===data.StageId?practice.currentData.Problems.filter(p=>available.some(c=>c.CategoryId===p.CategoryId)):[];
   if(!review&&optional.length===0)return null;
   return <section data-basic-journey-actions className={studio.notice}>
-    {review&&<Link href="/dashboard/error-notebook" className="font-semibold text-primary underline">{ar?'راجع دفتر الأخطاء':'Review your error notebook'}</Link>}
-    {optional.length>0&&<><h2 className="font-bold">{ar?'اقتراحات للممارسة':'Optional practice suggestions'}</h2><p className="text-sm text-muted-foreground">{ar?'من فئاتك المفتوحة، وليست تحدي Premium.':'From your unlocked topics, separate from the Premium challenge.'}</p><ul className="space-y-2">{optional.map(p=><li key={p.Id}><Link href={'/dashboard/problems/'+p.Id} className="font-semibold text-primary underline"><ProblemTitle text={ar?p.TitleAr:p.TitleEn}/></Link>{p.IsSolved&&<span className="ms-2 text-sm text-muted-foreground">{ar?'تم الحل':'Solved'}</span>}</li>)}</ul></>}
+    {review&&<Link href="/dashboard/error-notebook" className="font-semibold text-primary underline">{pickLocaleText(locale,'راجع دفتر الأخطاء','Review your error notebook','Bekijk je foutennotitieboek')}</Link>}
+    {optional.length>0&&<><h2 className="font-bold">{pickLocaleText(locale,'اقتراحات للممارسة','Optional practice suggestions','Vrijblijvende oefensuggesties')}</h2><p className="text-sm text-muted-foreground">{pickLocaleText(locale,'من فئاتك المفتوحة، وليست تحدي Premium.','From your unlocked topics, separate from the Premium challenge.','Uit je ontgrendelde onderwerpen, los van de Premium-uitdaging.')}</p><ul className="space-y-2">{optional.map(p=><li key={p.Id}><Link href={'/dashboard/problems/'+p.Id} className="font-semibold text-primary underline"><ProblemTitle text={pickLocalizedField(locale,{ar:p.TitleAr,en:p.TitleEn,nl:p.TitleNl})}/></Link>{p.IsSolved&&<span className="ms-2 text-sm text-muted-foreground">{pickLocaleText(locale,'تم الحل','Solved','Opgelost')}</span>}</li>)}</ul></>}
   </section>;
 }

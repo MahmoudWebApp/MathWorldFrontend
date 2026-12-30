@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
+import { pickLocaleText } from "@/i18n/text";
 import { LockKeyhole } from "lucide-react";
 import { StageIconBadge } from "@/components/stages/StageIconBadge";
 
@@ -18,7 +19,7 @@ interface StudentStageAccessNoticeProps {
 export function StudentStageAccessNotice({
   selectedStageId,
 }: StudentStageAccessNoticeProps) {
-  const ar = useLocale() === "ar";
+  const locale = useLocale();
   return (
     <section
       role="status"
@@ -28,12 +29,15 @@ export function StudentStageAccessNotice({
         <LockKeyhole className="h-7 w-7" aria-hidden="true" />
       </div>
       <h1 className="text-balance text-2xl font-extrabold text-foreground sm:text-3xl">
-        {ar ? "هذه ليست مرحلتك التعليمية الحالية" : "This isn't your current learning stage"}
+        {pickLocaleText(locale, "هذه ليست مرحلتك التعليمية الحالية", "This isn't your current learning stage", "Dit is niet je huidige onderwijsniveau")}
       </h1>
       <p className="max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
-        {ar
-          ? "مسائل الطالب وفئاته مرتبطة بمرحلته المختارة. إذا بدك تنتقل لمرحلة ثانية، غيّر مرحلتك أولاً من الإعدادات."
-          : "Your topics and practice follow your selected stage. To study another stage, change your learning stage first."}
+        {pickLocaleText(
+          locale,
+          "مسائل الطالب وفئاته مرتبطة بمرحلته المختارة. إذا بدك تنتقل لمرحلة ثانية، غيّر مرحلتك أولاً من الإعدادات.",
+          "Your topics and practice follow your selected stage. To study another stage, change your learning stage first.",
+          "Je onderwerpen en oefeningen volgen je gekozen niveau. Wijzig eerst je onderwijsniveau om op een ander niveau te oefenen."
+        )}
       </p>
       {selectedStageId != null && selectedStageId > 0 && (
         <Link
@@ -41,14 +45,14 @@ export function StudentStageAccessNotice({
           className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground"
         >
           <StageIconBadge stage={{ Id: selectedStageId }} size="xs" className="border-0 bg-transparent shadow-none" />
-          {ar ? "الرجوع لفئات مرحلتي" : "Go to my stage topics"}
+          {pickLocaleText(locale, "الرجوع لفئات مرحلتي", "Go to my stage topics", "Naar mijn onderwerpen")}
         </Link>
       )}
       <Link
         href="/learning-stage"
         className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-5 py-2.5 font-semibold text-foreground hover:bg-muted/70"
       >
-        {ar ? "تغيير المرحلة التعليمية" : "Change learning stage"}
+        {pickLocaleText(locale, "تغيير المرحلة التعليمية", "Change learning stage", "Onderwijsniveau wijzigen")}
       </Link>
     </section>
   );
