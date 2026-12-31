@@ -167,3 +167,6 @@
 .footer .footer-social{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
 .footer .footer-social .social-link{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border-radius:0;color:inherit}
 .footer .footer-social .social-link:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+
+.marketing-privacy{flex-basis:100%;width:100%;border-top:1px solid var(--color-border);padding-block:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.marketing-privacy p{max-width:680px;margin:0}.marketing-privacy div{display:flex;flex-wrap:wrap;gap:8px}.marketing-privacy button{min-height:44px;padding:8px 12px;border:1px solid var(--color-border);background:var(--color-card);color:inherit;cursor:pointer}.marketing-privacy button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
