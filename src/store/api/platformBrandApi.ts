@@ -44,12 +44,21 @@ export function isSafeBrandLogo(value: string, origin: string): boolean {
   if (!safeHttps(value) || !safeHttps(origin)) return false;
   try { return new URL(value).origin === new URL(origin).origin; } catch { return false; }
 }
-// Generic platform homepages until the administrator configures the real accounts.
+// Official MathSuper account defaults; administrator configuration remains authoritative.
 export const defaultSocialLinks: PlatformSocialLink[] = [
-  {Platform:'YouTube',LabelAr:'يوتيوب',LabelEn:'YouTube',Url:'https://www.youtube.com/',IsEnabled:true,DisplayOrder:0},
-  {Platform:'TikTok',LabelAr:'تيك توك',LabelEn:'TikTok',Url:'https://www.tiktok.com/',IsEnabled:true,DisplayOrder:1},
-  {Platform:'Facebook',LabelAr:'فيسبوك',LabelEn:'Facebook',Url:'https://www.facebook.com/',IsEnabled:true,DisplayOrder:2},
-  {Platform:'Instagram',LabelAr:'إنستغرام',LabelEn:'Instagram',Url:'https://www.instagram.com/',IsEnabled:true,DisplayOrder:3},
+  {Platform:'Facebook',LabelAr:'فيسبوك',LabelEn:'Facebook',Url:'https://www.facebook.com/MathSuperApp',IsEnabled:true,DisplayOrder:0},
+  {Platform:'Instagram',LabelAr:'إنستغرام',LabelEn:'Instagram',Url:'https://www.instagram.com/mathsuper_com/',IsEnabled:true,DisplayOrder:1},
+  {Platform:'YouTube',LabelAr:'يوتيوب',LabelEn:'YouTube',Url:'https://www.youtube.com/@MathSuper_com',IsEnabled:true,DisplayOrder:2},
+  {Platform:'TikTok',LabelAr:'تيك توك',LabelEn:'TikTok',Url:'https://www.tiktok.com/@mathsuperapp',IsEnabled:true,DisplayOrder:3},
+  {Platform:'X (Twitter)',LabelAr:'X (تويتر)',LabelEn:'X',Url:'https://x.com/MathSuperApp',IsEnabled:true,DisplayOrder:4},
+  {Platform:'Pinterest',LabelAr:'بينتريست',LabelEn:'Pinterest',Url:'https://www.pinterest.com/MathSuperApp/',IsEnabled:true,DisplayOrder:5},
+  {Platform:'Reddit',LabelAr:'ريديت',LabelEn:'Reddit',Url:'https://www.reddit.com/user/MathSuperApp/',IsEnabled:true,DisplayOrder:6},
+  {Platform:'Quora',LabelAr:'كورا',LabelEn:'Quora',Url:'https://www.quora.com/profile/Math-Super',IsEnabled:true,DisplayOrder:7},
+  {Platform:'Medium',LabelAr:'ميديوم',LabelEn:'Medium',Url:'https://medium.com/@mathsuper.com',IsEnabled:true,DisplayOrder:8},
+  {Platform:'Snapchat',LabelAr:'سناب شات',LabelEn:'Snapchat',Url:'https://www.snapchat.com/add/mathsuperapp',IsEnabled:true,DisplayOrder:9},
+  {Platform:'Threads',LabelAr:'ثريدز',LabelEn:'Threads',Url:'https://www.threads.com/@mathsuper_com',IsEnabled:true,DisplayOrder:10},
+  {Platform:'LinkedIn',LabelAr:'لينكد إن',LabelEn:'LinkedIn',Url:'https://www.linkedin.com/company/mathsuper/',IsEnabled:true,DisplayOrder:11},
+  {Platform:'WhatsApp',LabelAr:'قناة واتساب',LabelEn:'WhatsApp Channel',Url:'https://whatsapp.com/channel/0029VbEggHC17EmlzQ5GRg0O',IsEnabled:true,DisplayOrder:12},
 ];
 export function publishedSocialLinks(profile?: BrandProfile): PlatformSocialLink[] {
   return (profile?.SocialLinks ?? []).filter(link => link.IsEnabled && safeHttps(link.Url)).sort((a,b) => a.DisplayOrder-b.DisplayOrder);
