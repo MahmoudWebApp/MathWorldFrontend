@@ -14,11 +14,11 @@ import { EmailOutboxPanel } from '@/components/admin/EmailOutboxPanel';
 import { getApiErrorMessage } from '@/lib/authSession';
 import { useGetAdminBrandQuery, useUpdateBrandMutation, useLazyGetEmailPreviewQuery,emailTemplateLabels, defaultSocialLinks, type BrandView, type BrandProfile, type PlatformSocialLink } from '@/store/api/platformBrandApi';
 
-const socialNames:Record<string,string>={YouTube:'يوتيوب',TikTok:'تيك توك',Facebook:'فيسبوك',Instagram:'إنستغرام',GitHub:'غيت هب','X (Twitter)':'إكس',LinkedIn:'لينكد إن'};
+import { editableBrandProfile, withOfficialSocialLinks } from '@/lib/brandRegistry';
+
 const inputClass='w-full rounded-xl border bg-background p-2.5 text-sm';
 function BrandEditor({initial,ar}:{initial:BrandView;ar:boolean}) {
-  const email=useSelector((s:RootState)=>s.auth.user?.Email);
-  const [profile,setProfile]=useState<BrandProfile>(()=>structuredClone({...initial.Profile,SupportEmail:initial.Profile.SupportEmail||email||'',DescriptionAr:initial.Profile.DescriptionAr||'منصة ماث سوبر التعليمية لتدريب الطلاب وتطوير مهاراتهم في الرياضيات لجميع المراحل الدراسية.',DescriptionEn:initial.Profile.DescriptionEn||'MathSuper is an interactive educational platform for practicing mathematics and building problem-solving skills across all grade levels.',TermsUrl:initial.Profile.TermsUrl||'https://math-world-frontend.vercel.app/ar/terms',SocialLinks:initial.Revision===0&&!initial.Profile.SocialLinks.length?defaultSocialLinks:initial.Profile.SocialLinks}));
+  const [profile,setProfile]=useState<BrandProfile>(()=>editableBrandProfile(initial.Profile));
   const [revision,setRevision]=useState(initial.Revision);
   const [save,{isLoading}]=useUpdateBrandMutation();
   const [status,setStatus]=useState('');
@@ -41,13 +41,14 @@ function BrandEditor({initial,ar}:{initial:BrandView;ar:boolean}) {
     <label className="grid gap-2 text-sm">{ar?'الموقع الرسمي':'Official website'}<input className={inputClass} dir="ltr" readOnly value={initial.WebsiteUrl}/></label>
     <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">{fields.map(field=><label className="grid min-w-0 gap-2 text-sm font-medium" key={field.key}>{ar?field.ar:field.en}<input className={inputClass} dir={field.key.endsWith("Url")||field.key==="SupportEmail"||field.key==="Phone"||field.key.endsWith("En")?"ltr":"auto"} placeholder={field.key==='Phone'?(ar?'رقم هاتف الدعم (اختياري)':'Optional support phone'):field.key.startsWith('ContactAddress')?(ar?'عنوان التواصل (اختياري)':'Optional contact address'):undefined} value={profile[field.key]??''} onChange={e=>setProfile(p=>({...p,[field.key]:e.target.value}))}/></label>)}</div>
     <h3 className="font-bold">{ar?'روابط التواصل الاجتماعي':'Social links'}</h3>
+    <button type="button" disabled={isLoading} className="mw-button-standard mw-button-secondary border px-4 py-2 text-sm" onClick={()=>{setProfile(p=>withOfficialSocialLinks(p,defaultSocialLinks));setStatus(ar?'تم تجهيز الروابط الرسمية الـ13. راجعها ثم احفظ الإعدادات.':'13 official links prepared. Review and save settings.');setError('');}}>{ar?'استخدام الروابط الرسمية الـ13':'Use the 13 official links'}</button>
     <div className={atlas.contentTable}><table className="mw-workspace-table min-w-[680px] text-sm">
       <thead><tr>{[ar?'المنصة':'Platform',ar?'الرابط':'Link',ar?'الترتيب':'Order',ar?'منشور':'Published',ar?'حذف':'Remove'].map(label=><th key={label} className="px-3 py-3 text-start">{label}</th>)}</tr></thead>
       <tbody>{profile.SocialLinks.map((row,i)=>{
         const item=socialLinks.find(x=>x.name.toLowerCase()===row.Platform.toLowerCase());
         return <tr key={i} className="border-b">
           <td className="p-2"><div className="flex items-center gap-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">{item?.icon??<ExternalLink size={16}/>}</span>
-            <select aria-label={ar?'المنصة':'Platform'} className={inputClass} value={item?.name??'__custom'} onChange={e=>{const platform=socialLinks.find(x=>x.name===e.target.value);if(platform)modify(i,{Platform:platform.name,LabelAr:socialNames[platform.name]??platform.name,LabelEn:platform.name,Url:platform.href});else modify(i,{Platform:'',LabelAr:'',LabelEn:'',Url:'',IsEnabled:false});}}>
+            <select aria-label={ar?'المنصة':'Platform'} className={inputClass} value={item?.name??'__custom'} onChange={e=>{const platform=socialLinks.find(x=>x.name===e.target.value);if(platform){const approved=defaultSocialLinks.find(x=>x.Platform===platform.name);modify(i,{Platform:platform.name,LabelAr:approved?.LabelAr??platform.name,LabelEn:approved?.LabelEn??platform.name,Url:platform.href});}else modify(i,{Platform:'',LabelAr:'',LabelEn:'',Url:'',IsEnabled:false});}}>
               {socialLinks.map(x=><option key={x.name} value={x.name}>{x.name}</option>)}<option value="__custom">{ar?'أخرى':'Other'}</option>
             </select></div>
             {!item&&<input aria-label={ar?'اسم المنصة الأخرى':'Other platform name'} placeholder={ar?'اسم المنصة':'Platform name'} className={inputClass+' mt-2'} value={row.Platform} onChange={e=>modify(i,{Platform:e.target.value,LabelAr:e.target.value,LabelEn:e.target.value})}/>}
