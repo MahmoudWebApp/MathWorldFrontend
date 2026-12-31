@@ -1,0 +1,34 @@
+name: MS-SEC-001 dependency validation
+on:
+  push:
+    branches: [security/ms-sec-001]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --lockfile-only --no-frozen-lockfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-lockfile
+          path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --json > audit.json
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: security-audit
+          path: audit.json
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm audit --audit-level high
