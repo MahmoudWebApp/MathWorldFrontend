@@ -11,6 +11,7 @@ on:
       - 'scripts/check-requested-ux-contract.mjs'
       - 'scripts/check-native-dialogs.mjs'
       - 'scripts/check-math-rendering.mjs'
+      - 'scripts/check-public-sitemap.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
@@ -68,5 +69,7 @@ jobs:
         run: node scripts/check-requested-ux-contract.mjs
       - name: Verify marketing measurement privacy contract
         run: node scripts/check-marketing-privacy.mjs
+      - name: Verify sitemap public catalog and failure contract
+        run: node scripts/check-public-sitemap.mjs
       - name: Production build
         run: pnpm build

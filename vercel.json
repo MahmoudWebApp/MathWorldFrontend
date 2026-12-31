@@ -7,7 +7,8 @@
       "fix/practice-answer-recovery-20261209": false,
       "feature/mi-marketing-web": false,
       "feature/mi-marketing-static": false,
-      "feature/mi-003-web-metrics": false
+      "feature/mi-003-web-metrics": false,
+      "fix/mi-004-public-sitemap": false
     }
   }
 }

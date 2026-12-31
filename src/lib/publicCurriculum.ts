@@ -43,6 +43,35 @@ async function getPublicList<T>(endpoint: string): Promise<T[]> {
   }
 }
 export const getPublicStages = () => getPublicList<PublicStage>('stages');
+ 
+// Unlike visitor-facing pages, a sitemap must not turn an upstream failure
+// into a successful but incomplete list of indexed URLs. Allow Render's free
+// instance time to wake and only accept the public API's validated stage list.
+export async function getSitemapStages(): Promise<PublicStage[]> {
+  const response = await fetch(`${API}/stages`, {
+    headers: { Accept: 'application/json', 'Accept-Language': 'ar' },
+    next: { revalidate: 120 },
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!response.ok) throw new Error('Public stage catalog is temporarily unavailable');
+  const data: unknown = await response.json();
+  if (typeof data !== 'object' || data === null) throw new Error('Invalid public stage catalog');
+  const envelope = data as { Success?: unknown; Data?: unknown };
+  if (envelope.Success !== true || !Array.isArray(envelope.Data) || envelope.Data.length === 0) {
+    throw new Error('Missing public stage catalog');
+  }
+  const ids = new Set<number>();
+  for (const stage of envelope.Data) {
+    if (!stage || typeof stage !== 'object' || !Number.isSafeInteger(stage.Id) ||
+        stage.Id <= 0 || typeof stage.NameAr !== 'string' || !stage.NameAr.trim() ||
+        typeof stage.NameEn !== 'string' || !stage.NameEn.trim() || ids.has(stage.Id)) {
+      throw new Error('Invalid public stage catalog entry');
+    }
+    ids.add(stage.Id);
+  }
+  return envelope.Data as PublicStage[];
+}
+
 export const getPublicCategories = () => getPublicList<PublicCategory>('categories');
 
 export interface PublicStageExample {
