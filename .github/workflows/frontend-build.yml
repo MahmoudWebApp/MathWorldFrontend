@@ -66,5 +66,7 @@ jobs:
           rm .env.local
       - name: Check requested student/admin UX regression contract
         run: node scripts/check-requested-ux-contract.mjs
+      - name: Verify marketing measurement privacy contract
+        run: node scripts/check-marketing-privacy.mjs
       - name: Production build
         run: pnpm build
