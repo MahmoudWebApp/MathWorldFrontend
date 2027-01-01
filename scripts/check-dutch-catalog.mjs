@@ -35,7 +35,7 @@ console.log('Dutch catalog verified against English:', count, 'strings including
 const { default: ts } = await import('typescript');
 const policySource = readFileSync(new URL('../src/i18n/localePolicy.ts', import.meta.url), 'utf8');
 const policyJs = ts.transpileModule(policySource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
-const { isDutchQaEnabled } = await import('data:text/javascript;base64,' + Buffer.from(policyJs).toString('base64'));
+const { isDutchQaEnabled, isDutchProductionEnabled } = await import('data:text/javascript;base64,' + Buffer.from(policyJs).toString('base64'));
 assert.equal(isDutchQaEnabled('true', 'development', 'http://localhost:5000/api'), true);
 assert.equal(isDutchQaEnabled('true', 'development', 'http://127.0.0.1:5000/api/'), true);
 for (const url of [undefined, 'https://mathwordbackend.onrender.com/api', 'http://localhost.evil.invalid/api', 'http://localhost@evil.invalid/api', 'http://user@localhost/api', 'http://localhost/api?x=1', 'http://localhost/other', 'ftp://localhost/api']) {
@@ -43,4 +43,11 @@ for (const url of [undefined, 'https://mathwordbackend.onrender.com/api', 'http:
 }
 assert.equal(isDutchQaEnabled('true', 'production', 'http://localhost:5000/api'), false);
 assert.equal(isDutchQaEnabled(undefined, 'development', 'http://localhost:5000/api'), false);
+// NL-v056 production gate: default closed, opens only with the explicit flag.
+assert.equal(isDutchProductionEnabled(undefined), false);
+assert.equal(isDutchProductionEnabled('false'), false);
+assert.equal(isDutchProductionEnabled(''), false);
+assert.equal(isDutchProductionEnabled('true'), true);
+assert.equal(isDutchQaEnabled('true', 'production', 'https://mathwordbackend.onrender.com/api'), false, 'QA gate must stay closed for production origins');
 console.log('Dutch local QA gate verified');
+console.log('Dutch production opt-in gate verified (default closed, NEXT_PUBLIC_LOCALE_NL_ENABLED=true opens it)');
