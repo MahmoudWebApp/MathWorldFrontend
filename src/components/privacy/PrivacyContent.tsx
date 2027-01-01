@@ -31,6 +31,11 @@ export function PrivacyContent() {
                       {section.items.map((item, itemIndex) => <li key={itemIndex} className="break-words">{item}</li>)}
                     </ul>
                   )}
+                  {sectionKey === 'cookies' && (
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                      {locale === 'ar' ? 'قياس الزيارات التسويقي اختياري ومحدود بالصفحات العامة إذا تم اعتماده؛ لا يُستخدم في مساحات الطلاب أو تسجيل الدخول. لا يؤثر الرفض على الخدمة.' : 'Marketing audience measurement, if approved, is optional and restricted to public pages; it is not used in student workspaces or sign-in. Declining does not affect the service.'}
+                    </p>
+                  )}
                   {sectionKey === 'contact' && (
                     <a href={`/${locale}/contact`} className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
                       <Mail aria-hidden="true" className="h-4 w-4" />

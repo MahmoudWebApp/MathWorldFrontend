@@ -43,20 +43,5 @@
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "pnpm": {
-    "overrides": {
-      "postcss@<8.5.23": "8.5.23",
-      "nanoid@>=3.0.0 <3.3.18": "3.3.18",
-      "source-map-js@<1.2.2": "1.2.2",
-      "brace-expansion@<1.1.21": "1.1.21",
-      "brace-expansion@>=4.0.0 <5.0.12": "5.0.12",
-      "js-yaml@>=4.0.0 <4.3.3": "4.3.3",
-      "minimatch@10.2.5": "11.0.31",
-      "es-toolkit@<1.53.1": "1.53.1",
-      "semver@>=6.0.0 <6.3.2": "6.3.2",
-      "semver@>=7.0.0 <7.8.6": "7.8.6",
-      "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
-    }
   }
 }

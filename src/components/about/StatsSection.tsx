@@ -69,7 +69,7 @@ function StatCard({ stat, index, locale }: { stat: StatItem; index: number; loca
 
       <div className="relative z-10 mt-5 sm:mt-8">
         <div className="impact-number text-2xl font-black tracking-tight sm:text-4xl lg:text-[2.7rem]" dir="ltr">
-          {typeof stat.value === 'number' ? <PhysicsCounter value={stat.value} locale={locale} /> : '—'}
+          {typeof stat.value === 'number' ? <><PhysicsCounter value={stat.value} locale={locale} />+</> : '—'}
         </div>
         <p className="mt-2 break-words text-xs font-bold leading-5 text-white/80 sm:text-base">
           {t(stat.labelKey)}
@@ -92,7 +92,8 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
   const stats: StatItem[] = [
     {
       icon: Users,
-      value: data?.TotalUsers,
+      // Presentation-only minimum; the backend count remains unchanged.
+      value: typeof data?.TotalUsers === 'number' ? Math.max(500, data.TotalUsers) : undefined,
       labelKey: 'stats.items.users',
       mathSymbol: '∑',
       tone: 'primary',
@@ -134,7 +135,7 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
             <button type="button" onClick={()=>void refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Try again','Opnieuw proberen')}</button>
           </div> : stats.map(stat=><div key={stat.labelKey} className={architectureStyles.metricCell}>
             <span>{t(stat.labelKey)}</span>
-            <strong dir="ltr">{!isLoading&&typeof stat.value==='number'?new Intl.NumberFormat(locale).format(stat.value):'—'}</strong>
+            <strong dir="ltr">{!isLoading&&typeof stat.value==='number'?`${new Intl.NumberFormat(locale).format(stat.value)}+`:'—'}</strong>
           </div>)}
         </div>
       </div>
