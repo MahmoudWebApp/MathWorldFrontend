@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { CheckCircle2, Ticket } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
 import { PlanComparison } from '@/components/premium/PlanComparison';
+import { PremiumActivationAction } from '@/components/premium/PremiumActivationAction';
 import { Link, usePathname } from '@/i18n/routing';
 import type { RootState, AppDispatch } from '@/store';
 import { setCredentials } from '@/store/slices/authSlice';
@@ -129,9 +130,11 @@ export default function PremiumBenefitsPage() {
 
       <PlanComparison ar={ar} freeFeatures={freeFeatures} premiumFeatures={comparisonFeatures}
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
-        premiumAction={inStudentWorkspace && student && premium ? <Link href="/dashboard/analytics"
-          className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
-          {ar ? 'تقدم رحلتك' : 'Your journey progress'}</Link> : undefined}/>
+        premiumAction={premium
+          ? (inStudentWorkspace && student ? <Link href="/dashboard/analytics"
+              className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
+              {ar ? 'تقدم رحلتك' : 'Your journey progress'}</Link> : undefined)
+          : <PremiumActivationAction ar={ar} showPrice={false}/>}/>
 
       {inStudentWorkspace && !premium && user?.Role === 'Student' && (
         <section id="activate-premium" className="math-card mt-6 rounded-2xl border border-border p-5 md:p-6">
