@@ -12,6 +12,7 @@ on:
       - 'scripts/check-native-dialogs.mjs'
       - 'scripts/check-math-rendering.mjs'
       - 'scripts/check-brand-registry.mjs'
+      - 'scripts/check-public-sitemap.mjs'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/frontend-build.yml'
@@ -71,5 +72,7 @@ jobs:
         run: node scripts/check-marketing-privacy.mjs
       - name: Verify official brand profile registry and preservation
         run: node scripts/check-brand-registry.mjs
+      - name: Verify sitemap public catalog and failure contract
+        run: node scripts/check-public-sitemap.mjs
       - name: Production build
         run: pnpm build
