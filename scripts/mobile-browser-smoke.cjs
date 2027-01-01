@@ -261,9 +261,10 @@ if(process.argv.includes('--api')){
        }
        if(path==='/'||path==='/about'){
         const metrics=page.locator('[data-architecture-metrics]');
-        await metrics.getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
+        await metrics.getByText(`${new Intl.NumberFormat(locale).format(1600)}+`,{exact:true}).waitFor({timeout:15000});
         assert.equal(await metrics.count(),1);
         assert.equal(await metrics.locator('strong').count(),4);
+        assert.deepEqual(await metrics.locator('strong').allTextContents(),[500,1600,88,312].map(value=>`${new Intl.NumberFormat(locale).format(value)}+`),'Public stats show the display minimum and suffixes');
         const references=page.locator('[data-architecture-references]');
         assert.equal(await references.count(),1);
         assert.equal(await references.locator('a').count(),4);
@@ -1165,7 +1166,7 @@ if(process.argv.includes('--api')){
       const stages=page.locator('[data-architecture-stages]');
       await stages.locator('a').first().waitFor({timeout:15000});
       assert.equal(await stages.locator('a').count(),publicStages.length);
-      await page.locator('[data-architecture-metrics]').getByText(new Intl.NumberFormat(locale).format(1600),{exact:true}).waitFor({timeout:15000});
+      await page.locator('[data-architecture-metrics]').getByText(`${new Intl.NumberFormat(locale).format(1600)}+`,{exact:true}).waitFor({timeout:15000});
       const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
       assert(size.scroll<=size.width+2,'Horizontal overflow '+JSON.stringify(size));
       assert.equal(await page.locator('html').evaluate(el=>el.classList.contains('dark')),scheme==='dark');
