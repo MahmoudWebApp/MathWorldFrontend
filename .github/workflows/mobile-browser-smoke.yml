@@ -6,6 +6,8 @@ on:
       - 'scripts/mobile-browser-smoke.cjs'
       - 'scripts/hydration-diagnostic.cjs'
       - 'static-site/**'
+      - 'static-next/**'
+      - 'scripts/check-static-next-social.cjs'
       - 'scripts/check-static-marketing-privacy.mjs'
       - 'scripts/static-public-browser-smoke.cjs'
       - '.github/workflows/mobile-browser-smoke.yml'
@@ -13,7 +15,7 @@ permissions:
   contents: read
 jobs:
   responsive:
-    # Static-only review targets serve plain HTML, never the Next.js application.
+    # The static review target is handled by the dedicated static-review job.
     if: github.base_ref != 'site/static-public' && github.base_ref != 'feature/mi-marketing-static'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -85,3 +87,15 @@ jobs:
           echo "PLAYWRIGHT_HOME=$RUNNER_TEMP/mathworld-browser" >> "$GITHUB_ENV"
       - name: Verify static footers and opt-in in isolated Chromium
         run: node scripts/static-public-browser-smoke.cjs
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: static-next/package.json
+      - name: Build actual static-next export (no production API)
+        working-directory: static-next
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build
+      - name: Verify static-next exported social links in isolated Chromium
+        run: node scripts/check-static-next-social.cjs
