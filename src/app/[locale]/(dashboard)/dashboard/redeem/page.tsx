@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { PremiumActivationAction } from '@/components/premium/PremiumActivationAction';
 import { CheckCircle2, Gift, ShieldCheck } from 'lucide-react';
 import { categoriesApi } from '@/store/api/categoriesApi';
 import { notificationsApi } from '@/store/api/notificationsApi';
@@ -13,10 +14,12 @@ import { useRedeemPremiumCodeMutation, type PremiumGiftRedemption } from '@/stor
 export default function RedeemPremiumGiftPage() {
   const ar = useLocale() === 'ar';
   const dispatch = useDispatch();
-  const student = useSelector(
-    (state: { auth: { isAuthenticated: boolean; user: { Role?: string } | null } }) =>
-      state.auth.isAuthenticated && state.auth.user?.Role === 'Student'
+  const account = useSelector(
+    (state: { auth: { isAuthenticated: boolean; user: { Role?: string; SubscriptionType?: string } | null } }) =>
+      state.auth.isAuthenticated ? state.auth.user : null
   );
+  const student = account?.Role === 'Student';
+  const premium = account?.SubscriptionType?.toLowerCase() === 'premium';
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [redemption, setRedemption] = useState<PremiumGiftRedemption | null>(null);
@@ -95,6 +98,10 @@ export default function RedeemPremiumGiftPage() {
           </p>
         </section>
       )}
+      {!premium && !redemption && <section className="space-y-3 rounded-2xl border bg-card p-5 sm:p-7">
+        <h2 className="text-lg font-bold">{ar ? 'اشتراك Premium السنوي' : 'Annual Premium subscription'}</h2>
+        <PremiumActivationAction ar={ar}/>
+      </section>}
     </main>
   );
 }
