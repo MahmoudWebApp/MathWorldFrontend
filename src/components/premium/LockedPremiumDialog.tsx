@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { pickLocaleText } from '@/i18n/text';
 import { LockKeyhole } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
+import { PremiumActivationAction } from './PremiumActivationAction';
 import { useGetCustomExamAvailabilityQuery } from '@/store/api/usersApi';
 import { Link } from '@/i18n/routing';
 import {
@@ -45,8 +46,9 @@ export function LockedPremiumDialog({ children, topicName, featureName }: Locked
         <ul className="space-y-3 rounded-2xl border border-border/80 bg-muted/30 p-4 text-sm">
           {getPremiumBenefits(exams?.Enabled===true).map(({id,icon:Icon,ar:titleAr,en:titleEn,nl:titleNl})=><li key={id} className="flex items-start gap-3"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary"/><span>{pickLocaleText(locale,titleAr,titleEn,titleNl)}</span></li>)}
         </ul>
-        <Link href="/dashboard/upgrade" className="flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-extrabold text-primary-foreground hover:opacity-90">
-          {pickLocaleText(locale, 'عرض المميزات وترقية الحساب', 'See benefits and upgrade', 'Voordelen bekijken en upgraden')}
+        <PremiumActivationAction ar={locale === 'ar'}/>
+        <Link href="/dashboard/upgrade" className="flex min-h-11 items-center justify-center rounded-xl border border-primary/30 px-5 py-3 text-sm font-bold text-primary hover:bg-primary/5">
+          {pickLocaleText(locale, 'عرض الباقات وتفعيل الكود', 'View plans and redeem a code', 'Bekijk abonnementen en wissel een code in')}
         </Link>
       </DialogContent>
     </Dialog>
