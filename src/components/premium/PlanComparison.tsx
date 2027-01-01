@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { CheckCircle2, Crown } from 'lucide-react';
 import type { getPremiumBenefits } from '@/lib/premium-benefits';
 import { pickLocaleText } from '@/i18n/text';
+import { getPremiumActivation } from '@/lib/premium-activation';
 
 interface PlanComparisonProps {
   ar: boolean;
@@ -36,6 +37,7 @@ export function PlanComparison({ ar, freeFeatures, premiumFeatures, currentPlan,
                 {tier.title}
               </h2>
             </div>
+            {tier.id === 'premium' && <p className="text-lg font-black text-[#806000] dark:text-[#FFD700]">{getPremiumActivation(ar, locale).price}</p>}
             {currentPlan === tier.id && <span className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-bold ${tier.id==='premium'?'border-[#806000]/35 bg-[#FFD700]/10 text-[#806000] dark:text-[#FFD700]':'border-primary/30 bg-primary/10 text-primary'}`}>
               <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true"/>{currentLabel}
             </span>}
