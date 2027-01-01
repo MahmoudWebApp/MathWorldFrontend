@@ -31,6 +31,19 @@ const labels = {
     submitError: 'تعذر حفظ المرحلة. حاول مجددًا.',
     choose: 'اختر إحدى المراحل التعليمية للمتابعة',
   },
+  nl: {
+    eyebrow: 'Jouw leertraject',
+    title: 'Kies je onderwijsniveau',
+    description: 'We stemmen de opgaven en je voortgang af op dit niveau. Je kunt je keuze later wijzigen zonder pogingen of punten te verliezen.',
+    selected: 'Gekozen onderwijsniveau',
+    save: 'Keuze opslaan en naar het dashboard',
+    change: 'Wijzigingen opslaan en naar het dashboard',
+    loading: 'Onderwijsniveaus laden...',
+    submitting: 'Je keuze wordt opgeslagen…',
+    error: 'De onderwijsniveaus konden niet worden geladen. Vernieuw de pagina.',
+    submitError: 'Je keuze kon niet worden opgeslagen. Probeer het opnieuw.',
+    choose: 'Kies een onderwijsniveau om verder te gaan',
+  },
   en: {
     eyebrow: 'Your learning journey',
     title: 'Choose your learning stage',
@@ -50,7 +63,7 @@ const labels = {
 export default function LearningStagePage() {
   const locale = useLocale();
   const isArabic = locale === 'ar';
-  const copy = isArabic ? labels.ar : labels.en;
+  const copy = isArabic ? labels.ar : locale === 'nl' ? labels.nl : labels.en;
   const { data: stages, isLoading: loadingStages, isError: stageError } =
     useGetStagesQuery(locale);
   const {
@@ -153,7 +166,7 @@ export default function LearningStagePage() {
                         <BookOpen size={22} />
                       </span>
                       <span className="text-lg font-semibold mw-topic-ink">
-                        {isArabic ? stage.NameAr : stage.NameEn}
+                        {isArabic ? stage.NameAr : locale === 'nl' ? (stage.NameNl || stage.NameEn) : stage.NameEn}
                       </span>
                     </div>
                     {selected && (
@@ -168,11 +181,11 @@ export default function LearningStagePage() {
               })}
             </fieldset>
 
-            {checkingTracks&&<p className="mt-4 text-sm text-muted-foreground" role="status">{isArabic?'جارٍ تحميل الصفوف والمستويات…':'Loading grades and levels…'}</p>}
-            {catalogUnavailable&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'تعذّر تحميل المسارات.':'Could not load learning tracks.'} <button className="underline" onClick={()=>void catalog.refetch()}>{isArabic?'إعادة المحاولة':'Retry'}</button></p>}
-            {requiresTrack&&effectiveId!=null&&!checkingTracks&&!catalogUnavailable&&options.length===0&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'لا تتوفر صفوف أو مستويات منشورة لهذه المرحلة حالياً.':'No published grades or levels are available for this stage yet.'}</p>}
-            {requiresTrack&&options.length>0&&<fieldset className="mt-6 space-y-2"><legend className="font-bold">{isArabic?'اختر الصف أو المستوى':'Choose grade or level'}</legend>
-              <div className="grid gap-2 sm:grid-cols-2">{options.map(track=><button type="button" key={track.Id} data-track-choice={track.Id} disabled={saving||savingTrack} aria-pressed={effectiveTrack===track.Id} onClick={()=>setTrackChoice(track.Id)} className={'rounded-xl border p-3 text-start '+(effectiveTrack===track.Id?'border-primary bg-primary/10':'bg-card')}><span className="font-semibold">{isArabic?track.NameAr:track.NameEn}</span><GradeAge code={track.Code} ar={isArabic}/><span className="ms-2 text-xs text-muted-foreground">{track.ProblemsCount} {isArabic?'مسألة':'problems'}</span>{track.FreeProblemsCount===0&&<span className="block mt-1 text-xs text-muted-foreground">{isArabic?'التدريب لمشتركي Premium':'Premium practice only'}</span>}</button>)}</div>
+            {checkingTracks&&<p className="mt-4 text-sm text-muted-foreground" role="status">{isArabic?'جارٍ تحميل الصفوف والمستويات…':locale==='nl'?'Leerjaren en niveaus laden…':'Loading grades and levels…'}</p>}
+            {catalogUnavailable&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'تعذّر تحميل المسارات.':locale==='nl'?'Kan leertrajecten niet laden.':'Could not load learning tracks.'} <button className="underline" onClick={()=>void catalog.refetch()}>{isArabic?'إعادة المحاولة':locale==='nl'?'Opnieuw proberen':'Retry'}</button></p>}
+            {requiresTrack&&effectiveId!=null&&!checkingTracks&&!catalogUnavailable&&options.length===0&&<p role="alert" className="mt-4 text-sm text-destructive">{isArabic?'لا تتوفر صفوف أو مستويات منشورة لهذه المرحلة حالياً.':locale==='nl'?'Er zijn nog geen gepubliceerde leerjaren of niveaus voor deze fase beschikbaar.':'No published grades or levels are available for this stage yet.'}</p>}
+            {requiresTrack&&options.length>0&&<fieldset className="mt-6 space-y-2"><legend className="font-bold">{isArabic?'اختر الصف أو المستوى':locale==='nl'?'Kies leerjaar of niveau':'Choose grade or level'}</legend>
+              <div className="grid gap-2 sm:grid-cols-2">{options.map(track=><button type="button" key={track.Id} data-track-choice={track.Id} disabled={saving||savingTrack} aria-pressed={effectiveTrack===track.Id} onClick={()=>setTrackChoice(track.Id)} className={'rounded-xl border p-3 text-start '+(effectiveTrack===track.Id?'border-primary bg-primary/10':'bg-card')}><span className="font-semibold">{isArabic?track.NameAr:locale==='nl'?((track as {NameNl?:string|null}).NameNl||track.NameEn):track.NameEn}</span><GradeAge code={track.Code} ar={isArabic} locale={locale}/><span className="ms-2 text-xs text-muted-foreground">{track.ProblemsCount} {isArabic?'مسألة':locale==='nl'?'opgaven':'problems'}</span>{track.FreeProblemsCount===0&&<span className="block mt-1 text-xs text-muted-foreground">{isArabic?'التدريب لمشتركي Premium':locale==='nl'?'Alleen voor Premium-leden':'Premium practice only'}</span>}</button>)}</div>
             </fieldset>}
             {error && (
               <p role="alert" className="mt-6 text-center text-sm text-destructive">

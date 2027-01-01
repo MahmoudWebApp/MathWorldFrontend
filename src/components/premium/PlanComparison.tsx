@@ -1,6 +1,10 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { useLocale } from 'next-intl';
 import { CheckCircle2, Crown } from 'lucide-react';
 import type { getPremiumBenefits } from '@/lib/premium-benefits';
+import { pickLocaleText } from '@/i18n/text';
 
 interface PlanComparisonProps {
   ar: boolean;
@@ -12,10 +16,12 @@ interface PlanComparisonProps {
 
 /** One composition for public plans and authenticated upgrades. Only account actions differ. */
 export function PlanComparison({ ar, freeFeatures, premiumFeatures, currentPlan, premiumAction }: PlanComparisonProps) {
-  const currentLabel = ar ? 'خطتك الحالية' : 'Current plan';
+  const locale = useLocale();
+  const effectiveLocale = locale || (ar ? 'ar' : 'en');
+  const currentLabel = pickLocaleText(effectiveLocale, 'خطتك الحالية', 'Current plan', 'Huidig abonnement');
   const tiers = [
     { id: 'free', title: 'Free', features: freeFeatures.map((text, index) => ({ id: String(index), text, Icon: CheckCircle2 })) },
-    { id: 'premium', title: 'Premium', features: premiumFeatures.map(feature => ({ id: feature.id, text: ar ? feature.ar : feature.en, Icon: feature.icon })) },
+    { id: 'premium', title: 'Premium', features: premiumFeatures.map(feature => ({ id: feature.id, text: pickLocaleText(effectiveLocale, feature.ar, feature.en, feature.nl), Icon: feature.icon })) },
   ] as const;
   return (
     <div data-plan-comparison className="grid min-w-0 gap-5">
@@ -38,7 +44,7 @@ export function PlanComparison({ ar, freeFeatures, premiumFeatures, currentPlan,
             {tier.features.map(({id, text, Icon}) => (
               <li key={id} className="flex min-w-0 items-start gap-3 bg-card px-4 py-4 text-sm leading-6 sm:px-5">
                 <Icon data-plan-feature-icon={id} className={`mt-1 h-4 w-4 shrink-0 ${id==='challenge'?'text-red-700 dark:text-red-400':tier.id==='premium'?'mw-reward-icon':'text-primary'}`} aria-hidden="true"/>
-                <span className="min-w-0 break-words">{text}{id==='exams' && <span className="text-muted-foreground"> {ar ? '(عند إتاحة الميزة)' : '(when available)'}</span>}</span>
+                <span className="min-w-0 break-words">{text}{id==='exams' && <span className="text-muted-foreground"> {pickLocaleText(effectiveLocale, '(عند إتاحة الميزة)', '(when available)', '(indien beschikbaar)')}</span>}</span>
               </li>
             ))}
           </ul>

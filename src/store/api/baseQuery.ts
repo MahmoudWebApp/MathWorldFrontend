@@ -6,6 +6,7 @@ import {
   type FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 
+import { isSupportedLocale, resolveApiLocale } from '@/i18n/localePolicy';
 import { clearAuthSession } from '@/lib/authSession';
 import { logout } from '@/store/slices/authSlice';
 import {readBatchIssues, type BatchIssue} from '@/components/editorial/editorialBatchFiles';
@@ -181,7 +182,7 @@ const rawBaseQuery = fetchBaseQuery({
     let urlLocale: string | undefined = undefined;
     if (typeof window !== 'undefined') {
       const pathSegment = window.location.pathname.split('/')[1];
-      if (pathSegment === 'ar' || pathSegment === 'en') {
+      if (isSupportedLocale(pathSegment)) {
         urlLocale = pathSegment;
       }
     }
@@ -189,17 +190,14 @@ const rawBaseQuery = fetchBaseQuery({
     // The locale segment in the current URL is the source of truth.
     // Redux may still contain the previous language during the first request
     // immediately after switching locales.
-    const locale =
-      urlLocale ||
-      state.locale?.current ||
-      getCookie('NEXT_LOCALE') ||
-      'ar';
+    const locale = resolveApiLocale(urlLocale, state.locale?.current, getCookie('NEXT_LOCALE'));
 
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
     }
 
     headers.set('Accept-Language', locale);
+    headers.set('X-Language', locale);
     headers.set('Accept', 'application/json');
 
     return headers;

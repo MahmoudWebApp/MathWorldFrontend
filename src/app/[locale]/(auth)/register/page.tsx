@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { Link } from '@/i18n/routing';
+import { pickLocaleText } from '@/i18n/text';
 import type { AppDispatch } from '@/store';
 import { useRegisterMutation } from '@/store/api/authApi';
 import { setCredentials } from '@/store/slices/authSlice';
@@ -62,7 +63,6 @@ export default function RegisterPage() {
   const captcha = useAuthCaptcha();
   const pending = useRef(false);
   const retriedOnce = useRef(false);
-  const ar = locale === 'ar';
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target;
@@ -110,7 +110,7 @@ export default function RegisterPage() {
       // the login page: retriedOnce only flips once the retry actually ran).
       setChallenge(true);
       if (code === 'CAPTCHA_INVALID') {
-        setError(ar ? 'انتهت صلاحية التحقق الأمني أو أنه غير صالح. أعد المحاولة.' : 'Security verification expired or invalid. Please try again.');
+        setError(pickLocaleText(locale, 'انتهت صلاحية التحقق الأمني أو أنه غير صالح. أعد المحاولة.', 'Security verification expired or invalid. Please try again.', 'De beveiligingscontrole is verlopen of ongeldig. Probeer het opnieuw.'));
       }
       return;
     }
@@ -166,7 +166,7 @@ export default function RegisterPage() {
           // The retry was rejected as a challenge problem. End the cycle
           // (fresh state, no token reuse) and tell the student to try again.
           endChallengeCycle();
-          setError(ar ? 'تعذّر إتمام التحقق الأمني. أعد المحاولة.' : 'Security verification could not be completed. Please try again.');
+          setError(pickLocaleText(locale, 'تعذّر إتمام التحقق الأمني. أعد المحاولة.', 'Security verification could not be completed. Please try again.', 'De beveiligingscontrole kon niet worden voltooid. Probeer het opnieuw.'));
         } else {
           // v002: the challenge SUCCEEDED but the retry failed for another
           // reason. Recover without a reload: drop the challenge state and
@@ -265,7 +265,9 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword
+                    ? pickLocaleText(locale, 'إخفاء كلمة المرور', 'Hide password', 'Wachtwoord verbergen')
+                    : pickLocaleText(locale, 'إظهار كلمة المرور', 'Show password', 'Wachtwoord tonen')}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -296,9 +298,9 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowConfirmPassword((value) => !value)}
                   className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label={
-                    showConfirmPassword ? 'Hide password' : 'Show password'
-                  }
+                  aria-label={showConfirmPassword
+                    ? pickLocaleText(locale, 'إخفاء كلمة المرور', 'Hide password', 'Wachtwoord verbergen')
+                    : pickLocaleText(locale, 'إظهار كلمة المرور', 'Show password', 'Wachtwoord tonen')}
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -312,13 +314,13 @@ export default function RegisterPage() {
             {challenge && (
               captcha.tokenReady ? (
                 <p className="text-sm text-muted-foreground" role="status">
-                  {ar ? 'تم التحقق. جارٍ إنشاء الحساب…' : 'Verified. Creating the account…'}
+                  {pickLocaleText(locale, 'تم التحقق. جارٍ إنشاء الحساب…', 'Verified. Creating the account…', 'Geverifieerd. Account aanmaken…')}
                 </p>
               ) : captcha.scriptAvailable ? (
                 <AuthCaptcha action="register" locale={locale} onToken={captcha.setToken} revision={captcha.revision}/>
               ) : (
                 <p role="alert" className="text-sm text-destructive">
-                  {ar ? 'التحقق الأمني غير متاح حالياً. حاول بعد قليل.' : 'Security verification is currently unavailable. Try again shortly.'}
+                  {pickLocaleText(locale, 'التحقق الأمني غير متاح حالياً. حاول بعد قليل.', 'Security verification is currently unavailable. Try again shortly.', 'De beveiligingscontrole is momenteel niet beschikbaar. Probeer het zo opnieuw.')}
                 </p>
               )
             )}

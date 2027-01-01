@@ -1,0 +1,698 @@
+{
+  "metadata": {
+    "title": "MathSuper - De wereld van de wiskunde",
+    "description": "Een interactief platform voor het oplossen van wiskundeopgaven",
+    "stagesTitle": "Schoolfasen | MathSuper",
+    "stagesDescription": "Verken wiskundeopgaven per schoolfase"
+  },
+  "nav": {
+    "home": "Startpagina",
+    "problems": "Opgaven",
+    "categories": "Categorieën",
+    "stages": "Schoolfasen",
+    "search": "Zoeken",
+    "login": "Inloggen",
+    "register": "Registreren",
+    "logout": "Uitloggen",
+    "profile": "Profiel",
+    "dashboard": "Dashboard",
+    "admin": "Beheerderspaneel",
+    "guide": "Invoergids",
+    "about": "Over ons",
+    "favorites": "Favorieten",
+    "solved": "Opgeloste opgaven",
+    "errorNotebook": "Foutenboek",
+    "user": "Gebruiker",
+    "plans": "Abonnementen"
+  },
+  "hero": {
+    "title": "Ontdek de wereld van de wiskunde",
+    "subtitle": "Los opgaven op, leer concepten kennen en ontwikkel je vaardigheden",
+    "searchPlaceholder": "Zoek naar een opgave, categorie of concept…",
+    "searchButton": "Zoeken",
+    "browseStages": "Schoolfasen verkennen",
+    "browseCategories": "Categorieën bekijken",
+    "startChallenge": "Uitdaging starten",
+    "tagline": "Ontdek de interactieve wereld van de wiskunde",
+    "equations": [
+      "e^(iπ) + 1 = 0",
+      "a² + b² = c²",
+      "E = mc²",
+      "F = ma",
+      "Σ(n=1→∞) 1/n² = π²/6"
+    ]
+  },
+  "stages": {
+    "title": "Schoolfasen",
+    "heading": "Verken per schoolfase",
+    "subtitle": "Vind opgaven die aansluiten op jouw onderwijsniveau",
+    "allStages": "Alle schoolfasen bekijken",
+    "backToStages": "Terug naar schoolfasen",
+    "stageDescriptions": {
+      "0": "Eenvoudige opgaven met rekenen en meetkunde voor het basisonderwijs",
+      "1": "Algebra en meetkunde op gemiddeld niveau voor de onderbouw",
+      "2": "Geavanceerde calculus en trigonometrie voor de bovenbouw van het voortgezet onderwijs",
+      "3": "Lineaire algebra en reële analyse op universitair niveau"
+    },
+    "exploreOtherLevels": "Verken andere schoolfasen",
+    "exploreOtherLevelsDesc": "Bekijk de onderwerpen in andere schoolfasen"
+  },
+  "categories": {
+    "title": "Categorieën",
+    "subtitle": "Verken wiskundeopgaven, gerangschikt op categorie en onderwerp",
+    "stageSubtitle": "Categorieën van {stage} bekijken",
+    "noCategories": "Geen categorieën",
+    "noCategoriesDesc": "Er zijn nog geen categorieën toegevoegd voor deze schoolfase",
+    "viewAll": "Alles bekijken"
+  },
+  "stats": {
+    "whyMathWorld": "Waarom MathSuper?",
+    "description": "Een compleet platform dat is ontworpen om je te helpen wiskunde te beheersen",
+    "totalProblems": "Opgaven",
+    "totalUsers": "Gebruikers",
+    "features": {
+      "variety": {
+        "title": "Gevarieerde opgaven",
+        "description": "Opgaven uit alle takken van de wiskunde, voor elk niveau"
+      },
+      "progress": {
+        "title": "Voortgang bijhouden",
+        "description": "Volg je voortgang stap voor stap"
+      },
+      "solutions": {
+        "title": "Gedetailleerde oplossingen",
+        "description": "Leer van gedetailleerde stapsgewijze oplossingen"
+      },
+      "points": {
+        "title": "Puntensysteem",
+        "description": "Verdien punten en neem het op tegen anderen"
+      }
+    },
+    "totalCategories": "Wiskundecategorieën",
+    "totalSkills": "Vaardigheden"
+  },
+  "search": {
+    "title": "Opgaven zoeken",
+    "subtitle": "Bekijk en zoek wiskundeopgaven op onderwerp en niveau",
+    "placeholder": "Zoek naar een opgave…",
+    "searchInCategory": "Zoek in {category}…",
+    "searchInStage": "Zoek in {stage}…",
+    "allProblems": "Alle opgaven",
+    "filters": "Filters",
+    "allCategories": "Alle categorieën",
+    "allDifficulties": "Alle niveaus",
+    "categoryLabel": "Categorie",
+    "resultsFound": "{count} resultaten gevonden",
+    "noResultsFound": "Geen resultaten gevonden",
+    "noResults": "Geen resultaten gevonden",
+    "tryDifferent": "Probeer een andere zoekopdracht"
+  },
+  "problems": {
+    "title": "Wiskundeopgaven",
+    "subtitle": "Bekijk, zoek en los wiskundeopgaven op",
+    "categorySubtitle": "Opgaven over {category}",
+    "stageSubtitle": "Opgaven voor {stage}",
+    "searchResults": "Zoekresultaten voor",
+    "showing": "Weergave",
+    "browseAll": "Alle opgaven bekijken",
+    "clearSearch": "Zoekopdracht wissen",
+    "activeFilters": "Actieve filters",
+    "views": "Weergaven",
+    "points": "Punten",
+    "viewsTooltip": "Totaalaantal weergaven",
+    "pointsTooltip": "Punten verdiend bij een juist antwoord",
+    "filters": {
+      "all": "Alles",
+      "allDifficulties": "Alle niveaus"
+    }
+  },
+  "problem": {
+    "backToProblems": "Opgaven",
+    "successRate": "Succes",
+    "minutes": "min",
+    "attempts": "pogingen",
+    "enterAnswer": "Voer je antwoord in",
+    "writeSolution": "Schrijf hier je oplossing…",
+    "submit": "Oplossing verzenden",
+    "submitting": "Verzenden…",
+    "correct": "Juist antwoord! Goed gedaan",
+    "wrong": "Onjuist antwoord",
+    "loginToSolve": "Log in om deze opgave op te lossen",
+    "hint": "Hint",
+    "hints": "Hints",
+    "noHints": "Geen hints beschikbaar",
+    "solution": "Oplossing",
+    "problem": "Opgave",
+    "correctAnswerWas": "Het juiste antwoord was:",
+    "question": "Vraag",
+    "videoSolution": "Oplossingsvideo",
+    "totalAttempts": "Totaal aantal pogingen",
+    "bestTime": "Beste tijd",
+    "averageTime": "Gemiddelde tijd",
+    "nextReview": "Volgende herhaling",
+    "noReviewScheduled": "Geen herhaling ingepland",
+    "trainingModeTitle": "Oefenpoging",
+    "trainingModeDescription": "Deze nieuwe poging verbetert je beheersing zonder je eerste officiële resultaat te vervangen.",
+    "submitTrainingAttempt": "Oefenpoging verzenden",
+    "officialAttempt": "Officiële poging",
+    "trainingAttempt": "Oefenpoging",
+    "attemptNumber": "Poging #{number}",
+    "tryAgain": "Opnieuw proberen",
+    "openErrorNotebook": "Foutenboek openen",
+    "attemptHistory": "Geschiedenis van pogingen",
+    "selectedAnswer": "Gekozen antwoord",
+    "noAttemptHistory": "Nog geen pogingen geregistreerd.",
+    "mastery": {
+      "New": "Nieuw",
+      "NeedsReview": "Herhaling nodig",
+      "Practicing": "Aan het oefenen",
+      "Mastered": "Beheerst"
+    },
+    "minutesShort": "min",
+    "secondsShort": "sec",
+    "checkingAnswer": "Je antwoord controleren…",
+    "checkingAnswerHint": "Een ogenblik geduld. Je resultaat verschijnt zodra het verzoek is voltooid.",
+    "retryWithoutReveal": "Het juiste antwoord en de oplossing blijven verborgen, zodat je het opnieuw kunt proberen en profiteert van de oefening."
+  },
+  "auth": {
+    "login": {
+      "title": "Inloggen",
+      "subtitle": "Welkom terug! Log in om door te gaan",
+      "email": "E-mail",
+      "password": "Wachtwoord",
+      "submit": "Inloggen",
+      "orContinueWith": "Of ga verder met",
+      "google": "Google",
+      "facebook": "Facebook",
+      "noAccount": "Nog geen account?",
+      "registerNow": "Registreer nu",
+      "forgotPassword": "Wachtwoord vergeten?",
+      "rememberMe": "Onthoud me"
+    },
+    "register": {
+      "title": "Account aanmaken",
+      "subtitle": "Doe mee en begin aan je reis door de wiskunde",
+      "fullName": "Volledige naam",
+      "username": "Gebruikersnaam",
+      "email": "E-mail",
+      "password": "Wachtwoord",
+      "confirmPassword": "Wachtwoord bevestigen",
+      "submit": "Account aanmaken",
+      "orContinueWith": "Of ga verder met",
+      "hasAccount": "Heb je al een account?",
+      "loginNow": "Log nu in",
+      "fullNamePlaceholder": "Jan Jansen",
+      "emailPlaceholder": "example@email.com",
+      "passwordMismatch": "De wachtwoorden komen niet overeen",
+      "generalError": "Er is iets misgegaan. Probeer het opnieuw."
+    }
+  },
+  "dashboard": {
+    "user": {
+      "title": "Dashboard",
+      "subtitle": "Houd je voortgang en prestaties bij",
+      "solvedProblems": "Opgeloste opgaven",
+      "favoriteProblems": "Favorieten",
+      "totalPoints": "Totaalaantal punten",
+      "successRate": "Succespercentage",
+      "recentActivity": "Recente activiteit",
+      "statistics": "Statistieken",
+      "noSolvedYet": "Nog geen opgeloste opgaven",
+      "startSolving": "Begin nu met oplossen",
+      "noFavoritesYet": "Nog geen favoriete opgaven",
+      "exploreProblems": "Opgaven verkennen",
+      "welcome": "Welkom",
+      "solvedProblemMessage": "Opgave #{id} ({type}) opgelost",
+      "hoursAgo": "{hours, plural, =1 {een uur geleden} other {# uur geleden}}",
+      "problemTypes": {
+        "algebra": "Algebra",
+        "geometry": "Meetkunde",
+        "logic": "Logica"
+      },
+      "noActivityYet": "Nog geen recente activiteit. Begin met het oplossen van opgaven!",
+      "solvedProblemActivity": "{title} opgelost in {category}",
+      "justNow": "Zojuist",
+      "minutesAgo": "{minutes} min geleden",
+      "daysAgo": "{days} dagen geleden"
+    },
+    "admin": {
+      "title": "Beheerderspaneel",
+      "subtitle": "Beheer het platform en de gebruikers",
+      "users": "Gebruikers",
+      "problems": "Opgaven",
+      "categories": "Categorieën",
+      "tags": "Tags",
+      "stats": "Statistieken",
+      "addNew": "Nieuwe toevoegen",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "activate": "Activeren",
+      "deactivate": "Deactiveren",
+      "dailyStats": "Dagelijkse statistieken",
+      "totalUsers": "Totaalaantal gebruikers",
+      "totalProblems": "Totaal aantal opgaven",
+      "totalSolutions": "Totaalaantal oplossingen",
+      "activeToday": "Vandaag actief",
+      "recentUsers": "Recente gebruikers",
+      "statsOverview": "Statistisch overzicht",
+      "stages": "Schoolfasen"
+    }
+  },
+  "admin": {
+    "users": {
+      "title": "Gebruikersbeheer",
+      "total": "Totaalaantal gebruikers",
+      "name": "Volledige naam",
+      "email": "E-mailadres",
+      "role": "Rol",
+      "status": "Status",
+      "solved": "Opgeloste opgaven",
+      "active": "Actief",
+      "inactive": "Inactief",
+      "changeRole": "Rol wijzigen",
+      "confirmRoleChange": "Weet u zeker dat u de rol van deze gebruiker wilt wijzigen?"
+    },
+    "categories": {
+      "title": "Categoriebeheer",
+      "icon": "Icoon",
+      "nameAr": "Naam (Arabisch)",
+      "nameEn": "Naam (Engels)",
+      "order": "Weergavevolgorde",
+      "addNew": "Nieuwe categorie toevoegen",
+      "edit": "Categorie bewerken",
+      "add": "Categorie toevoegen",
+      "delete": "Verwijderen",
+      "uploadIcon": "Icoon uploaden",
+      "confirmDelete": "Weet u zeker dat u deze categorie wilt verwijderen?",
+      "filterByStage": "Filteren op schoolfase",
+      "selectStage": "Schoolfase selecteren",
+      "selectStageRequired": "Selecteer eerst een schoolfase",
+      "addingToStage": "Toevoegen aan schoolfase",
+      "noCategoriesForStage": "Geen categorieën voor deze schoolfase"
+    },
+    "tags": {
+      "title": "Tags beheren",
+      "addNew": "Nieuwe tag toevoegen",
+      "id": "ID",
+      "name": "Naam",
+      "nameAr": "Naam (Arabisch)",
+      "nameEn": "Naam (Engels)",
+      "problemsCount": "Opgaven",
+      "edit": "Tag bewerken",
+      "add": "Tag toevoegen",
+      "noTags": "Geen tags gevonden.",
+      "slug": "Slug",
+      "confirmDelete": "Weet u zeker dat u deze tag wilt verwijderen?"
+    },
+    "problems": {
+      "title": "Opgavenbeheer",
+      "subtitle": "Wiskundeopgaven toevoegen, bewerken en verwijderen",
+      "addNew": "Nieuwe opgave toevoegen",
+      "edit": "Opgave bewerken",
+      "add": "Opgave toevoegen",
+      "editSubtitle": "Bewerk de details van een bestaande opgave",
+      "addSubtitle": "Voeg een nieuwe opgave toe met alle details",
+      "basicInfo": "Basisgegevens",
+      "questionDetails": "Vraagdetails & formules",
+      "equationPreview": "Voorvertoning van de formule:",
+      "optionLatexLabel": "Formule voor optie (LaTeX)",
+      "detailedSolutionsSection": "Gedetailleerde oplossingen",
+      "youtubeUrlLabel": "YouTube-URL van de oplossing (optioneel)",
+      "youtubeUrlDescription": "Link naar video voor leerlingen.",
+      "youtubeVideoExists": "URL van oplossingsvideo aanwezig",
+      "watchVideo": "Video bekijken",
+      "questionArPlaceholder": "Schrijf hier de vraagtekst…",
+      "questionEnPlaceholder": "Schrijf hier de vraagtekst in het Engels…",
+      "searchPlaceholder": "Zoek op titel of formule…",
+      "category": "Categorie",
+      "points": "Punten",
+      "pointsMustBePositive": "Punten moeten groter zijn dan 0",
+      "titleAr": "Titel (Arabisch)",
+      "titleEn": "Titel (Engels)",
+      "preview": "Voorvertoning:",
+      "questionAr": "Vraagtekst (Arabisch)",
+      "questionEn": "Vraagtekst (Engels)",
+      "options": "Opties",
+      "addOption": "Optie toevoegen",
+      "optionLabel": "Optie {number}",
+      "optionLatex": "LaTeX voor optie",
+      "correctAnswer": "Juist antwoord",
+      "markAsCorrect": "Markeren als juist",
+      "oneCorrectRequired": "Minimaal één juist antwoord vereist",
+      "onlyOneCorrect": "Slechts één juist antwoord toegestaan",
+      "confirmDelete": "Deze opgave verwijderen?",
+      "total": "Totaal aantal opgaven",
+      "noProblems": "Geen opgaven gevonden.",
+      "detailedSolution": "Gedetailleerde oplossing",
+      "detailedSolutionAr": "Gedetailleerde oplossing (Arabisch)",
+      "detailedSolutionEn": "Gedetailleerde oplossing (Engels)",
+      "detailedSolutionPlaceholder": "Schrijf hier een gedetailleerde oplossing…",
+      "stage": "Schoolfase",
+      "stageRequired": "Je moet een schoolfase selecteren",
+      "selectStageFirst": "Selecteer eerst een schoolfase",
+      "viewDetails": "Details bekijken",
+      "questionPreview": "Voorvertoning van de vraag",
+      "solutionPreview": "Voorvertoning van de oplossing"
+    },
+    "stages": {
+      "title": "Schoolfasen",
+      "subtitle": "Beheer schoolfasen en niveaus",
+      "addNew": "Nieuwe schoolfase toevoegen",
+      "edit": "Schoolfase bewerken",
+      "add": "Schoolfase toevoegen",
+      "id": "ID",
+      "nameAr": "Arabische naam",
+      "nameEn": "Engelse naam",
+      "order": "Volgorde",
+      "noStages": "Geen schoolfasen gevonden.",
+      "confirmDelete": "Deze schoolfase verwijderen?"
+    },
+    "guide": {
+      "title": "Invoergids voor wiskundeopgaven",
+      "subtitle": "Welkom! Lees deze korte handleiding voor een nauwkeurige weergave van de opgaven.",
+      "latexRules": {
+        "title": "Regels voor het schrijven van formules (LaTeX)",
+        "rule1": {
+          "title": "Aparte velden voor formules",
+          "desc": "<strong>Schrijf</strong> nooit dollartekens <code>$</code> in velden die alleen voor code bedoeld zijn."
+        },
+        "rule2": {
+          "title": "Formules in platte tekst",
+          "desc": "Gebruik dollartekens:",
+          "inline": "<code>$code$</code> voor inline formules.",
+          "block": "<code>$$code$$</code> voor blokformules."
+        },
+        "correct": "Juiste methode",
+        "wrong": "Verkeerde methode",
+        "exampleTitle": "Praktisch voorbeeld:",
+        "exampleCode": "Om deze integraal op te lossen, gebruiken we substitutie:\n$$ u = x^2 + 1 $$\nDifferentiëren geeft:\n$$ du = 2x \\, dx $$"
+      },
+      "options": {
+        "title": "Opties (antwoorden)",
+        "point1": "Schrijf LaTeX-code in het formuleveld.",
+        "point2": "<strong>Plaats</strong> geen <code>$</code> in het formuleveld.",
+        "warning": "<strong>Belangrijk:</strong> klik op 'Markeren als juist' voor het enige juiste antwoord."
+      },
+      "solutions": {
+        "title": "Gedetailleerde oplossingen & video",
+        "desc": "Geef een grondige stapsgewijze uitleg.",
+        "dashboardTitle": "LaTeX-werkbalk",
+        "dashboardDesc": "Gebruik de werkbalk boven de tekstvelden om LaTeX-symbolen in te voegen.",
+        "youtubeTitle": "YouTube-link",
+        "youtubeDesc": "Kopieer de volledige videolink. Voorbeeld: <code>https://youtube.com/watch?v=…</code>"
+      }
+    }
+  },
+  "footer": {
+    "description": "Een interactief platform voor het oplossen van wiskundeopgaven",
+    "links": "Snelle links",
+    "support": "Ondersteuning",
+    "about": "Over ons",
+    "contact": "Contact",
+    "privacy": "Privacybeleid",
+    "followUs": "Volg ons",
+    "github": "GitHub",
+    "twitter": "Twitter",
+    "copyright": "© {year} MathSuper. Alle rechten voorbehouden."
+  },
+  "common": {
+    "welcome": "Welkom",
+    "viewAll": "Alles bekijken",
+    "noData": "Geen gegevens beschikbaar",
+    "loading": "Laden…",
+    "error": "Er is een fout opgetreden",
+    "retry": "Opnieuw proberen",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "create": "Aanmaken",
+    "search": "Zoeken",
+    "filter": "Filteren",
+    "sort": "Sorteren",
+    "next": "Volgende",
+    "previous": "Vorige",
+    "page": "Pagina",
+    "of": "van",
+    "unknown": "Onbekend",
+    "errorLoadingData": "De gegevens konden niet worden geladen. Probeer het opnieuw.",
+    "errorLoadingUsers": "De gebruikerslijst kon niet worden geladen.",
+    "chartPlaceholder": "Hier wordt de grafiek weergegeven",
+    "actions": "Acties",
+    "confirmDelete": "Weet u het zeker?",
+    "all": "Alles",
+    "clearAll": "Alles wissen",
+    "clearSearch": "Zoekopdracht wissen",
+    "solveNow": "Los nu op",
+    "remove": "Verwijderen",
+    "saving": "Opslaan…",
+    "errorSaving": "Opslaan is mislukt.",
+    "errorDeleting": "Verwijderen is mislukt.",
+    "confirmDeleteTitle": "Verwijderen bevestigen",
+    "select": "Selecteer…",
+    "view": "Bekijken",
+    "required": "Verplicht",
+    "explore": "Verkennen",
+    "close": "Sluiten"
+  },
+  "about": {
+    "metadata": {
+      "title": "Over MathSuper",
+      "description": "Ontdek het verhaal achter MathSuper."
+    },
+    "hero": {
+      "title": "Over MathSuper",
+      "subtitle": "Wiskunde toegankelijk en plezierig maken",
+      "badge": "Ons verhaal"
+    },
+    "mission": {
+      "title": "Onze missie",
+      "description": "Complexe concepten opdelen in uitdagingen die je kunt oplossen.",
+      "points": [
+        "Voor iedereen toegankelijk",
+        "Theorie en praktijk verbonden",
+        "Een wereldwijde community"
+      ]
+    },
+    "vision": {
+      "title": "Onze visie",
+      "description": "Om 's werelds toonaangevende interactieve wiskundeplatform te worden."
+    },
+    "values": {
+      "title": "Onze kernwaarden",
+      "items": [
+        {
+          "title": "Uitmuntendheid",
+          "description": "De hoogste kwaliteit in elke opgave."
+        },
+        {
+          "title": "Toegankelijkheid",
+          "description": "Wiskunde voor iedereen, overal."
+        },
+        {
+          "title": "Innovatie",
+          "description": "Nieuwe manieren om leren leuk te maken."
+        },
+        {
+          "title": "Community",
+          "description": "Samen leren."
+        }
+      ]
+    },
+    "stats": {
+      "title": "Onze impact",
+      "subtitle": "Cijfers die onze toewijding weerspiegelen",
+      "items": {
+        "users": "Geregistreerde leerlingen",
+        "problems": "Wiskundeopgaven",
+        "categories": "Wiskundecategorieën",
+        "skills": "Vaardigheden"
+      },
+      "live": "Actuele gegevens van het platform"
+    },
+    "features": {
+      "title": "Wat ons onderscheidt",
+      "subtitle": "Ontworpen met de leerling in gedachten",
+      "items": [
+        {
+          "title": "Adaptief leren",
+          "description": "Opgaven die zich aan jou aanpassen."
+        },
+        {
+          "title": "Gedetailleerde oplossingen",
+          "description": "Uitleg stap voor stap."
+        },
+        {
+          "title": "Met gamification",
+          "description": "Punten en badges."
+        },
+        {
+          "title": "Meertalig",
+          "description": "Ondersteuning voor Arabisch, Engels en Nederlands."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Klaar om te beginnen?",
+      "subtitle": "Verken wiskundecategorieën en leerdoelen, en begin daarna met jouw schoolfase.",
+      "primaryButton": "Schoolfasen bekijken",
+      "secondaryButton": "Doe nu mee"
+    }
+  },
+  "privacy": {
+    "metadata": {
+      "title": "Privacybeleid - MathSuper",
+      "description": "Lees hoe we jouw gegevens beschermen."
+    },
+    "hero": {
+      "title": "Privacybeleid",
+      "subtitle": "Je privacy is belangrijk.",
+      "badge": "Juridisch",
+      "lastUpdated": "Laatst bijgewerkt: mei 2026"
+    },
+    "sections": {
+      "introduction": {
+        "title": "Inleiding",
+        "content": "Wij zetten ons in om je privacy te beschermen."
+      },
+      "information": {
+        "title": "Welke gegevens we verzamelen",
+        "content": "We verzamelen informatie die je aan ons verstrekt:",
+        "items": [
+          "Accountgegevens",
+          "Profielgegevens",
+          "Oplossingen",
+          "Gebruiksgegevens",
+          "Ondersteuningsregistraties"
+        ]
+      },
+      "usage": {
+        "title": "Hoe we jouw gegevens gebruiken",
+        "content": "We gebruiken je informatie om:",
+        "items": [
+          "Diensten leveren",
+          "Ervaring personaliseren",
+          "Platform verbeteren",
+          "Communiceren",
+          "Veiligheid waarborgen"
+        ]
+      },
+      "sharing": {
+        "title": "Delen van gegevens",
+        "content": "We verkopen je informatie niet.",
+        "items": [
+          "Met je toestemming",
+          "Om aan wettelijke verplichtingen te voldoen",
+          "Om rechten te beschermen",
+          "Met dienstverleners"
+        ]
+      },
+      "security": {
+        "title": "Gegevensbeveiliging",
+        "content": "We nemen passende maatregelen om je gegevens te beschermen."
+      },
+      "cookies": {
+        "title": "Cookies en tracking",
+        "content": "We gebruiken cookies om je ervaring te verbeteren."
+      },
+      "rights": {
+        "title": "Je rechten",
+        "content": "Je hebt recht op:",
+        "items": [
+          "Inzage in je gegevens",
+          "Correctie van je gegevens",
+          "Verwijdering van je gegevens",
+          "Bezwaar tegen de verwerking",
+          "Intrekking van je toestemming"
+        ]
+      },
+      "contact": {
+        "title": "Contact",
+        "content": "Vragen? Neem contact met ons op."
+      }
+    }
+  },
+  "contact": {
+    "metadata": {
+      "title": "Contact - MathSuper",
+      "description": "Neem contact op met het team van MathSuper."
+    },
+    "hero": {
+      "title": "Contact",
+      "subtitle": "We horen graag van je.",
+      "badge": "Neem contact op"
+    },
+    "email": {
+      "title": "Mail ons",
+      "description": "Voor algemene vragen",
+      "button": "E-mail verzenden",
+      "address": "support@mathworld.com"
+    },
+    "social": {
+      "title": "Volg ons",
+      "description": "Blijf verbonden"
+    },
+    "response": {
+      "title": "Reactietijd",
+      "description": "We reageren binnen 24-48 uur."
+    }
+  },
+  "solved": {
+    "metadata": {
+      "title": "Opgeloste opgaven - MathSuper",
+      "description": "Bekijk je opgeloste wiskundeopgaven."
+    },
+    "title": "Opgeloste opgaven",
+    "subtitle": "Opgaven die je succesvol hebt opgelost",
+    "stats": {
+      "total": "Totaalaantal opgeloste opgaven"
+    },
+    "empty": {
+      "title": "Nog geen opgeloste opgaven",
+      "description": "Begin met oplossen!",
+      "button": "Opgaven bekijken"
+    }
+  },
+  "favorites": {
+    "metadata": {
+      "title": "Favoriete opgaven - MathSuper",
+      "description": "Jouw favoriete wiskundeopgaven."
+    },
+    "title": "Favoriete opgaven",
+    "subtitle": "Opgaven die je hebt opgeslagen",
+    "stats": {
+      "total": "Totaalaantal favorieten"
+    },
+    "empty": {
+      "title": "Nog geen favorieten",
+      "description": "Sla opgaven op die je leuk vindt!",
+      "button": "Opgaven bekijken"
+    },
+    "remove": "Uit favorieten verwijderen",
+    "addToFavorites": "Toevoegen aan favorieten",
+    "removeFromFavorites": "Uit favorieten verwijderen"
+  },
+  "errors": {
+    "passwordMismatch": "De wachtwoorden komen niet overeen",
+    "problemNotFound": "Opgave niet gevonden"
+  },
+  "errorNotebook": {
+    "learningTool": "Leermiddel",
+    "title": "Foutenboek",
+    "description": "Kijk de opgaven die je onjuist hebt beantwoord nog eens na, probeer ze opnieuw op te lossen en houd je voortgang richting beheersing bij.",
+    "active": "Herhaling nodig",
+    "archived": "Gearchiveerd",
+    "emptyActiveTitle": "Je foutenboek is leeg",
+    "emptyActiveDescription": "Opgaven die je onjuist beantwoordt, verschijnen hier automatisch, zodat je er later mee kunt oefenen.",
+    "emptyArchivedTitle": "Geen gearchiveerde opgaven",
+    "emptyArchivedDescription": "Opgaven die je uit het actieve foutenboek archiveert, verschijnen hier.",
+    "attempts": "Pogingen",
+    "incorrect": "Onjuist",
+    "correct": "Juist",
+    "nextReview": "Volgende herhaling",
+    "noReviewDate": "Geen herhalingsdatum gepland",
+    "practiceNow": "Oefen nu",
+    "archive": "Archiveren",
+    "restore": "Herstellen"
+  }
+}

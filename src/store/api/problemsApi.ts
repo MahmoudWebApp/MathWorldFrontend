@@ -245,7 +245,7 @@ export const problemsApi = createApi({
       keepUnusedDataFor: 25,
       query: ({ Id, locale }) => ({
         url: `/problems/${Id}`,
-        headers: locale ? {'Accept-Language':locale} : undefined,
+        headers: locale ? { 'Accept-Language': locale, 'X-Language': locale } : undefined,
       }),
       providesTags: (_result, _error, params) => [
         { type: 'Problem', id: params.Id },
@@ -348,14 +348,14 @@ export const problemsApi = createApi({
     }),
 
     getProblemHints: builder.query<ProblemHints,{problemId:number;locale:string;scope?:number|null;cycle?:string|null}>({
-      query:({problemId,locale,scope,cycle})=>({url:`/problems/${problemId}/hints`,params:{...(scope==null?{}:{practiceScopeId:scope}),...(cycle==null?{}:{practiceCycleVersion:cycle})},headers:{'Accept-Language':locale}}),
+      query:({problemId,locale,scope,cycle})=>({url:`/problems/${problemId}/hints`,params:{...(scope==null?{}:{practiceScopeId:scope}),...(cycle==null?{}:{practiceCycleVersion:cycle})},headers:{'Accept-Language':locale,'X-Language':locale}}),
       providesTags:(_r,_e,{problemId})=>[{type:'Problem',id:problemId}],
     }),
     revealProblemHint: builder.mutation<ProblemHints,{problemId:number;Level:number;locale:string;scope?:number|null;cycle?:string|null}>({
-      query:({problemId,Level,locale,scope,cycle})=>({url:`/problems/${problemId}/hints`,method:'POST',body:{Level,...(scope==null?{}:{PracticeScopeId:scope}),...(cycle==null?{}:{PracticeCycleVersion:cycle})},headers:{'Accept-Language':locale}}),
+      query:({problemId,Level,locale,scope,cycle})=>({url:`/problems/${problemId}/hints`,method:'POST',body:{Level,...(scope==null?{}:{PracticeScopeId:scope}),...(cycle==null?{}:{PracticeCycleVersion:cycle})},headers:{'Accept-Language':locale,'X-Language':locale}}),
       invalidatesTags:(_r,e,{problemId})=>e?[]:[{type:'Problem',id:problemId}],
     }),
-    exportProblemDocument: builder.mutation<Blob,{problemId:number;language:'ar'|'en';format:'pdf'|'docx'}>({
+    exportProblemDocument: builder.mutation<Blob,{problemId:number;language:'ar'|'en'|'nl';format:'pdf'|'docx'}>({
       query:({problemId,language,format})=>({url:`/problems/${problemId}/export`,params:{language,format},
         responseHandler:async(response:Response)=>response.ok?response.blob():response.json()}),
     }),

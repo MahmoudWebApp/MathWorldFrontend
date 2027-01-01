@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import { BookOpen, ChevronDown } from 'lucide-react';
 import type { CategoryDto } from '@/store/api/categoriesApi';
+import { pickLocaleText, pickLocalizedField } from '@/i18n/text';
 import { useGetPublishedStageSkillsQuery } from '@/store/api/curriculumApi';
 
 /**
@@ -17,7 +18,7 @@ export function PublishedStageSkillsPanel({
   stageId: number;
   categories: CategoryDto[];
 }) {
-  const ar = useLocale() === 'ar';
+  const locale = useLocale();
   const { data, isLoading, isError } = useGetPublishedStageSkillsQuery(stageId, {
     skip: stageId <= 0,
   });
@@ -39,12 +40,15 @@ export function PublishedStageSkillsPanel({
         <BookOpen className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <span className="flex-1">
           <strong className="block text-sm font-extrabold sm:text-base">
-            {ar ? 'المهارات الرياضية المنشورة ضمن هذه المرحلة' : 'Published learning skills in this stage'}
+            {pickLocaleText(locale, 'المهارات الرياضية المنشورة ضمن هذه المرحلة', 'Published learning skills in this stage', 'Gepubliceerde leervaardigheden voor dit niveau')}
           </strong>
           <span className="mt-1 block text-xs leading-6 text-muted-foreground">
-            {ar
-              ? `استكشف ${data.length} مهارات موزعة حسب فئات واضحة، مع استمرار تطوير تغطية المنهج.`
-              : `Explore ${data.length} skills grouped by coherent topics, with more curriculum coverage under development.`}
+            {pickLocaleText(
+              locale,
+              `استكشف ${data.length} مهارات موزعة حسب فئات واضحة، مع استمرار تطوير تغطية المنهج.`,
+              `Explore ${data.length} skills grouped by coherent topics, with more curriculum coverage under development.`,
+              `Ontdek ${data.length} vaardigheden gegroepeerd per onderwerp, terwijl de dekking van het curriculum verder wordt uitgebreid.`
+            )}
           </span>
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -53,31 +57,36 @@ export function PublishedStageSkillsPanel({
         {groups.map(({ category, skills }) => (
           <section key={category.Id} className="rounded-xl border border-border/70 p-3">
             <h3 className="font-semibold">
-              {ar ? category.NameAr : category.NameEn}
+              {pickLocalizedField(locale, { ar: category.NameAr, en: category.NameEn, nl: category.NameNl })}
             </h3>
             <ul className="mt-3 space-y-2">
-              {skills.map(skill => (
+              {skills.map(skill => {
+                const name = pickLocalizedField(locale, { ar: skill.NameAr, en: skill.NameEn, nl: (skill as { NameNl?: string | null }).NameNl });
+                const desc = pickLocalizedField(locale, { ar: skill.DescriptionAr, en: skill.DescriptionEn, nl: (skill as { DescriptionNl?: string | null }).DescriptionNl });
+                return (
                 <li key={skill.StableKey} className="rounded-lg bg-muted/50 px-3 py-2">
                   <div className="text-sm font-medium">
-                    {ar ? skill.NameAr : skill.NameEn}
+                    {name}
                   </div>
-                  {(ar ? skill.DescriptionAr : skill.DescriptionEn)?.trim() &&
-                    (ar ? skill.DescriptionAr : skill.DescriptionEn) !==
-                    (ar ? skill.NameAr : skill.NameEn) && (
+                  {desc.trim() && desc !== name && (
                     <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                      {ar ? skill.DescriptionAr : skill.DescriptionEn}
+                      {desc}
                     </p>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </section>
         ))}
       </div>
       <p className="px-4 pb-4 text-xs leading-5 text-muted-foreground sm:px-5">
-        {ar
-          ? 'هذه أهداف تعليمية وليست شهادات اعتماد أو نسب إتقان؛ نتائج الطالب تُحسب فقط من محاولاته الفعلية.'
-          : 'These are learning objectives, not accreditation or mastery scores. Learner results come only from real attempts.'}
+        {pickLocaleText(
+          locale,
+          'هذه أهداف تعليمية وليست شهادات اعتماد أو نسب إتقان؛ نتائج الطالب تُحسب فقط من محاولاته الفعلية.',
+          'These are learning objectives, not accreditation or mastery scores. Learner results come only from real attempts.',
+          'Dit zijn leerdoelen, geen accreditatie of beheersingsscores. Leerlingresultaten komen uitsluitend uit echte pogingen.'
+        )}
       </p>
     </details>
   );

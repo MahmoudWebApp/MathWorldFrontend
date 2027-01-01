@@ -3,13 +3,15 @@
 import { Link } from '@/i18n/routing';
 import {useEffect,useState} from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import { useGetPublicBrandQuery, publishedSocialLinks, defaultSocialLinks } from '@/store/api/platformBrandApi';
 import { SocialBrandLink } from './SocialBrandLink';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   const t = useTranslations();
-  const ar = useLocale() === 'ar';
+  const locale = useLocale();
+  const ar = locale === 'ar';
   const [hydrated,setHydrated]=useState(false);
   useEffect(()=>setHydrated(true),[]);
   const { data: fetchedBrand } = useGetPublicBrandQuery(undefined, { skip:!hydrated, refetchOnMountOrArgChange: 60 });
@@ -41,12 +43,12 @@ export function Footer() {
       <div className="mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-[5vw]">
         <div className="flex items-center justify-between gap-4 border-b border-border py-3">
           <span className="text-xs font-extrabold text-muted-foreground" dir="ltr">MATHSUPER / ∞</span>
-          <span className="text-xs font-bold text-muted-foreground">{ar?'استمر في الاكتشاف':'KEEP EXPLORING'}</span>
+          <span className="text-xs font-bold text-muted-foreground">{pickLocaleText(locale, 'استمر في الاكتشاف', 'KEEP EXPLORING', 'BLIJF ONTDEKKEN')}</span>
         </div>
         <div className="grid gap-6 py-6 lg:grid-cols-[1.15fr_1fr_.55fr] lg:gap-8 lg:py-8">
           <div className="min-w-0">
             <Link href="/" className="inline-flex items-center" aria-label="MathSuper"><BrandLogo className="w-[190px]"/></Link>
-            <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">{(ar?profile?.DescriptionAr:profile?.DescriptionEn)||t('footer.description')}</p>
+            <p className="mt-4 max-w-md text-sm leading-7 text-muted-foreground">{(locale==='nl'?t('footer.description'):(ar?profile?.DescriptionAr:profile?.DescriptionEn))||t('footer.description')}</p>
             <div className="mt-4 space-y-2 text-sm">
               {profile?.SupportEmail&&<p className="break-all"><a href={`mailto:${profile.SupportEmail}`}>{profile.SupportEmail}</a></p>}
               {profile?.Phone&&<p dir="ltr">{profile.Phone}</p>}

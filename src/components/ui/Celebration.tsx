@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 import { Check, Crown, Volume2, VolumeX } from 'lucide-react';
+import { pickLocaleText } from '@/i18n/text';
 
 type CelebrationKind = 'answer' | 'premium';
 const soundKey = 'mathsuper-celebration-sound';
@@ -68,15 +70,19 @@ export function useCelebrationSound() {
 }
 
 export function CelebrationSoundToggle({ar,enabled,onToggle,disabled=false}:{ar:boolean;enabled:boolean;onToggle:()=>void;disabled?:boolean}) {
+  const locale=useLocale();
+  const effectiveLocale=locale||(ar?'ar':'en');
   const Icon=enabled?Volume2:VolumeX;
   return <button type="button" data-celebration-sound aria-pressed={enabled} disabled={disabled}
     onClick={onToggle} className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-border px-3 text-xs font-bold text-muted-foreground hover:text-primary focus-visible:outline-2 disabled:opacity-50">
-    <Icon className="h-4 w-4" aria-hidden="true"/>{ar?'صوت الاحتفال':'Celebration sound'}
+    <Icon className="h-4 w-4" aria-hidden="true"/>{pickLocaleText(effectiveLocale,'صوت الاحتفال','Celebration sound','Succesgeluid')}
   </button>;
 }
 
 /** Mathematical construction lines and a single finite seal reveal. */
 export function CelebrationSeal({kind,ar}:{kind:CelebrationKind;ar:boolean}) {
+  const locale=useLocale();
+  const effectiveLocale=locale||(ar?'ar':'en');
   const premium=kind==='premium';
   const Icon=premium?Crown:Check;
   return <div data-celebration-seal={kind} aria-hidden="true" className={'mw-celebration-seal '+(premium?'mw-celebration-premium':'mw-celebration-answer')}>
@@ -87,6 +93,6 @@ export function CelebrationSeal({kind,ar}:{kind:CelebrationKind;ar:boolean}) {
       {Array.from({length:28},(_,i)=>{const a=i*2.399963;const r=40+(i%6)*5;const x=140+Math.cos(a)*r,y=75+Math.sin(a)*r;const sides=3+i%4;return <polygon key={i} className="mw-celebration-particle" points={Array.from({length:sides},(_,j)=>{const angle=a+j*2*Math.PI/sides;return (x+Math.cos(angle)*(2+i%3))+','+(y+Math.sin(angle)*(2+i%3));}).join(' ')} stroke={(premium?['#EAB308','#FFE5A3','#B98535']:['#5C24FF','#FF2399','#F5C518'])[i%3]} strokeWidth="1.4" style={{animationDelay:(i%4)*35+'ms'}}/>;})}
     </svg>
     <div className="mw-celebration-emblem"><Icon strokeWidth={1.7} className="h-10 w-10"/></div>
-    <span className="mw-celebration-index" dir={ar?'rtl':'ltr'}>{premium?'MATHSUPER / PREMIUM':ar?'إنجاز / 01':'ACHIEVEMENT / 01'}</span>
+    <span className="mw-celebration-index" dir={ar?'rtl':'ltr'}>{premium?'MATHSUPER / PREMIUM':pickLocaleText(effectiveLocale,'إنجاز / 01','ACHIEVEMENT / 01','PRESTATIE / 01')}</span>
   </div>;
 }

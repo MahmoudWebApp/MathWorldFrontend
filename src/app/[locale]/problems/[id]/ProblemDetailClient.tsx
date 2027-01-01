@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { Link, usePathname, useRouter } from "@/i18n/routing";
+import { pickLocaleText } from "@/i18n/text";
 import { useGetDailyChallengeQuery, useGetNextTrackProblemQuery, useGetTrackSelectionQuery } from "@/store/api/stagesApi";
 import type { AppDispatch, RootState } from "@/store";
 import {
@@ -234,15 +235,15 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         event.preventDefault();
         startNextTransition(() => router.push(nextPracticeUrl));
       }}>
-      {isArabic ? 'المسألة التالية' : 'Next problem'}<DirectionalArrow direction="forward"/>
+      {pickLocaleText(locale, 'المسألة التالية', 'Next problem', 'Volgende opgave')}<DirectionalArrow direction="forward"/>
     </Link>
   ) : (
     <Button type="button" className="min-h-12" disabled={!preparingNext || waitingNext || navigatingNext}
       onClick={() => setRequestedNext(nextKey)}>
       {waitingNext || navigatingNext ? <span role="status" className="flex items-center gap-2">
         <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-        {isArabic ? 'جارٍ تجهيز المسألة التالية…' : 'Preparing the next problem…'}
-      </span> : <>{isArabic ? 'المسألة التالية' : 'Next problem'}<DirectionalArrow direction="forward"/></>}
+        {pickLocaleText(locale, 'جارٍ تجهيز المسألة التالية…', 'Preparing the next problem…', 'Volgende opgave voorbereiden…')}
+      </span> : <>{pickLocaleText(locale, 'المسألة التالية', 'Next problem', 'Volgende opgave')}<DirectionalArrow direction="forward"/></>}
     </Button>
   );
   const trackBackUrl = scopedPractice ? '/dashboard/categories/'+trackId+'/'+trackCategoryId : '/dashboard/categories';
@@ -271,11 +272,12 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   async function downloadProblem(format:'pdf'|'docx'){
     if(exporting||!entitlement?.IsPremium||!isCorrect||retryMode)return;
     const owner=exportOwner.current;
+    const exportLang:'ar'|'en'|'nl' = locale === 'ar' ? 'ar' : locale === 'nl' ? 'nl' : 'en';
     setExportError(false);
     await fileProgress.run(async()=>{
       try{
       if(exportOwner.current!==owner)throw Error('Account changed');
-      const blob=await exportDocument({problemId,language:isArabic?'ar':'en',format}).unwrap();
+      const blob=await exportDocument({problemId,language:exportLang,format}).unwrap();
       if(exportOwner.current!==owner)throw Error('Account changed');
       const mime=format==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
       if(!(blob instanceof Blob)||blob.type.split(';',1)[0].trim().toLowerCase()!==mime||blob.size<100||blob.size>20_000_000)throw new Error('Invalid document');
@@ -287,7 +289,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
       if(!valid)throw new Error('Invalid document signature');
       const url=URL.createObjectURL(blob);
       const anchor=document.createElement('a');
-      anchor.href=url;anchor.download=`MathSuper-question-${problemId}-${isArabic?'ar':'en'}.${format}`;
+      anchor.href=url;anchor.download=`MathSuper-question-${problemId}-${exportLang}.${format}`;
       try{
         document.body.appendChild(anchor);anchor.click();
       }finally{
@@ -632,7 +634,12 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         setSubmissionDone(false);
         setRetryMode(false);
         setActiveTab("question");
-        setSubmitError(isArabic?"تغيّر مسار التدريب. حدّثنا المسألة؛ اختر الإجابة من جديد.":"Your practice scope changed. We refreshed the question; choose your answer again.");
+        setSubmitError(pickLocaleText(
+          locale,
+          "تغيّر مسار التدريب. حدّثنا المسألة؛ اختر الإجابة من جديد.",
+          "Your practice scope changed. We refreshed the question; choose your answer again.",
+          "Je oefentraject is gewijzigd. We hebben de opgave vernieuwd; kies je antwoord opnieuw.",
+        ));
         await refetchProblem();
         return;
       }
@@ -703,7 +710,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
   if (isLoading) {
     return (
       <div className="container mx-auto animate-pulse px-4 py-8 md:px-16 lg:px-24">
-        <p role="status" className="mb-4 text-center">{isArabic ? 'جارٍ تجهيز المسألة…' : 'Preparing the problem…'}</p>
+        <p role="status" className="mb-4 text-center">{pickLocaleText(locale, 'جارٍ تجهيز المسألة…', 'Preparing the problem…', 'Opgave voorbereiden…')}</p>
         <div className="mb-8 h-6 w-48 rounded bg-muted" />
         <div className="mb-4 h-10 w-3/4 rounded bg-muted" />
         <div className="mb-8 flex gap-2">
@@ -751,14 +758,14 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
   const hintPanel=studentProblem&&!isCorrect&&!studentProblem.IsSolved&&entitlement?(
 <section data-problem-hints className="mb-5 space-y-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
-          <h2 className="font-semibold">{isArabic ? 'تلميحات تساعدك على الحل' : 'Hints to help you solve'}</h2>
-          {!entitlement?.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{isArabic?'تلميحات Premium':'Premium hints'}</button></LockedPremiumDialog> : <>
-            {hints?.Available===false&&<p className="text-sm text-muted-foreground">{isArabic?'لا توجد تلميحات لهذه المسألة بعد.':'Hints are not yet available for this problem.'}</p>}
-            {hints?.Hints.map(h=><div key={h.Level} className="rounded-xl border bg-background p-3"><p className="mb-1 text-sm font-semibold">{isArabic?'التلميح':'Hint'} {h.Level}</p><RichText text={h.Text} isArabic={isArabic} className="text-sm leading-relaxed"/></div>)}
-            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" data-reveal-hint disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?(isArabic?'جارٍ التحميل…':'Loading…'):(isArabic?'عرض التلميح':'Reveal hint')+' '+((hints?.RevealedCount??0)+1)}</button>}
-            {hintError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر عرض التلميح. حاول مجدداً.':'Could not reveal hint. Please retry.'}</p>}
+          <h2 className="font-semibold">{pickLocaleText(locale, 'تلميحات تساعدك على الحل', 'Hints to help you solve', 'Hints om je te helpen')}</h2>
+          {!entitlement?.IsPremium ? <LockedPremiumDialog><button type="button" className="flex items-center gap-2 mw-button-standard mw-button-secondary border px-4 py-3 text-sm font-semibold"><Lock className="h-4 w-4"/>{pickLocaleText(locale,'تلميحات Premium','Premium hints','Premium-hints')}</button></LockedPremiumDialog> : <>
+            {hints?.Available===false&&<p className="text-sm text-muted-foreground">{pickLocaleText(locale,'لا توجد تلميحات لهذه المسألة بعد.','Hints are not yet available for this problem.','Er zijn nog geen hints beschikbaar voor deze opgave.')}</p>}
+            {hints?.Hints.map(h=><div key={h.Level} className="rounded-xl border bg-background p-3"><p className="mb-1 text-sm font-semibold">{pickLocaleText(locale,'التلميح','Hint','Hint')} {h.Level}</p><RichText text={h.Text} isArabic={isArabic} className="text-sm leading-relaxed"/></div>)}
+            {hints?.Available!==false&&(hints?.RevealedCount??0)<(hints?.HintCount??2)&&<button type="button" data-reveal-hint disabled={hintBusy||isSubmitting} onClick={()=>void showNextHint()} className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic border border-amber-300 bg-amber-100 px-4 text-sm font-bold text-amber-900 disabled:opacity-50 dark:bg-amber-950 dark:text-amber-200"><Lightbulb className="h-4 w-4"/>{hintBusy?pickLocaleText(locale,'جارٍ التحميل…','Loading…','Laden…'):pickLocaleText(locale,'عرض التلميح','Reveal hint','Hint tonen')+' '+((hints?.RevealedCount??0)+1)}</button>}
+            {hintError&&<p role="alert" className="text-sm text-destructive">{pickLocaleText(locale,'تعذّر عرض التلميح. حاول مجدداً.','Could not reveal hint. Please retry.','Kan de hint niet tonen. Probeer het opnieuw.')}</p>}
           </>}
-          <p className="text-xs text-muted-foreground">{isArabic?'الإجابة وطريقة الحل تظهران بعد الحل الصحيح لجميع الطلاب.':'The answer and solution appear after a correct solve for all learners.'}</p>
+          <p className="text-xs text-muted-foreground">{pickLocaleText(locale,'الإجابة وطريقة الحل تظهران بعد الحل الصحيح لجميع الطلاب.','The answer and solution appear after a correct solve for all learners.','Het antwoord en de uitwerking verschijnen na een goed antwoord voor alle leerlingen.')}</p>
         </section>
   ):null;
   return (
@@ -767,8 +774,8 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
         surface
         className="mb-6"
         items={[
-          { label: learnerWorkspace ? (isArabic ? "الرئيسية" : "Home") : t("nav.home"), href: learnerWorkspace ? "/dashboard" : "/" },
-          ...(inDailyChallenge ? [{label:isArabic?"تحدي اليوم":"Daily challenge",href:"/dashboard/daily-challenge"}] : [{ label: learnerWorkspace ? (isArabic ? "الفئات" : "Topics") : t("nav.stages"), href: learnerWorkspace ? "/dashboard/categories" : "/stages" }]),
+          { label: learnerWorkspace ? pickLocaleText(locale, "الرئيسية", "Home", "Home") : t("nav.home"), href: learnerWorkspace ? "/dashboard" : "/" },
+          ...(inDailyChallenge ? [{label:pickLocaleText(locale,"تحدي اليوم","Daily challenge","Dagelijkse uitdaging"),href:"/dashboard/daily-challenge"}] : [{ label: learnerWorkspace ? pickLocaleText(locale, "الفئات", "Topics", "Onderwerpen") : t("nav.stages"), href: learnerWorkspace ? "/dashboard/categories" : "/stages" }]),
           ...(!inDailyChallenge && stageName && !fromTrack
             ? [
                 {
@@ -786,7 +793,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
               ]
             : []),
           {
-            label: isArabic ? 'المسألة' : 'Problem',
+            label: pickLocaleText(locale, 'المسألة', 'Problem', 'Opgave'),
             truncate: true,
           },
         ]}
@@ -794,7 +801,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
       <div className={learnerWorkspace ? studio.context : "mb-5 flex items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card p-3 sm:p-4"}>
         <div className="min-w-0 flex-1">
-          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{isArabic?'حل المسألة':'Solve the problem'}</h1>
+          <h1 className={learnerWorkspace ? studio.problemTitle : "sr-only"}>{pickLocaleText(locale,'حل المسألة','Solve the problem','Los de opgave op')}</h1>
 
           <div
             className="flex min-w-0 flex-wrap items-center justify-start gap-2"
@@ -903,7 +910,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
 
           {activeTab === "question" && (
             <div className={learnerWorkspace ? studio.questionBody : "p-6"}>
-              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{isArabic ? "مساحة الحل" : "SOLUTION STUDIO"}</span><span>{isArabic?'نص المسألة':'Problem statement'}</span></div>}
+              {learnerWorkspace && <div className={studio.statementRail} aria-hidden="true"><span className={studio.kicker}>{pickLocaleText(locale, "مساحة الحل", "SOLUTION STUDIO", "OPLOSSINGSSTUDIO")}</span><span>{pickLocaleText(locale,'نص المسألة','Problem statement','Opgave')}</span></div>}
               <RichText
                 text={questionText}
                 isArabic={isArabic}
@@ -946,7 +953,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                       </div>
                     )}
                   </div>
-                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined} role={canAnswer ? "radiogroup" : "group"} aria-label={isArabic ? "خيارات الإجابة" : "Answer options"}>
+                  <div className={learnerWorkspace ? studio.optionList : "mb-6 space-y-3"} data-problem-options={learnerWorkspace ? "" : undefined} role={canAnswer ? "radiogroup" : "group"} aria-label={pickLocaleText(locale, "خيارات الإجابة", "Answer options", "Antwoordopties")}>
                     {studentProblem.Options.map((option) => {
                       const optionState = getOptionState(option);
                       const isOptionDisabled = !canAnswer || isSubmitting;
@@ -1008,7 +1015,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   {learnerWorkspace&&canAnswer&&hintPanel}
                   {canAnswer && (
                     <div className={learnerWorkspace ? studio.submitBar : "flex justify-end"}>
-                      {learnerWorkspace && <p className={studio.answerHint}>{early?(isArabic?'اختر الإجابة الصحيحة':'Choose the correct answer'):(isArabic ? "اختر إجابة واحدة ثم أرسلها للتحقق." : "Choose one answer, then submit it for checking.")}</p>}
+                      {learnerWorkspace && <p className={studio.answerHint}>{early?pickLocaleText(locale,'اختر الإجابة الصحيحة','Choose the correct answer','Kies het juiste antwoord'):pickLocaleText(locale, "اختر إجابة واحدة ثم أرسلها للتحقق.", "Choose one answer, then submit it for checking.", "Kies één antwoord en dien het in ter controle.")}</p>}
                       <div className="flex flex-wrap items-center justify-end gap-2">
                       <CelebrationSoundToggle ar={isArabic} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={isSubmitting}/>
                       <Button
@@ -1031,7 +1038,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                             <Send className="h-4 w-4 rtl:rotate-180" />
                             {retryMode
                               ? t("problem.submitTrainingAttempt")
-                              : early?(isArabic?'تحقق من إجابتي':'Check my answer'):t("problem.submit")}
+                              : early?pickLocaleText(locale,'تحقق من إجابتي','Check my answer','Controleer mijn antwoord'):t("problem.submit")}
                           </>
                         )}
                       </Button>
@@ -1040,17 +1047,17 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                   )}
 
                   {showResult && !resultDialog && !celebrate && <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Button variant="outline" onClick={()=>setResultDialog(true)}>{isCorrect?(isArabic?'عرض الحل والنتيجة':'View result and solution'):(isArabic?'التلميحات وإعادة المحاولة':'Hints and retry')}</Button>
+                    <Button variant="outline" onClick={()=>setResultDialog(true)}>{isCorrect?pickLocaleText(locale,'عرض الحل والنتيجة','View result and solution','Resultaat en uitwerking bekijken'):pickLocaleText(locale,'التلميحات وإعادة المحاولة','Hints and retry','Hints en opnieuw proberen')}</Button>
                     {!isCorrect&&canRetry&&<button type="button" className="inline-flex min-h-11 items-center gap-2 mw-button-standard mw-button-semantic bg-amber-100 px-3 font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-200" onClick={handleStartRetry}><RotateCcw className="h-4 w-4"/>{t("problem.tryAgain")}</button>}
                     {!inDailyChallenge&&scopedPractice&&nextAction}
-                    {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
-                    {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?(isArabic?'السؤال التالي':'Next question'):(isArabic?'إنهاء التحدي':'Finish challenge')}</Link>}
+                    {!inDailyChallenge&&scopedPractice&&nextQuery.isError&&<Button variant="outline" onClick={()=>void nextQuery.refetch()}>{pickLocaleText(locale,'إعادة تحميل المسألة التالية','Retry loading the next problem','Volgende opgave opnieuw laden')}</Button>}
+                    {inDailyChallenge&&isCorrect&&<Link href={nextChallengeUrl} className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 font-bold text-primary-foreground">{nextChallengeProblem?pickLocaleText(locale,'السؤال التالي','Next question','Volgende vraag'):pickLocaleText(locale,'إنهاء التحدي','Finish challenge','Uitdaging voltooien')}</Link>}
                   </div>}
-                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'}</p>{(localAnswerResult?.PointsEarned??0)>0&&<p data-celebration-points className="mt-2 text-center font-bold mw-reward"><bdi>+{localAnswerResult?.PointsEarned}</bdi> {isArabic?'نقاط مكتسبة':'points earned'}</p>}</div></div>,document.body)}
+                  {celebrate&&typeof document!=='undefined'&&createPortal(<div aria-hidden="true" data-answer-celebration className="mw-answer-celebration pointer-events-none fixed inset-0 z-[90] grid place-items-center p-4"><div className="mw-answer-celebration-panel"><CelebrationSeal kind="answer" ar={isArabic}/><p className="text-center text-xl font-black">{pickLocaleText(locale,'أحسنت! إجابة صحيحة','Well done! Correct answer','Goed gedaan! Juist antwoord')}</p>{(localAnswerResult?.PointsEarned??0)>0&&<p data-celebration-points className="mt-2 text-center font-bold mw-reward"><bdi>+{localAnswerResult?.PointsEarned}</bdi> {pickLocaleText(locale,'نقاط مكتسبة','points earned','punten verdiend')}</p>}</div></div>,document.body)}
                   {showResult && <Dialog open={resultDialog} onOpenChange={open=>{setResultDialog(open);if(!open){setRequestedNext(null);setCelebrate(false);setHintError(false);}}}>
                     <DialogContent className="w-[calc(100%-1.5rem)] max-w-3xl min-w-0 gap-3 p-4 sm:p-6" onOpenAutoFocus={event=>{event.preventDefault(); const el=document.querySelector<HTMLElement>('[data-answer-dialog-heading]');el?.focus({preventScroll:true});}}>
-                      <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?(isArabic?'أحسنت! إجابة صحيحة':'Well done! Correct answer'):(isArabic?'حاول مرة أخرى':'Try again')}</DialogTitle>
-                      <DialogDescription>{isCorrect?(isArabic?'راجع طريقة الحل ثم تابع التعلم.':'Review the solution and keep learning.'):(isArabic?'اطلب تلميحاً إذا احتجت للمساعدة.':'Request a hint if you need help.')}</DialogDescription>
+                      <DialogTitle tabIndex={-1} data-answer-dialog-heading className={`pe-8 leading-normal ${learnerWorkspace ? studio.resultHeading : ""}`}>{isCorrect?pickLocaleText(locale,'أحسنت! إجابة صحيحة','Well done! Correct answer','Goed gedaan! Juist antwoord'):pickLocaleText(locale,'حاول مرة أخرى','Try again','Probeer het opnieuw')}</DialogTitle>
+                      <DialogDescription>{isCorrect?pickLocaleText(locale,'راجع طريقة الحل ثم تابع التعلم.','Review the solution and keep learning.','Bekijk de uitwerking en ga verder met oefenen.'):pickLocaleText(locale,'اطلب تلميحاً إذا احتجت للمساعدة.','Request a hint if you need help.','Vraag een hint aan als je hulp nodig hebt.')}</DialogDescription>
                     <div
                       role="status"
                       aria-live="polite"
@@ -1081,14 +1088,14 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           {localAnswerResult.PointsEarned > 0 && (
                             <span className="inline-flex items-center gap-1.5 text-sm font-bold mw-reward">
                               <Star className="h-4 w-4 fill-current mw-reward-icon" aria-hidden="true" /><span className="mw-point-value">+{localAnswerResult.PointsEarned}</span>{" "}
-                              {isArabic?'نقاط مكتسبة':'points earned'}
+                              {pickLocaleText(locale,'نقاط مكتسبة','points earned','punten verdiend')}
                             </span>
                           )}
                         </div>
                       )}
 
                       {isCorrect && <div className="mt-3 min-w-0 space-y-2 rounded-xl border bg-card p-3">
-                        <h3 className="font-bold">{isArabic?'السؤال':'Question'}</h3>
+                        <h3 className="font-bold">{pickLocaleText(locale,'السؤال','Question','Opgave')}</h3>
                         <RichText text={questionText} isArabic={isArabic}/>
                         {isAuthenticated && studentProblem && <OriginalProblemVisual value={studentProblem.QuestionVisual} problemId={problemId} scope="question" locale={locale} />}
                         <h3 className="font-bold text-green-700 dark:text-green-300">{t("problem.solution")}</h3>
@@ -1097,13 +1104,13 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                           <RichText text={structuredSolution.Idea} isArabic={isArabic}/><LatexPreview latex={structuredSolution.FormulaLatex} block/>
                           <ol className="list-decimal space-y-2 ps-6">{structuredSolution.Steps.map((step,i)=><li key={i}><RichText text={step} isArabic={isArabic}/></li>)}</ol>
                           {([structuredSolution.Substitution,structuredSolution.Result+' '+structuredSolution.Unit,structuredSolution.Verification,structuredSolution.CommonError]).filter(Boolean).map((part,i)=><RichText key={i} text={part} isArabic={isArabic}/>)}
-                        </div> : <p className="text-sm text-muted-foreground">{isArabic?'الحل التفصيلي غير متوفر.':'Detailed solution unavailable.'}</p>}
+                        </div> : <p className="text-sm text-muted-foreground">{pickLocaleText(locale,'الحل التفصيلي غير متوفر.','Detailed solution unavailable.','Uitgebreide uitwerking niet beschikbaar.')}</p>}
                         {youtubeUrl && <YoutubeEmbed url={youtubeUrl}/>}
                         {entitlement?.IsPremium && <div className="space-y-2 border-t pt-4">
-                          <p className="text-sm font-bold">{isArabic?'تحميل السؤال والحل':'Download question and solution'}</p>
+                          <p className="text-sm font-bold">{pickLocaleText(locale,'تحميل السؤال والحل','Download question and solution','Opgave en uitwerking downloaden')}</p>
                           <div className="grid grid-cols-2 gap-2"><button type="button" className="flex min-h-12 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#B91C1C] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#991B1B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('pdf')}><FileDown className="h-5 w-5"/>PDF</button><button type="button" className="flex min-h-12 items-center justify-center gap-2 mw-button-standard mw-button-semantic bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:opacity-50" disabled={exporting} onClick={()=>void downloadProblem('docx')}><FileText className="h-5 w-5"/>Word</button></div>
-                          {exporting&&<p role="status" className="text-sm text-muted-foreground">{isArabic?'جاري تجهيز الملف…':'Preparing document…'}</p>}
-                          {exportError&&<p role="alert" className="text-sm text-destructive">{isArabic?'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.':'Could not prepare the document. Check your access and connection, then retry.'}</p>}
+                          {exporting&&<p role="status" className="text-sm text-muted-foreground">{pickLocaleText(locale,'جاري تجهيز الملف…','Preparing document…','Document voorbereiden…')}</p>}
+                          {exportError&&<p role="alert" className="text-sm text-destructive">{pickLocaleText(locale,'تعذّر تجهيز الملف. تأكد من الاشتراك والاتصال وحاول مجدداً.','Could not prepare the document. Check your access and connection, then retry.','Kan het document niet voorbereiden. Controleer je toegang en verbinding en probeer het opnieuw.')}</p>}
                         </div>}
                       </div>}
                       {!isCorrect&&hintPanel}
@@ -1112,37 +1119,49 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold text-primary">
-                              {isArabic ? 'تحدي اليوم · السؤال ' + (challengeIndex + 1) + ' من ' + dailyChallenge?.Total
-                                : 'Daily challenge · Question ' + (challengeIndex + 1) + ' of ' + dailyChallenge?.Total}
+                              {pickLocaleText(
+                                locale,
+                                'تحدي اليوم · السؤال ' + (challengeIndex + 1) + ' من ' + dailyChallenge?.Total,
+                                'Daily challenge · Question ' + (challengeIndex + 1) + ' of ' + dailyChallenge?.Total,
+                                'Dagelijkse uitdaging · Vraag ' + (challengeIndex + 1) + ' van ' + dailyChallenge?.Total,
+                              )}
                             </p>
                             {localAnswerResult?.IsCorrect && (
                               <p role="status" className="mt-1 text-xs text-muted-foreground">
                                 {pauseChallengeAdvance
-                                  ? (isArabic ? 'تم إيقاف الانتقال التلقائي حتى تنتهي من قراءة طريقة الحل.'
-                                    : 'Automatic advance paused while you review the solution.')
-                                  : (isArabic ? 'الانتقال التلقائي بعد 8 ثوانٍ من إغلاق نافذة الحل.'
-                                    : 'Automatic advance 8 seconds after closing the solution dialog.')}
+                                  ? pickLocaleText(
+                                      locale,
+                                      'تم إيقاف الانتقال التلقائي حتى تنتهي من قراءة طريقة الحل.',
+                                      'Automatic advance paused while you review the solution.',
+                                      'Automatisch doorgaan is gepauzeerd terwijl je de uitwerking bekijkt.',
+                                    )
+                                  : pickLocaleText(
+                                      locale,
+                                      'الانتقال التلقائي بعد 8 ثوانٍ من إغلاق نافذة الحل.',
+                                      'Automatic advance 8 seconds after closing the solution dialog.',
+                                      'Gaat automatisch door 8 seconden na het sluiten van het uitwerkingsvenster.',
+                                    )}
                               </p>
                             )}
                           </div>
                           {localAnswerResult?.IsCorrect && !pauseChallengeAdvance &&
                             <button type="button" onClick={() => setPauseChallengeAdvance(true)}
                               className="min-h-10 rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold">
-                              {isArabic ? 'أحتاج وقتاً للحل' : 'Give me time to review'}
+                              {pickLocaleText(locale, 'أحتاج وقتاً للحل', 'Give me time to review', 'Geef me tijd om te lezen')}
                             </button>}
                           {isCorrect && <Link href={nextChallengeUrl}
                             className="inline-flex min-h-10 items-center gap-1 mw-button-primary mw-button-standard px-4 py-2 text-sm font-bold text-primary-foreground">
                             {nextChallengeProblem
-                              ? (isArabic ? 'السؤال التالي' : 'Next question')
-                              : (isArabic ? 'إنهاء التحدي' : 'Finish challenge')}
+                              ? pickLocaleText(locale, 'السؤال التالي', 'Next question', 'Volgende vraag')
+                              : pickLocaleText(locale, 'إنهاء التحدي', 'Finish challenge', 'Uitdaging voltooien')}
                             <DirectionalArrow direction="forward" className="h-4 w-4" />
                           </Link>}
                         </div>
                       )}
                       {!inDailyChallenge && scopedPractice && !retryMode && <div className="mt-4">
-                        {nextQuery.isError && <Button className="mb-2 w-full" variant="outline" onClick={()=>void nextQuery.refetch()}>{isArabic?'إعادة تحميل المسألة التالية':'Retry loading the next problem'}</Button>}
+                        {nextQuery.isError && <Button className="mb-2 w-full" variant="outline" onClick={()=>void nextQuery.refetch()}>{pickLocaleText(locale,'إعادة تحميل المسألة التالية','Retry loading the next problem','Volgende opgave opnieuw laden')}</Button>}
                         {nextAction}
-                        {!nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext===false && <p role="status" className="mt-2 text-sm text-muted-foreground">{isArabic?'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.':'No other available unsolved problems in this topic.'}</p>}
+                        {!nextQuery.isFetching && !nextQuery.isError && nextQuery.currentData?.HasNext===false && <p role="status" className="mt-2 text-sm text-muted-foreground">{pickLocaleText(locale,'لا توجد مسائل أخرى غير محلولة ومتاحة في هذه الفئة.','No other available unsolved problems in this topic.','Geen andere onopgeloste opgaven beschikbaar in dit onderwerp.')}</p>}
                       </div>}
                       {!learnerWorkspace && (<Link
                         href={inDailyChallenge ? '/dashboard/daily-challenge' : fromTrack ? trackBackUrl : categoryId != null
@@ -1153,7 +1172,7 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
                         className="mt-5 inline-flex items-center gap-2 mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
                       >
                         <DirectionalArrow direction="back" />
-                        {inDailyChallenge ? (isArabic ? 'العودة للتحدي' : 'Back to challenge') :
+                        {inDailyChallenge ? pickLocaleText(locale, 'العودة للتحدي', 'Back to challenge', 'Terug naar uitdaging') :
                           t("problem.backToProblems")}
                       </Link>)}
 
@@ -1239,9 +1258,9 @@ function ProblemPageContent({query,viewerKey}:{query:ReturnType<typeof useGetPro
               {t("problem.solution")}
             </h3>
             {solutionText ? <RichText text={solutionText} isArabic={isArabic} /> : structuredSolution ? <div className="space-y-4">
-              <section><h4 className="font-bold">{isArabic?'الفكرة والقانون':'Idea and formula'}</h4><RichText text={structuredSolution.Idea} isArabic={isArabic}/><LatexPreview latex={structuredSolution.FormulaLatex} block/></section>
-              <section><h4 className="font-bold">{isArabic?'خطوات الحل':'Solution steps'}</h4><ol className="list-decimal space-y-2 ps-6">{structuredSolution.Steps.map((step,i)=><li key={i}><RichText text={step} isArabic={isArabic}/></li>)}</ol></section>
-              {([[isArabic?'التعويض':'Substitution',structuredSolution.Substitution],[isArabic?'النتيجة والوحدة':'Result and unit',structuredSolution.Result+' '+structuredSolution.Unit],[isArabic?'التحقق':'Verification',structuredSolution.Verification],[isArabic?'الخطأ الشائع':'Common error',structuredSolution.CommonError]] as const).map(([label,value])=><section key={label}><h4 className="font-bold">{label}</h4><RichText text={value} isArabic={isArabic}/></section>)}
+              <section><h4 className="font-bold">{pickLocaleText(locale,'الفكرة والقانون','Idea and formula','Idee en formule')}</h4><RichText text={structuredSolution.Idea} isArabic={isArabic}/><LatexPreview latex={structuredSolution.FormulaLatex} block/></section>
+              <section><h4 className="font-bold">{pickLocaleText(locale,'خطوات الحل','Solution steps','Oplossingsstappen')}</h4><ol className="list-decimal space-y-2 ps-6">{structuredSolution.Steps.map((step,i)=><li key={i}><RichText text={step} isArabic={isArabic}/></li>)}</ol></section>
+              {([[pickLocaleText(locale,'التعويض','Substitution','Substitutie'),structuredSolution.Substitution],[pickLocaleText(locale,'النتيجة والوحدة','Result and unit','Resultaat en eenheid'),structuredSolution.Result+' '+structuredSolution.Unit],[pickLocaleText(locale,'التحقق','Verification','Controle'),structuredSolution.Verification],[pickLocaleText(locale,'الخطأ الشائع','Common error','Veelgemaakte fout'),structuredSolution.CommonError]] as const).map(([label,value])=><section key={label}><h4 className="font-bold">{label}</h4><RichText text={value} isArabic={isArabic}/></section>)}
             </div>:null}
           </div>
         )}

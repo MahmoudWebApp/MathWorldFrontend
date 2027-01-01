@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useLocale } from 'next-intl';
 import { useDispatch } from 'react-redux';
 import type { AppDispatch } from '@/store';
 import { notificationsApi } from '@/store/api/notificationsApi';
@@ -14,6 +15,7 @@ import { API_BASE_URL } from '@/store/api/baseQuery';
  */
 export function NotificationRealtimeSync({ token }: { token: string }) {
   const dispatch = useDispatch<AppDispatch>();
+  const locale = useLocale();
 
   useEffect(() => {
     let stopped = false;
@@ -41,6 +43,8 @@ export function NotificationRealtimeSync({ token }: { token: string }) {
           headers: {
             Authorization: `Bearer ${token}`,
             Accept: 'text/event-stream',
+            'Accept-Language': locale,
+            'X-Language': locale,
           },
           cache: 'no-store',
           redirect: 'error', // Never forward bearer tokens to redirected origins.
@@ -111,7 +115,7 @@ export function NotificationRealtimeSync({ token }: { token: string }) {
       controller?.abort();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [dispatch, token]);
+  }, [dispatch, token, locale]);
 
   return null;
 }

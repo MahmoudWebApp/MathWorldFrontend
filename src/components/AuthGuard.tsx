@@ -2,13 +2,14 @@
 import {useEffect} from 'react';
 import {useSelector} from 'react-redux';
 import {useLocale} from 'next-intl';
+import {pickLocaleText} from '@/i18n/text';
 import {usePathname,useRouter} from '@/i18n/routing';
 import type {RootState} from '@/store';
 import {useGetStudentOnboardingQuery} from '@/store/api/usersApi';
 import {MathWorldLoading} from '@/components/ui/MathWorldLoading';
 import {StudentCategoryLoading} from '@/components/dashboard/StudentCategoryLoading';
 export function AuthGuard({children}:{children:React.ReactNode}){
- const path=usePathname(),router=useRouter(),ar=useLocale()==='ar';
+ const path=usePathname(),router=useRouter(),locale=useLocale(),ar=locale==='ar';
  const {user,isLoading,isAuthenticated,sessionUnavailable}=useSelector((s:RootState)=>s.auth);
  const admin=path==='/admin'||path.startsWith('/admin/');
  const supervisor=path==='/supervisor'||path.startsWith('/supervisor/');
@@ -24,8 +25,8 @@ export function AuthGuard({children}:{children:React.ReactNode}){
  const target=privateRoute&&!allowed?(!isAuthenticated?'/login':home):requiresSetup&&onboarding.data?'/learning-stage':null;
  useEffect(()=>{if(!isLoading&&!sessionUnavailable&&target)router.replace(target);},[isLoading,sessionUnavailable,target,router]);
  if(!privateRoute)return <>{children}</>;
- if(sessionUnavailable)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من الجلسة.':'Unable to verify session.'}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>window.dispatchEvent(new Event('mathworld:retry-auth'))}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
- if(requiresSetup&&onboarding.isError&&!onboarding.data)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{ar?'تعذّر التحقق من إعداد الحساب.':'Could not check account setup.'}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>void onboarding.refetch()}>{ar?'إعادة المحاولة':'Retry'}</button></div>;
+ if(sessionUnavailable)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{pickLocaleText(locale,'تعذّر التحقق من الجلسة.','Unable to verify session.','Kan sessie niet verifiëren.')}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>window.dispatchEvent(new Event('mathworld:retry-auth'))}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></div>;
+ if(requiresSetup&&onboarding.isError&&!onboarding.data)return <div className="mx-auto max-w-lg p-8 text-center"><p role="alert">{pickLocaleText(locale,'تعذّر التحقق من إعداد الحساب.','Could not check account setup.','Kan accountinstellingen niet controleren.')}</p><button className="mw-button-standard mw-button-primary mt-4 px-4 py-2 text-white" onClick={()=>void onboarding.refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></div>;
  if(isLoading||!allowed||requiresSetup)return path==='/dashboard/categories'?<StudentCategoryLoading ar={ar}/>:<div className="p-8"><MathWorldLoading compact/></div>;
  return <>{children}</>;
 }

@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ArrowUpLeft } from "lucide-react";
 import { Link } from "@/i18n/routing";
+import { pickLocaleText } from "@/i18n/text";
 import type { RootState } from "@/store";
 import styles from "./MathematicalArchitecture.module.css";
 
@@ -29,7 +30,7 @@ function point(u: number, v: number, angle: number): Point {
 }
 const xy = (p: Point) => p.x.toFixed(2) + "," + p.y.toFixed(2);
 
-function MathematicalField({ ar }: { ar: boolean }) {
+function MathematicalField({ locale }: { locale: string }) {
   const [angle, setAngle] = useState(24);
   const id = useId();
   const scene = useMemo(() => {
@@ -59,11 +60,11 @@ function MathematicalField({ ar }: { ar: boolean }) {
   return (
     <figure className={styles.field} data-math-architecture-field>
       <div className={styles.fieldHeader}>
-        <span><i aria-hidden="true" /> {ar ? "مختبر الشكل" : "FORM LAB"}</span>
+        <span><i aria-hidden="true" /> {pickLocaleText(locale, "مختبر الشكل", "FORM LAB", "VORMLAB")}</span>
         <span dir="ltr">M / 01</span>
       </div>
       <svg className={styles.surface} viewBox="0 0 640 480" role="img"
-        aria-label={ar ? "إسقاط ثلاثي الأبعاد لشريط موبيوس، يتغير حسب زاوية الدوران" : "Three-dimensional projection of a Möbius strip, controlled by rotation"}>
+        aria-label={pickLocaleText(locale, "إسقاط ثلاثي الأبعاد لشريط موبيوس، يتغير حسب زاوية الدوران", "Three-dimensional projection of a Möbius strip, controlled by rotation", "Driedimensionale projectie van een Möbiusband, bestuurbaar met de draaihoek")}>
         <defs>
           <pattern id={id + "-grid"} width="32" height="32" patternUnits="userSpaceOnUse">
             <path d="M32 0H0V32" fill="none" stroke="currentColor" strokeOpacity=".075" strokeWidth="1"/>
@@ -92,10 +93,10 @@ function MathematicalField({ ar }: { ar: boolean }) {
         </g>
       </svg>
       <figcaption className={styles.fieldCaption}>
-        <div><strong>{ar ? "شريط موبيوس" : "Möbius strip"}</strong>
+        <div><strong>{pickLocaleText(locale, "شريط موبيوس", "Möbius strip", "Möbiusband")}</strong>
           <span dir="ltr">u ∈ [0, 2π] · χ = 0</span></div>
         <div className={styles.control}>
-          <label htmlFor={id} >{ar ? "زاوية الدوران" : "Rotation"} <output htmlFor={id} dir="ltr">{angle}°</output></label>
+          <label htmlFor={id} >{pickLocaleText(locale, "زاوية الدوران", "Rotation", "Draaihoek")} <output htmlFor={id} dir="ltr">{angle}°</output></label>
           <input id={id} type="range" min="0" max="360" step="1" value={angle}
             onChange={event => setAngle(Number(event.currentTarget.value))} dir="ltr"
             data-architecture-rotation/>
@@ -107,7 +108,8 @@ function MathematicalField({ ar }: { ar: boolean }) {
 
 export function HeroSection() {
   const t = useTranslations();
-  const ar = useLocale() === "ar";
+  const locale = useLocale();
+  const ar = locale === "ar";
   const { user, token } = useSelector((state: RootState) => state.auth);
   const isAuthenticated = Boolean(user && token);
   const reduced = useReducedMotion();
@@ -117,7 +119,7 @@ export function HeroSection() {
   return (
     <section className={styles.hero} data-architecture-hero>
       <div className={styles.plate}>
-        <div className={styles.index} aria-hidden="true"><span dir="ltr">01 / ∞</span><span>{ar ? "عالم من الاحتمالات" : "A WORLD OF POSSIBILITIES"}</span></div>
+        <div className={styles.index} aria-hidden="true"><span dir="ltr">01 / ∞</span><span>{pickLocaleText(locale, "عالم من الاحتمالات", "A WORLD OF POSSIBILITIES", "EEN WERELD VOL MOGELIJKHEDEN")}</span></div>
         <div className={styles.heroGrid}>
           <motion.div className={styles.editorial} initial={{ opacity: .94, y: 12 }}
             animate={{ y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : .46, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -130,14 +132,14 @@ export function HeroSection() {
                 <span className={styles.actionIcon} data-hero-action-icon aria-hidden="true"><Arrow aria-hidden="true" /></span>
               </Link>
               <Link className={`${styles.secondaryAction} mw-button-secondary mw-button-standard mw-hero-action`} href={isAuthenticated && user?.Role === "Student" ? "/dashboard/categories" : isAuthenticated ? "/admin" : "/login"}>
-                {isAuthenticated ? t("nav.dashboard") : (ar ? "انضم لنا" : "Join us")}
+                {isAuthenticated ? t("nav.dashboard") : pickLocaleText(locale, "انضم لنا", "Join us", "Doe mee")}
                 <Arrow size={19} aria-hidden="true"/>
               </Link>
             </div>
           </motion.div>
-          <MathematicalField ar={ar}/>
+          <MathematicalField locale={locale}/>
         </div>
-        <div className={styles.bottomRule} aria-hidden="true"><span dir="ltr">MATHSUPER / 01</span><span>{ar ? "فكّر · استكشف · تعلّم" : "THINK / EXPLORE / LEARN"}</span></div>
+        <div className={styles.bottomRule} aria-hidden="true"><span dir="ltr">MATHSUPER / 01</span><span>{pickLocaleText(locale, "فكّر · استكشف · تعلّم", "THINK / EXPLORE / LEARN", "DENK / ONTDEK / LEER")}</span></div>
       </div>
     </section>
   );

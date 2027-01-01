@@ -25,6 +25,12 @@ const compiledCategories = ts.transpileModule(categories, {
 }).outputText;
 const requireLocal = createRequire(import.meta.url);
 const stubComponent = name => ({ children, trackId }) => createElement('div', { 'data-stub': name, 'data-track-id': trackId }, children);
+const textExports = {};
+const compiledText = ts.transpileModule(read('src/i18n/text.ts'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+}).outputText;
+runInNewContext(compiledText, { exports: textExports, require: requireLocal });
+
 function renderCategories({ stage = { data: { StageId: 3 } }, selection = { currentData: { Enabled: true, StageId: 3, TrackId: 11 } }, catalog = {}, locale = 'ar' } = {}) {
   const calls = {};
   const refetch = () => Promise.resolve();
@@ -33,6 +39,7 @@ function renderCategories({ stage = { data: { StageId: 3 } }, selection = { curr
     'react': { useState },
     'react/jsx-runtime': requireLocal('react/jsx-runtime'),
     'next-intl': { useLocale: () => locale },
+    '@/i18n/text': textExports,
     '@/components/curriculum/TopicAtlas.module.css': {},
     '@/store/api/stagesApi': {
       useGetTrackSelectionQuery: () => query(selection),

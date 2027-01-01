@@ -7,6 +7,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useSpring } from 'framer
 
 import { useGetStatsQuery } from '@/store/api/statsApi';
 import { AccentHeadingText } from '@/components/ui/AccentHeadingText';
+import { pickLocaleText } from '@/i18n/text';
 import architectureStyles from '@/components/home/MathematicalArchitecture.module.css';
 
 function PhysicsCounter({ value, locale }: { value: number; locale: string }) {
@@ -130,8 +131,8 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
         </div>
         <div className={architectureStyles.metricValues} aria-live="polite">
           {isError ? <div role="alert" className={architectureStyles.metricFallback}>
-            <p>{locale==='ar'?'تعذّر تحميل إحصائيات المنصة حالياً. جرّب مرة ثانية.':'Platform statistics are temporarily unavailable. Please retry.'}</p>
-            <button type="button" onClick={()=>void refetch()}>{locale==='ar'?'إعادة المحاولة':'Try again'}</button>
+            <p>{pickLocaleText(locale,'تعذّر تحميل إحصائيات المنصة حالياً. جرّب مرة ثانية.','Platform statistics are temporarily unavailable. Please retry.','De platformstatistieken zijn tijdelijk niet beschikbaar. Probeer het opnieuw.')}</p>
+            <button type="button" onClick={()=>void refetch()}>{pickLocaleText(locale,'إعادة المحاولة','Try again','Opnieuw proberen')}</button>
           </div> : stats.map(stat=><div key={stat.labelKey} className={architectureStyles.metricCell}>
             <span>{t(stat.labelKey)}</span>
             <strong dir="ltr">{!isLoading&&typeof stat.value==='number'?`${new Intl.NumberFormat(locale).format(stat.value)}+`:'—'}</strong>
@@ -190,18 +191,19 @@ export function StatsSection({ architecture=true }: { architecture?: boolean }) 
               {isError ? (
                 <div role="alert" className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-white/25 bg-white/10 p-5 text-center text-white">
                   <p className="text-sm font-semibold sm:text-base">
-                    {locale === 'ar'
-                      ? 'تعذّر تحميل إحصائيات المنصة حالياً. جرّب مرة ثانية.'
-                      : 'Platform statistics are temporarily unavailable. Please retry.'}
+                    {pickLocaleText(locale,
+                      'تعذّر تحميل إحصائيات المنصة حالياً. جرّب مرة ثانية.',
+                      'Platform statistics are temporarily unavailable. Please retry.',
+                      'De platformstatistieken zijn tijdelijk niet beschikbaar. Probeer het opnieuw.')}
                   </p>
                   <button type="button" onClick={() => void refetch()}
                     className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-4 py-2 text-sm font-bold transition hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <RefreshCw aria-hidden="true" className="h-4 w-4" />
-                    {locale === 'ar' ? 'إعادة المحاولة' : 'Try again'}
+                    {pickLocaleText(locale, 'إعادة المحاولة', 'Try again', 'Opnieuw proberen')}
                   </button>
                 </div>
               ) : isLoading ? (
-                <div role="status" aria-label={locale === 'ar' ? 'جارٍ تحميل الإحصائيات' : 'Loading statistics'}
+                <div role="status" aria-label={pickLocaleText(locale, 'جارٍ تحميل الإحصائيات', 'Loading statistics', 'Statistieken laden')}
                   className="grid grid-cols-1 gap-3 min-[355px]:grid-cols-2 sm:gap-4">
                   {[0, 1, 2, 3].map(index =>
                     <div key={index} className="h-40 animate-pulse rounded-2xl border border-white/15 bg-white/10 sm:h-48" />)}

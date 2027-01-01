@@ -1,15 +1,17 @@
 import { defineRouting } from 'next-intl/routing';
 import { createNavigation } from 'next-intl/navigation';
 
+import { appLocales, isSupportedLocale, type AppLocale } from './localePolicy';
+
 export const routing = defineRouting({
-  locales: ['ar', 'en'],
+  locales: appLocales,
   defaultLocale: 'ar',
 });
 
-export type AppLocale = (typeof routing.locales)[number];
+export type { AppLocale } from './localePolicy';
 
 export function isAppLocale(value: string): value is AppLocale {
-  return routing.locales.some((locale) => locale === value);
+  return isSupportedLocale(value);
 }
 
 export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);

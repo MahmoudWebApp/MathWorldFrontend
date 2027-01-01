@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import Script from 'next/script';
+import { pickLocaleText } from '@/i18n/text';
 
 export const captchaSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || '';
 export type CaptchaAction = 'login'|'register'|'forgot-password'|'reset-password';
@@ -35,7 +36,7 @@ export function AuthCaptcha({action,locale,onToken,revision}:{action:CaptchaActi
     setFailed(false);onToken('');
     const clear=()=>{if(active)onToken('');};
     try {
-      id=api.render(container.current,{sitekey:captchaSiteKey,action,language:locale==='ar'?'ar':'en',size:'flexible',theme:'auto',
+      id=api.render(container.current,{sitekey:captchaSiteKey,action,language:locale==='ar'?'ar':locale==='nl'?'nl':'en',size:'flexible',theme:'auto',
         callback:(value:string)=>{if(active){setFailed(false);onToken(value);}},
         'expired-callback':clear,'timeout-callback':clear,
         'error-callback':()=>{if(active){clear();setFailed(true);}},
@@ -48,8 +49,8 @@ export function AuthCaptcha({action,locale,onToken,revision}:{action:CaptchaActi
   return <div className="space-y-2">
     <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive"
       onReady={()=>setLoaded(true)} onError={()=>{onToken('');setFailed(true);}}/>
-    <div ref={container} aria-label={locale==='ar'?'التحقق من المستخدم':'Human verification'}/>
-    {failed&&<p role="alert" className="text-sm text-destructive">{locale==='ar'?'تعذّر التحقق.':'Verification unavailable.'}{' '}
-      <button type="button" className="underline" onClick={()=>{if(loaded)setRetry(n=>n+1);else window.location.reload();}}>{locale==='ar'?'إعادة المحاولة':'Retry'}</button></p>}
+    <div ref={container} aria-label={pickLocaleText(locale,'التحقق من المستخدم','Human verification','Menselijke verificatie')}/>
+    {failed&&<p role="alert" className="text-sm text-destructive">{pickLocaleText(locale,'تعذّر التحقق.','Verification unavailable.','Verificatie niet beschikbaar.')}{' '}
+      <button type="button" className="underline" onClick={()=>{if(loaded)setRetry(n=>n+1);else window.location.reload();}}>{pickLocaleText(locale,'إعادة المحاولة','Retry','Opnieuw proberen')}</button></p>}
   </div>;
 }

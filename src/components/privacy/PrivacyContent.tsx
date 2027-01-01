@@ -39,7 +39,7 @@ export function PrivacyContent() {
                   {sectionKey === 'contact' && (
                     <a href={`/${locale}/contact`} className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
                       <Mail aria-hidden="true" className="h-4 w-4" />
-                      {locale === 'ar' ? 'صفحة التواصل الرسمية' : 'Official contact page'}
+                      {locale === 'nl' ? 'Officiële contactpagina' : locale === 'ar' ? 'صفحة التواصل الرسمية' : 'Official contact page'}
                     </a>
                   )}
                 </div>

@@ -25,10 +25,11 @@ export function Breadcrumbs({
   className,
   surface = false,
 }: BreadcrumbsProps) {
-  const ar=useLocale()==="ar";
+  const locale=useLocale();
+  const ar=locale==="ar";
   return (
     <nav
-      aria-label={ar?"مسار التنقل":"Breadcrumb"}
+      aria-label={locale==="nl"?"Broodkruimelpad":ar?"مسار التنقل":"Breadcrumb"}
       className={cn(
         "min-w-0 text-xs font-medium text-muted-foreground sm:text-sm",
         surface &&

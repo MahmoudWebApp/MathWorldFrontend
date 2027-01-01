@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useGetTrackSelectionQuery } from '@/store/api/stagesApi';
 import { Pagination } from '@/components/ui/Pagination';
 import { useLocale, useTranslations } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import {
   BookOpen,
   CheckCircle2,
@@ -79,14 +80,14 @@ export default function ErrorNotebookPage() {
         <span className="flex items-center gap-2 font-semibold"><CircleAlert className="h-5 w-5"/>{t('errorNotebook.active')} <Badge variant="secondary">{activeCount??'—'}</Badge></span>
         <button type="button" aria-pressed={dueOnly} onClick={() => {setDueOnly(value => !value);setPage(1);}}
           className={`min-h-10 rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${dueOnly ? 'border-primary bg-primary/10 text-primary' : 'bg-background hover:bg-muted/50'}`}>
-          {isArabic ? `المراجعة المستحقة (${dueCount??'—'})` : `Due for review (${dueCount??'—'})`}
+          {pickLocaleText(locale, `المراجعة المستحقة (${dueCount??'—'})`, `Due for review (${dueCount??'—'})`, `Klaar voor herhaling (${dueCount??'—'})`)}
         </button>
         {filtersActive && <button type="button" onClick={() => {setDueOnly(false);setPage(1);}}
           className="min-h-10 rounded-lg px-3 text-sm font-semibold text-primary underline">
-          {isArabic ? 'إلغاء التصفية' : 'Clear filters'}
+          {pickLocaleText(locale, 'إلغاء التصفية', 'Clear filters', 'Filters wissen')}
         </button>}
       </div>
-      {selected.isError&&selected.currentData&&<p role="alert" className="mb-4 text-sm text-destructive">{isArabic?'تعذّر تحديث القائمة.':'Could not refresh the list.'} <button className="underline" onClick={()=>void selected.refetch()}>{t('common.retry')}</button></p>}
+      {selected.isError&&selected.currentData&&<p role="alert" className="mb-4 text-sm text-destructive">{pickLocaleText(locale,'تعذّر تحديث القائمة.','Could not refresh the list.','Kan de lijst niet vernieuwen.')} <button className="underline" onClick={()=>void selected.refetch()}>{t('common.retry')}</button></p>}
 
       {isLoading || stageLoading || (stageId>0&&!scopeReady&&!selection.isError) ? (
         <MathWorldSkeleton kind="notebook" count={5}/>
@@ -104,18 +105,18 @@ export default function ErrorNotebookPage() {
         <section className={design.empty}>
             <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-500" />
             <h2 className="mb-2 text-xl font-semibold">
-              {filtersActive ? (isArabic ? 'لا توجد مسائل مطابقة للتصفية' : 'No matching problems') : t('errorNotebook.emptyActiveTitle')}
+              {filtersActive ? pickLocaleText(locale, 'لا توجد مسائل مطابقة للتصفية', 'No matching problems', 'Geen overeenkomende opgaven') : t('errorNotebook.emptyActiveTitle')}
             </h2>
             <p className="mx-auto mb-5 max-w-lg text-muted-foreground">
-              {filtersActive ? (isArabic ? 'ألغِ تصفية المراجعة المستحقة لعرض بقية أخطاء مرحلتك.' : 'Clear the due-review filter to see the other problems in your stage.') : t('errorNotebook.emptyActiveDescription')}
+              {filtersActive ? pickLocaleText(locale, 'ألغِ تصفية المراجعة المستحقة لعرض بقية أخطاء مرحلتك.', 'Clear the due-review filter to see the other problems in your stage.', 'Wis het herhalingsfilter om de overige opgaven van je niveau te zien.') : t('errorNotebook.emptyActiveDescription')}
             </p>
             {filtersActive ? (
               <Button variant="outline" onClick={() => {setDueOnly(false);setPage(1);}}>
-                {isArabic ? 'عرض كل المسائل' : 'Show all problems'}
+                {pickLocaleText(locale, 'عرض كل المسائل', 'Show all problems', 'Alle opgaven tonen')}
               </Button>
             ) : (
               <Button asChild>
-                <Link href="/dashboard/categories">{locale === 'ar' ? 'استكشف الفئات' : 'Explore categories'}</Link>
+                <Link href="/dashboard/categories">{pickLocaleText(locale, 'استكشف الفئات', 'Explore categories', 'Onderwerpen verkennen')}</Link>
               </Button>
             )}
         </section>

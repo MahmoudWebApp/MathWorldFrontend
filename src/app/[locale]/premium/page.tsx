@@ -10,6 +10,7 @@ import { CheckCircle2, Ticket } from 'lucide-react';
 import { getPremiumBenefits } from '@/lib/premium-benefits';
 import { PlanComparison } from '@/components/premium/PlanComparison';
 import { Link, usePathname } from '@/i18n/routing';
+import { pickLocaleText } from '@/i18n/text';
 import type { RootState, AppDispatch } from '@/store';
 import { setCredentials } from '@/store/slices/authSlice';
 import { API_BASE_URL } from '@/store/api/baseQuery';
@@ -24,7 +25,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { CelebrationSeal, CelebrationSoundToggle, useCelebrationSound } from '@/components/ui/Celebration';
 
 export default function PremiumBenefitsPage() {
-  const ar = useLocale() === 'ar';
+  const locale = useLocale();
+  const ar = locale === 'ar';
   const inStudentWorkspace = usePathname() === '/dashboard/upgrade';
   const dispatch = useDispatch<AppDispatch>();
   const sessionUser = useSelector((state: RootState) => state.auth.user);
@@ -50,9 +52,9 @@ export default function PremiumBenefitsPage() {
   const premiumFeatures = getPremiumBenefits(exams?.Enabled===true);
   const comparisonFeatures = getPremiumBenefits(true);
   const freeFeatures = [
-    ar ? 'فئتان مفتوحتان من كل مرحلة' : 'Two unlocked categories per stage',
-    ar ? 'حل عدد غير محدود من المسائل المتاحة' : 'Unlimited problems in your open categories',
-    ar ? 'الاحتفاظ بالنقاط والتقدم في كل مرحلة' : 'Stage points and progress are preserved',
+    pickLocaleText(locale, 'فئتان مفتوحتان من كل مرحلة', 'Two unlocked categories per stage', 'Twee ontgrendelde onderwerpen per niveau'),
+    pickLocaleText(locale, 'حل عدد غير محدود من المسائل المتاحة', 'Unlimited problems in your open categories', 'Onbeperkt opgaven oplossen in je open onderwerpen'),
+    pickLocaleText(locale, 'الاحتفاظ بالنقاط والتقدم في كل مرحلة', 'Stage points and progress are preserved', 'Punten en voortgang blijven per niveau behouden'),
   ];
 
   async function refreshUpgrade() {
@@ -75,7 +77,7 @@ export default function PremiumBenefitsPage() {
     setRefreshNeeded(false);
     setCode('');
     setCelebrate(true);
-    setMessage(ar?'تم تفعيل Premium على حسابك.':'Premium is now active on your account.');
+    setMessage(pickLocaleText(locale,'تم تفعيل Premium على حسابك.','Premium is now active on your account.','Premium is nu actief op je account.'));
   }
   async function redeem(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -86,10 +88,10 @@ export default function PremiumBenefitsPage() {
     try{
       if(!accepted){
         const response=await fetch(`${API_BASE_URL}/users/premium-codes/redeem`,{
-          method:'POST',cache:'no-store',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},
+          method:'POST',cache:'no-store',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json','Accept-Language':locale,'X-Language':locale},
           body:JSON.stringify({Code:code.trim()})
         });
-        if(!response.ok)throw Error(response.status===404||response.status===503?(ar?'خدمة التفعيل غير متاحة حالياً.':'Activation service unavailable.'):(ar?'الرمز غير صالح أو سبق استخدامه.':'Invalid or previously used code.'));
+        if(!response.ok)throw Error(response.status===404||response.status===503?pickLocaleText(locale,'خدمة التفعيل غير متاحة حالياً.','Activation service unavailable.','Activeringsservice is momenteel niet beschikbaar.'):pickLocaleText(locale,'الرمز غير صالح أو سبق استخدامه.','Invalid or previously used code.','Ongeldige of al gebruikte code.'));
         accepted=true;
       }
       await refreshUpgrade();
@@ -97,33 +99,31 @@ export default function PremiumBenefitsPage() {
     }catch(caught){
       celebrationSound.finish(null);
       if(getClientCookie('token')!==token)return;
-      if(accepted){setRefreshNeeded(true);setError(ar?'تم قبول الكود. أعد محاولة تحديث صلاحيات الحساب دون استخدام الكود مجدداً.':'Code accepted. Retry refreshing account access without redeeming again.');}
-      else setError(caught instanceof Error?caught.message:(ar?'تعذّر تفعيل الرمز.':'Unable to redeem code.'));
+      if(accepted){setRefreshNeeded(true);setError(pickLocaleText(locale,'تم قبول الكود. أعد محاولة تحديث صلاحيات الحساب دون استخدام الكود مجدداً.','Code accepted. Retry refreshing account access without redeeming again.','Code geaccepteerd. Vernieuw je accounttoegang zonder de code opnieuw in te wisselen.'));}
+      else setError(caught instanceof Error?caught.message:pickLocaleText(locale,'تعذّر تفعيل الرمز.','Unable to redeem code.','Kan de code niet activeren.'));
     }finally{locked.current=false;setRedeeming(false);}
   }
 
   return (
     <main className={inStudentWorkspace?"mw-student-page-frame space-y-6":"mx-auto w-full max-w-[1160px] min-w-0 px-4 py-8 md:px-8"}>
       <Link href={inStudentWorkspace ? "/dashboard" : "/"} className="mb-5 inline-block text-sm font-semibold text-primary hover:underline">
-        {inStudentWorkspace ? (ar ? 'العودة لحسابي' : 'Back to dashboard') : (ar ? 'العودة للرئيسية' : 'Back to home')}
+        {inStudentWorkspace ? pickLocaleText(locale, 'العودة لحسابي', 'Back to dashboard', 'Terug naar dashboard') : pickLocaleText(locale, 'العودة للرئيسية', 'Back to home', 'Terug naar home')}
       </Link>
       <Dialog open={celebrate} onOpenChange={setCelebrate}>
         <DialogContent data-premium-celebration className="max-w-md text-center">
           <CelebrationSeal kind="premium" ar={ar}/>
-          <DialogTitle>{ar?'مبارك! تم تفعيل اشتراكك بنجاح':'Congratulations! Your subscription is active'}</DialogTitle>
-          <DialogDescription>{ar?'استمتع الآن بجميع مزايا Premium.':'Enjoy all your Premium benefits.'}</DialogDescription>
-          <ul className="space-y-2 text-start">{premiumFeatures.map(feature=><li key={feature.en} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600"/>{ar?feature.ar:feature.en}</li>)}</ul>
-          <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="mw-button-primary mw-button-standard p-3 font-bold text-primary-foreground">{ar?'ابدأ الاستكشاف الآن':'Start exploring'}</Link>
+          <DialogTitle>{pickLocaleText(locale,'مبارك! تم تفعيل اشتراكك بنجاح','Congratulations! Your subscription is active','Gefeliciteerd! Je abonnement is actief')}</DialogTitle>
+          <DialogDescription>{pickLocaleText(locale,'استمتع الآن بجميع مزايا Premium.','Enjoy all your Premium benefits.','Geniet nu van alle Premium-voordelen.')}</DialogDescription>
+          <ul className="space-y-2 text-start">{premiumFeatures.map(feature=><li key={feature.en} className="flex items-center gap-2 text-sm"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600"/>{pickLocaleText(locale,feature.ar,feature.en,feature.nl)}</li>)}</ul>
+          <Link href="/dashboard/categories" onClick={()=>setCelebrate(false)} className="mw-button-primary mw-button-standard p-3 font-bold text-primary-foreground">{pickLocaleText(locale,'ابدأ الاستكشاف الآن','Start exploring','Begin met verkennen')}</Link>
         </DialogContent>
       </Dialog>
-      {inStudentWorkspace?<StudentGridHeader tone="achievement" icon={Crown} title={ar?'ترقية الحساب':'Account upgrade'} description={ar?'مميزات حساب Free وحساب Premium':'Free and Premium benefits'}/>:<header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
+      {inStudentWorkspace?<StudentGridHeader tone="achievement" icon={Crown} title={pickLocaleText(locale,'ترقية الحساب','Account upgrade','Account upgraden')} description={pickLocaleText(locale,'مميزات حساب Free وحساب Premium','Free and Premium benefits','Voordelen van Gratis en Premium')}/>:<header className="mb-6 border-t-2 border-b border-t-primary border-b-border pb-6 pt-4">
         <h1 className="brand-display-title text-3xl font-black md:text-4xl">
-          <AccentHeadingText accent={inStudentWorkspace ? 'all' : 'last'} text={inStudentWorkspace ? (ar ? 'ترقية الحساب' : 'Account upgrade') : (ar ? 'الباقات' : 'Plans')}/>
+          <AccentHeadingText accent={inStudentWorkspace ? 'all' : 'last'} text={inStudentWorkspace ? pickLocaleText(locale, 'ترقية الحساب', 'Account upgrade', 'Account upgraden') : pickLocaleText(locale, 'الباقات', 'Plans', 'Abonnementen')}/>
         </h1>
         <p className="mt-3 text-muted-foreground">
-          {ar
-            ? 'مميزات حساب Free وحساب Premium'
-            : 'Free and Premium benefits'}
+          {pickLocaleText(locale, 'مميزات حساب Free وحساب Premium', 'Free and Premium benefits', 'Voordelen van Gratis en Premium')}
         </p>
       </header>}
 
@@ -131,22 +131,25 @@ export default function PremiumBenefitsPage() {
         currentPlan={inStudentWorkspace && student ? (premium ? 'premium' : 'free') : undefined}
         premiumAction={inStudentWorkspace && student && premium ? <Link href="/dashboard/analytics"
           className="inline-flex min-h-11 items-center mw-button-primary mw-button-standard px-4 py-2.5 text-sm font-bold text-primary-foreground">
-          {ar ? 'تقدم رحلتك' : 'Your journey progress'}</Link> : undefined}/>
+          {pickLocaleText(locale, 'تقدم رحلتك', 'Your journey progress', 'Jouw voortgang')}</Link> : undefined}/>
 
       {inStudentWorkspace && !premium && user?.Role === 'Student' && (
         <section id="activate-premium" className="math-card mt-6 rounded-2xl border border-border p-5 md:p-6">
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <Ticket className="h-5 w-5 text-primary" aria-hidden />
-            {ar ? 'تفعيل Premium بكود خصم 100%' : 'Activate Premium with a 100% discount code'}
+            {pickLocaleText(locale, 'تفعيل Premium بكود خصم 100%', 'Activate Premium with a 100% discount code', 'Premium activeren met een 100%-kortingscode')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {ar
-              ? 'كود خصم 100% تصدره إدارة MathSuper لتفعيل Premium بالكامل دون دفع. صالح للاستخدام مرة واحدة.'
-              : 'An administrator-issued single-use 100% code activates full Premium without payment.'}
+            {pickLocaleText(
+              locale,
+              'كود خصم 100% تصدره إدارة MathSuper لتفعيل Premium بالكامل دون دفع. صالح للاستخدام مرة واحدة.',
+              'An administrator-issued single-use 100% code activates full Premium without payment.',
+              'Een eenmalige 100%-code van MathSuper activeert volledig Premium zonder betaling.'
+            )}
           </p>
           <form onSubmit={redeem} className="mt-4 flex flex-col gap-3 sm:flex-row">
             <label className="sr-only" htmlFor="premium-free-code">
-              {ar ? 'كود خصم 100%' : '100% access code'}</label>
+              {pickLocaleText(locale, 'كود خصم 100%', '100% access code', '100%-toegangscode')}</label>
             <input id="premium-free-code" type="text" value={code}
               disabled={refreshNeeded || redeeming} onChange={event => { setCode(event.target.value); setError(''); }}
               maxLength={100} autoCapitalize="characters" autoComplete="off"
@@ -156,7 +159,11 @@ export default function PremiumBenefitsPage() {
             <CelebrationSoundToggle ar={ar} enabled={celebrationSound.enabled} onToggle={celebrationSound.toggle} disabled={redeeming}/>
             <button type="submit" data-premium-redeem disabled={redeeming || !code.trim()}
               className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
-              {redeeming ? (ar ? 'جارٍ التفعيل…' : 'Activating…') : (refreshNeeded?(ar?'تحديث الصلاحيات':'Refresh access'):(ar ? 'تفعيل الرمز' : 'Activate code'))}
+              {redeeming
+                ? pickLocaleText(locale, 'جارٍ التفعيل…', 'Activating…', 'Activeren…')
+                : refreshNeeded
+                  ? pickLocaleText(locale,'تحديث الصلاحيات','Refresh access','Toegang vernieuwen')
+                  : pickLocaleText(locale, 'تفعيل الرمز', 'Activate code', 'Code activeren')}
             </button>
           </form>
           {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
@@ -165,13 +172,13 @@ export default function PremiumBenefitsPage() {
       )}
       {!user && (
         <section className="mt-7 rounded-2xl border border-primary/20 bg-primary/5 p-5">
-          <p className="text-sm font-semibold">{ar ? 'استكشف مميزات Free وPremium، واختر الحساب الأنسب لتعلمك.' : 'Start with Free and explore the benefits before upgrading.'}</p>
+          <p className="text-sm font-semibold">{pickLocaleText(locale, 'استكشف مميزات Free وPremium، واختر الحساب الأنسب لتعلمك.', 'Start with Free and explore the benefits before upgrading.', 'Begin gratis en ontdek de voordelen voordat je upgradet.')}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/register" className="mw-button-primary mw-button-standard px-5 py-3 text-sm font-bold text-primary-foreground">
-              {ar ? 'انضم لنا' : 'Join us'}
+              {pickLocaleText(locale, 'انضم لنا', 'Join us', 'Doe mee')}
             </Link>
             <Link href="/login" className="mw-button-secondary mw-button-standard border border-primary/20 px-5 py-3 text-sm font-bold text-primary">
-              {ar ? 'لديّ حساب' : 'I have an account'}
+              {pickLocaleText(locale, 'لديّ حساب', 'I have an account', 'Ik heb al een account')}
             </Link>
           </div>
         </section>

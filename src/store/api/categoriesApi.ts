@@ -32,6 +32,8 @@ export interface CategoryDto {
   Id: number;
   NameAr: string;
   NameEn: string;
+  NameNl?: string | null;
+  DescriptionNl?: string | null;
   DescriptionAr?: string;
   DescriptionEn?: string;
   Name?: string;
@@ -51,8 +53,10 @@ export interface StageCategoryAccessDto {
     Id: number;
     NameAr: string;
     NameEn: string;
+    NameNl?: string | null;
     DescriptionAr?: string;
     DescriptionEn?: string;
+    DescriptionNl?: string | null;
     Icon: string;
     Order: number;
     ProblemsCount?: number | null;

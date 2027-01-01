@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/check-dutch-catalog.mjs && tsc --noEmit",
     "qa:preflight": "node scripts/check-qa-api.mjs",
     "qa:dev": "node scripts/check-qa-api.mjs && next dev --turbo",
     "qa:math": "node scripts/check-math-rendering.mjs"

@@ -21,6 +21,7 @@ export async function generateMetadata({
 
   const t = await getTranslations({ locale });
   return {
+    ...(locale === 'nl' ? { robots: { index: false, follow: false } } : {}),
     title: t('metadata.title'),
     description: t('metadata.description'),
   };

@@ -22,6 +22,9 @@ export default function middleware(request: NextRequest) {
   if (pathname === '/captcha-challenge') return NextResponse.next();
   const segments = pathname.split('/');
   const requestedLocale = segments[1];
+  if (requestedLocale === 'nl' && !routing.locales.includes('nl')) {
+    return new NextResponse(null, { status: 404 });
+  }
   const locale = routing.locales.includes(
     requestedLocale as (typeof routing.locales)[number],
   )

@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: '/:locale(ar|en)/:accountAction(reset-password|verify-email)',
+        source: '/:locale(ar|en|nl)/:accountAction(reset-password|verify-email)',
         headers: [
           { key: 'Referrer-Policy', value: 'no-referrer' },
           { key: 'Cache-Control', value: 'no-store' },
@@ -26,7 +26,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/:locale(ar|en)/forgot-password',
+        source: '/nl/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      {
+        source: '/:locale(ar|en|nl)/forgot-password',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
     ];

@@ -3,13 +3,14 @@ import {createContext,useCallback,useContext,useEffect,useRef,useState,type Reac
 import {AnimatePresence,motion,useReducedMotion} from 'framer-motion';
 import {CheckCircle2,AlertCircle,X} from 'lucide-react';
 import {useLocale} from 'next-intl';
+import {pickLocaleText} from '@/i18n/text';
 
 type ToastKind='success'|'error';
 type Toast={id:number;message:string;kind:ToastKind};
 const ToastContext=createContext<(message:string,kind?:ToastKind)=>void>(()=>{});
 export const useToast=()=>useContext(ToastContext);
 export function ToastProvider({children}:{children:ReactNode}){
-  const ar=useLocale()==='ar';
+  const locale=useLocale();
   const reduced=useReducedMotion();
   const [items,setItems]=useState<Toast[]>([]);
   const next=useRef(0);
@@ -35,7 +36,7 @@ export function ToastProvider({children}:{children:ReactNode}){
           role={t.kind==='error'?'alert':'status'}>
           {t.kind==='error'?<AlertCircle className="h-5 w-5 shrink-0 text-destructive"/>:<CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400"/>}
           <p className="min-w-0 flex-1 break-words text-sm">{t.message}</p>
-          <button type="button" onClick={()=>dismiss(t.id)} aria-label={ar?'إغلاق التنبيه':'Dismiss notification'} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4"/></button>
+          <button type="button" onClick={()=>dismiss(t.id)} aria-label={pickLocaleText(locale,'إغلاق التنبيه','Dismiss notification','Melding sluiten')} className="rounded-md p-1 hover:bg-muted"><X className="h-4 w-4"/></button>
         </motion.div>)}
       </AnimatePresence>
     </div>

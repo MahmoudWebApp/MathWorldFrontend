@@ -4,6 +4,7 @@ import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { PracticeCollectionHeader } from '@/components/dashboard/PracticeCollectionHeader';
 import design from '@/components/dashboard/PracticeCollection.module.css';
 import { useLocale, useTranslations } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import { Link } from '@/i18n/routing';
 import { useGetUserProblemPageQuery, useGetLearningStageQuery, useToggleFavoriteMutation } from '@/store/api/usersApi';
 import { Pagination } from '@/components/ui/Pagination';
@@ -59,9 +60,9 @@ export function FavoritesProblemsPage() {
 
   return (
     <div data-practice-collection="favorites" className={design.workspace} style={{'--collection-accent':'#c51678'} as import('react').CSSProperties}>
-      <PracticeCollectionHeader tone="favorite" title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={locale==='ar'?'مسألة محفوظة':'Saved problems'}/>
+      <PracticeCollectionHeader tone="favorite" title={t('favorites.title')} icon={Heart} ar={locale==='ar'} count={favorites == null ? undefined : mounted ? <AnimatedCounter end={totalCount} duration={700}/> : totalCount} countLabel={pickLocaleText(locale,'مسألة محفوظة','Saved problems','Opgeslagen opgaven')}/>
 
-      {removeError && <p role="alert" className="mb-3 border border-destructive/30 bg-card p-3 text-sm text-destructive">{locale==='ar'?'تعذّرت إزالة المسألة من المفضلة. حاول مرة أخرى.':'Could not remove the saved problem. Please try again.'}</p>}
+      {removeError && <p role="alert" className="mb-3 border border-destructive/30 bg-card p-3 text-sm text-destructive">{pickLocaleText(locale,'تعذّرت إزالة المسألة من المفضلة. حاول مرة أخرى.','Could not remove the saved problem. Please try again.','Kan de opgeslagen opgave niet verwijderen. Probeer het opnieuw.')}</p>}
       {/* Problems List */}
       {(error || stageError) && !favorites ? (
         <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
@@ -89,7 +90,7 @@ export function FavoritesProblemsPage() {
             <p className="text-muted-foreground mb-6">{t('favorites.empty.description')}</p>
             <Button asChild>
               <Link href="/dashboard/categories">
-                  {locale === "ar" ? "استكشف الفئات" : "Explore categories"}
+                  {pickLocaleText(locale, "استكشف الفئات", "Explore categories", "Onderwerpen verkennen")}
                 <DirectionalArrow direction="forward" className="ms-2" />
               </Link>
             </Button>

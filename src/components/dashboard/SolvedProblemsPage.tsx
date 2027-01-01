@@ -4,6 +4,7 @@ import { MathWorldSkeleton } from '@/components/ui/MathWorldLoading';
 import { PracticeCollectionHeader } from '@/components/dashboard/PracticeCollectionHeader';
 import design from '@/components/dashboard/PracticeCollection.module.css';
 import { useLocale, useTranslations } from 'next-intl';
+import { pickLocaleText } from '@/i18n/text';
 import { Link } from '@/i18n/routing';
 import { useGetUserProblemPageQuery, useGetLearningStageQuery, useResetPracticeMutation } from '@/store/api/usersApi';
 import { Pagination } from '@/components/ui/Pagination';
@@ -40,13 +41,18 @@ export function SolvedProblemsPage() {
     const trackId=selection.data.TrackId??undefined;
     busyRef.current=true;setBusy(true);setNotice(null);
     try{
-      const accepted=await confirm.ask((problemId!=null?(ar?'إعادة تدريب هذه المسألة؟':'Restart this question?'):(ar?'إعادة تدريب جميع المسائل المحلولة في صفك الحالي؟':'Restart all solved questions in your current grade?'))+'\n'+(ar?'تعود المسائل إلى غير محلولة. النقاط الدائمة والمفضلة والشهادات محفوظة.':'Questions become unsolved. Lifetime points, favorites and certificates are preserved.'));
+      const accepted=await confirm.ask(
+        (problemId!=null
+          ? pickLocaleText(locale,'إعادة تدريب هذه المسألة؟','Restart this question?','Deze opgave opnieuw starten?')
+          : pickLocaleText(locale,'إعادة تدريب جميع المسائل المحلولة في صفك الحالي؟','Restart all solved questions in your current grade?','Alle opgeloste opgaven in je huidige leerjaar opnieuw starten?'))
+        +'\n'+pickLocaleText(locale,'تعود المسائل إلى غير محلولة. النقاط الدائمة والمفضلة والشهادات محفوظة.','Questions become unsolved. Lifetime points, favorites and certificates are preserved.','Opgaven worden weer onopgelost. Blijvende punten, favorieten en certificaten blijven bewaard.')
+      );
       if(!accepted)return;
       const latest=await selection.refetch().unwrap();
       if(latest.StageId!==stageId||(latest.TrackId??undefined)!==trackId)throw Error('Scope changed');
       await resetPractice({StageId:stageId,TrackId:trackId,SolvedOnly:true,ProblemId:problemId}).unwrap();
-      setPage(1);setNotice({error:false,text:ar?'تمت إعادة التدريب.':'Practice restarted.'});
-    }catch{setNotice({error:true,text:ar?'تعذّرت إعادة التدريب. حدّث الصفحة وحاول مجدداً.':'Could not restart practice. Refresh and retry.'});}
+      setPage(1);setNotice({error:false,text:pickLocaleText(locale,'تمت إعادة التدريب.','Practice restarted.','Oefenen opnieuw gestart.')});
+    }catch{setNotice({error:true,text:pickLocaleText(locale,'تعذّرت إعادة التدريب. حدّث الصفحة وحاول مجدداً.','Could not restart practice. Refresh and retry.','Opnieuw starten mislukt. Vernieuw en probeer opnieuw.')});}
     finally{busyRef.current=false;setBusy(false);}
   }
 
@@ -56,7 +62,7 @@ export function SolvedProblemsPage() {
 
       {confirm.dialog}
       {notice&&<p role={notice.error?"alert":"status"} className={notice.error?"mb-3 text-sm text-destructive":"mb-3 text-sm text-foreground"}>{notice.text}</p>}
-      {result && <div className={design.toolbar}><p className="text-sm font-medium text-muted-foreground" role="status">{locale === 'ar' ? 'إجمالي المسائل المحلولة:' : 'Total solved questions:'} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{ar?"إعادة تدريب جميع المحلولة":"Restart all solved"}</Button>}</div>}
+      {result && <div className={design.toolbar}><p className="text-sm font-medium text-muted-foreground" role="status">{pickLocaleText(locale, 'إجمالي المسائل المحلولة:', 'Total solved questions:', 'Totaal opgeloste opgaven:')} <strong className="text-foreground tabular-nums">{totalCount}</strong></p>{totalCount>0&&<Button variant="outline" disabled={!scopeReady||busy||isFetching} onClick={()=>void restart()}><RotateCcw className="h-4 w-4" aria-hidden="true"/>{pickLocaleText(locale,"إعادة تدريب جميع المحلولة","Restart all solved","Alle opgeloste opnieuw starten")}</Button>}</div>}
       {(error || stageError) && !result ? (
         <div className="flex flex-col items-center gap-4 text-red-500 dark:text-red-400 py-20">
           <AlertCircle className="h-12 w-12" />
@@ -82,7 +88,7 @@ export function SolvedProblemsPage() {
             <p className="text-muted-foreground mb-6">{t('solved.empty.description')}</p>
             <Button asChild>
                 <Link href="/dashboard/categories">
-                  {locale === "ar" ? "استكشف الفئات" : "Explore categories"}
+                  {pickLocaleText(locale, "استكشف الفئات", "Explore categories", "Onderwerpen verkennen")}
                 <DirectionalArrow direction="forward" className="h-4 w-4 ms-2" />
               </Link>
             </Button>
